@@ -2571,3 +2571,6 @@ body.homev2 .h2tile.h2sys .rton:hover{filter:brightness(1.1)}
 /* the convention card's Close (was ✕): a red button with the word */
 .btn.hclosex{font-size:15px;font-weight:800;color:#fff;background:#c0392b;border-color:#962d22;padding:7px 14px;white-space:nowrap}
 .btn.hclosex:hover{filter:brightness(1.08)}
+/* a hidden card (another player's, at an online table) drawn as its back, never as "undefined" */
+.card.cback{background:repeating-linear-gradient(45deg,#7d1626 0 6px,#a3283a 6px 12px);border-color:#f1e9d6}
+.card.cback *{display:none}

@@ -2623,6 +2623,9 @@ body.homev2 .h2tile.h2sys .rton:hover{filter:brightness(1.1)}
 /* the convention card's Close (was ✕): a red button with the word */
 .btn.hclosex{font-size:15px;font-weight:800;color:#fff;background:#c0392b;border-color:#962d22;padding:7px 14px;white-space:nowrap}
 .btn.hclosex:hover{filter:brightness(1.08)}
+/* a hidden card (another player's, at an online table) drawn as its back, never as "undefined" */
+.card.cback{background:repeating-linear-gradient(45deg,#7d1626 0 6px,#a3283a 6px 12px);border-color:#f1e9d6}
+.card.cback *{display:none}
 
 </style>
 
@@ -12494,6 +12497,7 @@ const rel = seat => (seat - viewSeat() + 4) % 4;
 const ORDER = [3, 2, 0, 1];
 const sortHand = h => h.slice().sort((a, b) => ORDER.indexOf(S(a)) - ORDER.indexOf(S(b)) || R(b) - R(a));
 function cardHtml(c, cls) {
+  if (c == null || c < 0) return `<div class="card cback${cls ? ' ' + cls : ''}"></div>`;
   const s = S(c), r = R(c), face = r >= 9 && r <= 11;
   return `<div class="card s${s}${red(s) ? " rd" : ""}${face ? ' face' : ''}${cls ? ' ' + cls : ''}" data-c="${c}"><span class="ix"><b>${RTXT[r]}</b><i>${SUIT[s]}</i></span><span class="pip">${face ? `<em>${RTXT[r]}</em>` : ''}${SUIT[s]}</span></div>`;
 }
@@ -12834,11 +12838,13 @@ function auctionPanel() {
 /* online waiting room: who sits where, free seats to take, and the host's Start button */
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 // start screen: shown when the app opens, before anything is dealt
+// a board as a guest saw it at an online table: the other hands are hidden (-1), so it cannot be played or shown on this device
+function gHidden(g) { return !!(g && Array.isArray(g.deal) && g.deal.some(h => Array.isArray(h) && h.some(c => c == null || c < 0))); }
 function idleG() { const g = lobbyG(); g.id = "idle"; g.phase = "idle"; return g; }
 // Start on the start screen: carry on with the saved board, or deal a new one
 function resume() {
   const s = ui.saved; ui.saved = null;
-  if (!s || s.phase === "done") { newBoard(); return; }
+  if (!s || s.phase === "done" || gHidden(s)) { newBoard(); return; }
   G = s; if (!G.field || !G.field.done) Field.start(G); else Field.live[G.id] = { f: G.field, deal: G.deal, board: G.board };
   render(); tick();
 }
@@ -18120,7 +18126,7 @@ const Net = (() => {
     Object.assign(st, { guest: false, on: false, rejoin: null, conn: null, reconnecting: false }); forgetTable();
     try { old && old.close(); } catch (e) {} setTimeout(() => { try { oldPeer && oldPeer.destroy(); } catch (e) {} }, 300);
     await claimSlot();
-    if (!st.slot) { G = st.savedG && st.savedG.phase !== 'lobby' ? st.savedG : idleG(); st.savedG = null; flash(T('The host left and the table could not be moved.'), 3500); render(); tick(); return; }
+    if (!st.slot) { G = st.savedG && st.savedG.phase !== 'lobby' && !gHidden(st.savedG) ? st.savedG : idleG(); st.savedG = null; flash(T('The host left and the table could not be moved.'), 3500); render(); tick(); return; }
     st.seatBak = SET.seat; SET.seatHome = SET.seat; SET.seat = mySeat;
     becomeHost();
     G = d.g; st.savedG = null; st.priv = !!d.priv;
@@ -18178,7 +18184,7 @@ const Net = (() => {
           welcomed = true; clearTimeout(timer);
           st.waiting = false; st.watching = !!d.watch;
           rememberTable({ code, name, want, watch: !!d.watch });
-          Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
+          Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : gHidden(G) ? null : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
           if (retry) retry(true); else closeOv();
           wakeOn(); ping();
         } else if (d.t === 'state') applyState(d.v);
@@ -18311,7 +18317,7 @@ const Net = (() => {
     try { if (c && c.open && !msg) c.send({ t: 'leave' }); } catch (e) {}   // tell the host, so the seat is freed at once
     setTimeout(() => { try { c && c.close(); } catch (e) {} try { p && p.destroy(); } catch (e) {} }, 300);
     wakeOff();
-    G = back && back.phase !== "lobby" ? back : idleG(); render(); tick();
+    G = back && back.phase !== "lobby" && !gHidden(back) ? back : idleG(); render(); tick();   // never a guest's view (hidden hands) as this device's own board
     if (msg) flash(msg, 3000);
   }
 

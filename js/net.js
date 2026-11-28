@@ -1609,7 +1609,7 @@ const Net = (() => {
     Object.assign(st, { guest: false, on: false, rejoin: null, conn: null, reconnecting: false }); forgetTable();
     try { old && old.close(); } catch (e) {} setTimeout(() => { try { oldPeer && oldPeer.destroy(); } catch (e) {} }, 300);
     await claimSlot();
-    if (!st.slot) { G = st.savedG && st.savedG.phase !== 'lobby' ? st.savedG : idleG(); st.savedG = null; flash(T('The host left and the table could not be moved.'), 3500); render(); tick(); return; }
+    if (!st.slot) { G = st.savedG && st.savedG.phase !== 'lobby' && !gHidden(st.savedG) ? st.savedG : idleG(); st.savedG = null; flash(T('The host left and the table could not be moved.'), 3500); render(); tick(); return; }
     st.seatBak = SET.seat; SET.seatHome = SET.seat; SET.seat = mySeat;
     becomeHost();
     G = d.g; st.savedG = null; st.priv = !!d.priv;
@@ -1667,7 +1667,7 @@ const Net = (() => {
           welcomed = true; clearTimeout(timer);
           st.waiting = false; st.watching = !!d.watch;
           rememberTable({ code, name, want, watch: !!d.watch });
-          Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
+          Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : gHidden(G) ? null : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
           if (retry) retry(true); else closeOv();
           wakeOn(); ping();
         } else if (d.t === 'state') applyState(d.v);
@@ -1800,7 +1800,7 @@ const Net = (() => {
     try { if (c && c.open && !msg) c.send({ t: 'leave' }); } catch (e) {}   // tell the host, so the seat is freed at once
     setTimeout(() => { try { c && c.close(); } catch (e) {} try { p && p.destroy(); } catch (e) {} }, 300);
     wakeOff();
-    G = back && back.phase !== "lobby" ? back : idleG(); render(); tick();
+    G = back && back.phase !== "lobby" && !gHidden(back) ? back : idleG(); render(); tick();   // never a guest's view (hidden hands) as this device's own board
     if (msg) flash(msg, 3000);
   }
 

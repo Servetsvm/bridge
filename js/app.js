@@ -1162,6 +1162,7 @@ const rel = seat => (seat - viewSeat() + 4) % 4;
 const ORDER = [3, 2, 0, 1];
 const sortHand = h => h.slice().sort((a, b) => ORDER.indexOf(S(a)) - ORDER.indexOf(S(b)) || R(b) - R(a));
 function cardHtml(c, cls) {
+  if (c == null || c < 0) return `<div class="card cback${cls ? ' ' + cls : ''}"></div>`;
   const s = S(c), r = R(c), face = r >= 9 && r <= 11;
   return `<div class="card s${s}${red(s) ? " rd" : ""}${face ? ' face' : ''}${cls ? ' ' + cls : ''}" data-c="${c}"><span class="ix"><b>${RTXT[r]}</b><i>${SUIT[s]}</i></span><span class="pip">${face ? `<em>${RTXT[r]}</em>` : ''}${SUIT[s]}</span></div>`;
 }
@@ -1502,11 +1503,13 @@ function auctionPanel() {
 /* online waiting room: who sits where, free seats to take, and the host's Start button */
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
 // start screen: shown when the app opens, before anything is dealt
+// a board as a guest saw it at an online table: the other hands are hidden (-1), so it cannot be played or shown on this device
+function gHidden(g) { return !!(g && Array.isArray(g.deal) && g.deal.some(h => Array.isArray(h) && h.some(c => c == null || c < 0))); }
 function idleG() { const g = lobbyG(); g.id = "idle"; g.phase = "idle"; return g; }
 // Start on the start screen: carry on with the saved board, or deal a new one
 function resume() {
   const s = ui.saved; ui.saved = null;
-  if (!s || s.phase === "done") { newBoard(); return; }
+  if (!s || s.phase === "done" || gHidden(s)) { newBoard(); return; }
   G = s; if (!G.field || !G.field.done) Field.start(G); else Field.live[G.id] = { f: G.field, deal: G.deal, board: G.board };
   render(); tick();
 }
