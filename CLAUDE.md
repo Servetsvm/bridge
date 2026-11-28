@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v738`, kulüpler `kulup-v217`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v739`, kulüpler `kulup-v217`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v738`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-28
+- Öğrenme raporu artık "Robot hataları" gibi son robot düzeltmesinden (`ROBOT_FIX_AT`, şimdi 2026-11-28 16:10 UTC) önceki elleri saymaz; düğmeyle
+  gösterilebilir (`learnOld`, `ui.rbOld` ortak). Veri silinmedi. Her robot düzeltmesinde ROBOT_FIX_AT'i güncellemek yeter. v739.
 - **Öğrenme raporundan robot düzeltmeleri** (kullanıcı raporu yapıştırdı; örnekler scratchpad fnt/rep.js ile bugünkü motorda yeniden oynatıldı):
   (1) ortağın 4+ seviyede çıkış kontrasına zayıf ve 5'li renksiz el pas (`cheap(os) >= 5`); (2) ortağın zayıf atlamalı araya girişiminden (`pc.m.max<=11`)
   sonra kendi rengi yok (`pWeak`); (3) ortağın 3SA'sından sonra uyumsuz renkte RKCB değil 6SA (`P.len[t]<3 && h.len[t]<=6`). Kalan iki örnek

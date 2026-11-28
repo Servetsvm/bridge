@@ -3832,6 +3832,7 @@ document.addEventListener('click', ev_ => {
   }
   if (t.id === 'wipeGo') { wipeGo(); return; }
   if (t.id === 'chShow') { showChamp(); return; }
+  if (t.id === 'learnOld') { ui.rbOld = !ui.rbOld; showLearn(); return; }
   if (t.id === 'learnCopy') { const txt = JSON.stringify(ui.learnCopy || {}); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2200)).catch(() => prompt(T('Copy'), txt)); return; }
   if (t.dataset.casys) { setSys(t.dataset.casys); Store.saveSettings(SET); save(); render(); showCardConv(); return; }
   if (t.id === 'caBack') { showCardSys(); return; }
@@ -4598,7 +4599,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-28T19:30:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-28T16:10:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
@@ -4640,7 +4641,9 @@ async function showLearn0() {
   const LB = await rtGet('lessons.json'); await rtLoad();
   if (ui.overlay !== 'learn') return;
   SET.learnSeen = Date.now(); Store.saveSettings(SET); save(); ui.learnNew = 0;
-  const days = ui.learnDays || 7, from = days ? Date.now() - days * 864e5 : 0, R = L.filter(r => r.ts >= from);
+  // the boards played before the last robot fix are left out (what was fixed is not reported again), unless asked for
+  const days = ui.learnDays || 7, from0 = days ? Date.now() - days * 864e5 : 0, from = ui.rbOld ? from0 : Math.max(from0, ROBOT_FIX_AT), R = L.filter(r => r.ts >= from);
+  const nOldL = ui.rbOld ? 0 : L.filter(r => r.ts >= from0 && r.ts < ROBOT_FIX_AT).length;
   const bids = R.filter(r => r.kind === 'bid'), cards = R.filter(r => r.kind !== 'bid' && !r.u);
   const SN = '♣♦♥♠', cn = (l, s) => l + (s === 4 ? 'NT' : SN[s]);
   // the cards: opening lead, declarer, defence; how often and how many tricks
@@ -4654,6 +4657,7 @@ async function showLearn0() {
   ui.learnCopy = { days, cards: { boards: cards.length, ...cat }, bidding: bk, examples: ex.map(r => ({ board: r.b, deal: r.d, auction: aucTxt(r.a), robots: cn(r.c[0], r.c[1]) + ' ' + SEAT_AB[r.c[3]], tricks: r.ddT, best: r.best ? cn(r.best[0], r.best[1]) + ' ' + SEAT_AB[r.best[2]] : '', imp: -(r.er[0][4] || 0), kind: r.bk })) };
   openOv('learn', `<h2>📈 ${T('Learning report')}</h2>
     <div class="muted">${T('What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.')}</div>
+    ${nOldL || ui.rbOld ? `<div class="row2"><button class="btn mini-btn" id="learnOld">${ui.rbOld ? 'Son düzeltmeden öncekileri gizle' : `Son düzeltmeden (${new Date(ROBOT_FIX_AT).toLocaleString()}) önceki ${nOldL} el sayılmıyor — göster`}</button></div>` : ''}
     <div class="seg" data-seg="learnd">${[[7, T('Last 7 days')], [30, T('Last 30 days')], [0, T('All')]].map(([v, l]) => `<button data-v="${v}" class="${days === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     <h3 class="sth">🃏 ${T('Card play')} <small>(${T('{0} boards', cards.length)})</small></h3>
     <table class="res stats"><tbody>${row(T('Opening lead'), cat.lead, T('tricks'))}${row(T('Declarer play'), cat.decl, T('tricks'))}${row(T('Defence'), cat.def, T('tricks'))}</tbody></table>
