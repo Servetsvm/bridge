@@ -687,21 +687,23 @@ function cands(x) {
       const nl = cheap(4);
       if (nl <= 2) add(B(nl, 4), h => h.stop(os) && h.hcp >= 6 && h.hcp <= 9 && h.bal, { min: 6, max: 9, t: '6-9 HCP with a stopper' });
       if (nl <= 2) add(B(nl + 1, 4), h => h.stop(os) && h.hcp >= 10 && h.hcp <= 12, { min: 10, max: 12, t: '10-12 HCP with a stopper' });
+      // their game doubled: a weak hand with no five-card suit leaves it in (1NT–2♦–3♥–4♥–X with ♠654 ♥J93 ♦Q972 ♣Q95: pass, not 4♠)
+      if (cheap(os) >= 5) add('P', h => h.hcp <= 8 && !ub.some(s => h.len[s] >= 5), { max: 8, t: 'Pass: their game doubled, no suit to bid' });
       for (const s of ub) add(B(cheap(s), s), h => best(h) === s, { max: 8, len: { [s]: 4 }, t: 'Cheapest suit: 4+ ' + SUIT[s] + ', 0-8 HCP' });
       return L;
     }
     if (isNum(pc.call) && pc.call === B(1, 4) && rhoPass) { ntResponses(x, add, 1); return L; }
     if (isNum(pc.call) && ST(pc.call) < 4 && os >= 0 && !x.oppSuits.includes(ST(pc.call))) {
-      const ps = ST(pc.call);
+      const ps = ST(pc.call), pWeak = !!(pc.m && pc.m.max != null && pc.m.max <= 11);   // a weak jump overcall: raise or pass, no suit of our own (1♦–2♠–X with ♠K5 ♥A7653: not 3♥)
       if (ps >= 2) add(B(4, ps), h => h.len[ps] >= 3 && h.sup(ps) >= 14, { min: 12, len: { [ps]: 3 }, t: 'Game: support, 14+ points' });
       if (cheap(os) <= 3) add(B(cheap(os), os), h => h.len[ps] >= 3 && h.sup(ps) >= 11, { min: 11, len: { [ps]: 3 }, cv: 'cue', t: 'Cue bid: support, 11+ points', f: 1 });
       if (cheap(ps) <= 3) add(B(cheap(ps), ps), h => h.len[ps] >= 3 && h.sup(ps) >= 6 && h.sup(ps) <= 10, { min: 6, max: 10, len: { [ps]: 3 }, t: 'Raise: 6-10 points' });
       // no fit for partner: a five-card major comes before notrump, or a fit there is never found (1♥–2♣–P with ♠K10943 ♥Q73 ♦AJ98 ♣8: 2♠, not 2NT)
-      for (const s of [3, 2]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
+      for (const s of [3, 2]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => !pWeak && h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
       const nl = cheap(4);
       if (nl <= 2) add(B(nl, 4), h => h.stop(os) && h.hcp >= 8 && h.hcp <= 11, { min: 8, max: 11, t: '8-11 HCP with a stopper' });
       add(B(3, 4), h => h.stop(os) && h.hcp >= 15, { min: 15, t: 'Game: 15+ HCP with a stopper' });
-      for (const s of [3, 2, 1, 0]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
+      for (const s of [3, 2, 1, 0]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => !pWeak && h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
       add('P', h => h.hcp <= 11, { t: 'Pass' });
       return L;
     }
@@ -1459,6 +1461,8 @@ function generic(x, h) {
     // Minorwood: four of the agreed minor asks for key cards (4NT would leave no room to stop in five)
     else if (x.C.minorwood && t < 2 && last < B(4, t)) { call = B(4, t); m = { tag: 'bw', trump: t, rkc: 1, cv: 'minorwood', f: 1, t: 'Minorwood: asking for key cards (trumps ' + SUIT[t] + ')' }; }
   }
+  // partner's notrump, no suit agreed: the slam is in notrump (1♥–3♦–3NT with ♥AKQ964 and 16: 6NT, not 4NT for hearts partner may not hold)
+  if (goal >= 6 && call === null && t < 4 && fitLen < 8 && P.len[t] < 3 && h.len[t] <= 6 && !bwUsed && st.lastSeat === x.p && ST(last) === 4) t = 4;
   if (goal >= 6 && call === null) {
     if (!bwUsed && last < B(4, 4) && t < 4 && (t !== 0 || h.aces >= 2)) { call = B(4, 4); m = { tag: 'bw', trump: t, rkc: x.C.rkc0314 ? 2 : x.C.rkc ? 1 : 0, cv: x.C.rkc0314 ? 'rkc0314' : x.C.rkc ? 'rkc' : 'bw', t: x.C.rkc0314 || x.C.rkc ? (x.C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[t] + ')' : 'Blackwood: how many aces?', ...range }; }
     else if (B(goal, t) > last) { call = B(goal, t); m = { t: (goal === 7 ? 'Grand' : 'Small') + ' slam', ...range, len: lenm }; }

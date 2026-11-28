@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v737`, kulüpler `kulup-v217`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v738`, kulüpler `kulup-v217`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,10 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v737`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-28
+- **Öğrenme raporundan robot düzeltmeleri** (kullanıcı raporu yapıştırdı; örnekler scratchpad fnt/rep.js ile bugünkü motorda yeniden oynatıldı):
+  (1) ortağın 4+ seviyede çıkış kontrasına zayıf ve 5'li renksiz el pas (`cheap(os) >= 5`); (2) ortağın zayıf atlamalı araya girişiminden (`pc.m.max<=11`)
+  sonra kendi rengi yok (`pWeak`); (3) ortağın 3SA'sından sonra uyumsuz renkte RKCB değil 6SA (`P.len[t]<3 && h.len[t]<=6`). Kalan iki örnek
+  (uzun renkle kaçırılan şlem 70/164) dokunulmadı. cmpold 6 sistem × 20000 × 2 deste: 1840 kontrat, +3590 IMP (12 ölçümün hepsi artı). ROBOT_LEARNED v738. v738.
 - **Takım maçı takılmasının nedeni bulundu** (iki sanal telefon, sahte DB, uzun oyun): el bitince sonraki el yalnız "Sonraki el" ile başlıyordu;
   sonuç ekranında kalan oyuncunun sırası (ya da ilk teklif) gelince bütün masa bekliyordu. Artık `ctPoll`: sonuç 10 sn gösterilir, sonra sonraki el
   kendiliğinden (`t.doneAt`, BridgeScore testi `ctBmOn` hariç, son el hariç). `ctSeatKey` geçersiz koltukta '' döner. Test: kimse basmadan 2 el art arda. v737.

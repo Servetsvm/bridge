@@ -3523,21 +3523,23 @@ function cands(x) {
       const nl = cheap(4);
       if (nl <= 2) add(B(nl, 4), h => h.stop(os) && h.hcp >= 6 && h.hcp <= 9 && h.bal, { min: 6, max: 9, t: '6-9 HCP with a stopper' });
       if (nl <= 2) add(B(nl + 1, 4), h => h.stop(os) && h.hcp >= 10 && h.hcp <= 12, { min: 10, max: 12, t: '10-12 HCP with a stopper' });
+      // their game doubled: a weak hand with no five-card suit leaves it in (1NT–2♦–3♥–4♥–X with ♠654 ♥J93 ♦Q972 ♣Q95: pass, not 4♠)
+      if (cheap(os) >= 5) add('P', h => h.hcp <= 8 && !ub.some(s => h.len[s] >= 5), { max: 8, t: 'Pass: their game doubled, no suit to bid' });
       for (const s of ub) add(B(cheap(s), s), h => best(h) === s, { max: 8, len: { [s]: 4 }, t: 'Cheapest suit: 4+ ' + SUIT[s] + ', 0-8 HCP' });
       return L;
     }
     if (isNum(pc.call) && pc.call === B(1, 4) && rhoPass) { ntResponses(x, add, 1); return L; }
     if (isNum(pc.call) && ST(pc.call) < 4 && os >= 0 && !x.oppSuits.includes(ST(pc.call))) {
-      const ps = ST(pc.call);
+      const ps = ST(pc.call), pWeak = !!(pc.m && pc.m.max != null && pc.m.max <= 11);   // a weak jump overcall: raise or pass, no suit of our own (1♦–2♠–X with ♠K5 ♥A7653: not 3♥)
       if (ps >= 2) add(B(4, ps), h => h.len[ps] >= 3 && h.sup(ps) >= 14, { min: 12, len: { [ps]: 3 }, t: 'Game: support, 14+ points' });
       if (cheap(os) <= 3) add(B(cheap(os), os), h => h.len[ps] >= 3 && h.sup(ps) >= 11, { min: 11, len: { [ps]: 3 }, cv: 'cue', t: 'Cue bid: support, 11+ points', f: 1 });
       if (cheap(ps) <= 3) add(B(cheap(ps), ps), h => h.len[ps] >= 3 && h.sup(ps) >= 6 && h.sup(ps) <= 10, { min: 6, max: 10, len: { [ps]: 3 }, t: 'Raise: 6-10 points' });
       // no fit for partner: a five-card major comes before notrump, or a fit there is never found (1♥–2♣–P with ♠K10943 ♥Q73 ♦AJ98 ♣8: 2♠, not 2NT)
-      for (const s of [3, 2]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
+      for (const s of [3, 2]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => !pWeak && h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
       const nl = cheap(4);
       if (nl <= 2) add(B(nl, 4), h => h.stop(os) && h.hcp >= 8 && h.hcp <= 11, { min: 8, max: 11, t: '8-11 HCP with a stopper' });
       add(B(3, 4), h => h.stop(os) && h.hcp >= 15, { min: 15, t: 'Game: 15+ HCP with a stopper' });
-      for (const s of [3, 2, 1, 0]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
+      for (const s of [3, 2, 1, 0]) { if (s === ps || x.oppSuits.includes(s)) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => !pWeak && h.len[s] >= 5 && h.hcp >= 8 && h.len[ps] <= 2, { min: 8, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 8+ HCP' }); }
       add('P', h => h.hcp <= 11, { t: 'Pass' });
       return L;
     }
@@ -4295,6 +4297,8 @@ function generic(x, h) {
     // Minorwood: four of the agreed minor asks for key cards (4NT would leave no room to stop in five)
     else if (x.C.minorwood && t < 2 && last < B(4, t)) { call = B(4, t); m = { tag: 'bw', trump: t, rkc: 1, cv: 'minorwood', f: 1, t: 'Minorwood: asking for key cards (trumps ' + SUIT[t] + ')' }; }
   }
+  // partner's notrump, no suit agreed: the slam is in notrump (1♥–3♦–3NT with ♥AKQ964 and 16: 6NT, not 4NT for hearts partner may not hold)
+  if (goal >= 6 && call === null && t < 4 && fitLen < 8 && P.len[t] < 3 && h.len[t] <= 6 && !bwUsed && st.lastSeat === x.p && ST(last) === 4) t = 4;
   if (goal >= 6 && call === null) {
     if (!bwUsed && last < B(4, 4) && t < 4 && (t !== 0 || h.aces >= 2)) { call = B(4, 4); m = { tag: 'bw', trump: t, rkc: x.C.rkc0314 ? 2 : x.C.rkc ? 1 : 0, cv: x.C.rkc0314 ? 'rkc0314' : x.C.rkc ? 'rkc' : 'bw', t: x.C.rkc0314 || x.C.rkc ? (x.C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[t] + ')' : 'Blackwood: how many aces?', ...range }; }
     else if (B(goal, t) > last) { call = B(goal, t); m = { t: (goal === 7 ? 'Grand' : 'Small') + ' slam', ...range, len: lenm }; }
@@ -14178,6 +14182,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 738, tr: 'Öğrenme raporundaki en pahalı hatalardan üçünü düzelttim. (1) Ortağım rakibin oyununu (ör. 4♥) çıkış kontrasıyla kontr edince, zayıf elle ve 5’li rengim yoksa artık pas geçiyorum; eskiden 3 küçük kartla 4♠ deyip kontr yiyordum. (2) Ortağım zayıf atlamalı araya girişim yapınca (ör. 2♠) ve rakip kontr edince, kendi rengimi açmıyorum; ya ortağımı artırıyorum ya pas. (3) Ortağım 3SA deyip renk uyumu yokken şlem değerim varsa 4SA ile kendi rengim için as sormuyorum, doğrudan 6SA diyorum. 240.000 el (6 sistem, iki ayrı deste): 1840 kontrat değişti, +3590 IMP.', en: 'I fixed three of the costliest mistakes in the learning report. (1) Partner doubles their game for takeout: with a weak hand and no five-card suit I now pass (I used to bid 4♠ on three small and get doubled). (2) Partner makes a weak jump overcall and they double: I do not bid a suit of my own, I raise or pass. (3) Partner bids 3NT with no fit and I have slam values: 6NT, not 4NT asking key cards for my unsupported suit. 240,000 deals (6 systems, two decks): 1840 contracts changed, +3590 IMP.' },
   { v: 715, tr: 'Senin sistemine göre: rakip 1’de renk açınca 1SA araya girişim artık 15-17 (eskiden 15-18). Rakip 1SA açınca kontrum (doğrudan ya da 4. elden) “bende de 1SA açışı var, 15-17 dengeli” demek; ortağım ben 1SA açmışım gibi devam eder (Stayman, transferler…). Cappelletti’nin ceza kontrası kalktı, 4. elden Cappelletti yok. Kontrdan sonra 1SA 18-19, atlamalı 2SA 20-21. 240.000 el (6 sistem, iki ayrı deste): +585 IMP.' },
   { v: 714, tr: 'Çıkış kontrunu artık her sistemde “12+ puan, konuşulmamış renklere destek” diye açıklıyorum; senin kontrunu da öyle okuyorum (eskiden 17+ sanıyordum ve fazla yüksek çıkıyordum). Kontrdan sonra kontr eden tekrar konuşursa (yeni renk, SA ya da ortağın rengine artırma) bu 17+ puanlık güçlü el demektir. Kendi tekliflerim değişmedi: 20.000 elde (SAYC, 2/1) 0 kontrat farkı.' },
   { v: 690, tr: 'Bütün konvansiyonlarımı çift ölü elle tek tek ölçtüm (her biri 20.000 el, açık/kapalı) ve kaybettiren yerleri düzelttim. RKCB’de “0 ya da 3”, “1 ya da 4” cevaplarını artık mümkünse yüksek okuyorum, “2 + koz kızı” 5 anahtar kart da olabilir; koz kızı eksik diye 9’lu uyumla 5’te durmuyorum. Bütün anahtar kartlar ve koz kızı varsa, 8’li uyum ve 31+ puanla grand şlem diyorum. Inverted Minors’ta ortağın zayıf 3♣/3♦ artırmasına normal açışla pas geçiyorum. Ogust cevabından sonra yapay 3♣/3♦’ü pas geçmiyorum. Gambling 3NT’ye pas için bir minörde de stoper istiyorum. Toplam: altı sistemde 240.000 elde +4328 IMP.', en: 'I measured each of my conventions double dummy (20,000 deals each, on and off) and fixed where they lost. After RKCB I read “0 or 3” and “1 or 4” as the higher number when it fits, and “2 + the queen” can be 5 key cards; I no longer stop in five for a missing trump queen with a nine-card fit. With every key card and the queen, an eight-card fit and 31+ HCP I bid the grand slam. Over partner’s weak inverted-minor raise (1♣–3♣) I pass with a normal opening. After the Ogust answer I never pass the artificial 3♣/3♦. Passing a Gambling 3NT needs a minor stopped too. In all: +4328 IMP in 240,000 deals over the six systems.' },
@@ -15922,7 +15927,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-27T18:30:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-28T19:30:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
