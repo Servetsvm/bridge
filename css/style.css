@@ -2568,3 +2568,6 @@ body.homev2 .h2tile.h2sys .rton:hover{filter:brightness(1.1)}
 .ctlobby.ok{background:#e4f6e8;border-color:#2f8a4a;color:#14401f}
 .btn.ctgo{min-height:72px;font-size:24px;font-weight:800;width:100%}
 .ctforce{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;font-size:18px;padding:14px 18px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+/* the convention card's Close (was ✕): a red button with the word */
+.btn.hclosex{font-size:15px;font-weight:800;color:#fff;background:#c0392b;border-color:#962d22;padding:7px 14px;white-space:nowrap}
+.btn.hclosex:hover{filter:brightness(1.08)}

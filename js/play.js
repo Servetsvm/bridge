@@ -251,7 +251,7 @@ function signalText(g, seat, c) {
     if (cand.length === 1) return ['Partner discards {0} (Lavinthal): asks for {1}', card, SU[cand[0]]];
     return ['Partner discards {0}: not interested in {1}', card, SU[s]];
   }
-  if (s === ls && g.trick[0].s === pd(seat) && r <= 8 && udOn(g, seat)) return [r <= 3 ? 'Partner plays {0} on your lead: low — encourages, continue the suit (Lav-Liten)' : 'Partner plays {0} on your lead: high — discourages (Lav-Liten)', card];
+  if (s === ls && g.trick[0].s === pd(seat) && r <= 8 && udOn(g, seat)) return [r <= 3 ? 'Partner plays {0} on your lead: low — encourages, continue the suit (UDCA)' : 'Partner plays {0} on your lead: high — discourages (UDCA)', card];
   if (s === ls && g.trick[0].s === pd(seat) && r <= 8) return [r >= 5 ? 'Partner plays {0} on your lead: high — encourages, continue the suit' : 'Partner plays {0} on your lead: low — discourages', card];
   return null;
 }
