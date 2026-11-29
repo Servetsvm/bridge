@@ -550,7 +550,8 @@ const Net = (() => {
       if (full) return `<div class="otour otbl cl"><div><b>🔒 ${pn(t.host)}</b><small>${T('Full')}</small></div><div class="otb">${t.k && !t.priv && !t.champ ? `<button class="btn" data-jw="${t.k}">👁 ${T('Watch')}</button>` : ''}</div></div>`;
       // a robot's seat free (not a private table, a championship or a tournament board): anyone sits down there
       const sit = t.k && !t.priv && !t.champ && !tp;
-      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}</b></div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
+      const sysS = pf.sys && typeof RT_SHORT !== 'undefined' && typeof E !== 'undefined' ? (RT_SHORT[E.sysOf(pf.sys).k] || sysN) : sysN;   // the system the player's card bids (Servet · 2/1)
+      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b></div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
     }).join('');
     // the players the online list has at a board with robots, whose table the direct lines have not found
     const seen = new Set((L || []).flatMap(t => [t.host, ...Object.values(t.names || {})]).filter(Boolean).map(nameKey));

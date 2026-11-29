@@ -1938,7 +1938,7 @@ function homeShell2() {
       <div class="h2tiles">
         ${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}
-        <div class="h2tile h2sys"><div class="rtonbar">🌐 ${T('Online')}</div>${RT_KEYS.map(k => `<button class="rtchip" data-rtk="${k}" data-rtopen="1" title="${esc(rtSysName(k))}"><i class="rtemo">🤖</i><b>${RT_SHORT[k] || esc(rtSysName(k))}</b></button>`).join('')}</div>
+        ${rtOnlineBtn()}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -3203,9 +3203,11 @@ function rtSitPick() {
 // the home page's card: the six tables (their systems' names)
 // the systems' short names, for a phone (the whole name stays in the tooltip)
 const RT_SHORT = { sayc: 'SAYC', twoone: '2/1', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
-function rtCardHtml() {
-  const art = ['tr', 'no'].includes(SET.lang) ? SET.lang : 'en';
-  return `<div class="rtonbar">🌐 ${T('Online')}</div><div class="rtrows">${RT_KEYS.map(k => `<button class="rtchip" data-rtk="${k}" data-rtopen="1" title="${esc(rtSysName(k))}"><span class="rtfull">${esc(rtSysName(k))}</span><span class="rtshort">${RT_SHORT[k] || esc(rtSysName(k))}</span></button>`).join('')}</div>`;
+function rtCardHtml() { return rtOnlineBtn(); }
+// one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
+function rtOnlineBtn() {
+  const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
+  return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><b>${T('Online')}</b><small>🪑 ${T('Sit down')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
 // and its system buttons fetch them when tapped

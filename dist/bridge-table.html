@@ -2626,6 +2626,12 @@ body.homev2 .h2tile.h2sys .rton:hover{filter:brightness(1.1)}
 /* a hidden card (another player's, at an online table) drawn as its back, never as "undefined" */
 .card.cback{background:repeating-linear-gradient(45deg,#7d1626 0 6px,#a3283a 6px 12px);border-color:#f1e9d6}
 .card.cback *{display:none}
+/* the home page's one 🌐 Online button: across the row, bigger, green */
+body.homev2 .h2tile.h2online{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(180deg,#2e8b4e,#1f6b3a);border-color:#16552d;color:#fff}
+body.homev2 .h2tile.h2online .h2ti{font-size:34px}
+body.homev2 .h2tile.h2online b{font-size:24px;color:#fff}
+body.homev2 .h2tile.h2online small{font-size:16px;color:#e2f6e8;margin-left:auto}
+.otsys{font-weight:600;color:#2f7a45}
 
 </style>
 
@@ -13282,7 +13288,7 @@ function homeShell2() {
       <div class="h2tiles">
         ${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}
-        <div class="h2tile h2sys"><div class="rtonbar">🌐 ${T('Online')}</div>${RT_KEYS.map(k => `<button class="rtchip" data-rtk="${k}" data-rtopen="1" title="${esc(rtSysName(k))}"><i class="rtemo">🤖</i><b>${RT_SHORT[k] || esc(rtSysName(k))}</b></button>`).join('')}</div>
+        ${rtOnlineBtn()}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -14547,9 +14553,11 @@ function rtSitPick() {
 // the home page's card: the six tables (their systems' names)
 // the systems' short names, for a phone (the whole name stays in the tooltip)
 const RT_SHORT = { sayc: 'SAYC', twoone: '2/1', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
-function rtCardHtml() {
-  const art = ['tr', 'no'].includes(SET.lang) ? SET.lang : 'en';
-  return `<div class="rtonbar">🌐 ${T('Online')}</div><div class="rtrows">${RT_KEYS.map(k => `<button class="rtchip" data-rtk="${k}" data-rtopen="1" title="${esc(rtSysName(k))}"><span class="rtfull">${esc(rtSysName(k))}</span><span class="rtshort">${RT_SHORT[k] || esc(rtSysName(k))}</span></button>`).join('')}</div>`;
+function rtCardHtml() { return rtOnlineBtn(); }
+// one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
+function rtOnlineBtn() {
+  const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
+  return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><b>${T('Online')}</b><small>🪑 ${T('Sit down')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
 // and its system buttons fetch them when tapped
@@ -17077,7 +17085,8 @@ const Net = (() => {
       if (full) return `<div class="otour otbl cl"><div><b>🔒 ${pn(t.host)}</b><small>${T('Full')}</small></div><div class="otb">${t.k && !t.priv && !t.champ ? `<button class="btn" data-jw="${t.k}">👁 ${T('Watch')}</button>` : ''}</div></div>`;
       // a robot's seat free (not a private table, a championship or a tournament board): anyone sits down there
       const sit = t.k && !t.priv && !t.champ && !tp;
-      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}</b></div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
+      const sysS = pf.sys && typeof RT_SHORT !== 'undefined' && typeof E !== 'undefined' ? (RT_SHORT[E.sysOf(pf.sys).k] || sysN) : sysN;   // the system the player's card bids (Servet · 2/1)
+      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b></div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
     }).join('');
     // the players the online list has at a board with robots, whose table the direct lines have not found
     const seen = new Set((L || []).flatMap(t => [t.host, ...Object.values(t.names || {})]).filter(Boolean).map(nameKey));

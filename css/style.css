@@ -2574,3 +2574,9 @@ body.homev2 .h2tile.h2sys .rton:hover{filter:brightness(1.1)}
 /* a hidden card (another player's, at an online table) drawn as its back, never as "undefined" */
 .card.cback{background:repeating-linear-gradient(45deg,#7d1626 0 6px,#a3283a 6px 12px);border-color:#f1e9d6}
 .card.cback *{display:none}
+/* the home page's one 🌐 Online button: across the row, bigger, green */
+body.homev2 .h2tile.h2online{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(180deg,#2e8b4e,#1f6b3a);border-color:#16552d;color:#fff}
+body.homev2 .h2tile.h2online .h2ti{font-size:34px}
+body.homev2 .h2tile.h2online b{font-size:24px;color:#fff}
+body.homev2 .h2tile.h2online small{font-size:16px;color:#e2f6e8;margin-left:auto}
+.otsys{font-weight:600;color:#2f7a45}
