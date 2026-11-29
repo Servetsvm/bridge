@@ -1000,7 +1000,7 @@ window.ctQuickPick = function (club, np, nb) {
   const old = ui.ctq && ui.ctq.club === club ? ui.ctq : null;
   ui.ctq = { club, np: np || (old ? old.np : 8), nb: nb || (old ? old.nb : 12) };
   const q = ui.ctq, c = ctqPlan(q), k = (v, on, a) => `<button class="ctqkey${on ? ' on' : ''}" data-ctq="${a}">${v}</button>`;
-  openOv('ctq', `<h2>🏆 ${T('Team match')} · 🌐 ${T('Online')}</h2><div class="muted">${T('Played in BridgePlay, starts now; robots in the empty seats')}</div>
+  openOv('ctq', `<h2>🤝 ${T('Social Bridge')} · 🌐 ${T('Online')}</h2><div class="muted">${T('Played in BridgePlay, starts now; robots in the empty seats')}</div>
     <div class="grp"><span>${T('Number of tables')}</span><div class="ctqkeys k5">${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => k(v, q.np === v * 4, 'np|' + v * 4)).join('')}</div></div>
     <div class="grp"><span>${T('Number of boards')}</span><div class="ctqkeys k4">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => k(v, q.nb === v, 'nb|' + v)).join('')}</div></div>
     <div class="ctqsum"><b>${c.tables}</b> ${T('tables')} · <b>${c.b}</b> ${T('boards')}</div>
@@ -1011,7 +1011,7 @@ async function ctQuickStart() {
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   const c = ctqPlan(q), at = Date.now() - 1000, id = Date.now().toString(36);
   const cl = ((ui.clubLive || []).find(c => c.club === q.club) || {});
-  const info = { n: T('Team match'), at, b: c.b, bpr: c.bpr, np: q.np, sc: 'both', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, tm: 1, lobby: 1, byk: ctMe(),
+  const info = { n: T('Social Bridge'), at, b: c.b, bpr: c.bpr, np: q.np, sc: 'both', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, tm: 1, lobby: 1, byk: ctMe(),
     st: 'reg', cn: String(cl.c || cl.name || q.club).slice(0, 40), by: String(myNm()).slice(0, 20), ts: Date.now() };
   try {
     await Net.Cloud.put('ot/' + encodeURIComponent(q.club) + '/' + id + '/info', info);
