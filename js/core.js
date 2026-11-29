@@ -171,13 +171,13 @@ const SYSTEMS = [
     conv: on('rkc', 'stayman', 'splinter', 'michaels', 'texas', 'leb', 'lav', 'sjs') },
   { k: 'sef', n: 'French Standard (SEF)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: 'Système d\'Enseignement Français: 5-card majors, "best minor" 1♣/1♦, 15-17 1NT, 2♣ strong and forcing, 2♦ artificial game force, weak 2♥/2♠. A two-level new suit is forcing for one round; RKCB.',
-    conv: on('rkc', 'stayman', 'j2nt', 'texas', 'michaels', 'splinter', 'leb', 'lav', 'chk') },
+    conv: on('rkc', 'stayman', 'j2nt', 'texas', 'ghestem', 'landy', 'splinter', 'leb', 'lav', 'chk') },
   { k: 'precision', n: 'Precision Club', nt: [13, 15], nt2: [22, 23], maj5: true,
     d: 'Strong club: 1♣ = 16+ any shape (artificial, forcing; 1♦ = negative 0-7). Other openings 11-15: 1♦ 2+ ♦ (catch-all), 1♥/1♠ 5+, 1NT 13-15, 2♣ 6+ ♣ (or 5♣ + a 4-card major), 2♦ three-suited short in ♦ (4-4-1-4 / 4-4-0-5), weak 2♥/2♠.',
     conv: on('rkc', 'stayman', 'j2nt', 'texas', 'michaels', 'splinter', 'leb', 'lav', 'precAsk') },
   { k: 'polish', n: 'Polish Club', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: 'Wspólny Język: 1♣ = (a) 12-14 balanced, (b) 15+ with long clubs, or (c) 18+ any (1♦ = negative 0-7 or a waiting reply). 1♦ 4+ ♦ unbalanced, 1♥/1♠ 5+, 1NT 15-17, 2♣ 6+ ♣ 11-15, 2♦ Multi (a weak two in ♥ or ♠), 2♥/2♠ weak.',
-    conv: on('rkc', 'stayman', 'j2nt', 'texas', 'michaels', 'splinter', 'leb', 'lav') },
+    conv: on('rkc', 'stayman', 'j2nt', 'texas', 'michaels', 'splinter', 'leb', 'lav', 'gazilli') },
 ];
 const sysOf = k => SYSTEMS.find(s => s.k === k) || SYSTEMS[0];
 /* default card = the player's own card; conventions marked off start disabled */
