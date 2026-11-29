@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v753`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v754`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,7 +60,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v753`, kulü
 
 ### 2026-11-29
 - Robot (kullanıcının sistem tercihi): rakibin kısa olabilen 1♣'üne (açış meta `len[0] <= 3`) hemen 2♣ doğal (`shortC`: 5+ iyi / 6+ ♣, 8-16, 5'li majör yok);
-  Michaels ve Ghestem cue'su 1♣ üstünde yok. Precision/Polish değişmedi. cmpold: 1188 kontrat, −103 IMP (kullanıcının isteği, yayınlandı). v753.
+  Michaels ve Ghestem cue'su 1♣ üstünde yok. Precision/Polish değişmedi. cmpold: 1102 kontrat, −103 IMP (kullanıcının isteği, yayınlandı). v753 (sayı düzeltmesi v754).
 - Robot: **Western cue bid** (kullanıcı onayı): ikimiz de teklif etmiş, majör uyumu yok, SA yok, rakibin doğal rengi 3SA altında = durdurucu sorusu
   (`wCue`, explainCall; `tag 'wcue'`). Ortak: durdurucu → 2SA (<14) / 3SA, yoksa uyum / 5'li renk / tercih, pas yok. Robot da 3SA diyecekken
   tek durdurulmamış rakip rengini sorar (`wAsk`, aiBid sonunda). cmpold 6 sistem × 20000 × 2: 68 kontrat, +8 IMP. v752.
