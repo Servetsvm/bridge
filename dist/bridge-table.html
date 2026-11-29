@@ -2820,7 +2820,7 @@ const on = (...ks) => Object.fromEntries(CONVS.map(c => [c.k, ks.includes(c.k)])
 const SYSTEMS = [
   { k: 'twoone', n: '2/1 Game Force', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣. An unpassed responder\'s new suit at the two level is game forcing; 1NT over a major is forcing.',
-    conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off])) },
+    conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off || ['ogust', 'supx', 'fsf'].includes(c.k)])) },
   { k: 'sayc', n: 'SAYC (Standard American Yellow Card)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣, Jacoby transfers and Stayman, Blackwood. A two-level new suit is forcing for one round (10+); 1NT over a major is 6-10 and not forcing; jump shifts are strong.',
     conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lav') },
@@ -14300,6 +14300,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 756, tr: '2/1 sistemi kitaplara (Hardy, Lawrence) yaklaştı: 2/1 kartında artık Ogust (zayıf ikiliye 2SA sorusu), Support Double (3’lü destek kontrası) ve Fourth Suit Forcing (dördüncü renk forsing) açık. Tek tek ölçüldü: Ogust +324, Support Double +114, Fourth Suit Forcing +27 IMP (40.000 el). Inverted Minors (−80), Reverse Drury (−23), Responsive Double (−48) ve New Minor Forcing (−1) eksi ya da sıfır çıktığı için kapalı kaldı. Birlikte: 40.000 el, 451 kontrat değişti, +328 IMP.', en: '2/1 moved closer to the books (Hardy, Lawrence): the 2/1 card now has Ogust, Support Double and Fourth Suit Forcing on. Measured one by one: Ogust +324, Support Double +114, Fourth Suit Forcing +27 IMP (40,000 deals). Inverted Minors (−80), Reverse Drury (−23), Responsive Double (−48) and New Minor Forcing (−1) lost or broke even, so they stay off. Together: 40,000 deals, 451 contracts changed, +328 IMP.' },
   { v: 752, tr: 'Durdurucu sorma (Western cue bid): ikimiz de renk söylemişken ve majörde uyuşmamışken, rakibin doğal rengini 3SA’nın altında söylemek “o renkte durdurucun var mı?” demektir (ör. 1♦ – (1♠) – 2♣ – (pas) – 2♠). Ortağın bunu söylerse pas geçmiyorum: durdurucum varsa 2SA (zayıf) ya da 3SA, yoksa elimi anlatıyorum. Ben de 3SA için o renkte durdurucum yoksa önce böyle soruyorum. 240.000 el (6 sistem, iki deste): 68 kontrat değişti, +8 IMP.', en: 'Western cue bid: when we have both bid and found no major fit, a bid of their natural suit below 3NT asks for a stopper there (e.g. 1♦ – (1♠) – 2♣ – (pass) – 2♠). When partner bids it I do not pass: with a stopper 2NT (minimum) or 3NT, without one I describe my hand. I also ask this way myself when I would bid 3NT without a stopper in their suit. 240,000 deals (6 systems, two decks): 68 contracts changed, +8 IMP.' },
   { v: 751, tr: 'Ortağım 1 seviyesinde renk açıp rakip araya girince (ör. 1♥ – 3♣) ve ben pas geçmişken ortağım rakibin rengini söylerse (4♣), bu artık güçlü el demektir, manşa kadar forsing: pas geçmiyorum, elimi anlatıyorum (2 kartla ortağın majöründe manş, yoksa kendi 5’li rengim). Eskiden bu teklifi doğal sanıp pas geçiyordum.', en: 'Partner opens one of a suit, they overcall (e.g. 1♥ – 3♣), I pass and partner bids their suit (4♣): that is now a strong hand, forcing to game. I no longer pass: I describe my hand (game in partner’s major with two cards, otherwise my own five-card suit). I used to read it as natural and pass.' },
   { v: 750, tr: 'Rakip 3 seviyesinde baraj açınca (ör. 3♣) ortağım aynı rengi 4 seviyesinde söylerse (4♣) bu artık iki renkli bir eldir: 3♣/3♦ üstüne iki majör (5-5), 3♥/3♠ üstüne diğer majör + bir minör (5-5), manşa kadar forsing. Eskiden bu teklifi anlamıyor, pas geçiyordum. Şimdi uzun majörü seçiyorum ya da 4SA ile hangi minör olduğunu soruyorum. 240.000 el (6 sistem, iki deste): 132 kontrat değişti, +606 IMP.', en: 'When they preempt at the three level (e.g. 3♣) and partner bids their suit at the four level (4♣), it is now a two-suiter: over 3♣/3♦ both majors (5-5), over 3♥/3♠ the other major and a minor (5-5), forcing to game. I used to not understand it and pass. Now I pick the longer major, or ask for the minor with 4NT. 240,000 deals (6 systems, two decks): 132 contracts changed, +606 IMP.' },
@@ -16053,7 +16054,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-29T22:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-29T23:30:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

@@ -160,7 +160,7 @@ const on = (...ks) => Object.fromEntries(CONVS.map(c => [c.k, ks.includes(c.k)])
 const SYSTEMS = [
   { k: 'twoone', n: '2/1 Game Force', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣. An unpassed responder\'s new suit at the two level is game forcing; 1NT over a major is forcing.',
-    conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off])) },
+    conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off || ['ogust', 'supx', 'fsf'].includes(c.k)])) },
   { k: 'sayc', n: 'SAYC (Standard American Yellow Card)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣, Jacoby transfers and Stayman, Blackwood. A two-level new suit is forcing for one round (10+); 1NT over a major is 6-10 and not forcing; jump shifts are strong.',
     conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lav') },
