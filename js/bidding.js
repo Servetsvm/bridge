@@ -306,6 +306,18 @@ function cands(x) {
     for (const s of [3, 2]) add(B(4, s), h => M(h) === s, { tag: 'stop', t: 'Game in ' + SUIT[s] });
     void P; return L;
   }
+  /* ---- partner's Western cue bid: a stopper → notrump, none → describe (never pass) ---- */
+  if (pJust && pm.tag === 'wcue' && x.rhoCall === 'P') {
+    const last = st.last, cs = pm.cs, lv = s => (B(LV(last), s) > last ? LV(last) : LV(last) + 1);
+    if (B(2, 4) > last) { add(B(2, 4), h => h.stop(cs) && h.hcp < 14, { t: SUIT[cs] + ' stopper, minimum' }); }
+    add(B(3, 4), h => h.stop(cs), { t: SUIT[cs] + ' stopper: 3NT' });
+    const ours = x.bids.filter(e => sideOf(e.seat) === sideOf(x.seat) && ST(e.call) < 4).map(e => ST(e.call));
+    const pS = [...new Set(x.bids.filter(e => e.seat === x.p && ST(e.call) < 4 && ST(e.call) !== cs).map(e => ST(e.call)))];
+    for (const t of pS) if (lv(t) <= 4) add(B(lv(t), t), h => h.len[t] >= 3, { len: { [t]: 3 }, t: 'No ' + SUIT[cs] + ' stopper: support for ' + SUIT[t] });
+    for (const t of [3, 2, 1, 0]) if (t !== cs && lv(t) <= 4) add(B(lv(t), t), h => h.len[t] >= 5 || (ours.includes(t) && h.len[t] >= 4), { t: 'No ' + SUIT[cs] + ' stopper' });
+    for (const t of pS) if (lv(t) <= 5) add(B(lv(t), t), () => true, { t: 'No ' + SUIT[cs] + ' stopper: preference' });
+    if (L.length) return L;
+  }
   /* ---- opener cue-bids their overcall suit, I have passed (1♥–3♣–P–P–4♣): forcing, I describe ---- */
   if (pJust && pm.tag === 'ocue' && !my.some(e => e.call !== 'P')) {
     const last = st.last, os = pm.os, cs = ST(pLast.call), ok = c => c > last;
@@ -1393,6 +1405,20 @@ function openerRebid(x, add, o, resp) {
   return false;
 }
 
+// Western cue bid: below 3NT, no major agreed, both of us have bid, a bid of their natural suit asks partner for a stopper
+// there (1♦–(1♠)–2♣–(P)–2♠: "do you hold a spade stopper for 3NT?")
+function wCue(x, call) {
+  if (!isNum(call) || call >= B(3, 4)) return null;
+  const cs = ST(call), a = x.auc, me = x.seat, side = sideOf(me); if (cs > 3) return null;
+  const their = x.oppBids.filter(e => ST(e.call) === cs);
+  if (!their.length || !their.every(e => !e.m || (e.m.len && e.m.len[cs] >= 4 && !e.m.cv))) return null;
+  const ours = x.bids.filter(e => sideOf(e.seat) === side);
+  if (ours.some(e => ST(e.call) === cs || ST(e.call) === 4 || (e.m && (e.m.cv === 'cue' || e.m.gf && e.m.tag)))) return null;
+  if (!ours.some(e => e.seat === me) || !ours.some(e => e.seat === x.p)) return null;
+  const nat = e => !(e.m && e.m.cv);
+  if ([2, 3].some(M => ours.some(e => e.seat === me && ST(e.call) === M && nat(e)) && ours.some(e => e.seat === x.p && ST(e.call) === M && nat(e)))) return null;
+  return { tag: 'wcue', cs, f: 1, t: 'Cue bid: asking for a ' + SUIT[cs] + ' stopper for 3NT' };
+}
 function opCue(x, call) {
   if (!isNum(call)) return null;
   const a = x.auc, o = x.opening, cs = ST(call);
@@ -1538,12 +1564,20 @@ function generic(x, h) {
 
 function aiBid(auc, seat, hand, cards) {
   const x = ctxOf(auc, seat, cards), h = ev(hand);
-  for (const c of cands(x)) if (isLegal(auc, seat, c.call) && c.test(h)) return { call: c.call, m: c.m };
-  const r = generic(x, h);
+  for (const c of cands(x)) if (isLegal(auc, seat, c.call) && c.test(h)) return wAsk(x, h, { call: c.call, m: c.m });
+  const r = wAsk(x, h, generic(x, h));
   // a call the explanations read more narrowly (responder's invitational 2NT after a one-level reply: 11-12) carries
   // that meaning, so partner reads a robot's call as a player's (1♣–1♦–1♠–2NT: opener with 12 passes, both times)
   if (r.call === B(2, 4)) { const em = explainCall(auc, seat, r.call, cards); if (em && em.min != null && em.max != null) return { call: r.call, m: em }; }
   return r;
+}
+// a robot without a stopper in their suit asks with a Western cue bid rather than bidding 3NT itself
+function wAsk(x, h, r) {
+  if (r.call !== B(3, 4) || (r.m && (r.m.cv || r.m.tag)) || x.st.last >= B(3, 4)) return r;
+  const un = x.oppSuits.filter(s => !h.stop(s)); if (un.length !== 1) return r;
+  const cs = un[0], c = B(x.st.last < B(LV(x.st.last), cs) ? LV(x.st.last) : LV(x.st.last) + 1, cs);
+  if (!isLegal(x.auc, x.seat, c)) return r;
+  const m = wCue(x, c); return m ? { call: c, m } : r;
 }
 function explainCall(auc, seat, call, cards) {
   const x = ctxOf(auc, seat, cards);
@@ -1583,7 +1617,7 @@ function explainCall(auc, seat, call, cards) {
   }
   // a cue bid of their natural suit after our one-level suit opening and their (pre-emptive) overcall, partner silent:
   // a strong hand, forcing to game (1♥–3♣–P–P–4♣)
-  { const c = opCue(x, call); if (c && !(known && (known.m.tag || known.m.cv))) return c; }
+  { const c = opCue(x, call) || wCue(x, call); if (c && !(known && (known.m.tag || known.m.cv))) return c; }
   if (known) return known.m;
   if (call === 'P') return { t: 'Pass' };
   // 4NT after our side has bid a suit (and not notrump last) asks for key cards, whoever bids it

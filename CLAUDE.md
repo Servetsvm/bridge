@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v751`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v752`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v751`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- Robot: **Western cue bid** (kullanıcı onayı): ikimiz de teklif etmiş, majör uyumu yok, SA yok, rakibin doğal rengi 3SA altında = durdurucu sorusu
+  (`wCue`, explainCall; `tag 'wcue'`). Ortak: durdurucu → 2SA (<14) / 3SA, yoksa uyum / 5'li renk / tercih, pas yok. Robot da 3SA diyecekken
+  tek durdurulmamış rakip rengini sorar (`wAsk`, aiBid sonunda). cmpold 6 sistem × 20000 × 2: 68 kontrat, +8 IMP. v752.
 - Robot (kullanıcı): 1♥ – 3♣ – P – P – 4♣ (açıcının rakip rengi cue'su) ortak pas geçiyordu → `opCue` (explainCall: güçlü, manşa forsing, `ocue`),
   ortak pas geçmez: 5'li diğer majör / açıcının majöründe 2+ ile manş / 5'li minör / tercih. Robotlar kendileri bu cue'yu yapmıyor → DD farkı 0. v751.
 - Robot (kullanıcı, el 807): rakibin 3♣ barajına 4♣ (cue) ortak pas geçiyordu (teklif tanımsızdı: "Natural: undefined suit"). Overcall'a 3 seviyesi
