@@ -1867,11 +1867,11 @@ function acctLoad(k) {
 /* ---- practise a convention: the heart of the home page. Pick one and the robots deal hands where our side uses
    it (freshDeal looks for them); every call can be tapped to see what it means. ---- */
 const PRAC_GROUPS = [
-  ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'texasInt', 'leb', 'baron']],
+  ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'leb', 'baron']],
   ['Major openings', ['j2nt', 'bergen', 'splinter', 'drury', 'jordan', 'gazilli', 'flannery']],
   ['Slam bidding', ['rkc', 'rkc0314', 'gerber', 'minorwood', 'voidwood']],
   ['When they bid', ['capp', 'dont', 'landy', 'michaels', 'ghestem', 'supx', 'respx']],
-  ['Responses and more', ['twoOverOne', 'invMin', 'walsh', 'wjs', 'sjs', 'nmf', 'fsf', 'ogust', 'gamb', 'kokish']],
+  ['Responses and more', ['twoOverOne', 'invMin', 'walsh', 'wjs', 'sjs', 'nmf', 'xyz', 'fsf', 'ogust', 'gamb', 'kokish']],
 ];
 // the same choice as in Settings, on the home page: the convention the next deals are dealt for
 function pracHtml() {
@@ -2856,6 +2856,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 758, tr: 'Yeni konvansiyon XYZ (2/1 kitapları): üç tane bir seviyesi teklifinden sonra (ör. 1♣ – 1♥ – 1♠) 2♦ yapay ve manşa forsing; açıcı 3’lü desteği, diğer majörde 4’lüyü ya da 6’lı rengini gösterir. 2♣ açıcıyı 2♦ demeye zorlar (davet ya da karoda kalmak). 2/1 kartında açık; Yeni minör forsingin yerine geçer. 80.000 el: 579 kontrat değişti, +528 IMP. “Araya girişten sonra Texas” ayrı konvansiyon olmaktan çıktı, Texas’ın parçası oldu (güçlü 1SA’da): SAYC, SEF, Polish’te +40/+50 IMP. Adlar: “Drury” → “Reverse Drury”, “Roman Discards” → “Odd-Even Discards (Roman)”.', en: 'New convention XYZ (2/1 books): after three one-level bids (e.g. 1♣ – 1♥ – 1♠) 2♦ is artificial and game forcing; opener shows three-card support, four in the other major or his six-card suit. 2♣ forces 2♦ (an invitation, or to play in diamonds). On in the 2/1 card, in place of New Minor Forcing. 80,000 deals: 579 contracts changed, +528 IMP. “Texas after interference” is no longer a separate convention, it is part of Texas (with a strong 1NT): +40/+50 IMP in SAYC, SEF, Polish. Names: “Drury” → “Reverse Drury”, “Roman Discards” → “Odd-Even Discards (Roman)”.' },
   { v: 757, tr: '2/1 manşa forsing cevaptan sonra (ör. 1♠ – 2♥) açıcı olarak kitaptaki gibi teklif ediyorum: 4♥ = destek ama zayıf el, şlem ilgisi yok (fast arrival); 3♥ = destek, daha güçlü olabilir; 3♠ = sağlam 6’lı pik; 2SA = dengeli 12-14 ya da 18-19; 3 seviyesinde yeni renk doğal (forsing olduğu için ekstra güç gerekmez); 2♠ = bekleme. 120.000 el (2/1, altı deste): +171 IMP.', en: 'After a 2/1 game-forcing reply (e.g. 1♠ – 2♥) I rebid as in the books: 4♥ = support but minimum, no slam interest (fast arrival); 3♥ = support, maybe more; 3♠ = a solid six-card suit; 2NT = balanced 12-14 or 18-19; a new suit at the three level is natural (no extra strength needed, the auction is forcing); 2♠ = waiting. 120,000 deals (2/1, six decks): +171 IMP.' },
   { v: 756, tr: '2/1 sistemi kitaplara (Hardy, Lawrence) yaklaştı: 2/1 kartında artık Ogust (zayıf ikiliye 2SA sorusu), Support Double (3’lü destek kontrası) ve Fourth Suit Forcing (dördüncü renk forsing) açık. Tek tek ölçüldü: Ogust +324, Support Double +114, Fourth Suit Forcing +27 IMP (40.000 el). Inverted Minors (−80), Reverse Drury (−23), Responsive Double (−48) ve New Minor Forcing (−1) eksi ya da sıfır çıktığı için kapalı kaldı. Birlikte: 40.000 el, 451 kontrat değişti, +328 IMP.', en: '2/1 moved closer to the books (Hardy, Lawrence): the 2/1 card now has Ogust, Support Double and Fourth Suit Forcing on. Measured one by one: Ogust +324, Support Double +114, Fourth Suit Forcing +27 IMP (40,000 deals). Inverted Minors (−80), Reverse Drury (−23), Responsive Double (−48) and New Minor Forcing (−1) lost or broke even, so they stay off. Together: 40,000 deals, 451 contracts changed, +328 IMP.' },
   { v: 752, tr: 'Durdurucu sorma (Western cue bid): ikimiz de renk söylemişken ve majörde uyuşmamışken, rakibin doğal rengini 3SA’nın altında söylemek “o renkte durdurucun var mı?” demektir (ör. 1♦ – (1♠) – 2♣ – (pas) – 2♠). Ortağın bunu söylerse pas geçmiyorum: durdurucum varsa 2SA (zayıf) ya da 3SA, yoksa elimi anlatıyorum. Ben de 3SA için o renkte durdurucum yoksa önce böyle soruyorum. 240.000 el (6 sistem, iki deste): 68 kontrat değişti, +8 IMP.', en: 'Western cue bid: when we have both bid and found no major fit, a bid of their natural suit below 3NT asks for a stopper there (e.g. 1♦ – (1♠) – 2♣ – (pass) – 2♠). When partner bids it I do not pass: with a stopper 2NT (minimum) or 3NT, without one I describe my hand. I also ask this way myself when I would bid 3NT without a stopper in their suit. 240,000 deals (6 systems, two decks): 68 contracts changed, +8 IMP.' },
@@ -4611,7 +4612,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-29T23:59:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-30T01:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

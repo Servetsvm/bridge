@@ -654,7 +654,7 @@ function cands(x) {
     }
     if ((o === B(1, 4) || o === B(2, 4)) && rhoPass && fresh) { ntResponses(x, add, ol, true); return L; }
     // Texas after interference: 4♦/4♥ stay transfers over a double or a 2-3 level overcall (not in their own suit)
-    if (o === B(1, 4) && opening === pLast && pJust && C.texas && C.texasInt && (x.rhoCall === 'X' || (isNum(x.rhoCall) && LV(x.rhoCall) <= 3 && ST(x.rhoCall) < 4))) {
+    if (o === B(1, 4) && opening === pLast && pJust && C.texas && x.ntShift <= 0 && (x.rhoCall === 'X' || (isNum(x.rhoCall) && LV(x.rhoCall) <= 3 && ST(x.rhoCall) < 4))) {
       const obs = isNum(x.rhoCall) ? ST(x.rhoCall) : -1;
       // no transfer into their suit, and none using their suit as the transfer bid; then bid the major game directly
       if (obs === 1 || obs === 2) add(B(4, 2), h => obs !== 2 && h.len[2] >= 6 && h.hcp >= 8 && h.hcp <= 15, { min: 8, len: { 2: 6 }, cv: "texasInt", t: "Natural: 6+ ♥, game (Texas not possible over their suit)" });
@@ -920,7 +920,21 @@ function cands(x) {
   /* ===== responder's second bid: New Minor Forcing, Fourth Suit Forcing ===== */
   if (!oppOpened && opening.seat === p && my.length === 1 && pa.length === 2 && isNum(my[0].call) && isNum(pa[1].call) && ourOnly(x) && LV(opening.call) === 1 && ST(opening.call) < 4) {
     const os = ST(opening.call), ms = ST(my[0].call), r2 = pa[1].call, r2s = ST(r2);
-    if (C.nmf && os < 2 && LV(my[0].call) === 1 && ms >= 2 && r2 === B(1, 4)) {
+    // XYZ: after three one-level bids (1♣–1♥–1♠, 1♦–1♠–1NT…), 2♣ forces 2♦ (to sign off in diamonds or to invite) and
+    // 2♦ is an artificial game force; replaces New Minor Forcing. The robots read the 2♣ relay but do not start it (measured −174 IMP)
+    if (C.xyz && LV(my[0].call) === 1 && ms < 4 && LV(r2) === 1 && rhoPass) {
+      const om = otherMajor(ms);
+      add(B(2, 1), h => h.hcp >= 12 && (ms >= 2 && (h.len[ms] >= 5 || h.len[om] >= 4) || h.len[os] >= 4), { min: 12, tag: 'xyzgf', ms, cv: 'xyz', f: 1, gf: 1, t: 'XYZ 2♦: artificial, game forcing (opener describes)' });
+      add(B(2, 0), () => false, { tag: 'xyz2c', ms, cv: 'xyz', f: 1, t: 'XYZ 2♣: opener must bid 2♦ (a weak hand with diamonds, or an invitation)' });
+    }
+    if (!oppOpened && opening.seat === p && my.length === 2 && (my[1].m || {}).tag === 'xyz2c' && pJust && rhoPass && pLast.call === B(2, 1)) {
+      const ms2 = my[1].m.ms;
+      add('P', h => h.hcp <= 9, { max: 9, cv: 'xyz', t: 'To play: diamonds' });
+      if (ms2 >= 2) add(B(2, ms2), h => h.len[ms2] >= 5, { min: 10, max: 11, len: { [ms2]: 5 }, cv: 'xyz', t: 'Invitation: 5+ ' + SUIT[ms2] + ', 10-11' });
+      add(B(2, 4), () => true, { min: 10, max: 11, cv: 'xyz', t: 'Invitation: 10-11, balanced' });
+      return L;
+    }
+    if (C.nmf && !C.xyz && os < 2 && LV(my[0].call) === 1 && ms >= 2 && r2 === B(1, 4)) {
       const nm = os === 0 ? 1 : 0, om = otherMajor(ms);
       add(B(2, nm), h => h.hcp >= 10 && (h.len[ms] >= 5 || h.len[om] >= 4), { min: 10, tag: 'nmf', ms, cv: 'nmf', t: 'New Minor Forcing: asking for 3-card ' + SUIT[ms] + ' support or four ' + SUIT[om], f: 1 });
     }
@@ -946,6 +960,15 @@ function cands(x) {
       const lvl = ST(r2) < fourth ? LV(r2) : LV(r2) + 1;
       if (lvl <= 3) add(B(lvl, fourth), h => h.hcp >= 12 && h.len[r2s] < 4 && h.len[os] < 3 && h.len[ms] < 6 && !h.stop(fourth), { min: 12, tag: 'fsf', cv: 'fsf', t: 'Fourth suit forcing: game values, asking opener to describe', f: 1, gf: 1 });
     }
+  }
+  if (!oppOpened && opening.seat === x.seat && pLast && pJust && rhoPass && pm.tag === 'xyz2c' && ourOnly(x)) { add(B(2, 1), () => true, { cv: 'xyz', t: 'XYZ: the forced 2♦' }); return L; }
+  if (!oppOpened && opening.seat === x.seat && pLast && pJust && rhoPass && pm.tag === 'xyzgf' && ourOnly(x)) {
+    const ms = pm.ms, om = ms >= 2 ? otherMajor(ms) : -1, os = ST(opening.call), mine = my.map(e => ST(e.call));
+    if (ms >= 2) add(B(2, ms), h => h.len[ms] >= 3, { len: { [ms]: 3 }, cv: 'xyz', f: 1, t: 'XYZ reply: three-card ' + SUIT[ms] + ' support' });
+    if (om >= 0 && !mine.includes(om)) add(B(2, om), h => h.len[om] >= 4, { len: { [om]: 4 }, cv: 'xyz', f: 1, t: 'XYZ reply: four ' + SUIT[om] });
+    add(B(3, os), h => h.len[os] >= 6, { len: { [os]: 6 }, cv: 'xyz', f: 1, t: 'XYZ reply: six ' + SUIT[os] });
+    add(B(2, 4), () => true, { cv: 'xyz', f: 1, t: 'XYZ reply: nothing more to show (stoppers)' });
+    return L;
   }
   if (!oppOpened && opening.seat === x.seat && pLast && pJust && rhoPass && pm.tag === 'nmf' && ourOnly(x)) {
     const ms = pm.ms, om = otherMajor(ms);
