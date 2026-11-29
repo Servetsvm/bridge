@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v747`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v748`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v747`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- Tablette sağ sütundaki ikinci Online düğmesi kalktı (`rtCardHtml` boş, `#hRobot` gizli) → telefon gibi tek düğme, alt yazısız ortada. Online'a basınca
+  "Şu an bu sistemde oynayanlar" penceresi artık hiç açılmaz, oyun hemen başlar (diğer masalar Açık masalar'da). v748.
 - Ana sayfa: 6 sarı sistem düğmesi kalktı → tek büyük yeşil **🌐 Online** düğmesi (`rtOnlineBtn`, `.h2online`, satır boyu; geniş ekran kartı da aynı):
   başlığı "Online System Kart" (kullanıcının seçimi; "Online System Card" 10 dil, v747), basınca oyuncunun kendi kartının sistemiyle (`sysIs`, yoksa 2/1) hemen oturur. Açık masalar satırında oyuncu adının yanında sistemi (`· 2/1`, `.otsys`). v746.
 - Ana sayfa 🌐 Online sistem düğmeleri (SAYC, 2/1…) artık konvansiyon kartı penceresi açmaz (kart "Konvansiyon kartım"da): basılan sistem kartın

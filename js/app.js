@@ -3180,8 +3180,9 @@ function rtOnline(k) {
   if (online()) { flash(T('Online') + ' ●', 1500); return; }
   if (k) { ui.rtOn = k; if (!sysIs(k)) { setSys(k); Store.saveSettings(SET); save(); } }   // the system tapped is the card's base system (it can be changed here)
   // no convention card here (it is on the home page: My convention card): straight to the table, unless other players are at this system
+  // straight to the table (other players' tables are under Open tables)
+  rtOnSit(2); return;
   const others = rtOthers(ui.rtOn);
-  if (!others) { rtOnSit(2); return; }
   openOv('rton', `<h2>🌐 ${T('Online')} · ${esc(rtSysName(ui.rtOn))}</h2>
     ${others}
     <div class="row2"><button class="btn gold" data-rtonsit="2">🪑 ${rtFullHere(ui.rtOn) ? T('Open a new table') : T('Sit down')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
@@ -3203,7 +3204,7 @@ function rtSitPick() {
 // the home page's card: the six tables (their systems' names)
 // the systems' short names, for a phone (the whole name stays in the tooltip)
 const RT_SHORT = { sayc: 'SAYC', twoone: '2/1', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
-function rtCardHtml() { return rtOnlineBtn(); }
+function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Online button is with the other tiles, as on a phone)
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
@@ -3213,7 +3214,7 @@ function rtOnlineBtn() {
 // and its system buttons fetch them when tapped
 const rtShown = () => { const el = $('hRobot'); return !!(el && el.offsetParent !== null); };
 // the card needs none of the tables' files: drawn at once; a table's file comes when its button is tapped
-setTimeout(() => { const el = $('hRobot'); if (el && rtShown()) el.innerHTML = rtCardHtml(); }, 300);
+setTimeout(() => { const el = $('hRobot'); if (el) { el.innerHTML = rtCardHtml(); if (!el.innerHTML) el.style.display = 'none'; } }, 300);
 /* Settings: can the app open without internet (on a plane)? Every file it needs to start is in the phone's offline copy */
 async function offReadyCheck() {
   const el = $('offReady'); if (!el) return;
