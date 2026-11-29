@@ -3157,6 +3157,17 @@ function cands(x) {
     for (const s of [3, 2]) add(B(4, s), h => M(h) === s, { tag: 'stop', t: 'Game in ' + SUIT[s] });
     void P; return L;
   }
+  /* ---- opener cue-bids their overcall suit, I have passed (1♥–3♣–P–P–4♣): forcing, I describe ---- */
+  if (pJust && pm.tag === 'ocue' && !my.some(e => e.call !== 'P')) {
+    const last = st.last, os = pm.os, cs = ST(pLast.call), ok = c => c > last;
+    const lv = s => (B(LV(last), s) > last ? LV(last) : LV(last) + 1);
+    for (const s of [3, 2]) if (s !== os && s !== cs && lv(s) <= 4) add(B(lv(s), s), h => h.len[s] >= 5 && h.len[os] <= 2, { len: { [s]: 5 }, t: '5+ ' + SUIT[s] + ', forced' });
+    if (os >= 2 && lv(os) <= 4) add(B(lv(os), os), h => h.len[os] >= 2, { len: { [os]: 2 }, t: 'Support for ' + SUIT[os] });
+    if (last < B(3, 4)) add(B(3, 4), h => h.stop(cs), { t: 'Stopper in ' + SUIT[cs] });
+    for (const s of [1, 0]) if (s !== cs && s !== os) add(B(lv(s), s), h => h.len[s] >= 5, { len: { [s]: 5 }, t: '5+ ' + SUIT[s] + ', forced' });
+    if (lv(os) <= 5) add(B(lv(os), os), () => true, { t: 'Preference for ' + SUIT[os] });
+    if (L.length) return L;
+  }
   /* ---- partner's cue bid of their three-level preempt (3♣–4♣ majors; 3♥–4♥ spades and a minor) ---- */
   if (my.length === 0 && pJust && (pm.tag === 'cue4M' || pm.tag === 'cue4m')) {
     const last = st.last, ok = c => c > last;
@@ -4233,6 +4244,16 @@ function openerRebid(x, add, o, resp) {
   return false;
 }
 
+function opCue(x, call) {
+  if (!isNum(call)) return null;
+  const a = x.auc, o = x.opening, cs = ST(call);
+  if (!o || o.seat !== x.seat || LV(o.call) !== 1 || ST(o.call) > 3 || cs === ST(o.call) || cs > 3) return null;
+  const them = a.filter(e => sideOf(e.seat) !== sideOf(x.seat) && isNum(e.call));
+  if (them.length !== 1 || ST(them[0].call) !== cs || (them[0].m && (them[0].m.tag || them[0].m.cv))) return null;
+  if (a.some(e => e.seat === x.p && e.call !== 'P')) return null;
+  if (a.filter(e => e.seat === x.seat && e.call !== 'P').length !== 1) return null;
+  return { min: 18, tag: 'ocue', os: ST(o.call), f: 1, gf: 1, t: 'Cue bid of their suit: strong hand, forcing to game (partner describes)' };
+}
 function partnerForcing(x) {
   const i = x.auc.length - 2; if (i < 0) return false; const e = x.auc[i];
   return e.seat === x.p && e.call !== 'P' && e.m && e.m.f && x.rhoCall === 'P';
@@ -4411,6 +4432,9 @@ function explainCall(auc, seat, call, cards) {
       if (x.C.voidwood && LV(call) === 5 && v < t && !ours.some(e => ST(e.call) === v) && last < B(4, v)) return { tag: 'bw', trump: t, void: v, rkc: 1, cv: 'voidwood', f: 1, t: 'Voidwood: a void in ' + SUIT[v] + ', asking for key cards outside it (trumps ' + SUIT[t] + ')' };
     }
   }
+  // a cue bid of their natural suit after our one-level suit opening and their (pre-emptive) overcall, partner silent:
+  // a strong hand, forcing to game (1♥–3♣–P–P–4♣)
+  { const c = opCue(x, call); if (c && !(known && (known.m.tag || known.m.cv))) return c; }
   if (known) return known.m;
   if (call === 'P') return { t: 'Pass' };
   // 4NT after our side has bid a suit (and not notrump last) asks for key cards, whoever bids it
@@ -14242,6 +14266,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 751, tr: 'Ortağım 1 seviyesinde renk açıp rakip araya girince (ör. 1♥ – 3♣) ve ben pas geçmişken ortağım rakibin rengini söylerse (4♣), bu artık güçlü el demektir, manşa kadar forsing: pas geçmiyorum, elimi anlatıyorum (2 kartla ortağın majöründe manş, yoksa kendi 5’li rengim). Eskiden bu teklifi doğal sanıp pas geçiyordum.', en: 'Partner opens one of a suit, they overcall (e.g. 1♥ – 3♣), I pass and partner bids their suit (4♣): that is now a strong hand, forcing to game. I no longer pass: I describe my hand (game in partner’s major with two cards, otherwise my own five-card suit). I used to read it as natural and pass.' },
   { v: 750, tr: 'Rakip 3 seviyesinde baraj açınca (ör. 3♣) ortağım aynı rengi 4 seviyesinde söylerse (4♣) bu artık iki renkli bir eldir: 3♣/3♦ üstüne iki majör (5-5), 3♥/3♠ üstüne diğer majör + bir minör (5-5), manşa kadar forsing. Eskiden bu teklifi anlamıyor, pas geçiyordum. Şimdi uzun majörü seçiyorum ya da 4SA ile hangi minör olduğunu soruyorum. 240.000 el (6 sistem, iki deste): 132 kontrat değişti, +606 IMP.', en: 'When they preempt at the three level (e.g. 3♣) and partner bids their suit at the four level (4♣), it is now a two-suiter: over 3♣/3♦ both majors (5-5), over 3♥/3♠ the other major and a minor (5-5), forcing to game. I used to not understand it and pass. Now I pick the longer major, or ask for the minor with 4NT. 240,000 deals (6 systems, two decks): 132 contracts changed, +606 IMP.' },
   { v: 738, tr: 'Öğrenme raporundaki en pahalı hatalardan üçünü düzelttim. (1) Ortağım rakibin oyununu (ör. 4♥) çıkış kontrasıyla kontr edince, zayıf elle ve 5’li rengim yoksa artık pas geçiyorum; eskiden 3 küçük kartla 4♠ deyip kontr yiyordum. (2) Ortağım zayıf atlamalı araya girişim yapınca (ör. 2♠) ve rakip kontr edince, kendi rengimi açmıyorum; ya ortağımı artırıyorum ya pas. (3) Ortağım 3SA deyip renk uyumu yokken şlem değerim varsa 4SA ile kendi rengim için as sormuyorum, doğrudan 6SA diyorum. 240.000 el (6 sistem, iki ayrı deste): 1840 kontrat değişti, +3590 IMP.', en: 'I fixed three of the costliest mistakes in the learning report. (1) Partner doubles their game for takeout: with a weak hand and no five-card suit I now pass (I used to bid 4♠ on three small and get doubled). (2) Partner makes a weak jump overcall and they double: I do not bid a suit of my own, I raise or pass. (3) Partner bids 3NT with no fit and I have slam values: 6NT, not 4NT asking key cards for my unsupported suit. 240,000 deals (6 systems, two decks): 1840 contracts changed, +3590 IMP.' },
   { v: 715, tr: 'Senin sistemine göre: rakip 1’de renk açınca 1SA araya girişim artık 15-17 (eskiden 15-18). Rakip 1SA açınca kontrum (doğrudan ya da 4. elden) “bende de 1SA açışı var, 15-17 dengeli” demek; ortağım ben 1SA açmışım gibi devam eder (Stayman, transferler…). Cappelletti’nin ceza kontrası kalktı, 4. elden Cappelletti yok. Kontrdan sonra 1SA 18-19, atlamalı 2SA 20-21. 240.000 el (6 sistem, iki ayrı deste): +585 IMP.' },
@@ -15993,7 +16018,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-29T20:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-29T21:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
