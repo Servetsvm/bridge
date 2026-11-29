@@ -741,6 +741,15 @@ function cands(x) {
     }
   }
 
+  /* ---- Lebensohl after their weak two: the doubler bids the forced 3♣, then the 2NT bidder passes or names his suit ---- */
+  if (pJust && rhoPass && pm.tag === 'lebw' && myLast && myLast.call === 'X') { add(B(3, 0), () => true, { cv: 'lebw', t: 'Lebensohl: the forced 3♣' }); return L; }
+  if (pJust && rhoPass && myLast && mm.tag === 'lebw' && pLast.call === B(3, 0)) {
+    const ub = [3, 2, 1, 0].filter(s => !x.oppSuits.includes(s));
+    let b = h => { let r = ub[0]; for (const s of ub) if (h.len[s] + (s >= 2 ? 0.5 : 0) > h.len[r] + (r >= 2 ? 0.5 : 0)) r = s; return r; };
+    for (const s of ub) if (s > 0 && B(3, s) > B(3, 0)) add(B(3, s), h => b(h) === s, { max: 7, len: { [s]: 4 }, cv: 'lebw', t: 'Lebensohl: to play, 4+ ' + SUIT[s] });
+    add('P', () => true, { max: 7, cv: 'lebw', t: 'Lebensohl: to play in clubs' });
+    return L;
+  }
   /* ===== advancer: partner overcalled or doubled ===== */
   if (oppOpened && my.length === 0 && pa.length > 0) {
     const pc = pa[pa.length - 1];
@@ -756,6 +765,13 @@ function cands(x) {
       const ub = [3, 2, 1, 0].filter(s => !x.oppSuits.includes(s));
       const best = h => { let b = ub[0]; for (const s of ub) { if (h.len[s] + (s >= 2 ? 0.5 : 0) > h.len[b] + (b >= 2 ? 0.5 : 0)) b = s; } return b; };
       add('P', h => h.len[os] >= 5 && h.top5(os) >= 3 && h.hcp >= 8, { t: 'Penalty pass: strong holding in their suit' });
+      // Lebensohl after their weak two (2♥–X–P): 2NT forces 3♣ (a weak hand, 0-7, to play a three-level suit);
+      // a direct three-level suit is constructive, 8-11
+      const lw = C.lebw && x.oppBids.length === 1 && opening === x.oppBids[0] && LV(opening.call) === 2 && ST(opening.call) >= 1 && ST(opening.call) <= 3;
+      if (lw) {
+        add(B(2, 4), h => h.hcp <= 7 && cheap(best(h)) === 3, { max: 7, tag: 'lebw', cv: 'lebw', f: 1, t: 'Lebensohl 2NT: partner bids 3♣; a weak hand (0-7) to play a three-level suit' });
+        for (const s of ub) if (cheap(s) === 3) add(B(3, s), h => best(h) === s && h.hcp >= 8 && h.hcp <= 11, { min: 8, max: 11, len: { [s]: 4 }, cv: 'lebw', t: 'Lebensohl: 4+ ' + SUIT[s] + ', constructive 8-11 HCP' });
+      }
       for (const s of ub.filter(s => s >= 2)) add(B(4, s), h => best(h) === s && h.len[s] >= 5 && h.hcp >= 12, { min: 12, len: { [s]: 5 }, t: 'Game: 5+ ' + SUIT[s] + ', 12+ HCP' });
       add(B(cheap(os), os), h => h.hcp >= 12, { min: 12, cv: 'cue', t: 'Cue bid: 12+ HCP, forcing', f: 1 });
       add(B(3, 4), h => h.stop(os) && h.hcp >= 13, { min: 13, t: 'Game: 13+ HCP with a stopper' });

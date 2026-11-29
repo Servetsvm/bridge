@@ -1867,7 +1867,7 @@ function acctLoad(k) {
 /* ---- practise a convention: the heart of the home page. Pick one and the robots deal hands where our side uses
    it (freshDeal looks for them); every call can be tapped to see what it means. ---- */
 const PRAC_GROUPS = [
-  ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'leb', 'baron']],
+  ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'leb', 'lebw', 'baron']],
   ['Major openings', ['j2nt', 'bergen', 'splinter', 'drury', 'jordan', 'gazilli', 'flannery']],
   ['Slam bidding', ['rkc', 'rkc0314', 'gerber', 'minorwood', 'voidwood']],
   ['When they bid', ['capp', 'dont', 'landy', 'michaels', 'ghestem', 'supx', 'respx']],
@@ -2856,6 +2856,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 763, tr: 'Yeni konvansiyon “Zayıf ikiliden sonra Lebensohl” (kitapların çoğunda): rakibin zayıf ikilisine (ör. 2♥) ortağım kontr verince 2SA = “3♣ de”, 3 seviyesinde oynamak isteyen zayıf el (0-7); doğrudan 3 seviyesi renk = yapıcı 8-11. Eskiden zayıf ve 8-11 eller aynı teklifi yapıyordu. Altı sistemin kartında açık: 120.000 el (her sistem 20.000), 547 kontrat değişti, +366 IMP (altısı da artı).', en: 'New convention “Lebensohl after their weak two” (in most books): partner doubles their weak two (e.g. 2♥), 2NT = “bid 3♣”, a weak hand (0-7) that wants to play at the three level; a direct three-level suit = constructive 8-11. Weak and 8-11 hands used to make the same bid. On in all six system cards: 120,000 deals (20,000 per system), 547 contracts changed, +366 IMP (all six positive).' },
   { v: 762, tr: 'Ülke kitaplarına göre: Fransız sisteminde (SEF) Landy (rakibin 1SA’sına 2♣ = iki majör) ve Ghestem (iki renkli eller; Michaels yerine) artık açık: 40.000 el, 445 kontrat değişti, +172 IMP. Polonya sisteminde (Wspólny Język) Gazilli açık: 40.000 el, 134 kontrat değişti, +183 IMP.', en: 'From the national books: French Standard (SEF) now has Landy (2♣ over their 1NT = both majors) and Ghestem (two-suiters, in place of Michaels) on: 40,000 deals, 445 contracts changed, +172 IMP. Polish Club (Wspólny Język) has Gazilli on: 40,000 deals, 134 contracts changed, +183 IMP.' },
   { v: 761, tr: 'Yeni konvansiyon Precision Asking Bids (C.C. Wei): 1♣ ve pozitif renk cevabından sonra (ör. 1♣ – 1♠) açıcının o rengi artırması (2♠) artık koz sorusu; eskiden yanlışlıkla “4’lü destek, 12-15” diye açıklanıyordu. Cevap basamakla: büyük onör yok / bir onör 5’li / iki onör 5’li / bir onör 6+ / iki onör 6+ / AKQ. Koz iyiyse açıcı as sorar, değilse manş. Precision kartında açık: 80.000 el, 96 kontrat değişti, +509 IMP (4 ölçümün hepsi artı).', en: 'New convention Precision Asking Bids (C.C. Wei): after 1♣ and a positive suit reply (e.g. 1♣ – 1♠) opener\'s raise (2♠) is now a trump asking bid; it used to be explained, wrongly, as “four-card support, 12-15”. Replies in steps: no top honour / one honour, five cards / two, five / one, six+ / two, six+ / AKQ. With good trumps opener asks for key cards, otherwise bids game. On in the Precision card: 80,000 deals, 96 contracts changed, +509 IMP (all four runs positive).' },
   { v: 760, tr: 'Yeni konvansiyon Checkback Stayman (Roudi): 1x – 1y – 1SA’dan sonra 2♣ yapay, davet ya da daha güçlü; açıcı 3’lü desteği (minimum 2, maksimum 3 seviyesinde), diğer 4’lü majörü ya da 2♦ (minimum) / 2SA (maksimum) ile uyumsuzluğu gösterir. Fransız sisteminde (SEF) Roudi adıyla standart, SEF kartında açık: 40.000 el, 177 kontrat değişti, +229 IMP. Acol’de (Checkback) çok nadir çıkıyor (−12 IMP), kapalı.', en: 'New convention Checkback Stayman (Roudi): after 1x – 1y – 1NT, 2♣ is artificial, invitational or better; opener shows three-card support (minimum at the two level, maximum at three), the other four-card major, or no fit with 2♦ (minimum) / 2NT (maximum). Standard in French Standard as Roudi, on in the SEF card: 40,000 deals, 177 contracts changed, +229 IMP. In Acol (Checkback) it is rare (−12 IMP), so it stays off.' },
@@ -4616,7 +4617,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-30T05:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-30T06:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
