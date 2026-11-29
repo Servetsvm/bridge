@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v758`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v759`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -62,7 +62,10 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v758`, kulü
 - **Kitaplara göre sistemler** (kullanıcı: önce 2/1, sonra SAYC; sonra Acol/SEF/Precision/Polish listesi verildi: Benjamin Twos, Checkback/Roudi,
   Precision soru teklifleri, Leb after weak two, Serious 3NT). 2/1: yeni **XYZ** (`xyz`, x nmf; 2♦ GF `xyzgf` robot kullanır, 2♣ relay `xyz2c` robot
   yalnız anlar — başlatınca −174) 2/1 kartında açık: cmpold 80000 +528. `texasInt` silindi → Texas'ın parçası, yalnız güçlü 1SA'da (`ntShift<=0`;
-  Acol −99 idi): SAYC/SEF/Polish +40/+50. Ad: Reverse Drury, Odd-Even Discards (Roman). v758. **Sıradaki: SAYC kitabı** (ACBL booklet).
+  Acol −99 idi): SAYC/SEF/Polish +40/+50. Ad: Reverse Drury, Odd-Even Discards (Roman). v758.
+  SAYC (v759): 1SA–2♠ = 3♣'e zorlama (`trm either`, fourWay/baron kapalıysa, her sistem); SAYC kartına `jordan`; 1♥–(1♠)–X negatif kontr = iki minör
+  (robot yalnız okur, başlatınca −53). Texas+Leb'i SAYC'den kapatmak −1078 → açık kaldı. SAYC +123 (80000); Acol +55, SEF +78, Prec +85, Pol +104.
+  Sıradaki (kullanıcı isterse): Acol Benjamin/Checkback, SEF Roudi, Precision soru teklifleri, Polish.
 - **2/1'i kitaplara göre (kullanıcı: "hepsini yap")** 4 adım: (1) konvansiyonlar, (2) açıcının 2/1 sonrası ikinci teklifi, (3) fast arrival, (4) kontrol teklifleri.
   (1) bitti: SYSTEMS twoone'da ogust/supx/fsf açık (cmp2 twoone 2×20000: ogust +324, supx +114, fsf +27; invMin −80 (şlem ellerinde 3SA'da kalıyor),
   drury −23, respx −48, nmf −1 → kapalı). cmpold twoone 40000: 451 kontrat, +328 IMP. Oyuncunun kayıtlı kartı değişmez. v756.

@@ -1097,7 +1097,7 @@ function cands(x) {
       if (r2 === B(3, M)) { A(B(4, M), h => lv === 2 || h.hcp >= 16 || h.len[M] >= 4, { t: 'Accepting the invitation' }); A('P', () => true, { t: 'Minimum' }); return L; }
       if (r2 >= B(4, 0)) { A('P', () => true, { t: 'Pass' }); return L; }
     }
-    if (opening.seat === p && my.length === 1 && pa.length === 2 && mm.tag === 'trm') { A('P', () => true, { t: 'Pass to play the minor' }); return L; }
+    if (opening.seat === p && my.length === 1 && pa.length === 2 && mm.tag === 'trm') { if (mm.either && pLast.call === B(3, 0)) A(B(3, 1), h => h.len[1] > h.len[0], { len: { 1: 6 }, t: 'To play: diamonds' }); A('P', () => true, { t: 'Pass to play the minor' }); return L; }
   }
   return L;
 }
@@ -1139,7 +1139,11 @@ function ntResponses(x, add, lv, own) {
       add(B(2, 3), h => h.len[0] >= 6 && h.hcp <= 7, { max: 7, len: { 0: 6 }, tag: 'trm', to: B(3, 0), cv: 'fourWay', t: '4-way transfer: 6+ ♣ (partner bids 3♣)' });
       add(B(2, 4), h => h.len[1] >= 6 && h.hcp <= 7, { max: 7, len: { 1: 6 }, tag: 'trm', to: B(3, 1), cv: 'fourWay', t: '4-way transfer: 6+ ♦ (partner bids 3♦)' });
       if (C.stayman) add(B(2, 0), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, tag: 'stay', cv: 'stayman', t: 'Stayman (may be a balanced invitation)', f: 1 });
-    } else add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
+    } else {
+      add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
+      // SAYC: 2♠ asks opener to bid 3♣, to play in either minor (responder passes or bids 3♦)
+      if (!C.baron) add(B(2, 3), h => (h.len[0] >= 6 || h.len[1] >= 6) && h.hcp <= 7, { max: 7, tag: 'trm', either: 1, to: B(3, 0), cv: 'sys', t: '2♠: partner bids 3♣, to play in a long minor (3♦ next = diamonds)' });
+    }
     add(B(3, 4), h => h.hcp >= 10 && h.hcp <= 15, { min: 10, max: 15, t: 'Game: 10-15 HCP' });
     add(B(4, 4), h => h.hcp >= 16 && h.hcp <= 17, { min: 16, max: 17, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, 16-17 HCP' });
     add(B(6, 4), h => h.hcp >= 18 && h.hcp <= 19, { min: 18, max: 19, t: 'Small slam' });
@@ -1240,6 +1244,9 @@ function competitiveResponses(x, add, os) {
   if (LV(ob) <= 2 && obs < 4) {
     const um = [2, 3].filter(s => s !== os && s !== obs);
     if (um.length) add('X', h => h.hcp >= (LV(ob) === 1 ? 6 : 8) && um.some(s => h.len[s] >= 4), { min: 6, len: Object.fromEntries(um.map(s => [s, 4])), cv: 'nego', t: 'Negative double: four cards in the unbid major' });
+    // both majors already bid (1♥–(1♠), 1♠–(2♥)): the negative double shows the minors (the robots read it; they do not
+    // start it themselves: measured −53 IMP)
+    else add('X', () => false, { min: LV(ob) === 1 ? 6 : 8, len: { 0: 4, 1: 4 }, cv: 'nego', t: 'Negative double: both minors (4+ / 4+)' });
   }
   if (!maj) raise();
   for (const s of [3, 2, 1, 0]) { if (s === os || s === obs) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= (l === 1 ? 6 : 10), { min: l === 1 ? 6 : 10, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', ' + (l === 1 ? 6 : 10) + '+ HCP', f: 1 }); }

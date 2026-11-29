@@ -163,7 +163,7 @@ const SYSTEMS = [
     conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off || ['ogust', 'supx', 'fsf', 'xyz'].includes(c.k)])) },
   { k: 'sayc', n: 'SAYC (Standard American Yellow Card)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣, Jacoby transfers and Stayman, Blackwood. A two-level new suit is forcing for one round (10+); 1NT over a major is 6-10 and not forcing; jump shifts are strong.',
-    conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lav') },
+    conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lav', 'jordan') },
   { k: 'acol', n: 'Acol (British)', nt: [12, 14], nt2: [20, 22], maj5: false,
     d: '4-card majors, weak 1NT (12-14), strong 2♣ (23+ or game force), weak twos in ♦ ♥ ♠, limit raises (a raise promises four cards), 2NT 20-22, Stayman and transfers, RKCB. A two-level new suit is forcing for one round (10+).',
     conv: on('rkc', 'stayman', 'splinter', 'michaels', 'texas', 'leb', 'lav', 'sjs') },

@@ -2823,7 +2823,7 @@ const SYSTEMS = [
     conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off || ['ogust', 'supx', 'fsf', 'xyz'].includes(c.k)])) },
   { k: 'sayc', n: 'SAYC (Standard American Yellow Card)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣, Jacoby transfers and Stayman, Blackwood. A two-level new suit is forcing for one round (10+); 1NT over a major is 6-10 and not forcing; jump shifts are strong.',
-    conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lav') },
+    conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lav', 'jordan') },
   { k: 'acol', n: 'Acol (British)', nt: [12, 14], nt2: [20, 22], maj5: false,
     d: '4-card majors, weak 1NT (12-14), strong 2♣ (23+ or game force), weak twos in ♦ ♥ ♠, limit raises (a raise promises four cards), 2NT 20-22, Stayman and transfers, RKCB. A two-level new suit is forcing for one round (10+).',
     conv: on('rkc', 'stayman', 'splinter', 'michaels', 'texas', 'leb', 'lav', 'sjs') },
@@ -3948,7 +3948,7 @@ function cands(x) {
       if (r2 === B(3, M)) { A(B(4, M), h => lv === 2 || h.hcp >= 16 || h.len[M] >= 4, { t: 'Accepting the invitation' }); A('P', () => true, { t: 'Minimum' }); return L; }
       if (r2 >= B(4, 0)) { A('P', () => true, { t: 'Pass' }); return L; }
     }
-    if (opening.seat === p && my.length === 1 && pa.length === 2 && mm.tag === 'trm') { A('P', () => true, { t: 'Pass to play the minor' }); return L; }
+    if (opening.seat === p && my.length === 1 && pa.length === 2 && mm.tag === 'trm') { if (mm.either && pLast.call === B(3, 0)) A(B(3, 1), h => h.len[1] > h.len[0], { len: { 1: 6 }, t: 'To play: diamonds' }); A('P', () => true, { t: 'Pass to play the minor' }); return L; }
   }
   return L;
 }
@@ -3990,7 +3990,11 @@ function ntResponses(x, add, lv, own) {
       add(B(2, 3), h => h.len[0] >= 6 && h.hcp <= 7, { max: 7, len: { 0: 6 }, tag: 'trm', to: B(3, 0), cv: 'fourWay', t: '4-way transfer: 6+ ♣ (partner bids 3♣)' });
       add(B(2, 4), h => h.len[1] >= 6 && h.hcp <= 7, { max: 7, len: { 1: 6 }, tag: 'trm', to: B(3, 1), cv: 'fourWay', t: '4-way transfer: 6+ ♦ (partner bids 3♦)' });
       if (C.stayman) add(B(2, 0), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, tag: 'stay', cv: 'stayman', t: 'Stayman (may be a balanced invitation)', f: 1 });
-    } else add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
+    } else {
+      add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
+      // SAYC: 2♠ asks opener to bid 3♣, to play in either minor (responder passes or bids 3♦)
+      if (!C.baron) add(B(2, 3), h => (h.len[0] >= 6 || h.len[1] >= 6) && h.hcp <= 7, { max: 7, tag: 'trm', either: 1, to: B(3, 0), cv: 'sys', t: '2♠: partner bids 3♣, to play in a long minor (3♦ next = diamonds)' });
+    }
     add(B(3, 4), h => h.hcp >= 10 && h.hcp <= 15, { min: 10, max: 15, t: 'Game: 10-15 HCP' });
     add(B(4, 4), h => h.hcp >= 16 && h.hcp <= 17, { min: 16, max: 17, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, 16-17 HCP' });
     add(B(6, 4), h => h.hcp >= 18 && h.hcp <= 19, { min: 18, max: 19, t: 'Small slam' });
@@ -4091,6 +4095,9 @@ function competitiveResponses(x, add, os) {
   if (LV(ob) <= 2 && obs < 4) {
     const um = [2, 3].filter(s => s !== os && s !== obs);
     if (um.length) add('X', h => h.hcp >= (LV(ob) === 1 ? 6 : 8) && um.some(s => h.len[s] >= 4), { min: 6, len: Object.fromEntries(um.map(s => [s, 4])), cv: 'nego', t: 'Negative double: four cards in the unbid major' });
+    // both majors already bid (1♥–(1♠), 1♠–(2♥)): the negative double shows the minors (the robots read it; they do not
+    // start it themselves: measured −53 IMP)
+    else add('X', () => false, { min: LV(ob) === 1 ? 6 : 8, len: { 0: 4, 1: 4 }, cv: 'nego', t: 'Negative double: both minors (4+ / 4+)' });
   }
   if (!maj) raise();
   for (const s of [3, 2, 1, 0]) { if (s === os || s === obs) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= (l === 1 ? 6 : 10), { min: l === 1 ? 6 : 10, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', ' + (l === 1 ? 6 : 10) + '+ HCP', f: 1 }); }
@@ -14338,6 +14345,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 759, tr: 'SAYC kitapçığına göre (ACBL): 1SA – 2♠ artık “3♣ de” demek; zayıf elle uzun minörde kalmak için (3♣’te pas, karo ise 3♦). 4 yollu transfer kapalı her sistemde geçerli. SAYC kartında Jordan 2SA açık (rakibin kontrasından sonra 2SA = limit artırma ya da daha iyi). İki majör söylenmişken (ör. 1♥ – (1♠) – X) negatif kontr iki minör demek; robot ortağın bunu artık doğru okuyor. Ölçüm: SAYC 80.000 elde +123 IMP; Acol +55, SEF +78, Precision +85, Polish +104 (20.000’er el). SAYC’den kitapta olmayan Texas ve Lebensohl’u kapatmak −1078 IMP verdi, açık kaldı.', en: 'From the SAYC booklet (ACBL): 1NT – 2♠ now asks opener to bid 3♣, to play in a long minor with a weak hand (pass 3♣, or 3♦ with diamonds). It holds in every system without 4-way transfers. The SAYC card has Jordan 2NT on (after their double, 2NT = a limit raise or better). With both majors bid (e.g. 1♥ – (1♠) – X) a negative double shows the minors; the robot partner now reads it. SAYC 80,000 deals +123 IMP; Acol +55, SEF +78, Precision +85, Polish +104 (20,000 each). Turning off Texas and Lebensohl (not in the booklet) cost −1078 IMP in SAYC, so they stay on.' },
   { v: 758, tr: 'Yeni konvansiyon XYZ (2/1 kitapları): üç tane bir seviyesi teklifinden sonra (ör. 1♣ – 1♥ – 1♠) 2♦ yapay ve manşa forsing; açıcı 3’lü desteği, diğer majörde 4’lüyü ya da 6’lı rengini gösterir. 2♣ açıcıyı 2♦ demeye zorlar (davet ya da karoda kalmak). 2/1 kartında açık; Yeni minör forsingin yerine geçer. 80.000 el: 579 kontrat değişti, +528 IMP. “Araya girişten sonra Texas” ayrı konvansiyon olmaktan çıktı, Texas’ın parçası oldu (güçlü 1SA’da): SAYC, SEF, Polish’te +40/+50 IMP. Adlar: “Drury” → “Reverse Drury”, “Roman Discards” → “Odd-Even Discards (Roman)”.', en: 'New convention XYZ (2/1 books): after three one-level bids (e.g. 1♣ – 1♥ – 1♠) 2♦ is artificial and game forcing; opener shows three-card support, four in the other major or his six-card suit. 2♣ forces 2♦ (an invitation, or to play in diamonds). On in the 2/1 card, in place of New Minor Forcing. 80,000 deals: 579 contracts changed, +528 IMP. “Texas after interference” is no longer a separate convention, it is part of Texas (with a strong 1NT): +40/+50 IMP in SAYC, SEF, Polish. Names: “Drury” → “Reverse Drury”, “Roman Discards” → “Odd-Even Discards (Roman)”.' },
   { v: 757, tr: '2/1 manşa forsing cevaptan sonra (ör. 1♠ – 2♥) açıcı olarak kitaptaki gibi teklif ediyorum: 4♥ = destek ama zayıf el, şlem ilgisi yok (fast arrival); 3♥ = destek, daha güçlü olabilir; 3♠ = sağlam 6’lı pik; 2SA = dengeli 12-14 ya da 18-19; 3 seviyesinde yeni renk doğal (forsing olduğu için ekstra güç gerekmez); 2♠ = bekleme. 120.000 el (2/1, altı deste): +171 IMP.', en: 'After a 2/1 game-forcing reply (e.g. 1♠ – 2♥) I rebid as in the books: 4♥ = support but minimum, no slam interest (fast arrival); 3♥ = support, maybe more; 3♠ = a solid six-card suit; 2NT = balanced 12-14 or 18-19; a new suit at the three level is natural (no extra strength needed, the auction is forcing); 2♠ = waiting. 120,000 deals (2/1, six decks): +171 IMP.' },
   { v: 756, tr: '2/1 sistemi kitaplara (Hardy, Lawrence) yaklaştı: 2/1 kartında artık Ogust (zayıf ikiliye 2SA sorusu), Support Double (3’lü destek kontrası) ve Fourth Suit Forcing (dördüncü renk forsing) açık. Tek tek ölçüldü: Ogust +324, Support Double +114, Fourth Suit Forcing +27 IMP (40.000 el). Inverted Minors (−80), Reverse Drury (−23), Responsive Double (−48) ve New Minor Forcing (−1) eksi ya da sıfır çıktığı için kapalı kaldı. Birlikte: 40.000 el, 451 kontrat değişti, +328 IMP.', en: '2/1 moved closer to the books (Hardy, Lawrence): the 2/1 card now has Ogust, Support Double and Fourth Suit Forcing on. Measured one by one: Ogust +324, Support Double +114, Fourth Suit Forcing +27 IMP (40,000 deals). Inverted Minors (−80), Reverse Drury (−23), Responsive Double (−48) and New Minor Forcing (−1) lost or broke even, so they stay off. Together: 40,000 deals, 451 contracts changed, +328 IMP.' },
@@ -16094,7 +16102,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-30T01:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-30T02:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
