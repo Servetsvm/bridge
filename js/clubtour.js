@@ -1001,7 +1001,7 @@ window.ctQuickPick = function (club, np, nb) {
   ui.ctq = { club, np: np || (old ? old.np : 8), nb: nb || (old ? old.nb : 12) };
   const q = ui.ctq, c = ctqPlan(q), k = (v, on, a) => `<button class="ctqkey${on ? ' on' : ''}" data-ctq="${a}">${v}</button>`;
   openOv('ctq', `<h2>🏆 ${T('Team match')} · 🌐 ${T('Online')}</h2><div class="muted">${T('Played in BridgePlay, starts now; robots in the empty seats')}</div>
-    <div class="grp"><span>${T('Number of players')}</span><div class="ctqkeys k5">${[8, 12, 16, 20, 24, 28, 32, 36, 40].map(v => k(v, q.np === v, 'np|' + v)).join('')}</div></div>
+    <div class="grp"><span>${T('Number of tables')}</span><div class="ctqkeys k5">${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => k(v, q.np === v * 4, 'np|' + v * 4)).join('')}</div></div>
     <div class="grp"><span>${T('Number of boards')}</span><div class="ctqkeys k4">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => k(v, q.nb === v, 'nb|' + v)).join('')}</div></div>
     <div class="ctqsum"><b>${c.tables}</b> ${T('tables')} · <b>${c.b}</b> ${T('boards')}</div>
     <div class="ctqact"><button class="btn" id="oClose">✕</button><button class="btn new" data-ctq="go">🪑 ${T('Open the tables')}</button></div>`);

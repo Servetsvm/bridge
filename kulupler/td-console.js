@@ -224,9 +224,7 @@ window.tdcInfo=async function(){
     <div class="field"><label>${L('Contact person')}</label><input id="tdcKp" maxlength="60" value="${v(x.kp)}"></div>
     <div class="field"><label>${L('Phone number')}</label><input id="tdcTel" type="tel" maxlength="25" placeholder="+47 …" value="${v(x.tel)}"></div>
     <div class="field"><label>📅 ${L('Tournament days')}</label><div id="tdcSch"></div><button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="tdcSchAdd()">➕ ${L('Add a day')}</button></div>
-    <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:6px;cursor:pointer;"><input type="checkbox" id="tdcTm" ${x.tm?'checked':''} style="width:22px;height:22px;"> 🏆 ${L('Team match button on BridgePlay (members start a 2-table match)')}</label>
-    <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:6px;cursor:pointer;"><input type="checkbox" id="tdcSb" ${x.sb?'checked':''} style="width:22px;height:22px;"> 🤝 ${L('Social Bridge button on BridgePlay (members choose the players and the boards)')}</label>
-    <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:6px;cursor:pointer;"><input type="checkbox" id="tdcOl" ${x.ol?'checked':''} style="width:22px;height:22px;"> 🌐 ${L('Online button on BridgePlay (the TD starts an online tournament at once, robots in the empty seats)')}</label>`,
+    <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:6px;cursor:pointer;"><input type="checkbox" id="tdcSb" ${x.sb||x.tm?'checked':''} style="width:22px;height:22px;"> 🏆 ${L('Team match button on BridgePlay (members play it at the club or online; they choose the tables and the boards)')}</label>`,
     `<button class="btn btn-ghost" onclick="closeModal()">${L('Cancel')}</button><button class="btn btn-gold" onclick="tdcInfoSave()">${L('Save')}</button>`);
   (Array.isArray(x.sch)?x.sch:[]).forEach(r=>tdcSchAdd(r));
 };
@@ -253,9 +251,8 @@ window.tdcInfoSave=async function(){
     .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if(TDC_KINDS.includes(r.k)&&r.k) o.k=r.k; if(r.n) o.n=r.n; return o; })
     .sort((a,b)=>ord(a.d)-ord(b.d)||a.t.localeCompare(b.t)).slice(0,7);
   if(sch.length) x.sch=sch;
-  if(document.getElementById('tdcTm')?.checked) x.tm=1;
   if(document.getElementById('tdcSb')?.checked) x.sb=1;
-  if(document.getElementById('tdcOl')?.checked) x.ol=1;   // the 🌐 Online button on BridgePlay's club card: only when the TD turns it on   // the Social Bridge button, the same way   // the Team match button on BridgePlay's club page: only when the admin turns it on
+  // (the old 2-table Team match and the Online buttons are gone: one Team match button, at the club or online)   // the 🌐 Online button on BridgePlay's club card: only when the TD turns it on   // the Social Bridge button, the same way   // the Team match button on BridgePlay's club page: only when the admin turns it on
   if(x.tel&&!/^[+\d][\d\s\-()]{4,}$/.test(x.tel)){ toast('❌ '+L('Phone number')+'?'); return; }
   try{
     const empty=!(x.adr||x.kp||x.tel||x.sch||x.tm||x.sb||x.ol);

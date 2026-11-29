@@ -3,6 +3,7 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Number of tables": "Masa sayısı",
     "Open the tables": "Masaları aç",
     "{0} of {1} players are sitting.": "{1} oyuncudan {0} kişi oturdu.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Herkes gelince başlat: boş koltuklara robot oturur, sonradan gelen robotun yerine oturur.",
@@ -487,6 +488,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Number of tables": "Antall bord",
     "Open the tables": "Åpne bordene",
     "{0} of {1} players are sitting.": "{0} av {1} spillere har satt seg.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Start når alle er her: tomme plasser får roboter, og den som kommer senere tar en robots plass.",
@@ -968,6 +970,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Number of tables": "Número de mesas",
     "Open the tables": "Abrir las mesas",
     "{0} of {1} players are sitting.": "{0} de {1} jugadores sentados.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Empieza cuando estén todos: los asientos vacíos son para robots y quien llegue después ocupa el lugar de un robot.",
@@ -1462,6 +1465,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Number of tables": "Nombre de tables",
     "Open the tables": "Ouvrir les tables",
     "{0} of {1} players are sitting.": "{0} joueurs sur {1} sont assis.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Lancez quand tout le monde est là : les places vides ont des robots, et qui arrive plus tard prend la place d'un robot.",
@@ -1956,6 +1960,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Number of tables": "Numero di tavoli",
     "Open the tables": "Apri i tavoli",
     "{0} of {1} players are sitting.": "{0} giocatori su {1} sono seduti.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Avvia quando ci sono tutti: i posti vuoti vanno ai robot e chi arriva dopo prende il posto di un robot.",
@@ -2450,6 +2455,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Number of tables": "Anzahl Tische",
     "Open the tables": "Tische öffnen",
     "{0} of {1} players are sitting.": "{0} von {1} Spielern sitzen.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Starte, wenn alle da sind: leere Plätze bekommen Roboter, wer später kommt, übernimmt den Platz eines Roboters.",
@@ -2944,6 +2950,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Number of tables": "Число столов",
     "Open the tables": "Открыть столы",
     "{0} of {1} players are sitting.": "Сели {0} из {1} игроков.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Начните, когда все соберутся: на пустые места сядут роботы, а пришедший позже займёт место робота.",
@@ -3438,6 +3445,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Number of tables": "Liczba stołów",
     "Open the tables": "Otwórz stoły",
     "{0} of {1} players are sitting.": "Siedzi {0} z {1} graczy.",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "Rozpocznij, gdy wszyscy będą: puste miejsca zajmą roboty, a kto przyjdzie później, zajmie miejsce robota.",
@@ -3932,6 +3940,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Number of tables": "桌数",
     "Open the tables": "开放牌桌",
     "{0} of {1} players are sitting.": "{1} 名玩家中已有 {0} 人入座。",
     "Start when everyone is here: the empty seats get robots, and anyone who comes later takes a robot's seat.": "人到齐后开始：空位由机器人坐，后来的人可以替换机器人。",

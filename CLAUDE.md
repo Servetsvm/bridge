@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v741`, kulüpler `kulup-v219`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v742`, kulüpler `kulup-v220`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v741`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- Takım maçı seçicileri de masa sayısıyla (2–10): BridgePlay online (`ctQuickPick`, np = masa×4) ve kulüpte hızlı (`quickSocialPick`, pl = masa×4).
+  Kulüp bilgisi: tek onay kutusu "🏆 Takım maçı düğmesi (kulüpte ya da online; masa ve el sayısı)" (`sb`, eski `tm` de işaretli gösterir);
+  eski 2 masalık Takım maçı ve 🌐 Online onay kutuları kalktı; kulüp kartındaki 🌐 Online düğmesi kalktı (TD online'ı TD → Yeni turnuva'dan). v742 / kulup-v220.
 - TD "Yeni turnuva" → 🌐 Online (evden): "Oyuncu sayısı" yerine **Masa sayısı** (`tables`, 2–30, hızlı 2–8; `players = tables*4`, `tdcTbl`);
   Kulüpte Takım maçında (social, tam masa şart) da masa sayısı (`tdcByTables`, kulup-v219); Mitchell/Howell/Barometre/İsviçre kulüpte oyuncu sayısı (yarım masa). Tur başına el varsayılanı 4 (eskiden 3). "Number of tables" 9 dil. kulup-v218.
 

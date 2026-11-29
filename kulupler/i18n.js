@@ -118,6 +118,7 @@
     "Calls the TD":"TD çağırıyor",
     "Boards per round":"Tur başına el",
     "Number of tables":"Masa sayısı",
+    "Team match button on BridgePlay (members play it at the club or online; they choose the tables and the boards)":"BridgePlay'de Takım maçı düğmesi (üyeler kulüpte ya da online oynar; masa ve el sayısını seçer)",
     "At least 8, divisible by 4":"En az 8, 4'e bölünebilir",
     "At least 8 players":"En az 8 oyuncu",
     "Answered":"Bakıldı",
