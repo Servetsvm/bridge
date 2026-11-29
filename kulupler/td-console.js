@@ -104,7 +104,7 @@ window.tdcStart=async function(){ await adminStart(); TDC.v='run'; tdcDraw(); };
 
 // ── the setup on one screen: the movement, the players, the boards (and the Swiss rounds), then Create ──
 window.tdcInitW=function(){ const s=getState(), teamLink=new URLSearchParams(location.search).get('setup')==='team'&&s.status!=='running';   // from BridgePlay's Team match button
-  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':s.movement&&s.movement!=='team'?s.movement:'mitchell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:3,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7}; };
+  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':s.movement&&s.movement!=='team'?s.movement:'mitchell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7}; TDC.w.tables=Math.max(2,Math.round(TDC.w.players/4)); if(TDC.w.where==='online') TDC.w.players=TDC.w.tables*4; };
 window.tdcSetupStart=function(){ tdcInitW(); TDC.v='setup'; tdcDraw(); };
 function calc(w){
   if(w.mov==='team'){ const n=+w.tpp||2; return {tables:n,ph:false,pc:n*2,rounds:n,total:n*(+w.bpr||0)}; }   // two teams of n pairs: n tables (two a match), n rounds
@@ -115,10 +115,12 @@ function calc(w){
   const total=w.mov==='social'?(+w.soc||0):w.mov==='mitchell'?mT*w.bpr:rounds*w.bpr;
   return {tables,ph,pc,rounds,total};
 }
-const LIM={players:[4,120],soc:[1,99],swr:[3,20]};
-window.tdcSet1=(k,v)=>{ TDC.w[k]=v; drawSetup(); };
-window.tdcInc=(k,dv)=>{ const [lo,hi]=LIM[k]; TDC.w[k]=Math.max(lo,Math.min(hi,(+TDC.w[k]||0)+dv)); drawSetup(); };
-window.tdcTyped=(k,el)=>{ const v=parseInt(el.value,10); if(v>0){ TDC.w[k]=v; const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); } };
+const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20]};
+// online (from home): whole tables (robots fill the empty seats), so the number of tables is chosen; the players are four a table
+const tdcTbl=k=>{ if(k==='tables') TDC.w.players=(+TDC.w.tables||2)*4; };
+window.tdcSet1=(k,v)=>{ TDC.w[k]=v; tdcTbl(k); drawSetup(); };
+window.tdcInc=(k,dv)=>{ const [lo,hi]=LIM[k]; TDC.w[k]=Math.max(lo,Math.min(hi,(+TDC.w[k]||0)+dv)); tdcTbl(k); drawSetup(); };
+window.tdcTyped=(k,el)=>{ const v=parseInt(el.value,10); if(v>0){ TDC.w[k]=v; tdcTbl(k); const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); } };
 const stepper=(k,quick)=>`<div class="tdc-stepper"><button class="bm3-key" onclick="tdcInc('${k}',-1)">−</button><input type="number" inputmode="numeric" value="${TDC.w[k]}" min="${LIM[k][0]}" max="${LIM[k][1]}" oninput="tdcTyped('${k}',this)" onchange="drawSetupNow()"><button class="bm3-key" onclick="tdcInc('${k}',1)">+</button></div>${quick?`<div class="tdc-quick">${quick.map(n=>`<button class="${+TDC.w[k]===n?'on':''}" onclick="tdcSet1('${k}',${n})">${n}</button>`).join('')}</div>`:''}`;
 window.drawSetupNow=()=>drawSetup();
 window.tdcSumNow=()=>{ const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); };
@@ -143,6 +145,7 @@ function drawSetup(fin){
     <div class="tdc-pick"><select class="tdc-sel" onchange="tdcSet1('mov',this.value)">${MOVS.filter(m=>(m[0]!=='team'||w.mov==='team')&&(w.where!=='online'||['mitchell','howell','barometer','swiss'].includes(m[0]))).map(([k,n,d])=>`<option value="${k}"${w.mov===k?' selected':''}>${L(n)} — ${L(d)}</option>`).join('')}</select></div>
     ${w.mov==='team'?`<div class="bm3-step">${L('Teams')}</div><div class="tdc-teams"><input class="tdc-in" maxlength="30" value="${cleanData(w.ta)}" oninput="TDC.w.ta=this.value;tdcSumNow()" placeholder="Team A"><input class="tdc-in" maxlength="30" value="${cleanData(w.tb)}" oninput="TDC.w.tb=this.value;tdcSumNow()" placeholder="Team B"></div>
       <div class="bm3-step">${L('Pairs per team')}</div><div class="bm3-keys k4">${[2,4,6,8].map(n=>`<button class="bm3-key${+w.tpp===n?' active':''}" onclick="tdcSet1('tpp',${n})">${n}</button>`).join('')}</div>`
+    :w.where==='online'?`<div class="bm3-step">${L('Number of tables')}</div>${stepper('tables',[2,3,4,5,6,7,8])}`
     :`<div class="bm3-step">${L('Number of players')}</div>${stepper('players',[8,12,16,20,24,28,32])}`}
     ${w.mov==='social'?`<div class="bm3-step">${L('Number of boards')}</div>${stepper('soc',[12,16,20,24,28,32])}`
       :`<div class="bm3-step">${L('Boards per round')}</div><div class="bm3-keys k4">${[1,2,3,4,5,6,7,8].map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
@@ -153,7 +156,7 @@ function drawSetup(fin){
 }
 // the same setup as the full panel's form: its boxes, filled in out of sight
 // at the club or online (from home): the movements both have; online keeps only those an online evening plays
-window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'&&!['mitchell','howell','barometer','swiss'].includes(w.mov)) w.mov='howell'; tdcDraw(); };
+window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'){ w.tables=Math.max(2,Math.round((+w.players||8)/4)); w.players=w.tables*4; } if(k==='online'&&!['mitchell','howell','barometer','swiss'].includes(w.mov)) w.mov='howell'; tdcDraw(); };
 window.tdcCreate=async function(){
   const w=TDC.w; if(!w) return;
   if(w.where==='online'){ const c=calc(w); if(typeof otStartQuick==='function'&&await otStartQuick({np:+w.players||8,bpr:+w.bpr||3,b:c.total,mov:w.mov})){ window._tdcOnline=0; TDC.w=null; TDC.v='home'; } tdcDraw(); return; }

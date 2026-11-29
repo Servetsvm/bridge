@@ -117,6 +117,7 @@
     "Create the tournament?":"Turnuva oluşturulsun mu?",
     "Calls the TD":"TD çağırıyor",
     "Boards per round":"Tur başına el",
+    "Number of tables":"Masa sayısı",
     "At least 8, divisible by 4":"En az 8, 4'e bölünebilir",
     "At least 8 players":"En az 8 oyuncu",
     "Answered":"Bakıldı",
