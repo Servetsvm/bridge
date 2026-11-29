@@ -1393,6 +1393,21 @@ function openerRebid(x, add, o, resp) {
     } else add('P', () => true, { max: 15, t: 'Minimum: pass' });
     return true;
   }
+  if (rl === 2 && rs < 4 && rs !== os && rm.gf && rm.cv === 'twoOverOne') {
+    // after a 2/1 game force (Hardy, Lawrence): slow shows more. 4 of partner's major = a minimum with support (fast
+    // arrival); the raise to three = support, maybe more; a jump in the suit opened = a solid six-card suit; 2NT =
+    // balanced 12-14 or 18-19; a new suit at the three level is natural (no reverse needed: the auction is forcing)
+    if (rs >= 2) add(B(4, rs), h => h.len[rs] >= 3 && h.hcp <= 13 && [0, 1, 2, 3].every(u => u === rs || h.len[u] >= 2), { max: 13, len: { [rs]: 3 }, tag: 'fa', t: 'Support for ' + SUIT[rs] + ', minimum, no slam interest (fast arrival)' });
+    add(B(3, rs), h => h.len[rs] >= (rs >= 2 ? 3 : 4), { len: { [rs]: 3 }, f: 1, t: 'Support for ' + SUIT[rs] + ' (game forcing, extras possible)' });
+    add(B(3, os), h => h.len[os] >= 6 && h.top5(os) >= 4 && B(2, os) > r, { len: { [os]: 6 }, f: 1, t: 'A solid six-card ' + SUIT[os] + ' suit' });
+    add(B(2, os), h => h.len[os] >= 6 && B(2, os) > r, { len: { [os]: 6 }, f: 1, t: '6+ ' + SUIT[os] });
+    for (let s = 0; s <= 3; s++) if (s !== os && s !== rs) { const l = B(2, s) > r ? 2 : 3; if (l === 3) add(B(3, s), h => h.len[s] >= 4 && !h.bal, { len: { [s]: 4 }, f: 1, t: '4+ ' + SUIT[s] + ' (game forcing)' }); else if (l === 2) add(B(2, s), h => h.len[s] >= 4, { len: { [s]: 4 }, f: 1, t: '4+ ' + SUIT[s] }); }
+    add(B(2, 4), h => h.semi && (h.hcp <= 14 || (h.hcp >= 18 && h.hcp <= 19)), { f: 1, t: 'Balanced: 12-14 or 18-19 HCP' });
+    if (B(2, os) > r) add(B(2, os), () => true, { len: { [os]: 5 }, f: 1, t: '5+ ' + SUIT[os] + ' (waiting)' });
+    add(B(2, 4), h => h.semi, { f: 1, t: 'Balanced hand' });
+    add(B(3, os), h => h.len[os] >= 6, { len: { [os]: 6 }, f: 1, t: '6+ ' + SUIT[os] });
+    return true;
+  }
   if (rl === 2 && rs < 4 && rs !== os) {
     add(B(3, rs), h => h.len[rs] >= (rs >= 2 ? 3 : 4), { len: { [rs]: 3 }, t: 'Support for ' + SUIT[rs] });
     add(B(2, os), h => h.len[os] >= 6 && B(2, os) > r, { len: { [os]: 6 }, t: '6+ ' + SUIT[os] });

@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v756`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v757`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -62,6 +62,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v756`, kulü
 - **2/1'i kitaplara göre (kullanıcı: "hepsini yap")** 4 adım: (1) konvansiyonlar, (2) açıcının 2/1 sonrası ikinci teklifi, (3) fast arrival, (4) kontrol teklifleri.
   (1) bitti: SYSTEMS twoone'da ogust/supx/fsf açık (cmp2 twoone 2×20000: ogust +324, supx +114, fsf +27; invMin −80 (şlem ellerinde 3SA'da kalıyor),
   drury −23, respx −48, nmf −1 → kapalı). cmpold twoone 40000: 451 kontrat, +328 IMP. Oyuncunun kayıtlı kartı değişmez. v756.
+  (2)+(3) bitti: openerRebid'de 2/1 GF cevabından sonra ayrı dal (`rm.gf && cv twoOverOne`): 4M = minimum destek fast arrival (`tag 'fa'`, ≤13, kısalık yok),
+  3 rs destek, 3 os sağlam 6'lı (top5≥4), 2 os 6+ / bekleme, 2SA 12-14 ya da 18-19, 3 seviyesinde yeni renk doğal. cmpold twoone 6×20000: +171 IMP
+  (3 seviyesi yeni renk olmadan ≈0; min/max eklemek kötüleştirdi). Diğer sistemler 0. v757. Sıradaki (4): kontrol teklifleri.
 - v753 geri alındı (kullanıcı: "araya giriş olmazsa Michaels"; 2/1 kitapları da — Hardy, Lawrence, Bridge World Standard — 1♣–2♣'yi Michaels sayar):
   hemen 1♣–2♣ yine Michaels; doğal 2♣ yalnız gecikmeli (1♣–P–1♥–P–P–2♣), zaten öyleydi. ROBOT_LEARNED v753 silindi, ROBOT_FIX_AT 22:00'a döndü. v755.
 - Robot (kullanıcının sistem tercihi): rakibin kısa olabilen 1♣'üne (açış meta `len[0] <= 3`) hemen 2♣ doğal (`shortC`: 5+ iyi / 6+ ♣, 8-16, 5'li majör yok);
