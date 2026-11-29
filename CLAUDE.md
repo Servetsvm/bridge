@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v744`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- Search Console (kullanıcı yaptı): sitemap.xml yeniden gönderildi, tr/en/no club.html için dizine ekleme istendi (canlı test yeşil).
+  **Başlangıç (son 3 ay, 29.11):** 17 tıklama, ort. konum 30,9, TO %6,7; ülkeler Norveç 9, Türkiye 5, İspanya 2, ABD 1. 2–3 hafta sonra karşılaştırılacak
+  (Sorgular + Ülkeler ekranı istenecek). IndexNow: `.github/workflows/indexnow.yml` (412 URL, 200 OK).
 - **Google / SEO:** 10 dilde giriş sayfaları (`<dil>/index.html`) yeni başlık/açıklama/özellik listesi (robotlar senin kartınla, online masa,
   ücretsiz kulüp + kulüpte/online turnuva, IMP/MP, DD, 10 dil, internetsiz), "Sık sorulanlar" + FAQPage JSON-LD (`<!--faq-->`, `<!--faqld-->`,
   `<!--club-->` işaretleri). Yeni **`<dil>/club.html`** "Briç kulübünü ücretsiz kur" (SoftwareApplication + HowTo JSON-LD, hreflang, og-club-<dil>.png).
