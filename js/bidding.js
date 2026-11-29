@@ -549,15 +549,18 @@ function cands(x) {
     if (art) add('X', h => h.len[os] >= 5 && h.top5(os) >= 3 && h.hcp >= 8, { min: 8, len: { [os]: 5 }, tag: 'ldx', t: 'Lead-directing double: a good ' + SUIT[os] + ' suit (their bid is artificial)' });
     // Ghestem: two-suiters (5-5) over their one-level suit opening: 2NT = the two lowest unbid suits, their suit = the two
     // highest, 3♣ (3♦ over 1♣) = the lowest and the highest (in place of Michaels and Unusual 2NT)
+    // their 1♣ may be a doubleton (better minor: SAYC, 2/1…): 1♣–2♣ is natural, not Michaels or Ghestem
+    const shortC = os === 0 && ob === B(1, 0) && x.oppBids.length === 1 && opening && opening.m && opening.m.len && opening.m.len[0] <= 3;
+    if (shortC) add(B(2, 0), h => h.hcp >= 8 && h.hcp <= 16 && h.len[2] < 5 && h.len[3] < 5 && (h.len[0] >= 6 || (h.len[0] >= 5 && h.top5(0) >= 3)), { min: 8, max: 16, len: { 0: 5 }, t: 'Natural: 5+ ♣, 8-16 HCP (their 1♣ may be short)' });
     if (C.ghestem && LV(ob) === 1 && x.oppBids.length === 1 && !bal4) {
       const [a, b, c] = unbid.slice().sort((p, q) => p - q);
       const gh = (call, pair, what) => add(call, h => h.len[pair[0]] >= 5 && h.len[pair[1]] >= 5 && h.hcp >= 8, { min: 8, len: { [pair[0]]: 5, [pair[1]]: 5 }, tag: 'gh', suits: pair, cv: 'ghestem', t: 'Ghestem ' + what + ': ' + SUIT[pair[0]] + ' and ' + SUIT[pair[1]] + ' (5-5)' });
-      gh(B(2, os), [b, c], 'cue bid (the two highest)');
+      if (!shortC) gh(B(2, os), [b, c], 'cue bid (the two highest)');
       gh(B(2, 4), [a, b], '2NT (the two lowest)');
       gh(B(3, os === 0 ? 1 : 0), [a, c], (os === 0 ? '3♦' : '3♣') + ' (the lowest and the highest)');
     }
     if (C.michaels && !C.ghestem && LV(ob) === 1 && x.oppBids.length === 1 && !bal4) {
-      if (os < 2) add(B(2, os), h => h.len[2] >= 5 && h.len[3] >= 5 && h.hcp >= 7, { min: 7, len: { 2: 5, 3: 5 }, tag: 'mich', cv: 'michaels', t: 'Michaels cue bid: both majors (5-5)' });
+      if (os < 2 && !shortC) add(B(2, os), h => h.len[2] >= 5 && h.len[3] >= 5 && h.hcp >= 7, { min: 7, len: { 2: 5, 3: 5 }, tag: 'mich', cv: 'michaels', t: 'Michaels cue bid: both majors (5-5)' });
       else { const M = otherMajor(os); add(B(2, os), h => h.len[M] >= 5 && Math.max(h.len[0], h.len[1]) >= 5 && h.hcp >= 7, { min: 7, len: { [M]: 5 }, tag: 'mich', major: M, cv: 'michaels', t: 'Michaels cue bid: 5+ ' + SUIT[M] + ' and a 5+ minor' }); }
       const lw = unbid.slice().sort((a, b) => a - b).slice(0, 2);
       add(B(2, 4), h => h.len[lw[0]] >= 5 && h.len[lw[1]] >= 5 && h.hcp >= 7, { min: 7, len: { [lw[0]]: 5, [lw[1]]: 5 }, tag: 'unusual', suits: lw, cv: 'michaels', t: 'Unusual 2NT: ' + SUIT[lw[0]] + ' and ' + SUIT[lw[1]] + ' (5-5)' });
