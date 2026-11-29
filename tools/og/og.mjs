@@ -8,16 +8,29 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const require = createRequire(path.join(ROOT, 'tools/smoke/package.json'));
 const puppeteer = require('puppeteer-core');
 const T = {
-  tr: ['Ücretsiz online briç', ['Usta robotlarla her an oyna', 'Arkadaşlarınla online oyna', 'Herkes aynı eller: seviyeni ölç'], 'Ücretsiz · reklamsız'],
-  en: ['Free online bridge', ['Play expert robots any time', 'Play online with friends', 'Same hands for all: measure your level'], 'Free · no ads'],
-  no: ['Gratis bridge på nett', ['Spill mot dyktige roboter når som helst', 'Spill på nett med venner', 'Samme kort for alle: mål nivået ditt'], 'Gratis · uten reklame'],
-  es: ['Bridge online gratis', ['Juega contra robots expertos cuando quieras', 'Juega online con amigos', 'Mismas manos para todos: mide tu nivel'], 'Gratis · sin anuncios'],
-  fr: ['Bridge en ligne gratuit', ['Jouez contre des robots experts à tout moment', 'Jouez en ligne avec vos amis', 'Mêmes donnes pour tous : mesurez votre niveau'], 'Gratuit · sans publicité'],
-  it: ['Bridge online gratis', ['Gioca con robot esperti quando vuoi', 'Gioca online con gli amici', 'Stesse mani per tutti: misura il tuo livello'], 'Gratis · senza pubblicità'],
-  de: ['Kostenloses Online-Bridge', ['Spiele jederzeit gegen starke Roboter', 'Spiele online mit Freunden', 'Gleiche Hände für alle: miss dein Niveau'], 'Kostenlos · ohne Werbung'],
-  ru: ['Бесплатный онлайн-бридж', ['Играйте с сильными роботами в любое время', 'Играйте онлайн с друзьями', 'Одни сдачи для всех: оцените свой уровень'], 'Бесплатно · без рекламы'],
-  pl: ['Darmowy brydż online', ['Graj z mocnymi robotami o każdej porze', 'Graj online ze znajomymi', 'Te same rozdania dla wszystkich: zmierz swój poziom'], 'Za darmo · bez reklam'],
-  zh: ['免费在线桥牌', ['随时与专家机器人对局', '与朋友在线打牌', '人人同一副牌：测出你的水平'], '免费 · 无广告'],
+  tr: ["Ücretsiz online briç", ["Robotlar senin kartınla oynar", "Arkadaşlarınla online masa", "Kulübünü ücretsiz kur, turnuva yap"], "Ücretsiz · reklamsız · e-posta yok"],
+  en: ["Free online bridge", ["Robots play your convention card", "Online tables with friends", "Start your club free, run tournaments"], "Free · no ads · no e-mail"],
+  no: ["Gratis bridge på nett", ["Robotene spiller ditt systemkort", "Bord på nett med venner", "Start klubb gratis, lag turneringer"], "Gratis · uten reklame · ingen e-post"],
+  es: ["Bridge online gratis", ["Los robots juegan tu tarjeta", "Mesas online con amigos", "Crea tu club gratis, organiza torneos"], "Gratis · sin anuncios · sin e-mail"],
+  fr: ["Bridge en ligne gratuit", ["Les robots jouent votre fiche", "Tables en ligne entre amis", "Créez votre club, organisez des tournois"], "Gratuit · sans pub · sans e-mail"],
+  it: ["Bridge online gratis", ["I robot giocano la tua carta", "Tavoli online con gli amici", "Crea il circolo gratis, fai tornei"], "Gratis · senza pubblicità · niente e-mail"],
+  de: ["Kostenloses Online-Bridge", ["Roboter spielen deine Karte", "Online-Tische mit Freunden", "Club gratis gründen, Turniere spielen"], "Kostenlos · ohne Werbung · ohne E-Mail"],
+  ru: ["Бесплатный онлайн-бридж", ["Роботы играют по вашей карте", "Столы онлайн с друзьями", "Создайте клуб и проводите турниры"], "Бесплатно · без рекламы · без e-mail"],
+  pl: ["Darmowy brydż online", ["Roboty grają Twoją kartą", "Stoły online ze znajomymi", "Załóż klub, prowadź turnieje"], "Za darmo · bez reklam · bez e-maila"],
+  zh: ["免费在线桥牌", ["机器人按你的约定卡打", "和朋友线上开桌", "免费创建俱乐部，举办比赛"], "免费 · 无广告 · 无需邮箱"],
+};
+// the club page's picture (icons/og-club-<language>.png): starting a club for free
+const TC = {
+  tr: ["Briç kulübünü ücretsiz kur", ["Kulüpte ya da online turnuva", "Skor masadan, sonuç anında", "Boş koltukta robot"], "Ücretsiz · reklamsız"],
+  en: ["Start your bridge club free", ["Tournaments at the club or online", "Scores at the table, results at once", "Robots in empty seats"], "Free · no ads"],
+  no: ["Start bridgeklubben gratis", ["Turnering i klubben eller på nett", "Score ved bordet, resultat med en gang", "Roboter på ledige plasser"], "Gratis · uten reklame"],
+  es: ["Crea tu club de bridge gratis", ["Torneos en el club u online", "Resultados en la mesa, al instante", "Robots en los asientos libres"], "Gratis · sin anuncios"],
+  fr: ["Créez votre club de bridge", ["Tournois au club ou en ligne", "Score à la table, résultats aussitôt", "Robots aux places libres"], "Gratuit · sans publicité"],
+  it: ["Crea il tuo circolo di bridge", ["Tornei al circolo o online", "Punteggi al tavolo, risultati subito", "Robot ai posti liberi"], "Gratis · senza pubblicità"],
+  de: ["Bridgeclub kostenlos gründen", ["Turniere im Club oder online", "Ergebnis am Tisch, sofort online", "Roboter auf freien Plätzen"], "Kostenlos · ohne Werbung"],
+  ru: ["Создайте бридж-клуб бесплатно", ["Турниры в клубе или онлайн", "Результат за столом, сразу у всех", "Роботы на свободных местах"], "Бесплатно · без рекламы"],
+  pl: ["Załóż klub brydżowy za darmo", ["Turnieje w klubie lub online", "Zapis przy stole, wyniki od razu", "Roboty na wolnych miejscach"], "Za darmo · bez reklam"],
+  zh: ["免费创建桥牌俱乐部", ["俱乐部或线上比赛", "牌桌录入，成绩立现", "空位由机器人补上"], "免费 · 无广告"],
 };
 const card = (r, s, red, i) => `<div class="c" style="transform:rotate(${-24 + i * 12}deg) translateY(${Math.abs(i - 2) * 8}px);z-index:${i}"><b class="${red ? 'r' : ''}">${r}<br>${s}</b>${i === 4 ? `<i>${s}</i>` : ''}</div>`;
 const html = (l, [title, pts, foot]) => `<!doctype html><meta charset="utf-8"><style>
@@ -37,5 +50,5 @@ li:before{content:"✓";flex:none;width:34px;height:34px;border-radius:50%;backg
 const chrome = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome'].find(p => fs.existsSync(p));
 const b = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] });
 const p = await b.newPage(); await p.setViewport({ width: 1200, height: 630 });
-for (const [l, t] of Object.entries(T)) { await p.setContent(html(l, t), { waitUntil: 'load' }); await p.screenshot({ path: path.join(ROOT, 'icons', 'og-' + l + '.png') }); console.log('icons/og-' + l + '.png'); }
+for (const [pre, set] of [['og-', T], ['og-club-', TC]]) for (const [l, t] of Object.entries(set)) { await p.setContent(html(l, t), { waitUntil: 'load' }); await p.screenshot({ path: path.join(ROOT, 'icons', pre + l + '.png') }); console.log('icons/' + pre + l + '.png'); }
 await b.close();

@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v743`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v744`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,12 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v743`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- **Google / SEO:** 10 dilde giriş sayfaları (`<dil>/index.html`) yeni başlık/açıklama/özellik listesi (robotlar senin kartınla, online masa,
+  ücretsiz kulüp + kulüpte/online turnuva, IMP/MP, DD, 10 dil, internetsiz), "Sık sorulanlar" + FAQPage JSON-LD (`<!--faq-->`, `<!--faqld-->`,
+  `<!--club-->` işaretleri). Yeni **`<dil>/club.html`** "Briç kulübünü ücretsiz kur" (SoftwareApplication + HowTo JSON-LD, hreflang, og-club-<dil>.png).
+  `tools/og/og.mjs` yeni metinler + `TC` kulüp görselleri (CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome). Kök index: başlık/açıklama,
+  featureList, noscript kulüp linkleri. sitemap: 10 club.html, lastmod. llms.txt: silinmiş Claude sistemi linkleri çıkarıldı, kulüpler eklendi.
+  Metinler scratchpad seo/content.py + apply.py (tekrar çalıştırılabilir). v744.
 - Kullanıcı: "Sosyal Bridge kalsın" → v719'daki ad değişikliği geri alındı: kulüp kartı düğmesi 🤝 Sosyal Bridge (Kulüpte / Online seçimi aynı),
   online kurulum "Sosyal Bridge · Online", yeni akşamın adı Sosyal Bridge, kulüpte hızlı kurulum başlığı ve turnuva adı, TD Hareket listesi (social),
   MV adları, kulüp bilgisi onay kutusu "Sosyal Bridge düğmesi". Gerçek Takım maçı (movement 'team') adıyla kalır. v743 / kulup-v221.
