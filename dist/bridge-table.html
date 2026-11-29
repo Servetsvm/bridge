@@ -14523,10 +14523,11 @@ function rtOthers(k) {
 function rtOnline(k) {
   if (online()) { flash(T('Online') + ' ●', 1500); return; }
   if (k) { ui.rtOn = k; if (!sysIs(k)) { setSys(k); Store.saveSettings(SET); save(); } }   // the system tapped is the card's base system (it can be changed here)
-  // nothing is loaded or played until a seat is taken
+  // no convention card here (it is on the home page: My convention card): straight to the table, unless other players are at this system
+  const others = rtOthers(ui.rtOn);
+  if (!others) { rtOnSit(2); return; }
   openOv('rton', `<h2>🌐 ${T('Online')} · ${esc(rtSysName(ui.rtOn))}</h2>
-    <div class="muted">${T('First choose your convention card: the robots, your partner too, play it. Then take a seat.')}</div>
-    ${convCardHtml(true)}${rtOthers(ui.rtOn)}
+    ${others}
     <div class="row2"><button class="btn gold" data-rtonsit="2">🪑 ${rtFullHere(ui.rtOn) ? T('Open a new table') : T('Sit down')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
 }
 // a seat taken: the boards start now, with robots in the other seats (they play this player's card); the table is open to others
