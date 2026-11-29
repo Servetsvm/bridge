@@ -3157,6 +3157,25 @@ function cands(x) {
     for (const s of [3, 2]) add(B(4, s), h => M(h) === s, { tag: 'stop', t: 'Game in ' + SUIT[s] });
     void P; return L;
   }
+  /* ---- partner's cue bid of their three-level preempt (3♣–4♣ majors; 3♥–4♥ spades and a minor) ---- */
+  if (my.length === 0 && pJust && (pm.tag === 'cue4M' || pm.tag === 'cue4m')) {
+    const last = st.last, ok = c => c > last;
+    if (pm.tag === 'cue4M') {
+      if (ok(B(4, 3))) add(B(4, 3), h => h.len[3] >= h.len[2], { t: 'Choosing the longer major: ♠' });
+      if (ok(B(4, 2))) add(B(4, 2), () => true, { t: 'Choosing the longer major: ♥' });
+      add(B(4, 3), () => true, { t: 'Choosing ♠' });
+    } else {
+      const M = pm.major;
+      add(B(M > ST(st.last) ? 4 : 5, M), h => h.len[M] >= 3 || (h.len[M] >= 2 && Math.max(h.len[0], h.len[1]) <= 3), { t: 'Game in ' + SUIT[M] });
+      if (ok(B(4, 4))) add(B(4, 4), () => true, { tag: 'cue4ask', t: 'Which minor? (pass or correct)' });
+    }
+    if (L.length) return L;
+  }
+  if (myLast && pLast && pm.tag === 'cue4ask' && mm.tag === 'cue4m') {
+    add(B(5, 1), h => h.len[1] > h.len[0], { len: { 1: 5 }, t: 'My minor is diamonds' });
+    add(B(5, 0), () => true, { len: { 0: 5 }, t: 'My minor is clubs' });
+    return L;
+  }
   /* ---- Cappelletti / Michaels follow-ups ---- */
   if (my.length === 0 && pJust && pm.cv === 'capp' && pm.tag && pm.tag !== 'cappX') {
     const cheap = s => (ST(st.last) < s ? LV(st.last) : LV(st.last) + 1);
@@ -3370,6 +3389,11 @@ function cands(x) {
       else { const M = otherMajor(os); add(B(2, os), h => h.len[M] >= 5 && Math.max(h.len[0], h.len[1]) >= 5 && h.hcp >= 7, { min: 7, len: { [M]: 5 }, tag: 'mich', major: M, cv: 'michaels', t: 'Michaels cue bid: 5+ ' + SUIT[M] + ' and a 5+ minor' }); }
       const lw = unbid.slice().sort((a, b) => a - b).slice(0, 2);
       add(B(2, 4), h => h.len[lw[0]] >= 5 && h.len[lw[1]] >= 5 && h.hcp >= 7, { min: 7, len: { [lw[0]]: 5, [lw[1]]: 5 }, tag: 'unusual', suits: lw, cv: 'michaels', t: 'Unusual 2NT: ' + SUIT[lw[0]] + ' and ' + SUIT[lw[1]] + ' (5-5)' });
+    }
+    // their three-level preempt: four of their suit is a two-suiter (3♣–4♣ = both majors 5-5; 3♥–4♥ = ♠ and a minor), forcing to game
+    if (LV(ob) === 3 && x.oppBids.length === 1 && !bal4) {
+      if (os < 2) add(B(4, os), h => h.len[2] >= 5 && h.len[3] >= 5 && h.hcp >= 10, { min: 10, len: { 2: 5, 3: 5 }, tag: 'cue4M', t: 'Cue bid over their preempt: both majors (5-5), choose one' });
+      else { const M = otherMajor(os); add(B(4, os), h => h.len[M] >= 5 && Math.max(h.len[0], h.len[1]) >= 5 && h.hcp >= 11, { min: 11, len: { [M]: 5 }, tag: 'cue4m', major: M, t: 'Cue bid over their preempt: 5+ ' + SUIT[M] + ' and a 5+ minor' }); }
     }
     if (LV(ob) === 1) add(B(1, 4), h => h.bal && h.hcp >= 15 - d && h.hcp <= 17 && h.stop(os), { min: 15 - d, max: 17, len: BAL, t: 'Balanced 15-17 HCP with a stopper in their suit', tag: 'nt1' });
     if (!art) add('X', h => h.hcp >= 17, { min: 17, cv: 'takeout', strong: 1, t: 'Takeout double: 12+ HCP, support for the unbid suits' });   // a strong hand doubles first: said as any takeout double (12+), its 17+ shows when the doubler bids again (the robots' own reading is unchanged)
@@ -14218,6 +14242,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 750, tr: 'Rakip 3 seviyesinde baraj açınca (ör. 3♣) ortağım aynı rengi 4 seviyesinde söylerse (4♣) bu artık iki renkli bir eldir: 3♣/3♦ üstüne iki majör (5-5), 3♥/3♠ üstüne diğer majör + bir minör (5-5), manşa kadar forsing. Eskiden bu teklifi anlamıyor, pas geçiyordum. Şimdi uzun majörü seçiyorum ya da 4SA ile hangi minör olduğunu soruyorum. 240.000 el (6 sistem, iki deste): 132 kontrat değişti, +606 IMP.', en: 'When they preempt at the three level (e.g. 3♣) and partner bids their suit at the four level (4♣), it is now a two-suiter: over 3♣/3♦ both majors (5-5), over 3♥/3♠ the other major and a minor (5-5), forcing to game. I used to not understand it and pass. Now I pick the longer major, or ask for the minor with 4NT. 240,000 deals (6 systems, two decks): 132 contracts changed, +606 IMP.' },
   { v: 738, tr: 'Öğrenme raporundaki en pahalı hatalardan üçünü düzelttim. (1) Ortağım rakibin oyununu (ör. 4♥) çıkış kontrasıyla kontr edince, zayıf elle ve 5’li rengim yoksa artık pas geçiyorum; eskiden 3 küçük kartla 4♠ deyip kontr yiyordum. (2) Ortağım zayıf atlamalı araya girişim yapınca (ör. 2♠) ve rakip kontr edince, kendi rengimi açmıyorum; ya ortağımı artırıyorum ya pas. (3) Ortağım 3SA deyip renk uyumu yokken şlem değerim varsa 4SA ile kendi rengim için as sormuyorum, doğrudan 6SA diyorum. 240.000 el (6 sistem, iki ayrı deste): 1840 kontrat değişti, +3590 IMP.', en: 'I fixed three of the costliest mistakes in the learning report. (1) Partner doubles their game for takeout: with a weak hand and no five-card suit I now pass (I used to bid 4♠ on three small and get doubled). (2) Partner makes a weak jump overcall and they double: I do not bid a suit of my own, I raise or pass. (3) Partner bids 3NT with no fit and I have slam values: 6NT, not 4NT asking key cards for my unsupported suit. 240,000 deals (6 systems, two decks): 1840 contracts changed, +3590 IMP.' },
   { v: 715, tr: 'Senin sistemine göre: rakip 1’de renk açınca 1SA araya girişim artık 15-17 (eskiden 15-18). Rakip 1SA açınca kontrum (doğrudan ya da 4. elden) “bende de 1SA açışı var, 15-17 dengeli” demek; ortağım ben 1SA açmışım gibi devam eder (Stayman, transferler…). Cappelletti’nin ceza kontrası kalktı, 4. elden Cappelletti yok. Kontrdan sonra 1SA 18-19, atlamalı 2SA 20-21. 240.000 el (6 sistem, iki ayrı deste): +585 IMP.' },
   { v: 714, tr: 'Çıkış kontrunu artık her sistemde “12+ puan, konuşulmamış renklere destek” diye açıklıyorum; senin kontrunu da öyle okuyorum (eskiden 17+ sanıyordum ve fazla yüksek çıkıyordum). Kontrdan sonra kontr eden tekrar konuşursa (yeni renk, SA ya da ortağın rengine artırma) bu 17+ puanlık güçlü el demektir. Kendi tekliflerim değişmedi: 20.000 elde (SAYC, 2/1) 0 kontrat farkı.' },
@@ -15968,7 +15993,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-28T16:10:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-29T20:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

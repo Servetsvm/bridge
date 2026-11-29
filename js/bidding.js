@@ -306,6 +306,25 @@ function cands(x) {
     for (const s of [3, 2]) add(B(4, s), h => M(h) === s, { tag: 'stop', t: 'Game in ' + SUIT[s] });
     void P; return L;
   }
+  /* ---- partner's cue bid of their three-level preempt (3♣–4♣ majors; 3♥–4♥ spades and a minor) ---- */
+  if (my.length === 0 && pJust && (pm.tag === 'cue4M' || pm.tag === 'cue4m')) {
+    const last = st.last, ok = c => c > last;
+    if (pm.tag === 'cue4M') {
+      if (ok(B(4, 3))) add(B(4, 3), h => h.len[3] >= h.len[2], { t: 'Choosing the longer major: ♠' });
+      if (ok(B(4, 2))) add(B(4, 2), () => true, { t: 'Choosing the longer major: ♥' });
+      add(B(4, 3), () => true, { t: 'Choosing ♠' });
+    } else {
+      const M = pm.major;
+      add(B(M > ST(st.last) ? 4 : 5, M), h => h.len[M] >= 3 || (h.len[M] >= 2 && Math.max(h.len[0], h.len[1]) <= 3), { t: 'Game in ' + SUIT[M] });
+      if (ok(B(4, 4))) add(B(4, 4), () => true, { tag: 'cue4ask', t: 'Which minor? (pass or correct)' });
+    }
+    if (L.length) return L;
+  }
+  if (myLast && pLast && pm.tag === 'cue4ask' && mm.tag === 'cue4m') {
+    add(B(5, 1), h => h.len[1] > h.len[0], { len: { 1: 5 }, t: 'My minor is diamonds' });
+    add(B(5, 0), () => true, { len: { 0: 5 }, t: 'My minor is clubs' });
+    return L;
+  }
   /* ---- Cappelletti / Michaels follow-ups ---- */
   if (my.length === 0 && pJust && pm.cv === 'capp' && pm.tag && pm.tag !== 'cappX') {
     const cheap = s => (ST(st.last) < s ? LV(st.last) : LV(st.last) + 1);
@@ -519,6 +538,11 @@ function cands(x) {
       else { const M = otherMajor(os); add(B(2, os), h => h.len[M] >= 5 && Math.max(h.len[0], h.len[1]) >= 5 && h.hcp >= 7, { min: 7, len: { [M]: 5 }, tag: 'mich', major: M, cv: 'michaels', t: 'Michaels cue bid: 5+ ' + SUIT[M] + ' and a 5+ minor' }); }
       const lw = unbid.slice().sort((a, b) => a - b).slice(0, 2);
       add(B(2, 4), h => h.len[lw[0]] >= 5 && h.len[lw[1]] >= 5 && h.hcp >= 7, { min: 7, len: { [lw[0]]: 5, [lw[1]]: 5 }, tag: 'unusual', suits: lw, cv: 'michaels', t: 'Unusual 2NT: ' + SUIT[lw[0]] + ' and ' + SUIT[lw[1]] + ' (5-5)' });
+    }
+    // their three-level preempt: four of their suit is a two-suiter (3♣–4♣ = both majors 5-5; 3♥–4♥ = ♠ and a minor), forcing to game
+    if (LV(ob) === 3 && x.oppBids.length === 1 && !bal4) {
+      if (os < 2) add(B(4, os), h => h.len[2] >= 5 && h.len[3] >= 5 && h.hcp >= 10, { min: 10, len: { 2: 5, 3: 5 }, tag: 'cue4M', t: 'Cue bid over their preempt: both majors (5-5), choose one' });
+      else { const M = otherMajor(os); add(B(4, os), h => h.len[M] >= 5 && Math.max(h.len[0], h.len[1]) >= 5 && h.hcp >= 11, { min: 11, len: { [M]: 5 }, tag: 'cue4m', major: M, t: 'Cue bid over their preempt: 5+ ' + SUIT[M] + ' and a 5+ minor' }); }
     }
     if (LV(ob) === 1) add(B(1, 4), h => h.bal && h.hcp >= 15 - d && h.hcp <= 17 && h.stop(os), { min: 15 - d, max: 17, len: BAL, t: 'Balanced 15-17 HCP with a stopper in their suit', tag: 'nt1' });
     if (!art) add('X', h => h.hcp >= 17, { min: 17, cv: 'takeout', strong: 1, t: 'Takeout double: 12+ HCP, support for the unbid suits' });   // a strong hand doubles first: said as any takeout double (12+), its 17+ shows when the doubler bids again (the robots' own reading is unchanged)

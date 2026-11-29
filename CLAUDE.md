@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v749`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v750`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v749`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- Robot (kullanıcı, el 807): rakibin 3♣ barajına 4♣ (cue) ortak pas geçiyordu (teklif tanımsızdı: "Natural: undefined suit"). Overcall'a 3 seviyesi
+  barajın rengi 4'te: minör → iki majör 5-5 (`cue4M`), majör → diğer majör + minör 5-5 (`cue4m`); ortak uzun majör / diğer majörde manş ya da 4SA
+  (`cue4ask`) → 5m. cmpold 6 sistem × 20000 × 2 deste: 132 kontrat, +606 IMP (12'si artı). ROBOT_LEARNED v750, ROBOT_FIX_AT 29.11 20:00. v750.
 - Tablette sağ sütundaki ikinci Online düğmesi kalktı (`rtCardHtml` boş, `#hRobot` gizli) → telefon gibi tek düğme, alt yazısız ortada. Online'a basınca
   "Şu an bu sistemde oynayanlar" penceresi artık hiç açılmaz, oyun hemen başlar (diğer masalar Açık masalar'da). v748.
 - Ana sayfa: 6 sarı sistem düğmesi kalktı → tek büyük yeşil **🌐 Online** düğmesi (`rtOnlineBtn`, `.h2online`, satır boyu; geniş ekran kartı da aynı):
