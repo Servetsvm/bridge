@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v754`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v755`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v754`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-29
+- v753 geri alındı (kullanıcı: "araya giriş olmazsa Michaels"; 2/1 kitapları da — Hardy, Lawrence, Bridge World Standard — 1♣–2♣'yi Michaels sayar):
+  hemen 1♣–2♣ yine Michaels; doğal 2♣ yalnız gecikmeli (1♣–P–1♥–P–P–2♣), zaten öyleydi. ROBOT_LEARNED v753 silindi, ROBOT_FIX_AT 22:00'a döndü. v755.
 - Robot (kullanıcının sistem tercihi): rakibin kısa olabilen 1♣'üne (açış meta `len[0] <= 3`) hemen 2♣ doğal (`shortC`: 5+ iyi / 6+ ♣, 8-16, 5'li majör yok);
   Michaels ve Ghestem cue'su 1♣ üstünde yok. Precision/Polish değişmedi. cmpold: 1102 kontrat, −103 IMP (kullanıcının isteği, yayınlandı). v753 (sayı düzeltmesi v754).
 - Robot: **Western cue bid** (kullanıcı onayı): ikimiz de teklif etmiş, majör uyumu yok, SA yok, rakibin doğal rengi 3SA altında = durdurucu sorusu

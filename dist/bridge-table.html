@@ -3400,18 +3400,15 @@ function cands(x) {
     if (art) add('X', h => h.len[os] >= 5 && h.top5(os) >= 3 && h.hcp >= 8, { min: 8, len: { [os]: 5 }, tag: 'ldx', t: 'Lead-directing double: a good ' + SUIT[os] + ' suit (their bid is artificial)' });
     // Ghestem: two-suiters (5-5) over their one-level suit opening: 2NT = the two lowest unbid suits, their suit = the two
     // highest, 3♣ (3♦ over 1♣) = the lowest and the highest (in place of Michaels and Unusual 2NT)
-    // their 1♣ may be a doubleton (better minor: SAYC, 2/1…): 1♣–2♣ is natural, not Michaels or Ghestem
-    const shortC = os === 0 && ob === B(1, 0) && x.oppBids.length === 1 && opening && opening.m && opening.m.len && opening.m.len[0] <= 3;
-    if (shortC) add(B(2, 0), h => h.hcp >= 8 && h.hcp <= 16 && h.len[2] < 5 && h.len[3] < 5 && (h.len[0] >= 6 || (h.len[0] >= 5 && h.top5(0) >= 3)), { min: 8, max: 16, len: { 0: 5 }, t: 'Natural: 5+ ♣, 8-16 HCP (their 1♣ may be short)' });
     if (C.ghestem && LV(ob) === 1 && x.oppBids.length === 1 && !bal4) {
       const [a, b, c] = unbid.slice().sort((p, q) => p - q);
       const gh = (call, pair, what) => add(call, h => h.len[pair[0]] >= 5 && h.len[pair[1]] >= 5 && h.hcp >= 8, { min: 8, len: { [pair[0]]: 5, [pair[1]]: 5 }, tag: 'gh', suits: pair, cv: 'ghestem', t: 'Ghestem ' + what + ': ' + SUIT[pair[0]] + ' and ' + SUIT[pair[1]] + ' (5-5)' });
-      if (!shortC) gh(B(2, os), [b, c], 'cue bid (the two highest)');
+      gh(B(2, os), [b, c], 'cue bid (the two highest)');
       gh(B(2, 4), [a, b], '2NT (the two lowest)');
       gh(B(3, os === 0 ? 1 : 0), [a, c], (os === 0 ? '3♦' : '3♣') + ' (the lowest and the highest)');
     }
     if (C.michaels && !C.ghestem && LV(ob) === 1 && x.oppBids.length === 1 && !bal4) {
-      if (os < 2 && !shortC) add(B(2, os), h => h.len[2] >= 5 && h.len[3] >= 5 && h.hcp >= 7, { min: 7, len: { 2: 5, 3: 5 }, tag: 'mich', cv: 'michaels', t: 'Michaels cue bid: both majors (5-5)' });
+      if (os < 2) add(B(2, os), h => h.len[2] >= 5 && h.len[3] >= 5 && h.hcp >= 7, { min: 7, len: { 2: 5, 3: 5 }, tag: 'mich', cv: 'michaels', t: 'Michaels cue bid: both majors (5-5)' });
       else { const M = otherMajor(os); add(B(2, os), h => h.len[M] >= 5 && Math.max(h.len[0], h.len[1]) >= 5 && h.hcp >= 7, { min: 7, len: { [M]: 5 }, tag: 'mich', major: M, cv: 'michaels', t: 'Michaels cue bid: 5+ ' + SUIT[M] + ' and a 5+ minor' }); }
       const lw = unbid.slice().sort((a, b) => a - b).slice(0, 2);
       add(B(2, 4), h => h.len[lw[0]] >= 5 && h.len[lw[1]] >= 5 && h.hcp >= 7, { min: 7, len: { [lw[0]]: 5, [lw[1]]: 5 }, tag: 'unusual', suits: lw, cv: 'michaels', t: 'Unusual 2NT: ' + SUIT[lw[0]] + ' and ' + SUIT[lw[1]] + ' (5-5)' });
@@ -14303,7 +14300,6 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
-  { v: 753, tr: 'Rakip 1♣ açınca (SAYC, 2/1 gibi sistemlerde 2 kart olabilir) hemen 2♣ artık doğaldır: 5+ (iyi) ya da 6+ sinek, 8-16 puan, 5’li majör yok. Michaels (iki majör) yalnız 1♦, 1♥, 1♠ üstünde. Kesin 1♣ (Precision) üstünde değişiklik yok. 240.000 el (6 sistem, iki deste): 1102 kontrat değişti, −103 IMP (Michaels kaybı; senin sistem tercihin).', en: 'Over their 1♣ (which can be a doubleton in SAYC, 2/1…) a direct 2♣ is now natural: 5+ good or 6+ clubs, 8-16 HCP, no five-card major. Michaels (both majors) only over 1♦, 1♥, 1♠. No change over a strong 1♣ (Precision). 240,000 deals (6 systems, two decks): 1102 contracts changed, −103 IMP (the cost of losing Michaels; your system choice).' },
   { v: 752, tr: 'Durdurucu sorma (Western cue bid): ikimiz de renk söylemişken ve majörde uyuşmamışken, rakibin doğal rengini 3SA’nın altında söylemek “o renkte durdurucun var mı?” demektir (ör. 1♦ – (1♠) – 2♣ – (pas) – 2♠). Ortağın bunu söylerse pas geçmiyorum: durdurucum varsa 2SA (zayıf) ya da 3SA, yoksa elimi anlatıyorum. Ben de 3SA için o renkte durdurucum yoksa önce böyle soruyorum. 240.000 el (6 sistem, iki deste): 68 kontrat değişti, +8 IMP.', en: 'Western cue bid: when we have both bid and found no major fit, a bid of their natural suit below 3NT asks for a stopper there (e.g. 1♦ – (1♠) – 2♣ – (pass) – 2♠). When partner bids it I do not pass: with a stopper 2NT (minimum) or 3NT, without one I describe my hand. I also ask this way myself when I would bid 3NT without a stopper in their suit. 240,000 deals (6 systems, two decks): 68 contracts changed, +8 IMP.' },
   { v: 751, tr: 'Ortağım 1 seviyesinde renk açıp rakip araya girince (ör. 1♥ – 3♣) ve ben pas geçmişken ortağım rakibin rengini söylerse (4♣), bu artık güçlü el demektir, manşa kadar forsing: pas geçmiyorum, elimi anlatıyorum (2 kartla ortağın majöründe manş, yoksa kendi 5’li rengim). Eskiden bu teklifi doğal sanıp pas geçiyordum.', en: 'Partner opens one of a suit, they overcall (e.g. 1♥ – 3♣), I pass and partner bids their suit (4♣): that is now a strong hand, forcing to game. I no longer pass: I describe my hand (game in partner’s major with two cards, otherwise my own five-card suit). I used to read it as natural and pass.' },
   { v: 750, tr: 'Rakip 3 seviyesinde baraj açınca (ör. 3♣) ortağım aynı rengi 4 seviyesinde söylerse (4♣) bu artık iki renkli bir eldir: 3♣/3♦ üstüne iki majör (5-5), 3♥/3♠ üstüne diğer majör + bir minör (5-5), manşa kadar forsing. Eskiden bu teklifi anlamıyor, pas geçiyordum. Şimdi uzun majörü seçiyorum ya da 4SA ile hangi minör olduğunu soruyorum. 240.000 el (6 sistem, iki deste): 132 kontrat değişti, +606 IMP.', en: 'When they preempt at the three level (e.g. 3♣) and partner bids their suit at the four level (4♣), it is now a two-suiter: over 3♣/3♦ both majors (5-5), over 3♥/3♠ the other major and a minor (5-5), forcing to game. I used to not understand it and pass. Now I pick the longer major, or ask for the minor with 4NT. 240,000 deals (6 systems, two decks): 132 contracts changed, +606 IMP.' },
@@ -16057,7 +16053,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-29T23:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-11-29T22:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
