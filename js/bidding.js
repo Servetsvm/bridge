@@ -934,7 +934,12 @@ function cands(x) {
       add(B(2, 4), () => true, { min: 10, max: 11, cv: 'xyz', t: 'Invitation: 10-11, balanced' });
       return L;
     }
-    if (C.nmf && !C.xyz && os < 2 && LV(my[0].call) === 1 && ms >= 2 && r2 === B(1, 4)) {
+    // Checkback Stayman (Acol) / Roudi (SEF): after 1x–1y–1NT, 2♣ asks (invitational or better)
+    if (C.chk && LV(my[0].call) === 1 && ms >= 2 && r2 === B(1, 4) && rhoPass) {
+      const om = otherMajor(ms);
+      add(B(2, 0), h => h.hcp >= 11 && (h.len[ms] >= 5 || (h.len[om] >= 4 && os !== om)) && !(h.len[0] >= 6 && h.hcp <= 9), { min: 11, tag: 'chk', ms, cv: 'chk', f: 1, t: 'Checkback 2♣ (Roudi): asking for 3-card ' + SUIT[ms] + ' support or four ' + SUIT[om] + ', invitational or better' });
+    }
+    if (C.nmf && !C.xyz && !C.chk && os < 2 && LV(my[0].call) === 1 && ms >= 2 && r2 === B(1, 4)) {
       const nm = os === 0 ? 1 : 0, om = otherMajor(ms);
       add(B(2, nm), h => h.hcp >= 10 && (h.len[ms] >= 5 || h.len[om] >= 4), { min: 10, tag: 'nmf', ms, cv: 'nmf', t: 'New Minor Forcing: asking for 3-card ' + SUIT[ms] + ' support or four ' + SUIT[om], f: 1 });
     }
@@ -960,6 +965,15 @@ function cands(x) {
       const lvl = ST(r2) < fourth ? LV(r2) : LV(r2) + 1;
       if (lvl <= 3) add(B(lvl, fourth), h => h.hcp >= 12 && h.len[r2s] < 4 && h.len[os] < 3 && h.len[ms] < 6 && !h.stop(fourth), { min: 12, tag: 'fsf', cv: 'fsf', t: 'Fourth suit forcing: game values, asking opener to describe', f: 1, gf: 1 });
     }
+  }
+  if (!oppOpened && opening.seat === x.seat && pLast && pJust && rhoPass && pm.tag === 'chk' && ourOnly(x)) {
+    const ms = pm.ms, om = otherMajor(ms), os = ST(opening.call);
+    add(B(3, ms), h => h.len[ms] >= 3 && h.hcp >= 14, { min: 14, len: { [ms]: 3 }, cv: 'chk', t: 'Checkback reply: three-card ' + SUIT[ms] + ' support, maximum' });
+    add(B(2, ms), h => h.len[ms] >= 3, { max: 13, len: { [ms]: 3 }, cv: 'chk', t: 'Checkback reply: three-card ' + SUIT[ms] + ' support, minimum' });
+    if (om !== os && B(2, om) > B(2, ms) || (om !== os && om === 2)) add(B(2, om), h => h.len[om] >= 4, { len: { [om]: 4 }, cv: 'chk', t: 'Checkback reply: four ' + SUIT[om] });
+    add(B(2, 1), h => h.hcp <= 13, { max: 13, cv: 'chk', t: 'Checkback reply: minimum, no fit' });
+    add(B(2, 4), () => true, { min: 14, cv: 'chk', t: 'Checkback reply: maximum, no fit' });
+    return L;
   }
   if (!oppOpened && opening.seat === x.seat && pLast && pJust && rhoPass && pm.tag === 'xyz2c' && ourOnly(x)) { add(B(2, 1), () => true, { cv: 'xyz', t: 'XYZ: the forced 2♦' }); return L; }
   if (!oppOpened && opening.seat === x.seat && pLast && pJust && rhoPass && pm.tag === 'xyzgf' && ourOnly(x)) {
