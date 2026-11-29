@@ -64,7 +64,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v757`, kulü
   drury −23, respx −48, nmf −1 → kapalı). cmpold twoone 40000: 451 kontrat, +328 IMP. Oyuncunun kayıtlı kartı değişmez. v756.
   (2)+(3) bitti: openerRebid'de 2/1 GF cevabından sonra ayrı dal (`rm.gf && cv twoOverOne`): 4M = minimum destek fast arrival (`tag 'fa'`, ≤13, kısalık yok),
   3 rs destek, 3 os sağlam 6'lı (top5≥4), 2 os 6+ / bekleme, 2SA 12-14 ya da 18-19, 3 seviyesinde yeni renk doğal. cmpold twoone 6×20000: +171 IMP
-  (3 seviyesi yeni renk olmadan ≈0; min/max eklemek kötüleştirdi). Diğer sistemler 0. v757. Sıradaki (4): kontrol teklifleri.
+  (3 seviyesi yeni renk olmadan ≈0; min/max eklemek kötüleştirdi). Diğer sistemler 0. v757.
+  (4) denendi, yayınlanmadı: 2/1'de 3M desteğinden sonra en ucuz kontrol (A/K/kısalık), geri kontrol ya da 4M, her yan renk kontrollüyse RKCB.
+  4×20000: ilk hali −151, 2/1 GF ile sınırlı + eşik 31: −53 (yalnız 7 kontrat; robotun doğrudan RKCB'si DD'de şlemleri daha çok buluyor). Geri alındı.
 - v753 geri alındı (kullanıcı: "araya giriş olmazsa Michaels"; 2/1 kitapları da — Hardy, Lawrence, Bridge World Standard — 1♣–2♣'yi Michaels sayar):
   hemen 1♣–2♣ yine Michaels; doğal 2♣ yalnız gecikmeli (1♣–P–1♥–P–P–2♣), zaten öyleydi. ROBOT_LEARNED v753 silindi, ROBOT_FIX_AT 22:00'a döndü. v755.
 - Robot (kullanıcının sistem tercihi): rakibin kısa olabilen 1♣'üne (açış meta `len[0] <= 3`) hemen 2♣ doğal (`shortC`: 5+ iyi / 6+ ♣, 8-16, 5'li majör yok);
