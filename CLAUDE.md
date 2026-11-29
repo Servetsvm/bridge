@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v746`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v747`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,7 +60,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v746`, kulü
 
 ### 2026-11-29
 - Ana sayfa: 6 sarı sistem düğmesi kalktı → tek büyük yeşil **🌐 Online** düğmesi (`rtOnlineBtn`, `.h2online`, satır boyu; geniş ekran kartı da aynı):
-  basınca oyuncunun kendi kartının sistemiyle (`sysIs`, yoksa 2/1) hemen oturur. Açık masalar satırında oyuncu adının yanında sistemi (`· 2/1`, `.otsys`). v746.
+  başlığı "Online System Kart" (kullanıcının seçimi; "Online System Card" 10 dil, v747), basınca oyuncunun kendi kartının sistemiyle (`sysIs`, yoksa 2/1) hemen oturur. Açık masalar satırında oyuncu adının yanında sistemi (`· 2/1`, `.otsys`). v746.
 - Ana sayfa 🌐 Online sistem düğmeleri (SAYC, 2/1…) artık konvansiyon kartı penceresi açmaz (kart "Konvansiyon kartım"da): basılan sistem kartın
   temel sistemi olur ve hemen oturulur (`rtOnline` → `rtOnSit(2)`); o sistemde başka oyuncu varsa yalnız onların listesi + Otur penceresi. Test: SAYC → el başladı. v745.
 - Search Console (kullanıcı yaptı): sitemap.xml yeniden gönderildi, tr/en/no club.html için dizine ekleme istendi (canlı test yeşil).
