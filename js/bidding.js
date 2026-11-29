@@ -306,6 +306,35 @@ function cands(x) {
     for (const s of [3, 2]) add(B(4, s), h => M(h) === s, { tag: 'stop', t: 'Game in ' + SUIT[s] });
     void P; return L;
   }
+  /* ---- Precision trump asking bid (C.C. Wei): after 1♣ and a positive suit reply, opener's raise of that suit asks
+     about the trump quality; replies in steps (no top honour / one with five / two with five / one with six / two with
+     six / AKQ). Opener then asks key cards or bids game ---- */
+  {
+    const sc = opening && opening.seat === x.seat && opening.m && opening.m.tag === 'sclub';
+    const posS = m => m && m.cv === 'sys' && m.gf && m.len && Object.keys(m.len).length === 1 ? +Object.keys(m.len)[0] : -1;
+    if (C.precAsk && sc && my.length === 1 && pa.length === 1 && pJust && rhoPass && posS(pm) >= 0 && posS(pm) < 4) {
+      const s = posS(pm), c = LV(pLast.call) === 1 ? B(2, s) : B(3, s);
+      add(c, h => h.len[s] >= 3 && h.sup(s) + 8 >= 30, { tag: 'tab', trump: s, cv: 'precAsk', f: 1, gf: 1, t: 'Trump asking bid: how good is your ' + SUIT[s] + ' suit? (slam interest)' });
+    }
+    if (pJust && rhoPass && pm.tag === 'tab' && pm.cv === 'precAsk') {
+      const s = pm.trump, top = h => [12, 11, 10].filter(r => h.has(s, r)).length, base = pLast.call;
+      const T = ['no top honour (A, K, Q)', 'one top honour, five cards', 'two top honours, five cards', 'one top honour, six or more cards', 'two top honours, six or more cards', 'A K Q'];
+      const stepOf = h => { const t = top(h), six = h.len[s] >= 6; return t === 3 ? 5 : t === 0 ? 0 : six ? (t === 1 ? 3 : 4) : t; };
+      for (let k = 0; k < 6; k++) add(base + 1 + k, h => stepOf(h) === k, { tag: 'tabr', step: k, trump: s, cv: 'precAsk', f: 1, t: 'Trump asking reply: ' + T[k] });
+      return L;
+    }
+    if (myLast && mm.tag === 'tab' && pJust && rhoPass && pm.tag === 'tabr') {
+      const s = mm.trump, theirs = [0, 1, 2, 1, 2, 3][pm.step], len = pm.step >= 3 ? 6 : 5;
+      const top = h => [12, 11, 10].filter(r => h.has(s, r)).length, last = st.last;
+      const kw = { tag: 'bw', trump: s, rkc: C.rkc0314 ? 2 : C.rkc ? 1 : 0, cv: C.rkc0314 ? 'rkc0314' : C.rkc ? 'rkc' : 'bw', t: (C.rkc0314 ? 'RKCB 0314' : C.rkc ? 'RKCB 1430' : 'Blackwood') + ': asking for key cards (trumps ' + SUIT[s] + ')' };
+      if (last < B(4, 4)) add(B(4, 4), h => top(h) + theirs >= 2, kw);
+      const g = s >= 2 ? B(4, s) : B(5, s);
+      if (g > last) add(g, () => true, { t: 'Game: the trumps or the points are not good enough for slam' });
+      else add(B(6, s), h => top(h) + theirs >= 2, { t: 'Small slam' });
+      add('P', () => true, { t: 'Pass' });
+      return L;
+    }
+  }
   /* ---- partner's Western cue bid: a stopper → notrump, none → describe (never pass) ---- */
   if (pJust && pm.tag === 'wcue' && x.rhoCall === 'P') {
     const last = st.last, cs = pm.cs, lv = s => (B(LV(last), s) > last ? LV(last) : LV(last) + 1);

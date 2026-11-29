@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v760`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v761`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -66,7 +66,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v760`, kulü
   SAYC (v759): 1SA–2♠ = 3♣'e zorlama (`trm either`, fourWay/baron kapalıysa, her sistem); SAYC kartına `jordan`; 1♥–(1♠)–X negatif kontr = iki minör
   (robot yalnız okur, başlatınca −53). Texas+Leb'i SAYC'den kapatmak −1078 → açık kaldı. SAYC +123 (80000); Acol +55, SEF +78, Prec +85, Pol +104.
   v760: yeni `chk` Checkback Stayman (Roudi) (1x–1y–1SA–2♣; cevap 2M/3M destek, 2♥ 4'lü, 2♦ min / 2SA max uyumsuz), SEF kartında açık
-  (cmpold 40000 +229); Acol'de nadir (cmp2 −12) → kapalı. Sıradaki: Acol Benjamin Twos, Precision soru teklifleri, Polish.
+  (cmpold 40000 +229); Acol'de nadir (cmp2 −12) → kapalı. Sıradaki: Acol Benjamin Twos, Polish.
+  v761: yeni `precAsk` Precision Asking Bids (koz sorusu: 1♣–pozitif renk–artırma `tab`, cevap 6 basamak `tabr`, sonra iki büyük onör varsa RKCB yoksa manş),
+  Precision kartında açık; cmpold 4×20000 +509 (önce RKCB'ye puan eşiği koymak −67 idi). Eskiden 1♣–1♠–2♠ "12-15 destek" okunuyordu.
 - **2/1'i kitaplara göre (kullanıcı: "hepsini yap")** 4 adım: (1) konvansiyonlar, (2) açıcının 2/1 sonrası ikinci teklifi, (3) fast arrival, (4) kontrol teklifleri.
   (1) bitti: SYSTEMS twoone'da ogust/supx/fsf açık (cmp2 twoone 2×20000: ogust +324, supx +114, fsf +27; invMin −80 (şlem ellerinde 3SA'da kalıyor),
   drury −23, respx −48, nmf −1 → kapalı). cmpold twoone 40000: 451 kontrat, +328 IMP. Oyuncunun kayıtlı kartı değişmez. v756.
