@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v764`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v765`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,12 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v764`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-11-30
+- Fotoğraftan el okuma (`js/photo.js`) BridgePlay'in kendi "dört eli göster" ekranını okuyamıyordu (kullanıcının NO ekran görüntüsü): dört renkli
+  kart (yeşil ♣ hiç mürekkep sayılmıyordu, turuncu ♦) ve ♠ ♥ ♣ ♦ sırası. Artık yeşil = koyu mürekkep (`glyphs`), el kaydında hem brrb (♠♥♦♣) hem
+  brbr (♠♥♣♦) sırası; her satırın rengi sembolden (`o.su`), solveSuit renge göre. Test: kullanıcının resmi 4×13 doğru; yapay siyah-kırmızı
+  kayıt eski kodla birebir aynı sonuç. v765.
 
 ### 2026-11-29
 - **Kitaplara göre sistemler** (kullanıcı: önce 2/1, sonra SAYC; sonra Acol/SEF/Precision/Polish listesi verildi: Benjamin Twos, Checkback/Roudi,

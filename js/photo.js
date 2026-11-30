@@ -106,10 +106,11 @@ const Photo = (() => {
   }
   function glyphs(im, soft) {
     const { W, H, d } = im, N = W * H;
-    // 1 white, 2 dark ink, 3 red ink; "soft" accepts the grey edges of small anti-aliased print
+    // 1 white, 2 dark ink, 3 red ink; "soft" accepts the grey edges of small anti-aliased print. A four-colour deck (green
+    // clubs, orange diamonds, as on BridgePlay's own screens): green counts as dark ink, orange as red
     const wMin = soft ? 190 : 215, kMax = soft ? 150 : 120, rd = soft ? 50 : 70;
     const cls = new Uint8Array(N);
-    for (let i = 0; i < N; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b); if (mn > wMin && mx - mn < 40) cls[i] = 1; else if (r > 120 && r - g > rd && r - b > rd - 10) cls[i] = 3; else if (mx < kMax && mx - mn < 45) cls[i] = 2; }
+    for (let i = 0; i < N; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b); if (mn > wMin && mx - mn < 40) cls[i] = 1; else if (r > 120 && r - g > rd && r - b > rd - 10) cls[i] = 3; else if (mx < kMax && mx - mn < 45) cls[i] = 2; else if (g > 70 && g < 200 && g - r > 35 && g - b > 15) cls[i] = 2; }
     const lab = new Int32Array(N).fill(-1), out = [];
     const minH = Math.max(7, Math.round(W / 90));
     for (let i = 0; i < N; i++) {
@@ -291,10 +292,11 @@ const Photo = (() => {
           ranks.push(g[j]); last = g[j];
         }
         if (ranks.length) i = j - 1;
-        hl.push({ x: sym.x0, y: (sym.y0 + sym.y1) / 2, h: sym.h, red: sym.c === 3, ranks: decode(ranks), toks: tokens(ranks) });
+        hl.push({ x: sym.x0, y: (sym.y0 + sym.y1) / 2, h: sym.h, red: sym.c === 3, su: sym.suit.k, ranks: decode(ranks), toks: tokens(ranks) });
       }
     }
-    // four lines under each other, black-red-red-black = one hand (♠ ♥ ♦ ♣)
+    // four lines under each other, two black and two red = one hand: ♠ ♥ ♦ ♣ in a hand record, ♠ ♥ ♣ ♦ on screens that
+    // alternate the colours (BridgePlay's own deal view); each line's suit comes from the order, checked by its symbol
     hl.sort((a, b) => a.y - b.y);
     const used = new Set(), groups = [];
     for (const a of hl) {
@@ -303,7 +305,13 @@ const Photo = (() => {
       if (col.length < 4) continue;
       const four = col.slice(0, 4), gap = four[1].y - four[0].y;
       if (gap <= 0 || four.some((o, i) => i && Math.abs((o.y - four[i - 1].y) - gap) > gap * 0.45)) continue;
-      if (four[0].red || !four[1].red || !four[2].red || four[3].red) continue;
+      const pat = four.map(o => o.red ? 'r' : 'b').join('');
+      if (pat !== 'brrb' && pat !== 'brbr') continue;
+      const ord = pat === 'brrb' ? ['♠', '♥', '♦', '♣'] : ['♠', '♥', '♣', '♦'];
+      // the symbols themselves, when they name four different suits of the right colours, decide the order
+      const sym = four.map(o => o.su);
+      const symOK = new Set(sym).size === 4 && four.every(o => (o.su === '♥' || o.su === '♦') === o.red);
+      four.forEach((o, i) => { o.su = symOK ? sym[i] : ord[i]; });
       four.forEach(o => used.add(o));
       groups.push({ x: a.x, y: four[0].y, lines: four });
     }
@@ -315,14 +323,15 @@ const Photo = (() => {
     if (g4.length === 4) { seats[2] = byY[3]; const mid = [byY[1], byY[2]].sort((a, b) => a.x - b.x); seats[3] = mid[0]; seats[1] = mid[1]; }
     else { const rest = byY.slice(1).sort((a, b) => a.x - b.x); if (Math.abs(rest[0].y - rest[1].y) < rest[0].lines[0].h * 2) { seats[3] = rest[0]; seats[1] = rest[1]; } else { seats[2] = byY[2]; seats[byY[1].x < byY[0].x ? 3 : 1] = byY[1]; } }
     // with all four hands found and 13 cards in a suit, choose the split that uses every rank once
-    if (seats.every(Boolean)) for (let i = 0; i < 4; i++) {
-      const ls = seats.map(g => g.lines[i].toks);
+    const SU = ['♠', '♥', '♦', '♣'], lineOf = (g, su) => g.lines.find(l => l.su === su);
+    if (seats.every(Boolean)) for (const su of SU) {
+      const L4 = seats.map(g => lineOf(g, su)); if (L4.some(l => !l)) continue;
+      const ls = L4.map(l => l.toks);
       if (ls.reduce((a, t) => a + t.length, 0) !== 13) continue;
-      const sol = solveSuit(ls); if (sol) seats.forEach((g, s) => { g.lines[i].ranks = sol[s]; });
+      const sol = solveSuit(ls); if (sol) L4.forEach((l, s) => { l.ranks = sol[s]; });
     }
-    const SU = ['♠', '♥', '♦', '♣'];
     const box = seats.every(Boolean) ? compass(im, seats) : null;
-    return { kind: 'record', ...(box || {}), hands: seats.map(g => g ? g.lines.flatMap((l, i) => l.ranks.map(rk => ({ rank: rk === 'T' ? '10' : rk, suit: SU[i] }))) : null) };
+    return { kind: 'record', ...(box || {}), hands: seats.map(g => g ? g.lines.flatMap(l => l.ranks.map(rk => ({ rank: rk === 'T' ? '10' : rk, suit: l.su }))) : null) };
   }
 
   /* the compass box between the four hands of a hand record: the dealer (a filled black disc with the seat letter,
