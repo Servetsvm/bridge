@@ -519,11 +519,11 @@ function cands(x) {
       add(B(1, 0), h => can(h), { min: 12, tag: 'pclub', cv: 'sys', f: 1, t: 'Polish 1♣: 12-14 balanced, or 15+ with long clubs, or 18+ any shape' });
     } else {
       // natural systems: SAYC, 2/1, Acol, French Standard
-      const benji = sk === 'acol' && C.benji;
+      const benji = sk !== 'sef' && C.benji;
       if (benji) {
         // Benjamin Twos (Acol): 2♦ = the game force, 2♣ = a strong unbalanced hand, about eight playing tricks
         add(B(2, 1), h => h.hcp >= 23 || (h.hcp >= 20 && h.lp >= 4), { min: 23, tag: '2c', cv: 'benji', f: 1, gf: 1, t: 'Benjamin 2♦: artificial game force (23+ HCP or about ten tricks)' });
-        add(B(2, 0), h => h.hcp >= 19 && !h.bal, { min: 19, max: 22, cv: 'strong2c', f: 1, t: 'Benjamin 2♣: strong, unbalanced, about eight playing tricks (forcing for one round)' });
+        add(B(2, 0), h => h.hcp >= 19 && !h.bal, { min: 19, max: 22, cv: 'strong2c', bj: 1, f: 1, t: 'Benjamin 2♣: strong, unbalanced, about eight playing tricks (forcing for one round)' });
       } else if (sk === 'sef') {
         add(B(2, 1), h => h.hcp >= 23 || (h.hcp >= 20 && h.lp >= 4), { min: 23, tag: '2c', cv: 'sys', f: 1, gf: 1, t: 'SEF 2♦: artificial game force (23+ HCP or about nine tricks)' });
         add(B(2, 0), h => h.hcp >= 20 && !h.bal, { min: 20, max: 22, cv: 'strong2c', f: 1, t: 'SEF 2♣: strong (20-22, unbalanced), forcing for one round' });

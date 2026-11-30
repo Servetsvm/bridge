@@ -662,7 +662,7 @@ function pracNames() { return pracList().map(pracName).join(', '); }
 // does a practised convention ever come up in the base system? a short search in the background, one convention at a
 // time; the answer is kept per system and convention, and a "no" shows a warning under the choice. Rare conventions
 // (about one deal in a thousand or fewer) are not checked: a short search would miss them even where they belong.
-const PRAC_CHK = {}, PRAC_RARE = new Set(['gerber', 'smolen', 'puppet', 'texasInt', 'fsf', 'respx', 'gamb', 'sjs', 'lav', 'roman', 'udca']), PRAC_Q = [];
+const PRAC_CHK = {}, PRAC_RARE = new Set(['benji', 'gerber', 'smolen', 'puppet', 'texasInt', 'fsf', 'respx', 'gamb', 'sjs', 'lav', 'roman', 'udca']), PRAC_Q = [];
 function pracCheck(k) {
   if (PRAC_RARE.has(k)) return true;
   const key = (SET.sys || 'twoone') + ':' + k;
@@ -739,6 +739,8 @@ const PRAC_GEN = {
   sjs: () => [['open', h => { const l = lensOf(h), p = hcpOf(h); return p >= 12 && p <= 14 && (l[0] >= 5 || l[1] >= 5) && l[2] <= 3 && l[3] <= 3; }, null, l => (l[0] >= 5 || l[1] >= 5) && l[2] <= 3 && l[3] <= 3],
     ['resp', h => { const l = lensOf(h), p = hcpOf(h); return p >= 19 && p <= 21 && [2, 3].some(s => l[s] >= 5 && honOf(h, s, [8, 9, 10, 11, 12]) >= 3); }, null, l => l[2] >= 5 || l[3] >= 5]],
   // Gambling 3NT: built card by card (a solid seven-card minor, nothing outside)
+  // Benjamin Twos: a strong opening hand (20+ unbalanced: 2♣; 23+: 2♦)
+  benji: () => [['open', h => { const l = lensOf(h), p = hcpOf(h); return p >= 23 || (p >= 20 && !balOf(l)); }]],
   gamb: () => [['open', null, left => {
     const m = Math.random() < 0.5 ? 0 : 1, top = [12, 11, 10].map(r => m * 13 + r);
     if (!top.every(c => left.includes(c))) return null;
@@ -771,7 +773,7 @@ function genDeal(k, dealer) {
   for (let s = 0; s < 4; s++) if (!deal[s]) deal[s] = left.splice(0, 13);
   const out = deal.map(h => h.slice().sort((a, b) => a - b));
   // act: whether you are the one to make the conventional call (with this dealer it may have to be partner)
-  out.act = seat[k === 'gamb' ? 'open' : k === 'respx' ? 'y' : 'resp'] === me;
+  out.act = seat[k === 'gamb' || k === 'benji' ? 'open' : k === 'respx' ? 'y' : 'resp'] === me;
   return out;
 }
 /* the balance between declaring and defending: over your last twelve boards with robots, if your side declared two or

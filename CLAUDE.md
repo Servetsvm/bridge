@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v765`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v766`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v765`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-11-30
+- Kullanıcı Benjamin Twos'u kartında seçince "temel sisteminde çıkmadı" uyarısı: benji yalnız Acol'deydi ve 20+ eller rastgele denemede nadir.
+  Artık benji SEF dışı doğal sistemlerde (2/1, SAYC, Acol; `sk !== 'sef'`), PRAC_RARE + PRAC_GEN `benji` (açıcıya 23+ ya da 20+ dengesiz el,
+  `act` 'open'). 2♣ meta `cv strong2c, bj:1` (cv 'benji' yapmak −527'ye düşürdü). cmp2 benji: 2/1 −177, Acol −154; varsayılan kartlar 0. v766.
 - Fotoğraftan el okuma (`js/photo.js`) BridgePlay'in kendi "dört eli göster" ekranını okuyamıyordu (kullanıcının NO ekran görüntüsü): dört renkli
   kart (yeşil ♣ hiç mürekkep sayılmıyordu, turuncu ♦) ve ♠ ♥ ♣ ♦ sırası. Artık yeşil = koyu mürekkep (`glyphs`), el kaydında hem brrb (♠♥♦♣) hem
   brbr (♠♥♣♦) sırası; her satırın rengi sembolden (`o.su`), solveSuit renge göre. Test: kullanıcının resmi 4×13 doğru; yapay siyah-kırmızı
