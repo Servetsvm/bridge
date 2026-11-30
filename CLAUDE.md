@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v763`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v764`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -71,7 +71,10 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v763`, kulü
   Precision kartında açık; cmpold 4×20000 +509 (önce RKCB'ye puan eşiği koymak −67 idi). Eskiden 1♣–1♠–2♠ "12-15 destek" okunuyordu.
   v762: SEF kartı landy + ghestem (michaels yerine) (cmp2 landy +157, ghestem +90; cmpold 40000 +172); Polish kartı gazilli (cmp2 +63; cmpold 40000 +183).
   v763: yeni `lebw` Lebensohl after their weak two (2x–X–P–2SA = 3♣ zorlama, 0-7; doğrudan 3 seviyesi 8-11), 6 sistem kartında açık (cmp2 2/1 +195, SAYC +204;
-  cmpold 6×20000 +366). Kalan: Acol Benjamin Twos (zayıf 2♦ kaybolur, büyük iş), Serious 3NT (kontrol teklifi gibi eksi beklenir).
+  cmpold 6×20000 +366).
+  v764: `serious` Serious 3NT (2/1 GF, 3M uyumu, 3SA `ser` → ortak en ucuz kontrol `ctl` ya da 4M; robot yalnız cevaplar → DD 0), 2/1 kartında açık.
+  `benji` Benjamin Twos (Acol: 2♦ GF `tag 2c cv benji`, 2♣ 19-22 dengesiz, zayıf ikili ♥♠; SEF'in 2♦ cevap dalını kullanır) cmp2 2×20000 −201 → kapalı.
+  Benji iyileştirmesi gerekirse: 2♦–2♥'den sonra açıcının ikinci teklifi (2SA 23-24, 3SA 25-27) ve 2SA pozitif cevap eksik. Liste bitti.
 - **2/1'i kitaplara göre (kullanıcı: "hepsini yap")** 4 adım: (1) konvansiyonlar, (2) açıcının 2/1 sonrası ikinci teklifi, (3) fast arrival, (4) kontrol teklifleri.
   (1) bitti: SYSTEMS twoone'da ogust/supx/fsf açık (cmp2 twoone 2×20000: ogust +324, supx +114, fsf +27; invMin −80 (şlem ellerinde 3SA'da kalıyor),
   drury −23, respx −48, nmf −1 → kapalı). cmpold twoone 40000: 451 kontrat, +328 IMP. Oyuncunun kayıtlı kartı değişmez. v756.

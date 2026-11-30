@@ -335,6 +335,22 @@ function cands(x) {
       return L;
     }
   }
+  /* ---- Serious 3NT (2/1 books): a major agreed at the three level in a 2/1 game force; 3NT = serious slam interest,
+     partner bids his cheapest control (ace, king or shortness) or signs off in four. The robots answer it; they do not
+     start it themselves (control bidding measured negative double dummy) ---- */
+  if (C.serious) {
+    const gf21 = x.auc.some(e => sideOf(e.seat) === sideOf(x.seat) && e.m && e.m.gf && e.m.cv === 'twoOverOne');
+    const agreed = M => my.some(e => isNum(e.call) && ST(e.call) === M) && pa.some(e => isNum(e.call) && ST(e.call) === M);
+    const ctl = (h, s) => h.has(s, 12) || h.has(s, 11) || h.len[s] <= 1;
+    if (gf21 && pJust && rhoPass && isNum(pLast.call) && LV(pLast.call) === 3 && (ST(pLast.call) === 2 || ST(pLast.call) === 3) && agreed(ST(pLast.call)))
+      add(B(3, 4), () => false, { tag: 'ser', trump: ST(pLast.call), cv: 'serious', f: 1, t: 'Serious 3NT: real slam interest in ' + SUIT[ST(pLast.call)] + ', please show a control' });
+    if (pJust && rhoPass && pm.tag === 'ser' && pLast.call === B(3, 4)) {
+      const t = pm.trump;
+      for (let c = B(4, 0); c < B(4, t); c++) { const u = ST(c); if (u === t || u === 4) continue; add(c, h => ctl(h, u) && [0, 1, 2, 3].filter(v => v !== t && v !== 4 && B(4, v) < c).every(v => !ctl(h, v)), { tag: 'ctl', trump: t, cv: 'serious', f: 1, t: 'Control bid: ace, king or shortness in ' + SUIT[u] + ' (trumps ' + SUIT[t] + ')' }); }
+      add(B(4, t), () => true, { cv: 'serious', t: 'No control to show below game: ' + SUIT[t] });
+      return L;
+    }
+  }
   /* ---- partner's Western cue bid: a stopper → notrump, none → describe (never pass) ---- */
   if (pJust && pm.tag === 'wcue' && x.rhoCall === 'P') {
     const last = st.last, cs = pm.cs, lv = s => (B(LV(last), s) > last ? LV(last) : LV(last) + 1);
@@ -503,7 +519,12 @@ function cands(x) {
       add(B(1, 0), h => can(h), { min: 12, tag: 'pclub', cv: 'sys', f: 1, t: 'Polish 1♣: 12-14 balanced, or 15+ with long clubs, or 18+ any shape' });
     } else {
       // natural systems: SAYC, 2/1, Acol, French Standard
-      if (sk === 'sef') {
+      const benji = sk === 'acol' && C.benji;
+      if (benji) {
+        // Benjamin Twos (Acol): 2♦ = the game force, 2♣ = a strong unbalanced hand, about eight playing tricks
+        add(B(2, 1), h => h.hcp >= 23 || (h.hcp >= 20 && h.lp >= 4), { min: 23, tag: '2c', cv: 'benji', f: 1, gf: 1, t: 'Benjamin 2♦: artificial game force (23+ HCP or about ten tricks)' });
+        add(B(2, 0), h => h.hcp >= 19 && !h.bal, { min: 19, max: 22, cv: 'strong2c', f: 1, t: 'Benjamin 2♣: strong, unbalanced, about eight playing tricks (forcing for one round)' });
+      } else if (sk === 'sef') {
         add(B(2, 1), h => h.hcp >= 23 || (h.hcp >= 20 && h.lp >= 4), { min: 23, tag: '2c', cv: 'sys', f: 1, gf: 1, t: 'SEF 2♦: artificial game force (23+ HCP or about nine tricks)' });
         add(B(2, 0), h => h.hcp >= 20 && !h.bal, { min: 20, max: 22, cv: 'strong2c', f: 1, t: 'SEF 2♣: strong (20-22, unbalanced), forcing for one round' });
       } else add(B(2, 0), h => h.hcp >= (sk === 'acol' ? 23 : 22) || (h.hcp >= 19 && h.lp >= 4), { min: sk === 'acol' ? 23 : 22, cv: 'strong2c', t: 'Strong and artificial: ' + (sk === 'acol' ? 23 : 22) + '+ HCP, game forcing', f: 1, gf: 1, tag: '2c' });
@@ -524,7 +545,7 @@ function cands(x) {
         add(B(1, 0), h => can(h), { min: 11, max: 22, len: { 0: 3 }, t: '3+ ♣, 12-22 HCP (Acol)' });
       }
       preempts();
-      weakTwos(sk === 'sef' ? [3, 2] : [3, 2, 1]);
+      weakTwos(sk === 'sef' || benji ? [3, 2] : [3, 2, 1]);
       threes();
     }
     add('P', () => true, { max: 12, t: 'No opening values' });
@@ -676,7 +697,7 @@ function cands(x) {
       return L;
     }
     // SEF 2♦ (artificial game force): 2♥ is the waiting reply
-    if (o === B(2, 1) && otag === '2c' && x.sys.k === 'sef' && rhoPass && fresh) {
+    if (o === B(2, 1) && otag === '2c' && (x.sys.k === 'sef' || opening.m.cv === 'benji') && rhoPass && fresh) {
       for (const s of [3, 0, 1]) add(B(s === 3 ? 2 : 3, s), h => h.hcp >= 7 && h.len[s] >= 5 && h.top5(s) >= 2, { min: 7, len: { [s]: 5 }, cv: 'sys', t: 'Positive: 5+ ' + SUIT[s] + ', 7+ HCP' });
       add(B(2, 2), () => true, { cv: 'sys', tag: 'relay', t: 'Waiting reply (artificial)' });
       return L;
