@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v766`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v767`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,11 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v766`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-01
+- Kullanım kılavuzu (guide*.html, 10 dil): konvansiyon tablosu artık programdan üretiliyor: `node tools/guide/convtable.js` (CONVS + CONV_T +
+  SYSTEMS + PRAC_GROUPS; `<!--convtable-->` işaretleri arasını yeniler): 48 konvansiyon, grup başlıkları, ↔ dışlananlar, "Açık olduğu sistem"
+  sütunu. Eskiden yalnız TR/EN/NO/ES/FR'de elle yazılmış eski tablo vardı (XYZ, Checkback, Precision soruları vb. yoktu). CONVS/CONV_T değişince yeniden çalıştır. v767.
 
 ### 2026-11-30
 - Kullanıcı Benjamin Twos'u kartında seçince "temel sisteminde çıkmadı" uyarısı: benji yalnız Acol'deydi ve 20+ eller rastgele denemede nadir.
