@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v775`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v776`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v775`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-02
+- Yeni konvansiyon **Stolen Bid Double** (`stolen`, kartta kapalı; kullanıcının isteği): 1SA–(2♣)–X = Stayman, (2♦)–X = ♥ transfer, (2♥)–X = ♠ transfer
+  (`tag 'stolen'`, Lebensohl bloğundan önce); sonrası `virtStolen(x)` ile açık artırma rakip pas geçmiş ve biz o teklifi yapmışız gibi sürer.
+  cmp2 20000 el: 2/1 +19/+7, SAYC +105/+70, Acol +46/+113, SEF +98/+67, Prec +94, Pol +70 (hepsi artı; varsayılanda açmak kullanıcıya önerildi). v776.
 - El sonu ekranı (kullanıcı: sonuç göstergesi Kuzey'in kartlarının altına kadar büyüsün): `#center .ddend` artık grid, Kuzey'in hemen altındaki boş
   şeritte, 372px genişliğinde (orta sütundan taşar, `align-self:center`, z-index 5): solda büyük sonuç (16-18px kalın) + altında "Ayrıntılar için dokun",
   sağda DD tablosu. Batı/Doğu elleri ve etiketleri kapanmıyor (412px telefonda 4 farklı elde denendi). v771.

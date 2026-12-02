@@ -70,9 +70,25 @@ function virtNT(x) {
   c.ntShift = 0;   // the double is 15-17 whatever the system's own 1NT
   return c;
 }
+// Stolen Bid: our 1NT, their 2♣ / 2♦ / 2♥ took the call we wanted (Stayman, a transfer); our double stands for it and the
+// auction goes on as if they had passed and we had made that call (opponents passing since)
+function virtStolen(x) {
+  const a = x.auc, i = a.findIndex(e => isNum(e.call)); if (i < 0) return null;
+  const o = a[i]; if (o.call !== B(1, 4) || sideOf(o.seat) !== sideOf(x.seat) || a.length < i + 3) return null;
+  const ov = a[i + 1], X = a[i + 2];
+  if (sideOf(ov.seat) === sideOf(x.seat) || ![B(2, 0), B(2, 1), B(2, 2)].includes(ov.call)) return null;
+  if (X.call !== 'X' || !(X.m && X.m.tag === 'stolen')) return null;
+  if (!a.slice(i + 3).every(e => sideOf(e.seat) === sideOf(x.seat) || e.call === 'P')) return null;
+  const st = ov.call, m = st === B(2, 0) ? { min: 8, tag: 'stay', cv: 'stayman', f: 1, t: 'Stayman' } : { len: { [st === B(2, 1) ? 2 : 3]: 5 }, tag: 'tr', cv: 'jtr', f: 1, t: 'Transfer' };
+  const v = a.map((e, k) => k === i + 1 ? { seat: e.seat, call: 'P', m: { t: 'Pass' } } : k === i + 2 ? { seat: e.seat, call: st, m } : e);
+  const cfg = { conv: x.C, agg: x.agg, sys: x.sys && x.sys.k }, c = ctxOf(v, x.seat, [cfg, cfg]);
+  c.ntShift = x.ntShift;
+  return c;
+}
 function cands(x) {
   const v = virt2N(x); if (v) return cands(v);
   const vn = virtNT(x); if (vn) return cands(vn);
+  const vs = virtStolen(x); if (vs) return cands(vs);
   const L = []; const add = (call, test, m) => L.push({ call, test, m: m || {} });
   const { auc, p, my, pa, opening, st, C } = x;
   const pLast = pa.length ? pa[pa.length - 1] : null, myLast = my.length ? my[my.length - 1] : null;
@@ -730,6 +746,13 @@ function cands(x) {
       for (const s of [3, 2, 1, 0]) add(B(2, s), h => h.len[s] >= 5 && h.hcp <= 8 && h.len[s] >= h.len[h.longest], { max: 8, len: { [s]: 5 }, tag: 'run', cv: 'runout', t: 'Escape: 5+ ' + SUIT[s] + ', weak' });
       add('P', () => true, { t: 'Pass' });
       return L;
+    }
+    // Stolen Bid: they bid the very call we wanted (2♣ Stayman, 2♦ / 2♥ transfer): double stands for it
+    if (C.stolen && o === B(1, 4) && opening === pLast && pJust && [B(2, 0), B(2, 1), B(2, 2)].includes(x.rhoCall)) {
+      const r = x.rhoCall;
+      if (r === B(2, 0)) add('X', h => h.hcp >= 8 && (h.len[2] === 4 || h.len[3] === 4) && h.len[2] < 5 && h.len[3] < 5, { min: 8, tag: 'stolen', cv: 'stolen', f: 1, t: 'Stolen Bid: double = Stayman (they took 2♣), asking for a 4-card major' });
+      if (r === B(2, 1)) add('X', h => h.len[2] >= 5 && h.len[2] >= h.len[3], { len: { 2: 5 }, tag: 'stolen', cv: 'stolen', f: 1, t: 'Stolen Bid: double = transfer to hearts (they took 2♦), 5+ ♥' });
+      if (r === B(2, 2)) add('X', h => h.len[3] >= 5, { len: { 3: 5 }, tag: 'stolen', cv: 'stolen', f: 1, t: 'Stolen Bid: double = transfer to spades (they took 2♥), 5+ ♠' });
     }
     if (o === B(1, 4) && opening === pLast && isNum(x.rhoCall) && LV(x.rhoCall) === 2 && ST(x.rhoCall) < 4 && C.leb) {
       const ob = x.rhoCall, obs = ST(ob);

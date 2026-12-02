@@ -1876,7 +1876,7 @@ function acctLoad(k) {
 /* ---- practise a convention: the heart of the home page. Pick one and the robots deal hands where our side uses
    it (freshDeal looks for them); every call can be tapped to see what it means. ---- */
 const PRAC_GROUPS = [
-  ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'leb', 'lebw', 'baron']],
+  ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'leb', 'lebw', 'baron', 'stolen']],
   ['Major openings', ['j2nt', 'bergen', 'splinter', 'serious', 'drury', 'jordan', 'gazilli', 'flannery', 'benji']],
   ['Slam bidding', ['rkc', 'rkc0314', 'gerber', 'minorwood', 'voidwood']],
   ['When they bid', ['capp', 'dont', 'landy', 'michaels', 'ghestem', 'supx', 'respx']],
@@ -2865,6 +2865,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 776, tr: 'Yeni konvansiyon Stolen Bid Double (kartta kapalı, isteyen açar): 1SA–(2♣)–X = Stayman, 1SA–(2♦)–X = kupaya transfer, 1SA–(2♥)–X = pike transfer; sonra açık artırma normal sürer. 6 sistemde 10 ölçüm (20.000’er el): hepsi artı, toplam +689 IMP.', en: 'New convention Stolen Bid Double (off on the card, turn it on if you like): 1NT–(2♣)–X = Stayman, 1NT–(2♦)–X = transfer to hearts, 1NT–(2♥)–X = transfer to spades; then the auction goes on as usual. 10 runs over 6 systems (20,000 deals each): all plus, +689 IMP in total.' },
   { v: 768, tr: '4 yönlü transferde karo transferi artık 3♣ (açan 3♦ der); 2SA = doğal davet (8-9). Gerber’de bütün aslar bizdeyse 5♣ papazları sorar (5♦ = 0/4, 5♥ = 1, 5♠ = 2, 5SA = 3), sonra 6SA ya da 7SA. 2/1’de 60.000 el: +301 IMP. Cappelletti açıklamasına “dördüncü elde yok” eklendi. Konvansiyon adları her dilde uluslararası (İngilizce) adlarıyla.', en: 'In 4-way transfers the diamond transfer is now 3♣ (opener bids 3♦); 2NT = a natural invitation (8-9). In Gerber, with every ace ours, 5♣ asks for kings (5♦ = 0/4, 5♥ = 1, 5♠ = 2, 5NT = 3), then 6NT or 7NT. 2/1, 60,000 deals: +301 IMP. Cappelletti now says it is not played in the balancing seat. Convention names show their international (English) names in every language.' },
   { v: 764, tr: 'İki yeni konvansiyon. Serious 3NT (2/1 kitapları): 2/1 manşa forsingde majör 3 seviyesinde uyuşunca 3SA = gerçek şlem ilgisi; ortağın robot en ucuz kontrolünü (as, papaz, kısalık) gösterir ya da 4’te durur. 2/1 kartında açık; robotlar yalnız cevap verir, kendileri başlatmaz (kontrol teklifleri ölçümde eksi çıkmıştı), robot oyunu değişmedi. Benjamin Twos (Acol): 2♦ = manşa forsing, 2♣ = yaklaşık 8 löveli güçlü el, zayıf 2♦ yok. Ölçüm 40.000 el −201 IMP (zayıf 2♦ kayboluyor, güçlü ellerde şlem kaçıyor), bu yüzden Acol kartında kapalı; isteyen kartında açabilir.', en: 'Two new conventions. Serious 3NT (2/1 books): in a 2/1 game force with a major agreed at the three level, 3NT = real slam interest; the robot partner shows its cheapest control (ace, king, shortness) or stops in four. On in the 2/1 card; the robots only answer it and do not start it (control bids measured negative), so robot play is unchanged. Benjamin Twos (Acol): 2♦ = game force, 2♣ = a strong hand with about eight tricks, no weak 2♦. Measured −201 IMP over 40,000 deals (the weak 2♦ is lost, slams are missed with strong hands), so it is off in the Acol card; anyone can switch it on.' },
   { v: 763, tr: 'Yeni konvansiyon “Zayıf ikiliden sonra Lebensohl” (kitapların çoğunda): rakibin zayıf ikilisine (ör. 2♥) ortağım kontr verince 2SA = “3♣ de”, 3 seviyesinde oynamak isteyen zayıf el (0-7); doğrudan 3 seviyesi renk = yapıcı 8-11. Eskiden zayıf ve 8-11 eller aynı teklifi yapıyordu. Altı sistemin kartında açık: 120.000 el (her sistem 20.000), 547 kontrat değişti, +366 IMP (altısı da artı).', en: 'New convention “Lebensohl after their weak two” (in most books): partner doubles their weak two (e.g. 2♥), 2NT = “bid 3♣”, a weak hand (0-7) that wants to play at the three level; a direct three-level suit = constructive 8-11. Weak and 8-11 hands used to make the same bid. On in all six system cards: 120,000 deals (20,000 per system), 547 contracts changed, +366 IMP (all six positive).' },
@@ -4628,7 +4629,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-02T12:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-02T16:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
