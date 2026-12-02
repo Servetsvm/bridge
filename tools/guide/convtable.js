@@ -33,8 +33,8 @@ function table(lang) {
     o += `<tr><th colspan="3">${esc(tr(g))}</th></tr>\n`;
     for (const k of ks) {
       const c = E.CONVS.find(x => x.k === k); if (!c) continue;
-      const t = lang !== 'en' && CONV_T[lang] && CONV_T[lang][k], name = t ? t[0] : c.n, d = t ? t[1] : c.d;
-      const alt = E.convOff(k).map(x => { const y = E.CONVS.find(z => z.k === x); const ty = lang !== 'en' && CONV_T[lang] && CONV_T[lang][x]; return y ? (ty ? ty[0] : y.n) : x; });
+      const t = lang !== 'en' && CONV_T[lang] && CONV_T[lang][k], name = c.n, d = t ? t[1] : c.d;
+      const alt = E.convOff(k).map(x => { const y = E.CONVS.find(z => z.k === x); const ty = lang !== 'en' && CONV_T[lang] && CONV_T[lang][x]; return y ? y.n : x; });
       const on = SYS.filter(([s]) => E.sysOf(s).conv[k]).map(([, n]) => n).join(', ') || '—';
       o += `<tr><td><b>${esc(name)}</b>${alt.length ? '<br><small>↔ ' + esc(alt.join(', ')) + '</small>' : ''}</td><td>${esc(d)}</td><td>${on}</td></tr>\n`;
     }

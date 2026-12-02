@@ -58,7 +58,7 @@ function applyLang() {
   const C = CONV_T[L] || {};
   for (const c of [...E.CONVS, ...Object.entries(E.XINFO).map(([k, v]) => Object.assign(v, { k: v.k || k }))]) {
     if (c._n == null) { c._n = c.n; c._d = c.d; }
-    const t = C[c.k]; c.n = t ? t[0] : c._n; c.d = t ? t[1] : c._d;
+    const t = C[c.k]; c.n = c._n; c.d = t ? t[1] : c._d;   // the international (English) name in every language
   }
   const S = SYS_T[L] || {};
   for (const s of E.SYSTEMS) { if (s._d == null) s._d = s.d; s.d = S[s.k] || s._d; }
@@ -2858,6 +2858,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 768, tr: '4 yönlü transferde karo transferi artık 3♣ (açan 3♦ der); 2SA = doğal davet (8-9). Gerber’de bütün aslar bizdeyse 5♣ papazları sorar (5♦ = 0/4, 5♥ = 1, 5♠ = 2, 5SA = 3), sonra 6SA ya da 7SA. 2/1’de 60.000 el: +301 IMP. Cappelletti açıklamasına “dördüncü elde yok” eklendi. Konvansiyon adları her dilde uluslararası (İngilizce) adlarıyla.', en: 'In 4-way transfers the diamond transfer is now 3♣ (opener bids 3♦); 2NT = a natural invitation (8-9). In Gerber, with every ace ours, 5♣ asks for kings (5♦ = 0/4, 5♥ = 1, 5♠ = 2, 5NT = 3), then 6NT or 7NT. 2/1, 60,000 deals: +301 IMP. Cappelletti now says it is not played in the balancing seat. Convention names show their international (English) names in every language.' },
   { v: 764, tr: 'İki yeni konvansiyon. Serious 3NT (2/1 kitapları): 2/1 manşa forsingde majör 3 seviyesinde uyuşunca 3SA = gerçek şlem ilgisi; ortağın robot en ucuz kontrolünü (as, papaz, kısalık) gösterir ya da 4’te durur. 2/1 kartında açık; robotlar yalnız cevap verir, kendileri başlatmaz (kontrol teklifleri ölçümde eksi çıkmıştı), robot oyunu değişmedi. Benjamin Twos (Acol): 2♦ = manşa forsing, 2♣ = yaklaşık 8 löveli güçlü el, zayıf 2♦ yok. Ölçüm 40.000 el −201 IMP (zayıf 2♦ kayboluyor, güçlü ellerde şlem kaçıyor), bu yüzden Acol kartında kapalı; isteyen kartında açabilir.', en: 'Two new conventions. Serious 3NT (2/1 books): in a 2/1 game force with a major agreed at the three level, 3NT = real slam interest; the robot partner shows its cheapest control (ace, king, shortness) or stops in four. On in the 2/1 card; the robots only answer it and do not start it (control bids measured negative), so robot play is unchanged. Benjamin Twos (Acol): 2♦ = game force, 2♣ = a strong hand with about eight tricks, no weak 2♦. Measured −201 IMP over 40,000 deals (the weak 2♦ is lost, slams are missed with strong hands), so it is off in the Acol card; anyone can switch it on.' },
   { v: 763, tr: 'Yeni konvansiyon “Zayıf ikiliden sonra Lebensohl” (kitapların çoğunda): rakibin zayıf ikilisine (ör. 2♥) ortağım kontr verince 2SA = “3♣ de”, 3 seviyesinde oynamak isteyen zayıf el (0-7); doğrudan 3 seviyesi renk = yapıcı 8-11. Eskiden zayıf ve 8-11 eller aynı teklifi yapıyordu. Altı sistemin kartında açık: 120.000 el (her sistem 20.000), 547 kontrat değişti, +366 IMP (altısı da artı).', en: 'New convention “Lebensohl after their weak two” (in most books): partner doubles their weak two (e.g. 2♥), 2NT = “bid 3♣”, a weak hand (0-7) that wants to play at the three level; a direct three-level suit = constructive 8-11. Weak and 8-11 hands used to make the same bid. On in all six system cards: 120,000 deals (20,000 per system), 547 contracts changed, +366 IMP (all six positive).' },
   { v: 762, tr: 'Ülke kitaplarına göre: Fransız sisteminde (SEF) Landy (rakibin 1SA’sına 2♣ = iki majör) ve Ghestem (iki renkli eller; Michaels yerine) artık açık: 40.000 el, 445 kontrat değişti, +172 IMP. Polonya sisteminde (Wspólny Język) Gazilli açık: 40.000 el, 134 kontrat değişti, +183 IMP.', en: 'From the national books: French Standard (SEF) now has Landy (2♣ over their 1NT = both majors) and Ghestem (two-suiters, in place of Michaels) on: 40,000 deals, 445 contracts changed, +172 IMP. Polish Club (Wspólny Język) has Gazilli on: 40,000 deals, 134 contracts changed, +183 IMP.' },
@@ -4620,7 +4621,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-11-30T06:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-02T12:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

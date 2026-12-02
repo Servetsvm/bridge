@@ -149,9 +149,22 @@ function cands(x) {
     const P = pInfo(x);
     const count = h => { let k = pm.kc; if (k === 0 && h.aces === 0) k = 4; return h.aces + k; };
     add(B(7, 4), h => count(h) === 4 && h.hcp + P.min >= 37, { t: 'Grand slam: we hold every ace' });
+    // every ace held, a grand slam in view: 5♣ asks for kings (5♦ = 0 or 4, 5♥ = 1, 5♠ = 2, 5NT = 3)
+    add(B(5, 0), h => count(h) === 4 && h.hcp + P.min >= 33, { tag: 'gerbk', cv: 'gerber', t: 'Gerber: every ace is ours, asking for kings' });
     add(B(6, 4), h => count(h) >= 3, { t: 'Small slam: at most one ace missing' });
     add(B(4, 4), () => true, { t: 'Sign-off: two aces missing', tag: 'stop' });
     add(B(5, 4), () => true, { t: 'Sign-off: two aces missing', tag: 'stop' });
+    return L;
+  }
+  if (pJust && pm.tag === 'gerbk') {
+    [B(5, 1), B(5, 2), B(5, 3), B(5, 4)].forEach((c, k) => add(c, h => { const n = [0, 1, 2, 3].filter(s => h.has(s, 11)).length; return k === 0 ? (n === 0 || n === 4) : n === k; }, { tag: 'gerbkr', kc: k, cv: 'gerber', t: 'Gerber reply: ' + (k === 0 ? '0 or 4' : k) + ' king' + (k === 1 ? '' : 's') }));
+    return L;
+  }
+  if (myLast && mm.tag === 'gerbk' && pLast && pm.tag === 'gerbkr') {
+    const P = pInfo(x), kings = h => [0, 1, 2, 3].filter(s => h.has(s, 11)).length;
+    const count = h => { let k = pm.kc; if (k === 0 && kings(h) === 0) k = 4; return kings(h) + k; };
+    add(B(7, 4), h => (count(h) === 4 && h.hcp + P.min >= 34) || (count(h) === 3 && h.hcp + P.min >= 37), { t: 'Grand slam: every ace and king (or one king out, with the points)' });
+    add(B(6, 4), () => true, { t: 'Small slam: a king is missing' });
     return L;
   }
   if (pJust && pm.tag === 'q') {
@@ -1217,7 +1230,8 @@ function ntResponses(x, add, lv, own) {
   if (lv === 1) {
     if (C.fourWay) {
       add(B(2, 3), h => h.len[0] >= 6 && h.hcp <= 7, { max: 7, len: { 0: 6 }, tag: 'trm', to: B(3, 0), cv: 'fourWay', t: '4-way transfer: 6+ ♣ (partner bids 3♣)' });
-      add(B(2, 4), h => h.len[1] >= 6 && h.hcp <= 7, { max: 7, len: { 1: 6 }, tag: 'trm', to: B(3, 1), cv: 'fourWay', t: '4-way transfer: 6+ ♦ (partner bids 3♦)' });
+      add(B(3, 0), h => h.len[1] >= 6 && h.hcp <= 7, { max: 7, len: { 1: 6 }, tag: 'trm', to: B(3, 1), cv: 'fourWay', t: '4-way transfer: 6+ ♦ (partner bids 3♦)' });
+      add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9 && h.len[2] < 4 && h.len[3] < 4, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
       if (C.stayman) add(B(2, 0), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, tag: 'stay', cv: 'stayman', t: 'Stayman (may be a balanced invitation)', f: 1 });
     } else {
       add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });

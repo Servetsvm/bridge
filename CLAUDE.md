@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v767`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v768`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,11 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v767`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-02
+- Kullanıcının isteği: 4-way'de karo transferi 3♣ (2SA doğal davet 8-9, 4'lü majör yok); Gerber papaz sorusu 5♣ (`gerbk`/`gerbkr`; 7SA: 4 papaz ve 34+
+  ya da 3 papaz ve 37+). cmpold 2/1 3×20000 +301, SAYC +2. Cappelletti açıklamasına "4. elde yok" (motor zaten `!bal4`). Konvansiyon adları her dilde
+  İngilizce (applyLang `c.n = c._n`; CONV_T adları artık gösterilmiyor, yalnız açıklamalar; kılavuz da). ROBOT_LEARNED v768. v768.
 
 ### 2026-12-01
 - Kullanım kılavuzu (guide*.html, 10 dil): konvansiyon tablosu artık programdan üretiliyor: `node tools/guide/convtable.js` (CONVS + CONV_T +
