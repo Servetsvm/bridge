@@ -50,6 +50,13 @@ function loadLang(L) {
   return LANG_LOAD[L] || (LANG_LOAD[L] = new Promise(res => { const s = document.createElement('script'); s.src = 'js/lang/' + L + '.js'; s.onload = () => res(); s.onerror = () => { delete LANG_LOAD[L]; res(); }; document.head.appendChild(s); }));
 }
 // put the chosen language's seats, convention names/descriptions and system descriptions on the screen
+// conventions that exclude each other are never on together: a card saved with both keeps the one the player chose
+// (the one that is off by default), the other is switched off
+function convFix(cv) {
+  const ks = E.CONVS.map(c => c.k).filter(k => cv[k]).sort((a, b) => (E.ALL_ON[a] ? 1 : 0) - (E.ALL_ON[b] ? 1 : 0));
+  for (const k of ks) if (cv[k]) E.convOff(k).forEach(o => { cv[o] = false; });
+  return cv;
+}
 function applyLang() {
   { const L = SET.lang; if (L && L !== 'en' && !I18N[L]) loadLang(L).then(() => { if (SET.lang === L && I18N[L]) { applyLang(); document.querySelectorAll('[data-lang]').forEach(el => { el.dataset.lang = ''; }); if (typeof render === 'function') render(); } }); }
   const L = SET.lang || 'en'; document.documentElement.lang = L === 'no' ? 'nb' : L;
@@ -159,7 +166,7 @@ function load(d) {
   if (d) { SET = Object.assign(SET, d.SET || {}); G = d.G || null; HIST = d.HIST || []; BOARD = d.BOARD || 0; }
   if (G && G.phase === "lobby") G = null; // an online waiting room is not restored after a restart
   seasonStart();
-  SET.conv = { ...E.ALL_ON, ...(SET.conv || {}) }; CARD_CK = cardCk(); fixedSet();
+  SET.conv = convFix({ ...E.ALL_ON, ...(SET.conv || {}) }); CARD_CK = cardCk(); fixedSet();
   if (!SET.lang) { SET.lang = detectLang(); SET.langAuto = true; }
   // a language page's Play button (/bridge/no/ → ?lang=no) opens the app in that language, as if picked by hand
   try {
@@ -181,7 +188,7 @@ function mergeCloud(recs, settings) {
   for (const h of HIST) if (!inCloud.has(h.id)) Store.saveRec(h);
   for (const r of recs) if (!have.has(r.id) && !oldSeason(r)) HIST.push(r);   // not the boards from before the season
   HIST.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  if (settings) { SET = Object.assign(SET, settings); SET.conv = { ...E.ALL_ON, ...(SET.conv || {}) }; }
+  if (settings) { SET = Object.assign(SET, settings); SET.conv = convFix({ ...E.ALL_ON, ...(SET.conv || {}) }); }
   if (SET.seatHome != null) { SET.seat = SET.seatHome; delete SET.seatHome; }   // the seat you had before an online table moved you (the app was closed there)
   BOARD = Math.max(BOARD, ...HIST.map(h => h.board || 0));
   save(); render();

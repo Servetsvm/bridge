@@ -1258,7 +1258,7 @@ const Net = (() => {
       if (gotNew || (remote && remote.set && SET.cloudSet === 1)) { SET.cloudSet = 2; Store.saveSettings(SET); save(); render(); }
       // the convention card: the newer one wins (made on another device: taken; made here: sent)
       const rs = remote && remote.set, rt = (rs && rs.cardTs) || 0;
-      if (rt > (SET.cardTs || 0)) { SET.sys = rs.sys; SET.conv = { ...E.ALL_ON, ...(rs.conv || {}) }; SET.cardV = rs.cardV; SET.cardTs = rt; SET.practice = ''; if (typeof cardSeen === 'function') cardSeen(); Store.saveSettings(SET); save(); render(); }
+      if (rt > (SET.cardTs || 0)) { SET.sys = rs.sys; SET.conv = (typeof convFix === 'function' ? convFix : x => x)({ ...E.ALL_ON, ...(rs.conv || {}) }); SET.cardV = rs.cardV; SET.cardTs = rt; SET.practice = ''; if (typeof cardSeen === 'function') cardSeen(); Store.saveSettings(SET); save(); render(); }
       if (localNew || robotNew || !remote || (SET.cardTs || 0) > rt) {
         const set = {}; for (const k of SYNC_KEYS) if (SET[k] !== undefined) set[k] = SET[k];
         try { await Cloud.put(path, { v: 1, updated: Date.now(), name: myName(), hist: merged.slice(-400).map(Store.compact), set, robot: (typeof RHIST !== 'undefined' ? RHIST : []).slice(-200).map(e => ({ id: e.id, ts: e.ts, board: e.board, seat: e.seat, c: e.c || null, tricks: e.tricks ?? null, dd: e.dd || null, normC: e.normC || null, fieldList: e.fieldList || null })) }); } catch (e) {}
