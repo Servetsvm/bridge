@@ -1972,6 +1972,18 @@ body.homev2 button.h2fango{display:block;background:none;border:0;padding:0;marg
 #center .ddend .rtdd{font-size:13px}
 #center .ddend .rtdd th,#center .ddend .rtdd td{padding:2px 6px}
 @media (max-width:420px){#center .ddend .rtdd{font-size:11px}#center .ddend .rtdd th,#center .ddend .rtdd td{padding:1px 4px}#center .ddend .ddtap{font-size:11px}}
+/* the end of a board, larger (the user's wish): just under North's cards, across the free band above West's and East's
+   hands — the result on the left, the double-dummy table on the right, nothing over the side hands */
+#center .ddend{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;align-content:start;column-gap:8px;row-gap:2px;
+  align-self:center;width:min(372px,96vw);height:auto;padding:3px 0 0;margin-top:0;margin-bottom:auto;position:relative;z-index:5}
+#center .ddend .rtres{font-size:18px;font-weight:700;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:190px}
+#center .ddend .rtres small{font-size:15px;font-weight:600;margin-top:2px}
+#center .ddend .rtdd{font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#center .ddend .rtdd th,#center .ddend .rtdd td{padding:2px 5px}
+#center .ddend .rtres{grid-column:1;grid-row:1;align-self:end}
+#center .ddend .rtdd{grid-column:2;grid-row:1/3}
+#center .ddend .ddtap{grid-column:1;grid-row:2;align-self:start;font-size:14px;line-height:1.2}
+@media (max-width:420px){#center .ddend .rtres{font-size:16px;max-width:170px}#center .ddend .rtres small{font-size:14px}#center .ddend .rtdd{font-size:13px}#center .ddend .rtdd th,#center .ddend .rtdd td{padding:1px 3px}#center .ddend .ddtap{font-size:13px}}
 body.homev2 .h2mid{grid-area:chips;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .hpz{flex:none;background:linear-gradient(180deg,#ecc874,#d4a017 55%,#b8860b);color:#2a2108;border:1px solid #8a6a1c;border-radius:10px;padding:7px 12px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .hpz:hover{filter:brightness(1.05)}
