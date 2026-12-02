@@ -125,9 +125,13 @@ function discard(g, seat, leg) {
    remaining suits (trumps and the suit led left out), a low card for the lower one. */
 const DEFF = { lav: true, att: true, sig: true, dd: true, hint: true, declHint: true, ntLen: true, passInf: true, bidSim: false };
 // Lav-Liten, lavt som styrke (the Norwegian way): on partner's lead a low card encourages, a high one discourages
-const udOn = (g, seat) => !!(g.udca && g.udca[sideOf(seat)]);
-const romanOn = (g, seat) => DEFF.lav && !!(g.roman && g.roman[sideOf(seat)]);
-const lavOn = (g, seat) => DEFF.lav && !romanOn(g, seat) && (!g.lav || g.lav[sideOf(seat)] !== false);
+// UDCA together with Lavinthal (or Odd-Even), the common agreement: UDCA in suit contracts, Lavinthal (Odd-Even) in notrump
+const udRaw = (g, seat) => !!(g.udca && g.udca[sideOf(seat)]);
+const romanRaw = (g, seat) => DEFF.lav && !!(g.roman && g.roman[sideOf(seat)]);
+const lavRaw = (g, seat) => DEFF.lav && !romanRaw(g, seat) && (!g.lav || g.lav[sideOf(seat)] !== false);
+const udOn = (g, seat) => udRaw(g, seat) && !(g.trump < 0 && (romanRaw(g, seat) || lavRaw(g, seat)));
+const romanOn = (g, seat) => romanRaw(g, seat) && !(g.trump >= 0 && udRaw(g, seat));
+const lavOn = (g, seat) => lavRaw(g, seat) && !(g.trump >= 0 && udRaw(g, seat));
 const HON = r => (r === 12 ? 4 : r === 11 ? 3 : r === 10 ? 2 : r === 9 ? 1 : 0);
 /* the suit this defender would like partner to lead (needs real strength there) */
 function wantSuit(g, seat, exclude) {
