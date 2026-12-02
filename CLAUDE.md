@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v781`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-02
+- Google aramasında simge yoktu: Google favicon'u ana adresten (`servetsvm.github.io/`) alır, orada depo yoktu. Kullanıcı `Servetsvm/servetsvm.github.io`
+  deposunu açtı; içine `index.html` (favicon linkleri + `/bridge/`'e yönlendirme), `favicon.ico`, `icon-48/192/512.png` kondu, Pages yayını başarılı.
+  Kullanıcı Search Console'da ana adres için dizine ekleme isteyecek; simgenin görünmesi günler/haftalar sürebilir.
 - Ana sayfa üst çubuğundaki dil seçici (`#hLang`) kalktı → Ayarlar'ın en üstünde (kullanım kılavuzunun altında) 🌐 Dil (`#sLang`; seçince pencere
   yeni dilde yeniden açılır, dil dosyası yüklenince bir kez daha). Üst çubuk düğmeleri büyük: 46px (telefonda 44px), simge 21-22px. v781.
 - Ana sayfa üst çubuğundaki yeşil WhatsApp simgesi (`#bShareApp`, "Uygulamayı gönder") kalktı (kullanıcının isteği; pencere kodu duruyor). v780.
