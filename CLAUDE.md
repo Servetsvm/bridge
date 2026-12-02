@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v772`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v773`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -64,6 +64,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v772`, kulü
   sağda DD tablosu. Batı/Doğu elleri ve etiketleri kapanmıyor (412px telefonda 4 farklı elde denendi). v771.
   Kullanıcı yan yanayı istemedi ("sadece büyüt"): yine alt alta (sonuç kutusu + DD tablosu + "dokun"), Kuzey'in hemen altından, 330px genişlik,
   büyük yazı (sonuç 19-21px, tablo 17-18px), beyaz zemin, yan ellerin üstünde (z-index 5). v772.
+  Kullanıcı: DD tablosu eskisi gibi kalsın → tablo kuralları geri (13/11px); büyük olan yalnız sonuç kutusu. v773.
 - Uyuşmayan konvansiyonlar birlikte seçilemez (kullanıcı): eksik dışlamalar eklendi — `chk` xs nmf+xyz, `udca` xs lav+roman. Kayıtlı kartta ikisi
   birden açıksa `convFix` (app.js; SET yükleme + net.js kart eşitleme) varsayılanda kapalı olanı (oyuncunun seçtiğini) tutar. Kılavuz tablosu yenilendi. v769.
   Kullanıcı düzeltti: UDCA + Lavinthal birlikte oynanır (renk kontratında UDCA, SA'da Lavinthal/Odd-Even) → `udca` dışlaması geri alındı;
