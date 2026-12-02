@@ -2962,6 +2962,8 @@ function cands(x) {
   const pm = (pLast && pLast.m) || {}, mm = (myLast && myLast.m) || {};
   const pJust = pLast && pLast === auc[auc.length - 2];  // partner's call came right before RHO's
   const rhoPass = x.rhoCall === 'P';
+  // their double of our conventional overcall of their 1NT (e.g. Stolen Bid) changes nothing: relays and asks go on
+  const rhoPX = rhoPass || x.rhoCall === 'X';
 
   /* ===== slam conventions and relays (highest priority) ===== */
   if (pLast && pm.tag === 'stop' && pJust) { add('P', () => true, { t: 'Accepting partner\'s sign-off' }); return L; }
@@ -3170,7 +3172,7 @@ function cands(x) {
   if (pLast && pm.tag === 'run' && pJust) { add('P', () => true, { t: 'Passing partner\'s escape suit' }); return L; }
 
   /* ---- Landy follow-ups: partner's 2♣ showed both majors ---- */
-  if (my.length === 0 && pJust && rhoPass && pm.tag === 'landy') {
+  if (my.length === 0 && pJust && rhoPX && pm.tag === 'landy') {
     add(B(4, 3), h => h.len[3] >= 4 && h.len[3] >= h.len[2] && h.sup(3) >= 13, { tag: 'stop', cv: 'landy', t: 'Game in spades' });
     add(B(4, 2), h => h.len[2] >= 4 && h.sup(2) >= 13, { tag: 'stop', cv: 'landy', t: 'Game in hearts' });
     add(B(2, 4), h => h.hcp >= 12, { min: 12, tag: 'landyQ', cv: 'landy', f: 1, t: 'Landy 2NT: asking for strength and shape (forcing)' });
@@ -3294,7 +3296,7 @@ function cands(x) {
     const cheap = s => (ST(st.last) < s ? LV(st.last) : LV(st.last) + 1);
     if (pm.tag === 'capp1') {
       for (const s of [3, 2, 0]) add(B(cheap(s), s), h => h.len[s] >= 6 && h.hcp >= 6, { len: { [s]: 6 }, t: 'My own long suit: ' + SUIT[s] });
-      add(B(2, 1), () => rhoPass, { tag: 'relay', cv: 'capp', t: 'Cappelletti relay: name your suit' });
+      add(B(2, 1), () => rhoPX, { tag: 'relay', cv: 'capp', t: 'Cappelletti relay: name your suit' });
     }
     if (pm.tag === 'cappM') {
       add(B(4, 3), h => h.len[3] >= 4 && h.len[3] >= h.len[2] && h.sup(3) >= 13, { t: 'Game with a spade fit' });
@@ -3308,7 +3310,7 @@ function cands(x) {
       const M = pm.tag === 'cappH' ? 2 : 3;
       add(B(4, M), h => h.len[M] >= 3 && h.hcp >= 12, { t: 'Game with a ' + SUIT[M] + ' fit' });
       add('P', h => h.len[M] >= 2, { t: 'Pass to play in ' + SUIT[M] });
-      add(B(2, 4), () => rhoPass, { tag: 'ask', cv: 'capp', t: 'Relay: which minor?' });
+      add(B(2, 4), () => rhoPX, { tag: 'ask', cv: 'capp', t: 'Relay: which minor?' });
     }
     if (pm.tag === 'capp2N') { add(B(3, 1), h => h.len[1] > h.len[0], { t: 'Choosing the minor: ♦' }); add(B(3, 0), () => true, { t: 'Choosing the minor: ♣' }); }
     if (L.length) return L;
@@ -14554,6 +14556,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 778, tr: 'Rakip bizim Cappelletti (ya da Landy) araya girişimizi kontr ederse (ör. Stolen Bid: 1SA–(2♣)–X) konvansiyon sürer: ortak yine 2♦ sorusunu / 2SA minör sorusunu yapar. 2/1 ve SEF, 6 × 20.000 el: 83 kontrat, +186 IMP.', en: 'When they double our Cappelletti (or Landy) overcall (e.g. Stolen Bid: 1NT–(2♣)–X), the convention goes on: partner still relays with 2♦ / asks for the minor with 2NT. 2/1 and SEF, 6 × 20,000 deals: 83 contracts, +186 IMP.' },
   { v: 776, tr: 'Yeni konvansiyon Stolen Bid Double (6 sistemin kartında açık): 1SA–(2♣)–X = Stayman, 1SA–(2♦)–X = kupaya transfer, 1SA–(2♥)–X = pike transfer; sonra açık artırma normal sürer. 6 sistemde 10 ölçüm (20.000’er el): hepsi artı, toplam +689 IMP.', en: 'New convention Stolen Bid Double (on in all 6 systems): 1NT–(2♣)–X = Stayman, 1NT–(2♦)–X = transfer to hearts, 1NT–(2♥)–X = transfer to spades; then the auction goes on as usual. 10 runs over 6 systems (20,000 deals each): all plus, +689 IMP in total.' },
   { v: 768, tr: '4 yönlü transferde karo transferi artık 3♣ (açan 3♦ der); 2SA = doğal davet (8-9). Gerber’de bütün aslar bizdeyse 5♣ papazları sorar (5♦ = 0/4, 5♥ = 1, 5♠ = 2, 5SA = 3), sonra 6SA ya da 7SA. 2/1’de 60.000 el: +301 IMP. Cappelletti açıklamasına “dördüncü elde yok” eklendi. Konvansiyon adları her dilde uluslararası (İngilizce) adlarıyla.', en: 'In 4-way transfers the diamond transfer is now 3♣ (opener bids 3♦); 2NT = a natural invitation (8-9). In Gerber, with every ace ours, 5♣ asks for kings (5♦ = 0/4, 5♥ = 1, 5♠ = 2, 5NT = 3), then 6NT or 7NT. 2/1, 60,000 deals: +301 IMP. Cappelletti now says it is not played in the balancing seat. Convention names show their international (English) names in every language.' },
   { v: 764, tr: 'İki yeni konvansiyon. Serious 3NT (2/1 kitapları): 2/1 manşa forsingde majör 3 seviyesinde uyuşunca 3SA = gerçek şlem ilgisi; ortağın robot en ucuz kontrolünü (as, papaz, kısalık) gösterir ya da 4’te durur. 2/1 kartında açık; robotlar yalnız cevap verir, kendileri başlatmaz (kontrol teklifleri ölçümde eksi çıkmıştı), robot oyunu değişmedi. Benjamin Twos (Acol): 2♦ = manşa forsing, 2♣ = yaklaşık 8 löveli güçlü el, zayıf 2♦ yok. Ölçüm 40.000 el −201 IMP (zayıf 2♦ kayboluyor, güçlü ellerde şlem kaçıyor), bu yüzden Acol kartında kapalı; isteyen kartında açabilir.', en: 'Two new conventions. Serious 3NT (2/1 books): in a 2/1 game force with a major agreed at the three level, 3NT = real slam interest; the robot partner shows its cheapest control (ace, king, shortness) or stops in four. On in the 2/1 card; the robots only answer it and do not start it (control bids measured negative), so robot play is unchanged. Benjamin Twos (Acol): 2♦ = game force, 2♣ = a strong hand with about eight tricks, no weak 2♦. Measured −201 IMP over 40,000 deals (the weak 2♦ is lost, slams are missed with strong hands), so it is off in the Acol card; anyone can switch it on.' },
@@ -16318,7 +16321,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-02T16:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-02T18:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

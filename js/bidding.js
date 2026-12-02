@@ -95,6 +95,8 @@ function cands(x) {
   const pm = (pLast && pLast.m) || {}, mm = (myLast && myLast.m) || {};
   const pJust = pLast && pLast === auc[auc.length - 2];  // partner's call came right before RHO's
   const rhoPass = x.rhoCall === 'P';
+  // their double of our conventional overcall of their 1NT (e.g. Stolen Bid) changes nothing: relays and asks go on
+  const rhoPX = rhoPass || x.rhoCall === 'X';
 
   /* ===== slam conventions and relays (highest priority) ===== */
   if (pLast && pm.tag === 'stop' && pJust) { add('P', () => true, { t: 'Accepting partner\'s sign-off' }); return L; }
@@ -303,7 +305,7 @@ function cands(x) {
   if (pLast && pm.tag === 'run' && pJust) { add('P', () => true, { t: 'Passing partner\'s escape suit' }); return L; }
 
   /* ---- Landy follow-ups: partner's 2♣ showed both majors ---- */
-  if (my.length === 0 && pJust && rhoPass && pm.tag === 'landy') {
+  if (my.length === 0 && pJust && rhoPX && pm.tag === 'landy') {
     add(B(4, 3), h => h.len[3] >= 4 && h.len[3] >= h.len[2] && h.sup(3) >= 13, { tag: 'stop', cv: 'landy', t: 'Game in spades' });
     add(B(4, 2), h => h.len[2] >= 4 && h.sup(2) >= 13, { tag: 'stop', cv: 'landy', t: 'Game in hearts' });
     add(B(2, 4), h => h.hcp >= 12, { min: 12, tag: 'landyQ', cv: 'landy', f: 1, t: 'Landy 2NT: asking for strength and shape (forcing)' });
@@ -427,7 +429,7 @@ function cands(x) {
     const cheap = s => (ST(st.last) < s ? LV(st.last) : LV(st.last) + 1);
     if (pm.tag === 'capp1') {
       for (const s of [3, 2, 0]) add(B(cheap(s), s), h => h.len[s] >= 6 && h.hcp >= 6, { len: { [s]: 6 }, t: 'My own long suit: ' + SUIT[s] });
-      add(B(2, 1), () => rhoPass, { tag: 'relay', cv: 'capp', t: 'Cappelletti relay: name your suit' });
+      add(B(2, 1), () => rhoPX, { tag: 'relay', cv: 'capp', t: 'Cappelletti relay: name your suit' });
     }
     if (pm.tag === 'cappM') {
       add(B(4, 3), h => h.len[3] >= 4 && h.len[3] >= h.len[2] && h.sup(3) >= 13, { t: 'Game with a spade fit' });
@@ -441,7 +443,7 @@ function cands(x) {
       const M = pm.tag === 'cappH' ? 2 : 3;
       add(B(4, M), h => h.len[M] >= 3 && h.hcp >= 12, { t: 'Game with a ' + SUIT[M] + ' fit' });
       add('P', h => h.len[M] >= 2, { t: 'Pass to play in ' + SUIT[M] });
-      add(B(2, 4), () => rhoPass, { tag: 'ask', cv: 'capp', t: 'Relay: which minor?' });
+      add(B(2, 4), () => rhoPX, { tag: 'ask', cv: 'capp', t: 'Relay: which minor?' });
     }
     if (pm.tag === 'capp2N') { add(B(3, 1), h => h.len[1] > h.len[0], { t: 'Choosing the minor: ♦' }); add(B(3, 0), () => true, { t: 'Choosing the minor: ♣' }); }
     if (L.length) return L;
