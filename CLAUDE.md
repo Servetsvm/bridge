@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v778`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v779`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v778`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-02
+- Mesajlar karışıyordu (kullanıcı: bir TD kulüp talebi formundan yazdı, kullanıcı hem ✉️'den hem lobi özel mesajından cevap verdi): iki ayrı sistem vardı
+  (`destek/<k>` Firebase konuşması ve P2P lobi DM'i). Artık oyuncu ↔ yönetici arası özel mesaj (`showDm`, dock özel mesajı `ui.pmTo`) hep ✉️ konuşmasına
+  gider (`adminTalk`/`adminTalkSend`: yönetici → `supReply`, oyuncu → `supSend`); kulüp talebi de aynı konuşmada. Oyuncular arası DM değişmedi. v779.
 - Kullanıcı: Stolen Bid kontrasından sonra Cappelletti sürsün → rakip bizim Capp/Landy araya girişimizi kontr edince (`rhoPX` = pas ya da X)
   capp1 2♦ relay, cappH/S 2SA soru, Landy cevapları aynen. cmpold 2/1 3×20000 +137, SEF +49 (diğerleri 0) = 83 kontrat +186 IMP. v778.
 - Yeni konvansiyon **Stolen Bid Double** (`stolen`, kartta kapalı; kullanıcının isteği): 1SA–(2♣)–X = Stayman, (2♦)–X = ♥ transfer, (2♥)–X = ♠ transfer

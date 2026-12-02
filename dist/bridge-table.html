@@ -14129,8 +14129,17 @@ function friendsCheck() {
     else if (!now.has(k)) seen.delete(k);
   }
 }
+// one conversation between a player and the administrator: their private messages go to ✉️ Messages (kept online),
+// never to the lobby's private messages, from wherever they are written
+const adminTalk = name => !!name && (Net.isAdmin() || Net.nameKey(name) === 'servet');
+async function adminTalkSend(name, text) {
+  text = String(text || '').trim(); if (!text) return;
+  try { if (Net.isAdmin()) await Net.supReply(Net.fbKey(name), text, name); else await Net.supSend(text); flash('✓ ✉️ ' + T('Messages'), 2000); }
+  catch (e) { flash(T('The online database could not be reached.'), 2500); }
+}
 // a private conversation with one player in the lobby
 function showDm(name) {
+  if (adminTalk(name)) { if (Net.isAdmin()) { ui.supNm = name; showSupThread(Net.fbKey(name)); } else showSup(); return; }
   ui.dmWith = name; Net.st.dmUnread[name.trim().toLowerCase()] = 0;
   for (const k in Net.st.dmUnread) if (Net.st.dms[k] && Net.st.dms[k].name === name) Net.st.dmUnread[k] = 0;
   const conv = Object.values(Net.st.dms).find(c => c.name.toLowerCase() === name.toLowerCase());
@@ -16004,7 +16013,7 @@ async function lobbyBot(text) {
 function lobbySend(text) {
   text = String(text || '').trim(); if (!text) return;
   if (champLive()) { flash(T('The lobby chat is closed while you play in the championship.'), 2600); return; }
-  if (ui.pmTo) Net.dmSend(ui.pmTo, text); else { Net.lsend(text); if (Net.lobbyOthers && !Net.lobbyOthers()) lobbyBot(text); else { const t0 = Date.now(), me = myNm(); setTimeout(() => { if (!(Net.st.lchat || []).some(m => m.ts > t0 && !m.bot && m.from !== me)) lobbyBot(text); }, 25000); } }   // others here: the robot answers when nobody has in 25 s
+  if (ui.pmTo && adminTalk(ui.pmTo)) adminTalkSend(ui.pmTo, text); else if (ui.pmTo) Net.dmSend(ui.pmTo, text); else { Net.lsend(text); if (Net.lobbyOthers && !Net.lobbyOthers()) lobbyBot(text); else { const t0 = Date.now(), me = myNm(); setTimeout(() => { if (!(Net.st.lchat || []).some(m => m.ts > t0 && !m.bot && m.from !== me)) lobbyBot(text); }, 25000); } }   // others here: the robot answers when nobody has in 25 s
   // the new home page: the lobby panel closes once the message is sent (a reply lights the Lobby button)
   if (ui.hsec === 'chat' && document.body.classList.contains('homev2')) { ui.hsec = null; flash('✓ ' + T('Message sent'), 1500); }
   render(); renderDock();
