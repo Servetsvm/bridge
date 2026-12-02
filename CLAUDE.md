@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v780`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v781`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v780`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-02
+- Ana sayfa üst çubuğundaki dil seçici (`#hLang`) kalktı → Ayarlar'ın en üstünde (kullanım kılavuzunun altında) 🌐 Dil (`#sLang`; seçince pencere
+  yeni dilde yeniden açılır, dil dosyası yüklenince bir kez daha). Üst çubuk düğmeleri büyük: 46px (telefonda 44px), simge 21-22px. v781.
 - Ana sayfa üst çubuğundaki yeşil WhatsApp simgesi (`#bShareApp`, "Uygulamayı gönder") kalktı (kullanıcının isteği; pencere kodu duruyor). v780.
 - Mesajlar karışıyordu (kullanıcı: bir TD kulüp talebi formundan yazdı, kullanıcı hem ✉️'den hem lobi özel mesajından cevap verdi): iki ayrı sistem vardı
   (`destek/<k>` Firebase konuşması ve P2P lobi DM'i). Artık oyuncu ↔ yönetici arası özel mesaj (`showDm`, dock özel mesajı `ui.pmTo`) hep ✉️ konuşmasına

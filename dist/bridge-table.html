@@ -1684,7 +1684,7 @@ body.homev2 .h2tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 body.homev2 .h2tools .hlang{color:#f6ecd0;font-size:16px;gap:4px}
 body.homev2 .h2tools .hlang .sel{background:rgba(0,0,0,.22);color:#f6ecd0;border:1px solid rgba(246,236,208,.28);border-radius:999px;padding:6px 10px;font-size:14px;max-width:118px}
 body.homev2 .h2tools .hlang .sel option{color:#1b241e;background:#fff}
-body.homev2 .h2tools .hico{width:36px;height:36px;background:rgba(0,0,0,.22);color:#f6ecd0;border:1px solid rgba(246,236,208,.28);font-size:17px;box-shadow:none}
+body.homev2 .h2tools .hico{width:46px;height:46px;background:rgba(0,0,0,.22);color:#f6ecd0;border:1px solid rgba(246,236,208,.28);font-size:22px;box-shadow:none}
 body.homev2 .h2tools .hico:hover{background:rgba(0,0,0,.36)}
 body.homev2 .h2tools .hico:focus-visible,body.homev2 .h2tile:focus-visible,body.homev2 .h2go:focus-visible,body.homev2 .h2name:focus-visible{outline:3px solid var(--h2-brass);outline-offset:2px}
 body.homev2 .h2tools .hico.hwa{background:#25d366;border-color:#1ea952;color:#fff}
@@ -1801,7 +1801,7 @@ body.homev2 .h2head .h2lobby{margin-left:auto}
 @media (max-width:640px){
   body.homev2 .h2tools{flex-basis:100%;flex-wrap:nowrap;justify-content:space-between;gap:4px}
   body.homev2 .h2tools .hlang .sel{max-width:104px}
-  body.homev2 .h2tools .hico{width:34px;height:34px;font-size:16px}
+  body.homev2 .h2tools .hico{width:44px;height:44px;font-size:21px}
 }
 /* the Lobby button with a message waiting: a red count and a soft glow */
 body.homev2 .h2lobby .h2unr{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#c4122f;color:#fff;font-size:12px}
@@ -13625,7 +13625,7 @@ function homeShell2() {
   const tile = (attrs, ico, title, sub) => `<${attrs.startsWith('href') ? 'a' : 'button'} class="h2tile" ${attrs}><span class="h2ti" aria-hidden="true">${ico}</span><b>${title}</b><small>${sub}</small></${attrs.startsWith('href') ? 'a' : 'button'}>`;
   return `<div class="home v2">
   <header class="h2head"><div class="brand"><span class="suits">♠<i>♥</i><i>♦</i>♣</span>${T('BridgePlay')}</div><button class="h2lobby" data-hsec="chat" title="${T('Lobby chat')}">💬 ${T('Lobby')} <b class="h2unr" id="hChatN"></b></button>
-    <div class="h2tools"><label class="hlang" title="${T('Language')}"><span aria-hidden="true">🌐</span><select id="hLang" class="sel" aria-label="${T('Language')}">${LANGS.map(([v, l]) => `<option value="${v}" ${SET.lang === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="h2tools">
       <span id="hInst"></span><button class="hico" id="bTheme" title="${T("Day / night")}" aria-label="${T("Day / night")}"></button><button class="hico" id="bRes" title="${T('Results')}" aria-label="${T('Results')}">🕘</button><button class="hico" id="bHelp" title="${T('Help')}" aria-label="${T('Help')}">?</button><button class="hico" id="bSet" title="${T('Settings')}" aria-label="${T('Settings')}">⚙︎</button></div></header>
   <div class="hgrid">
     <section class="hmain"><div class="h2cola"><div id="hPend"></div>
@@ -14955,6 +14955,7 @@ function showSettings() {
   const convs = E.CONVS.map(c => `<label class="cvrow"><input type="checkbox" data-conv="${c.k}" ${SET.conv[c.k] ? 'checked' : ''}><span><b>${c.n}</b>${E.convOff(c.k).length ? `<em class="xo">${T('replaces')} ${E.convOff(c.k).map(k => E.CONVS.find(y => y.k === k).n).join(', ')}</em>` : ''}<small>${symText(c.d)}</small></span></label>`).join('');
   openOv('set', `<h2>${T('Settings')}</h2>
    <button class="btn gold guide" id="bHelp2">📘 ${T('User guide')}</button>
+   <div class="grp"><span>🌐 ${T('Language')}</span><select id="sLang" class="sel" aria-label="${T('Language')}">${LANGS.map(([v, l]) => `<option value="${v}" ${SET.lang === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
    <div class="grp"><span>${T('Practice a convention')}</span><select id="sPractice" class="sel"><option value="">${T('Off — normal random deals')}</option>${E.CONVS.map(c => `<option value="${c.k}" ${pracList()[0] === c.k ? 'selected' : ''}>${c.n}</option>`).join('')}</select><div class="muted">${T('New deals are chosen so that you (or your partner) get to use this convention. It is switched on in your card automatically.')}</div></div>
    <div class="grp"><span>🃏 ${T('Play a specific deal')}</span><button class="btn" id="sDeal">${T('Enter a deal (from a photo or a hand record)')}</button><div class="muted">${T('A PBN or LIN file, a hand record or a photo. A deal you enter is practice, not scored.')}</div></div>
    <div class="grp"><span>${T('Sound and buzz when it is your turn')}</span>${seg('alert', [['online', T('At online tables')], ['always', T('Always')], ['off', T('Off')]], SET.alert || 'online')}</div>
@@ -15370,7 +15371,7 @@ document.addEventListener('change', e => {
   if (t.id === 'pClub') { SET.club = t.value.trim().replace(/\s+/g, ' ').slice(0, 24); Store.saveSettings(SET); save(); Net.shareInfo(); showPlayer(myNm() || T('You')); return; }
   if (t.id === 'pCline') { SET.cline = t.value.trim().slice(0, 300); Store.saveSettings(SET); save(); Net.shareInfo(); flash('✓', 800); return; }   // your convention line, written by hand
   if (t.id === 'pLvl' || t.id === 'pCtry') { SET[{ pLvl: 'lvl', pCtry: 'ctry' }[t.id]] = t.value; Store.saveSettings(SET); save(); Net.shareInfo(); showPlayer(myNm() || T('You')); return; }
-  if (t.id === 'hLang') { SET.lang = t.value; SET.langAuto = false; applyLang(); Store.saveSettings(SET); save(); render(); return; }
+  if (t.id === 'hLang' || t.id === 'sLang') { SET.lang = t.value; SET.langAuto = false; applyLang(); Store.saveSettings(SET); save(); render(); if (t.id === 'sLang') { const L = t.value; showSettings(); loadLang(L).then(() => { if (SET.lang === L && ui.overlay === 'set') showSettings(); }); } return; }
   if (t.id === 'hSys') { setSys(t.value); Store.saveSettings(SET); save(); render(); flash(E.sysOf(t.value).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
   if (t.id === 'hName') { try { localStorage.setItem('bridge-table-name', t.value.trim().slice(0, 20)); } catch (e) {} return; }
   if (t.id === 'dPhoto' && t.files && t.files[0]) { readPhoto(t.files[0]); t.value = ''; return; }

@@ -1632,7 +1632,7 @@ body.homev2 .h2tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 body.homev2 .h2tools .hlang{color:#f6ecd0;font-size:16px;gap:4px}
 body.homev2 .h2tools .hlang .sel{background:rgba(0,0,0,.22);color:#f6ecd0;border:1px solid rgba(246,236,208,.28);border-radius:999px;padding:6px 10px;font-size:14px;max-width:118px}
 body.homev2 .h2tools .hlang .sel option{color:#1b241e;background:#fff}
-body.homev2 .h2tools .hico{width:36px;height:36px;background:rgba(0,0,0,.22);color:#f6ecd0;border:1px solid rgba(246,236,208,.28);font-size:17px;box-shadow:none}
+body.homev2 .h2tools .hico{width:46px;height:46px;background:rgba(0,0,0,.22);color:#f6ecd0;border:1px solid rgba(246,236,208,.28);font-size:22px;box-shadow:none}
 body.homev2 .h2tools .hico:hover{background:rgba(0,0,0,.36)}
 body.homev2 .h2tools .hico:focus-visible,body.homev2 .h2tile:focus-visible,body.homev2 .h2go:focus-visible,body.homev2 .h2name:focus-visible{outline:3px solid var(--h2-brass);outline-offset:2px}
 body.homev2 .h2tools .hico.hwa{background:#25d366;border-color:#1ea952;color:#fff}
@@ -1749,7 +1749,7 @@ body.homev2 .h2head .h2lobby{margin-left:auto}
 @media (max-width:640px){
   body.homev2 .h2tools{flex-basis:100%;flex-wrap:nowrap;justify-content:space-between;gap:4px}
   body.homev2 .h2tools .hlang .sel{max-width:104px}
-  body.homev2 .h2tools .hico{width:34px;height:34px;font-size:16px}
+  body.homev2 .h2tools .hico{width:44px;height:44px;font-size:21px}
 }
 /* the Lobby button with a message waiting: a red count and a soft glow */
 body.homev2 .h2lobby .h2unr{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#c4122f;color:#fff;font-size:12px}
