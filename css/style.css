@@ -162,7 +162,7 @@ button.box{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
 .big{font-size:20px;font-weight:700}
 .row2{display:flex;gap:8px;flex-wrap:wrap}
 .row2 .btn{flex:1}
-.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--brass);color:var(--brass-ink);padding:10px 14px;border-radius:10px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:3;cursor:pointer;max-width:90%}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--brass);color:var(--brass-ink);padding:10px 14px;border-radius:10px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:8;cursor:pointer;max-width:90%}
 @media (max-width:560px){
   #app{gap:6px;padding-block:6px}
   .vulbox{width:44px;height:44px;font-size:18px;border-width:5px}
@@ -1974,7 +1974,10 @@ body.homev2 button.h2fango{display:block;background:none;border:0;padding:0;marg
 @media (max-width:420px){#center .ddend .rtdd{font-size:11px}#center .ddend .rtdd th,#center .ddend .rtdd td{padding:1px 4px}#center .ddend .ddtap{font-size:11px}}
 /* the end of a board, larger (the user's wish): the same result box and double-dummy table, one under the other, from just
    under North's cards down; wider than the middle column, over the side hands */
-#center .ddend{justify-content:flex-start;align-self:center;width:min(290px,90vw);height:auto;padding:2px 0 0;gap:5px;margin-bottom:auto;position:relative;z-index:5}
+#center .ddend{justify-content:flex-start;align-self:center;width:min(290px,90vw);height:auto;flex:1 1 auto;padding:2px 0 0;gap:5px;position:relative;z-index:5}
+/* the double-dummy table and its hint: in the middle of the room left between the result box and the Next deal button */
+#center .ddend .rtdd{margin-top:auto}
+#center .ddend .ddtap{margin-bottom:auto}
 #center .ddend .rtres{font-size:17px;font-weight:700;line-height:1.2;padding:4px 10px;width:100%;background:rgba(255,255,255,.95);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #center .ddend .rtres small{font-size:14px;font-weight:600;margin-top:1px}
 #center .ddend .ddtap{font-size:12px;white-space:nowrap}
