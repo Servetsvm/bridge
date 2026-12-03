@@ -60,7 +60,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v787`, kulü
 
 ### 2026-12-03
 - **Admin'i yen tamamen silindi** (kullanıcının isteği): ana sayfa kutusu, sayfa, kupa, ayın sürprizi, çeviriler, Google açıklamasındaki cümle
-  (v782/v783/v785 commit'leri geri alındı; robot düzeltmeleri kaldı). Firebase kuralı `admwin` ve içindeki veri duruyor (zararsız). v787.
+  (v782/v783/v785 commit'leri geri alındı; robot düzeltmeleri kaldı). Sonra kullanıcının isteğiyle `admwin` kuralı ve verisi de silindi
+  (fb-rules.yml'e `delpath` girdisi: deploy modunda bir üst düzey yolu siler). v787.
 - **🏆 Admin'i yen** (kullanıcının isteği, rakip adı "Admin"): ana sayfada altın kutu (`#hChal`, `.h2chal`) → `showChal` (kurallar, ilerleme, "Admin'i yenenler"
   listesi) → `startChal`: 16 el, oyuncu Güney, Doğu-Batı robotlarının adı Admin (`seatName`), geri alma/ipucu/Yeni El yok, yarım kalan el aynen
   yeniden dağıtılır (`SET.chal.cur`). Her elin IMP'si robot masalarına karşı (`e.imp`); 16 el bitince toplam > 0 → kazandı: `admwin/<oyuncu>/<maç>`

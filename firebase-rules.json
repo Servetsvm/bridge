@@ -346,15 +346,6 @@
         }
       }
     },
-    "admwin": {
-      ".read": "auth != null",
-      "$k": {
-        "$id": {
-          ".write": "auth != null && (root.child('sess').child(auth.uid).child('k').val() === $k && !data.exists() || root.child('sess').child(auth.uid).child('k').val() === 'servet')",
-          ".validate": "!newData.exists() || newData.hasChildren(['n', 'ts', 'imp']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('imp').isNumber() && newData.child('ts').isNumber()"
-        }
-      }
-    },
     "champ": {
       ".read": "auth != null",
       "$r": {

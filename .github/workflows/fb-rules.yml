@@ -8,6 +8,10 @@ on:
         description: check or deploy
         required: true
         default: check
+      delpath:
+        description: optional, deploy mode only - a top-level database path to delete (e.g. admwin)
+        required: false
+        default: ''
 jobs:
   rules:
     runs-on: ubuntu-latest
@@ -37,3 +41,11 @@ jobs:
         run: |
           R=$(curl -s -X PUT "$DB/.settings/rules.json?auth=$SECRET" --data-binary @firebase-rules.json)
           echo "$R"; echo "$R" | grep -q '"status":"ok"'
+      - name: Delete an unused database path
+        if: ${{ github.event.inputs.mode == 'deploy' && github.event.inputs.delpath != '' }}
+        env:
+          P: ${{ github.event.inputs.delpath }}
+        run: |
+          echo "$P" | grep -Eq '^[a-zA-Z0-9_]+$' || { echo "bad path"; exit 1; }
+          curl -s "$DB/$P.json?auth=$SECRET&shallow=true" | head -c 300; echo
+          curl -s -X DELETE "$DB/$P.json?auth=$SECRET"; echo deleted "$P"
