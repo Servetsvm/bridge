@@ -354,7 +354,26 @@ function champSend(e) {
 /* ---- "Beat the Admin": 16 boards against the robots called Admin (East-West). Every board is compared with the robot
    tables that play it (IMP); ahead after 16 boards wins a surprise gift from the Admin (the winner is told, the Admin
    gets a message, the name goes on the list of winners). No taking back, no hints; a board left is dealt again ---- */
-const CHAL_N = 16;
+const CHAL_N = 16, CHAL_WIN = 10;   // 16 boards; +10 IMP or more beats the Admin
+// the winners (admwin), read again after an hour; the month's draw: one winner of each closed month, the same for everyone
+const ADM = { tree: null, at: 0, p: null };
+function admLoad(force) {
+  if (typeof Net === 'undefined' || !Net.Cloud.on) return Promise.resolve(ADM.tree);
+  if (!force && ADM.tree && Date.now() - ADM.at < 36e5) return Promise.resolve(ADM.tree);
+  return ADM.p || (ADM.p = Net.admWinGet().then(t => { ADM.tree = t || {}; ADM.at = Date.now(); return ADM.tree; }).catch(() => ADM.tree).finally(() => { ADM.p = null; }));
+}
+const admRows = tree => { const R = []; for (const [k, o] of Object.entries(tree || {})) for (const x of Object.values(o || {})) if (x && x.n && typeof x.ts === 'number') R.push({ k, ...x }); return R; };
+function admDraw(tree, ym) {
+  const ks = [...new Set(admRows(tree).filter(x => ymOf(x.ts) === ym).map(x => x.k))].sort(); if (!ks.length) return null;
+  const k = ks[((ym * 2654435761) >>> 0) % ks.length], x = admRows(tree).find(r => r.k === k);
+  return { k, n: x.n, of: ks.length };
+}
+// the administrator hears once about a closed month's lucky winner
+function admDrawNote() {
+  if (typeof Net === 'undefined' || !Net.isAdmin()) return;
+  admLoad().then(t => { if (!t) return; const ym = ymOf(Date.now() - 864e5 * new Date().getUTCDate()); if (SET.chalDrawn === ym) return; const d = admDraw(t, ym);
+    SET.chalDrawn = ym; Store.saveSettings(SET); if (d) flash('🎁 ' + T('Surprise of {0}: {1} — send the gift in ✉️ Messages.', ymName(ym), d.n), 9000); });
+}
 const chalLive = () => !!(G && G.chal && (G.phase === 'bid' || G.phase === 'play'));
 function chalImp(c) { let s = 0, w = 0; for (const id of c.ids) { const e = HIST.find(h => h.id === id); if (e && e.imp != null) s += e.imp; else w++; } return { s: Math.round(s * 10) / 10, w }; }
 function startChal() {
@@ -373,11 +392,10 @@ function chalCheck(force) {
   const c = SET.chal; if (!c || c.ids.length < CHAL_N) return;
   const r = chalImp(c);
   if (r.w && !force) { if (!c.endAt) { c.endAt = Date.now(); Store.saveSettings(SET); } if (Date.now() - c.endAt < 120000) { setTimeout(() => chalCheck(), 5000); return; } }
-  const win = r.s > 0;
+  const win = r.s >= CHAL_WIN;
   SET.chal = null; SET.chalLast = { imp: r.s, win, ts: Date.now() }; Store.saveSettings(SET); save();
   if (win && typeof Net !== 'undefined' && Net.Cloud.on) {
-    Net.admWinPut(String(c.id), { n: String(myNm()).slice(0, 20), imp: r.s, ts: Date.now() }).catch(() => {});
-    if (!Net.isAdmin()) Net.supSend('🏆 ' + T('I beat the Admin over {0} boards: {1} IMP. My surprise gift?', CHAL_N, fmtSigned(r.s))).catch(() => {});
+    Net.admWinPut(String(c.id), { n: String(myNm()).slice(0, 20), imp: r.s, ts: Date.now() }).then(() => admLoad(true)).catch(() => {});
   }
   sfx(win ? 'good' : 'bad');
   showChal();
@@ -385,21 +403,23 @@ function chalCheck(force) {
 // the page: the rules, your match so far or its end, and the winners
 async function showChal() {
   const c = SET.chal, L0 = SET.chalLast, r = c ? chalImp(c) : null;
-  const last = L0 && Date.now() - L0.ts < 864e5 ? (L0.win ? `<div class="chalwin">🎉 ${T('You beat the Admin: {0} IMP!', fmtSigned(L0.imp))}<br><small>${T('Your surprise gift comes from the Admin in ✉️ Messages.')}</small></div>` : `<div class="challose">${T('The Admin won this time: {0} IMP. Try again!', fmtSigned(L0.imp))}</div>`) : '';
+  const last = L0 && Date.now() - L0.ts < 864e5 ? (L0.win ? `<div class="chalwin">🎉 ${T('You beat the Admin: {0} IMP!', fmtSigned(L0.imp))}<br><small>${T("The 🎯 Admin Hunter trophy is on your card, and you are in this month's draw for the surprise gift.")}</small></div>` : `<div class="challose">${T('The Admin won this time: {0} IMP (you needed +{1}). Try again!', fmtSigned(L0.imp), CHAL_WIN)}</div>`) : '';
   const prog = c ? `<div class="chalprog">${T('Board {0} of {1}', Math.min(c.ids.length + 1, CHAL_N), CHAL_N)} · ${T('so far')} <b>${fmtSigned(r.s)} IMP</b></div>` : '';
-  const html = W => `<h2>🏆 ${T('Beat the Admin')}</h2>
+  const html = (W, D = '') => `<h2>🏆 ${T('Beat the Admin')}</h2>
     ${last}
-    <div class="muted">${T('Play {0} boards against the Admin\'s robots (East-West), with a robot partner. Every board is compared with the robot tables that play the same cards. Finish ahead (more than 0 IMP) and you win a surprise gift from the Admin! No taking back and no hints.', CHAL_N)}</div>
+    <div class="muted">${T("Play {0} boards against the Admin's robots (East-West), with a robot partner. Every board is compared with the robot tables that play the same cards. Finish +{1} IMP or more ahead and you beat the Admin: the 🎯 Admin Hunter trophy goes on your card, and at the end of each month one of the month's winners is drawn for a surprise gift from the Admin! No taking back and no hints.", CHAL_N, CHAL_WIN)}</div>
     ${prog}
     <div class="row2"><button class="btn gold" id="chalGo">▶ ${c ? T('Continue') : T('Start')}</button><button class="btn" id="oClose">${T('Close')}</button></div>
-    <h3 class="sth">🎖 ${T('They beat the Admin')}</h3>${W}`;
+    ${D}<h3 class="sth">🎖 ${T('They beat the Admin')}</h3>${W}`;
   openOv('chal', html(`<div class="muted">⏳ ${T('Loading…')}</div>`));
-  let W = null; try { W = await Net.admWinGet(); } catch (e) {}
+  const W = await admLoad(true);
   if (ui.overlay !== 'chal') return;
-  const rows = [];
-  for (const [k, o] of Object.entries(W || {})) for (const x of Object.values(o || {})) if (x && x.n) rows.push(x);
-  rows.sort((a, b) => b.ts - a.ts);
-  openOv('chal', html(rows.length ? `<table class="res"><tbody>${rows.slice(0, 50).map(x => `<tr><td>${esc(x.n)}</td><td class="n">${fmtSigned(x.imp)} IMP</td><td class="n">${new Date(x.ts).toLocaleDateString()}</td></tr>`).join('')}</tbody></table>` : `<div class="muted">${T('Nobody yet: be the first!')}</div>`));
+  const rows = admRows(W).sort((a, b) => b.ts - a.ts), now = ymOf(Date.now());
+  // the surprise of the month: this month's draw to come, then the closed months' lucky winners
+  const months = [...new Set(rows.map(x => ymOf(x.ts)))].sort((a, b) => b - a).slice(0, 6);
+  const draw = `<h3 class="sth">🎁 ${T('Surprise of the month')}</h3><table class="res"><tbody>${(months.includes(now) ? months : [now, ...months]).map(ym => { const d = ym === now ? null : admDraw(W, ym);
+    return `<tr><td>${esc(ymName(ym))}</td><td>${ym === now ? T('Drawn at the end of the month ({0} winners so far)', new Set(rows.filter(x => ymOf(x.ts) === ym).map(x => x.k)).size) : d ? `🎁 <b>${esc(d.n)}</b> <small>(${T('{0} winners', d.of)})</small>` : '—'}</td></tr>`; }).join('')}</tbody></table>`;
+  openOv('chal', html(rows.length ? `<table class="res"><tbody>${rows.slice(0, 50).map(x => `<tr><td>${esc(x.n)}</td><td class="n">${fmtSigned(x.imp)} IMP</td><td class="n">${new Date(x.ts).toLocaleDateString()}</td></tr>`).join('')}</tbody></table>` : `<div class="muted">${T('Nobody yet: be the first!')}</div>`, draw));
 }
 /* ---- the months of the championship (UTC months, the same for everyone) ---- */
 const MONTH_MIN = 40;
@@ -451,8 +471,10 @@ function champMark(name) {
 }
 // the trophy cabinet on a player card
 function trophyHtml(name) {
-  const L = trophiesOf(name); if (!L.length) return '';
-  return `<div class="trophies"><div class="tropht">🏆 ${T('Trophy cabinet')}</div>${L.map(t => `<div class="troph p${t.place}">${esc(trophyTxt(t))}</div>`).join('')}</div>`;
+  const L = trophiesOf(name), k = Net.fbKey(name), na = ADM.tree ? admRows(ADM.tree).filter(x => x.k === k).length : 0;
+  const dr = ADM.tree ? [...new Set(admRows(ADM.tree).map(x => ymOf(x.ts)))].filter(ym => ym < ymOf(Date.now()) && (admDraw(ADM.tree, ym) || {}).k === k) : [];
+  if (!L.length && !na) return '';
+  return `<div class="trophies"><div class="tropht">🏆 ${T('Trophy cabinet')}</div>${na ? `<div class="troph p1">🎯 ${T('Admin Hunter')}${na > 1 ? ' ×' + na : ''}</div>` : ''}${dr.map(ym => `<div class="troph p1">🎁 ${esc(T('Surprise of {0}', ymName(ym)))}</div>`).join('')}${L.map(t => `<div class="troph p${t.place}">${esc(trophyTxt(t))}</div>`).join('')}</div>`;
 }
 // the administrator hears once when a month has closed with its champions
 function champMonthNote() {
@@ -2065,7 +2087,7 @@ function renderHome() {
     } else set("hDaily", "");
   }
   { const pzS = pzState(), pzP = pzProg(), wait = pzS.day === 'p' + pzP.i && pzS.ok === false && !pzLive();   // the puzzle: its rating; ⏳ while the next waits
-    { const c = SET.chal; set("hChalP", c ? ` · ${Math.min(c.ids.length + 1, CHAL_N)}/${CHAL_N} · ${fmtSigned(chalImp(c).s)}` : ''); if (c && c.ids.length >= CHAL_N) setTimeout(() => chalCheck(), 0); }
+    { const c = SET.chal; set("hChalP", c ? ` · ${Math.min(c.ids.length + 1, CHAL_N)}/${CHAL_N} · ${fmtSigned(chalImp(c).s)}` : ''); if (c && c.ids.length >= CHAL_N) setTimeout(() => chalCheck(), 0); if (!ui.admNoted) { ui.admNoted = 1; setTimeout(admDrawNote, 4000); } }
     set("hPuzzle", pzP.t || wait || pzS.ok ? ` · ${wait ? "⏳" : pzS.day === 'p' + pzP.i && pzS.ok ? "✅" : "🧩"}${pzP.t ? " " + Math.round(pzP.r) : ""}` : ""); }
 
   const per = Store.periods(HIST)[0];
@@ -2400,6 +2422,7 @@ function readTourSeats() {
 // a player's card: tap a name in the lobby to see their system and rating (your own Results stay on your device)
 function showPlayer(name) {
   if (!CH.tree && typeof Net !== 'undefined' && Net.Cloud.on) champLoad().then(() => { if (ui.overlay === 'player' && CH.tree) showPlayer(name); });
+  if (!ADM.tree && typeof Net !== 'undefined' && Net.Cloud.on) admLoad().then(() => { if (ui.overlay === 'player' && ADM.tree) showPlayer(name); });
   const me = name === T('You') || name.trim().toLowerCase() === (myNm() || '').trim().toLowerCase();
   const p = me ? Net.prof() : Net.profOf(name);
   const shown = me ? (myNm() || T('You')) : name, lvl = p && p.lvl, ctry = p && p.ctry;
