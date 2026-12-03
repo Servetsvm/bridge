@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v783`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v784`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -69,8 +69,13 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v783`, kulü
   **ayın sürprizi**: kapanan her ayın kazananlarından biri kurayla (`admDraw`: ay numarasından belirli, herkes aynı sonucu görür), sayfada liste,
   yöneticiye ay başında bir kez uyarı (`admDrawNote`, `SET.chalDrawn`); hediyeyi yönetici ✉️ ile verir. Her kazanışta yöneticiye mesaj artık yok.
   Firebase kuralı `admwin` kullanıcının isteğiyle yüklendi (Actions → Firebase rules → deploy, status ok).
-- Robot hakemi (scratchpad, depoda değil): robot-robot 3000 elde bariz hata az; asıl sorun insan ortağın tekliflerini anlamamak. Açık kaynak BEN
-  (insan gibi teklif veren yapay zekâ) ortak koltuğunda denenmek üzere kuruldu, güvenlik denetimi çalıştırmayı durdurdu → kullanıcının iznine bağlı (yarım).
+- **Robot hakemi + BEN** (kullanıcının izniyle): açık kaynak BEN (github lorserker/ben, GIB 2/1 tarzı sinir ağı) scratchpad'de kurulur:
+  `git clone --depth 1 https://github.com/lorserker/ben`, venv (tensorflow-cpu 2.21, keras 3.15.1, numpy<2.3, scipy, onnxruntime…), BBA kapalı
+  config `hk.conf`, stdio işçisi `ben/src/benworker.py`; `h/benpart.js N twoone seed out.json` (BEN Güney, robotlar diğerleri), `h/ana.js` analiz.
+  Robot-robot hakemi `h/hakem.js`/`h/h2.js`. 600 elde BEN'li çift = robot çifti (−1 IMP). Düzeltilen yanlış okumalar (v784): explainCall'da bilinmeyen
+  yeni renk (açıcının ortağı, pas geçmemiş, kendi 1SA'sından sonra değil) f:1 (sıçrama gf), rakip rengi cue f:1, 2SA açışa yeni renk gf; 4♣ Gerber
+  değil (ortak sinek söylediyse / rakip araya girdiyse); overcall'a 4M yükseltme 5+ zayıf da (meta min 5). cmpold 6×20000 +93, BEN 400 el +8.
+  Sıradaki fikirler: 1♠–3♥ gibi tanımsız sıçramalar, 2♣–2♠–3SA–4SA kantitatif, BEN'i başka sistemlerle (SAYC config var) denemek.
 
 ### 2026-12-02
 - Google aramasında simge yoktu: Google favicon'u ana adresten (`servetsvm.github.io/`) alır, orada depo yoktu. Kullanıcı `Servetsvm/servetsvm.github.io`

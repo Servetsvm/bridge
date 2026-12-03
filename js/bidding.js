@@ -846,7 +846,8 @@ function cands(x) {
     if (isNum(pc.call) && pc.call === B(1, 4) && rhoPass) { ntResponses(x, add, 1); return L; }
     if (isNum(pc.call) && ST(pc.call) < 4 && os >= 0 && !x.oppSuits.includes(ST(pc.call))) {
       const ps = ST(pc.call), pWeak = !!(pc.m && pc.m.max != null && pc.m.max <= 11);   // a weak jump overcall: raise or pass, no suit of our own (1♦–2♠–X with ♠K5 ♥A7653: not 3♥)
-      if (ps >= 2) add(B(4, ps), h => h.len[ps] >= 3 && h.sup(ps) >= 14, { min: 12, len: { [ps]: 3 }, t: 'Game: support, 14+ points' });
+      // game in partner's major: a good hand, or a weak one with five trumps (to play, pre-emptive): no slam try on it
+      if (ps >= 2) add(B(4, ps), h => (h.len[ps] >= 3 && h.sup(ps) >= 14) || (h.len[ps] >= 5 && h.hcp <= 9 && Math.min(...h.len) <= 1), { min: 5, len: { [ps]: 4 }, t: 'Game in partner\'s major: to play (a good hand, or a weak one with long trumps)' });
       if (cheap(os) <= 3) add(B(cheap(os), os), h => h.len[ps] >= 3 && h.sup(ps) >= 11, { min: 11, len: { [ps]: 3 }, cv: 'cue', t: 'Cue bid: support, 11+ points', f: 1 });
       if (cheap(ps) <= 3) add(B(cheap(ps), ps), h => h.len[ps] >= 3 && h.sup(ps) >= 6 && h.sup(ps) <= 10, { min: 6, max: 10, len: { [ps]: 3 }, t: 'Raise: 6-10 points' });
       // no fit for partner: a five-card major comes before notrump, or a fit there is never found (1♥–2♣–P with ♠K10943 ♥Q73 ♦AJ98 ♣8: 2♠, not 2NT)
@@ -1765,7 +1766,8 @@ function explainCall(auc, seat, call, cards) {
     const ours = auc.filter(e => sideOf(e.seat) === sideOf(seat) && isNum(e.call)), pl = ours.filter(e => e.seat !== seat), last = pl[pl.length - 1];
     const natural = e => ST(e.call) < 4 && !(e.m && (e.m.cv || e.m.tag === 'trm' || e.m.tag === 'splinter' || e.m.tag === 'drury'));
     const agreed = ours.some(a => a.seat === seat && natural(a) && pl.some(b => natural(b) && ST(b.call) === ST(a.call)));
-    if (last && last === auc[auc.length - 2] && ST(last.call) === 4 && LV(last.call) <= 3 && !(last.m && last.m.cv && !['leb', 'nt1', 'nt2'].includes(last.m.cv)) && !agreed) return { tag: 'gerb', cv: 'gerber', t: 'Gerber: asking for aces (slam interest)' };
+    const pClubs = pl.some(e => ST(e.call) === 0 && natural(e)), rhoBid = auc.length && auc[auc.length - 1].call !== 'P';
+    if (last && last === auc[auc.length - 2] && !pClubs && !rhoBid && ST(last.call) === 4 && LV(last.call) <= 3 && !(last.m && last.m.cv && !['leb', 'nt1', 'nt2'].includes(last.m.cv)) && !agreed) return { tag: 'gerb', cv: 'gerber', t: 'Gerber: asking for aces (slam interest)' };
   }
   // Minorwood / Voidwood by a player: four of our agreed minor, or a jump to five of an unbid lower suit, asks for key cards
   if (isNum(call) && !(known && (known.m.tag || known.m.cv)) && (x.C.minorwood || x.C.voidwood)) {
@@ -1810,6 +1812,21 @@ function explainCall(auc, seat, call, cards) {
       && !auc.some(e => sideOf(e.seat) !== sideOf(seat) && e.call !== 'P')) return { min: 11, max: 12, t: 'Invitational: 11-12 HCP, balanced' };
   }
   const s = ST(call);
+  // a call no rule knows (a player's): what standard bidding makes of it. Below game, a cue bid of their natural suit
+  // and a new suit by the opener's partner (an unpassed hand) are forcing, a jump in a new suit to game
+  // (1♦–1♠–2♣–3♥ is not passed; 2NT–(3♦)–3♠ neither; (1♦)–1♠–2♦–2NT–3♦ neither)
+  if (s < 4 && LV(call) < (s >= 2 ? 4 : 5)) {
+    const ours = auc.filter(e => sideOf(e.seat) === sideOf(seat) && isNum(e.call)), first = auc.find(e => isNum(e.call));
+    const theirs = auc.filter(e => sideOf(e.seat) !== sideOf(seat) && isNum(e.call) && ST(e.call) < 4 && !(e.m && (e.m.cv || e.m.tag))).map(e => ST(e.call));
+    const oursS = ours.filter(e => ST(e.call) < 4).map(e => ST(e.call));
+    if (ours.length && theirs.includes(s) && !oursS.includes(s)) return { t: 'Cue bid of their suit: a good hand, forcing', f: 1, cv: 'cue' };
+    const passed = auc.some(e => e.seat === seat && e.call === 'P' && auc.indexOf(e) < auc.indexOf(first));
+    if (first && first.seat === (seat + 2) % 4 && !passed && !oursS.includes(s) && ours.some(e => e.seat === seat) && !ours.some(e => e.seat === seat && ST(e.call) === 4)) {   // after my own 1NT: to play
+      const last = x.st.last, cheapL = ST(last) < s ? LV(last) : LV(last) + 1, jump = LV(call) > cheapL;
+      return jump ? { min: 12, len: { [s]: 5 }, f: 1, gf: 1, t: 'New suit, jump: 5+ ' + SUIT[s] + ', game forcing' } : { min: 10, len: { [s]: 4 }, f: 1, t: 'New suit: 4+ ' + SUIT[s] + ', forcing' };
+    }
+    if (first && first.seat === (seat + 2) % 4 && !passed && !oursS.includes(s) && ['nt1', 'nt2'].includes(first.m && first.m.tag) && LV(first.call) === 2) return { min: 4, len: { [s]: 5 }, f: 1, gf: 1, t: 'New suit over 2NT: 5+ ' + SUIT[s] + ', forcing to game' };
+  }
   return s === 4 ? { t: 'Natural notrump' } : { t: 'Natural: ' + SUIT[s] + ' suit', len: { [s]: 4 } };
 }
 
