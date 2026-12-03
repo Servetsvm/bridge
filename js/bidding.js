@@ -1720,7 +1720,9 @@ function generic(x, h) {
   }
   if (call === null && forced) {
     let s = t, l = cheapest(s);
-    if (l > 4) { s = 4; l = cheapest(4); }
+    // above four: five of partner's minor (with three of it) rather than 4NT, which reads as key cards
+    { const pl = x.pa.filter(e => isNum(e.call)).pop(), ps = pl ? ST(pl.call) : -1, minor5 = ps >= 0 && ps < 2 && !x.oppSuits.includes(ps) && !(pl.m && (pl.m.cv || pl.m.tag)) && h.len[ps] >= 3 && cheapest(ps) === 5;
+      if ((l > 4 || (s === 4 && l === 4)) && minor5) { s = ps; l = 5; } else if (l > 4) { s = 4; l = cheapest(4); } }
     if (l <= 5) { call = B(l, s); m = { t: 'Answering a forcing bid', ...range, len: lenm }; }
   }
   if (call === null || !isLegal(x.auc, me, call)) { call = 'P'; m = { t: 'Pass' }; }
@@ -1764,9 +1766,9 @@ function explainCall(auc, seat, call, cards) {
   // sequence (1♣–1♥–2NT–3NT–4♣). The robots only answer it: they start Gerber in the cases cands() lists
   if (call === B(4, 0) && !(known && (known.m.tag || known.m.cv))) {   // a convention of the list keeps its meaning; a plain natural 4♣ does not
     const ours = auc.filter(e => sideOf(e.seat) === sideOf(seat) && isNum(e.call)), pl = ours.filter(e => e.seat !== seat), last = pl[pl.length - 1];
-    const natural = e => ST(e.call) < 4 && !(e.m && (e.m.cv || e.m.tag === 'trm' || e.m.tag === 'splinter' || e.m.tag === 'drury'));
+    const natural = e => ST(e.call) < 4 && !(e.m && ((e.m.cv && e.m.cv !== 'twoOverOne') || e.m.tag === 'trm' || e.m.tag === 'splinter' || e.m.tag === 'drury'));
     const agreed = ours.some(a => a.seat === seat && natural(a) && pl.some(b => natural(b) && ST(b.call) === ST(a.call)));
-    const pClubs = pl.some(e => ST(e.call) === 0 && natural(e)), rhoBid = auc.length && auc[auc.length - 1].call !== 'P';
+    const pClubs = pl.some(e => ST(e.call) === 0 && natural(e)) || ours.some(e => e.seat === seat && ST(e.call) === 0 && natural(e)), rhoBid = auc.length && auc[auc.length - 1].call !== 'P';
     if (last && last === auc[auc.length - 2] && !pClubs && !rhoBid && ST(last.call) === 4 && LV(last.call) <= 3 && !(last.m && last.m.cv && !['leb', 'nt1', 'nt2'].includes(last.m.cv)) && !agreed) return { tag: 'gerb', cv: 'gerber', t: 'Gerber: asking for aces (slam interest)' };
   }
   // Minorwood / Voidwood by a player: four of our agreed minor, or a jump to five of an unbid lower suit, asks for key cards
@@ -1792,15 +1794,24 @@ function explainCall(auc, seat, call, cards) {
     const lastOur = ours[ours.length - 1];
     if (lastOur && ST(lastOur.call) < 4 && !ours.some(e => e.m && ['bw', 'gerb'].includes(e.m.tag))) {
       const P = pInfo(x), mine = [0, 0, 0, 0], pl = [0, 0, 0, 0];
-      ours.forEach(e => { if (ST(e.call) < 4 && !(e.m && (e.m.cv === 'jtr' || e.m.cv === 'stayman' || e.m.cv === 'puppet' || e.m.tag === 'texas' || e.m.tag === 'trm' || e.m.tag === 'bergen7' || e.m.tag === 'bergen10' || e.m.tag === 'splinter' || e.m.tag === 'drury'))) (e.seat === seat ? mine : pl)[ST(e.call)]++; });
+      ours.forEach(e => { if (ST(e.call) < 4 && !(e.m && (e.m.cv === 'strong2c' || e.m.cv === 'jtr' || e.m.cv === 'stayman' || e.m.cv === 'puppet' || e.m.tag === 'texas' || e.m.tag === 'trm' || e.m.tag === 'bergen7' || e.m.tag === 'bergen10' || e.m.tag === 'splinter' || e.m.tag === 'drury'))) (e.seat === seat ? mine : pl)[ST(e.call)]++; });
       let t = -1; for (const s of [3, 2, 1, 0]) if (mine[s] && pl[s]) { t = s; break; }
       // partner has just bid game in a suit (1NT–2♦–2♥–3♦–4♥–4NT): that suit is agreed, 4NT asks for key cards in it
-      if (t < 0 && lastOur.seat !== seat && LV(lastOur.call) >= 4) t = ST(lastOur.call);
+      if (t < 0 && lastOur.m && lastOur.m.tag === 'splinter' && lastOur.m.len) { const k = Object.keys(lastOur.m.len).map(Number).find(s => lastOur.m.len[s] >= 4); if (k != null) t = k; }   // 1♥–4♣ (splinter)–4NT: hearts
+      if (t < 0 && lastOur.seat !== seat && LV(lastOur.call) >= 4 && !(lastOur.m && lastOur.m.tag === 'splinter')) t = ST(lastOur.call);
+      // partner's calls all artificial (2♣–2♦–2♥–3♣ second negative–4NT): my own suit
+      { const myNat = ours.filter(e => e.seat === seat && ST(e.call) < 4 && !(e.m && e.m.cv)); if (t < 0 && myNat.length && !ours.some(e => e.seat !== seat && ST(e.call) < 4 && !(e.m && (e.m.cv || e.m.tag)))) t = ST(myNat[myNat.length - 1].call); }
       if (t < 0 && ours.some(e => ST(e.call) === 4 && e.m && (e.m.tag === 'nt1' || e.m.tag === 'nt2'))) return { tag: 'q', cv: 'q', min: 16, t: 'Quantitative 4NT: slam invitation' };
       if (t < 0) for (let s = 0; s < 4; s++) if (P.len[s] >= 4 && (t < 0 || P.len[s] > P.len[t])) t = s;
       if (t < 0) t = ST(lastOur.call);
       return { tag: 'bw', trump: t, rkc: x.C.rkc0314 ? 2 : x.C.rkc ? 1 : 0, cv: x.C.rkc0314 ? 'rkc0314' : x.C.rkc ? 'rkc' : 'bw', t: x.C.rkc0314 || x.C.rkc ? (x.C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[t] + ')' : 'Blackwood: how many aces?' };
     }
+  }
+  // 4NT right after partner's natural notrump (2♣–2♠–3NT–4NT), no suit of ours bid by both: quantitative
+  if (call === B(4, 4)) {
+    const ours = auc.filter(e => sideOf(e.seat) === sideOf(seat) && isNum(e.call)), pl = auc[auc.length - 2];
+    const both = [0, 1, 2, 3].some(s => ours.some(e => e.seat === seat && ST(e.call) === s && !(e.m && e.m.cv)) && ours.some(e => e.seat !== seat && ST(e.call) === s && !(e.m && e.m.cv)));
+    if (pl && pl.seat === (seat + 2) % 4 && isNum(pl.call) && ST(pl.call) === 4 && LV(pl.call) <= 3 && !both && !(pl.m && pl.m.cv)) return { tag: 'q', cv: 'q', min: 16, t: 'Quantitative 4NT: slam invitation' };
   }
   if (call === 'X') return { t: 'Double' };
   if (call === 'XX') return { t: 'Redouble' };
@@ -1820,11 +1831,22 @@ function explainCall(auc, seat, call, cards) {
     const theirs = auc.filter(e => sideOf(e.seat) !== sideOf(seat) && isNum(e.call) && ST(e.call) < 4 && !(e.m && (e.m.cv || e.m.tag))).map(e => ST(e.call));
     const oursS = ours.filter(e => ST(e.call) < 4).map(e => ST(e.call));
     if (ours.length && theirs.includes(s) && !oursS.includes(s)) return { t: 'Cue bid of their suit: a good hand, forcing', f: 1, cv: 'cue' };
+    // a new suit once we have a fit (both bid it): a try for game or slam, forcing; a jump in it: a splinter (1♥–2♥–4♦)
+    const natS = e => isNum(e.call) && ST(e.call) < 4 && !(e.m && ((e.m.cv && e.m.cv !== 'twoOverOne') || e.m.tag));
+    const fit = [3, 2, 1, 0].find(t => ours.some(e => e.seat === seat && natS(e) && ST(e.call) === t) && ours.some(e => e.seat !== seat && ((natS(e) && ST(e.call) === t) || (e.m && e.m.len && e.m.len[t] >= 3 && ST(e.call) !== t || e.m && e.m.len && e.m.len[t] >= 3 && ST(e.call) === t))));
+    if (fit != null && fit !== s && !oursS.includes(s)) {
+      const last = x.st.last, jump = LV(call) > (ST(last) < s ? LV(last) : LV(last) + 1);
+      return jump ? { len: { [fit]: 4 }, f: 1, gf: 1, tag: 'splinter', t: 'Splinter: a singleton or void in ' + SUIT[s] + ', slam interest in ' + SUIT[fit] } : { f: 1, t: 'New suit with ' + SUIT[fit] + ' agreed: a try for game or slam, forcing' };
+    }
+    // we are in a game force: below game, nothing is passed
+    if (ours.some(e => e.m && e.m.gf) && !auc.some(e => e.m && e.m.tag === '2neg')) return { len: { [s]: oursS.includes(s) ? 3 : 4 }, f: 1, t: 'Natural: ' + SUIT[s] + ' (we are in a game force)' };
     const passed = auc.some(e => e.seat === seat && e.call === 'P' && auc.indexOf(e) < auc.indexOf(first));
     if (first && first.seat === (seat + 2) % 4 && !passed && !oursS.includes(s) && ours.some(e => e.seat === seat) && !ours.some(e => e.seat === seat && ST(e.call) === 4)) {   // after my own 1NT: to play
       const last = x.st.last, cheapL = ST(last) < s ? LV(last) : LV(last) + 1, jump = LV(call) > cheapL;
       return jump ? { min: 12, len: { [s]: 5 }, f: 1, gf: 1, t: 'New suit, jump: 5+ ' + SUIT[s] + ', game forcing' } : { min: 10, len: { [s]: 4 }, f: 1, t: 'New suit: 4+ ' + SUIT[s] + ', forcing' };
     }
+    if (first && first.seat === (seat + 2) % 4 && !passed && !oursS.includes(s) && !ours.some(e => e.seat === seat) && LV(first.call) === 1 && ST(first.call) < 4 && s < ST(first.call) && LV(call) === 3
+      && auc.filter(e => isNum(e.call)).length === 1 && !auc.some(e => e.call === 'X' || e.call === 'XX')) return { min: 9, max: 12, len: { [s]: 6 }, t: 'Jump in a new suit: a good 6+ ' + SUIT[s] + ', invitational (9-12 HCP)' };
     if (first && first.seat === (seat + 2) % 4 && !passed && !oursS.includes(s) && ['nt1', 'nt2'].includes(first.m && first.m.tag) && LV(first.call) === 2) return { min: 4, len: { [s]: 5 }, f: 1, gf: 1, t: 'New suit over 2NT: 5+ ' + SUIT[s] + ', forcing to game' };
   }
   return s === 4 ? { t: 'Natural notrump' } : { t: 'Natural: ' + SUIT[s] + ' suit', len: { [s]: 4 } };

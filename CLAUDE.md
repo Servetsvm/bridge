@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v785`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v786`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -76,7 +76,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v785`, kulü
   yeni renk (açıcının ortağı, pas geçmemiş, kendi 1SA'sından sonra değil) f:1 (sıçrama gf), rakip rengi cue f:1, 2SA açışa yeni renk gf; 4♣ Gerber
   değil (ortak sinek söylediyse / rakip araya girdiyse); overcall'a 4M yükseltme 5+ zayıf da (meta min 5). cmpold 6×20000 +93, BEN 400 el +8.
   Admin'i yen sayfası tam sayfa, büyük yazı (`.sheet[data-ov="chal"]`, kullanıcının telefon ekranı), v785.
-  Sıradaki fikirler: 1♠–3♥ gibi tanımsız sıçramalar, 2♣–2♠–3SA–4SA kantitatif, BEN'i başka sistemlerle (SAYC config var) denemek.
+  v786 (BEN ikinci tarama): kantitatif 4SA, 1♠–3♥ atlamalı yeni renk 6'lı davet, uyumdan sonra yeni renk zorlayıcı/splinter, GF'de doğal pas yok,
+  RKCB kozu (splinter/yapay sonrası), zorunlu cevapta ortağın doğal minörüne 5m. cmpold seed 31+41 (6×40000) 49 kontrat +47 (Acol seed41 −22), BEN 600 el +28.
+  Sıradaki fikirler: daha çok BEN eli, BEN'i SAYC config ile denemek.
 
 ### 2026-12-02
 - Google aramasında simge yoktu: Google favicon'u ana adresten (`servetsvm.github.io/`) alır, orada depo yoktu. Kullanıcı `Servetsvm/servetsvm.github.io`
