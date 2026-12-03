@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v789`, kulüpler `kulup-v222`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v790`, kulüpler `kulup-v222`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v789`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-03
+- Yönetici menüsü (👑, `openOv('adm')`) tam sayfa, büyük düğmeler (`.sheet[data-ov="adm"]`, kullanıcının telefon ekranı). v790.
 - Küçük ✕ kapatma düğmeleri de kırmızı "Kapat" (pencere çubuğu `.fbar #oClose`, ana sayfa kartları `data-hsec`, sohbet `dClose`, yeni sürüm şeridi `updx`,
   Sosyal Bridge kurulumu; kulupler: sonuçlar, kamera, hızlı kurulum, masa uyarısı + bütün L('Close') düğmeleri `closeb`). Kulüpler sayfasının beyaz Kapat'ı da kırmızı.
   Silme/çıkarma ✕'leri (kickx, tdel, pmx) değişmedi. v789 / kulup-v222.

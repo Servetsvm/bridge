@@ -2596,3 +2596,10 @@ body.homev2 .h2tile.h2online small{display:none}
 /* Close buttons are red (user's request) */
 .btn.closeb,.bm3-cancel.closeb{color:#fff!important;background:#c0392b!important;border-color:#962d22!important;font-weight:800}
 .btn.closeb:hover,.bm3-cancel.closeb:hover{filter:brightness(1.08)}
+/* Admin menu: full page, big buttons (user's phone screenshot) */
+#ov:has(.sheet[data-ov="adm"]){padding:0}
+.sheet[data-ov="adm"]{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box;padding:24px max(16px,calc((100% - 760px)/2)) 24px;overflow:auto;display:flex;flex-direction:column}
+.sheet[data-ov="adm"] h2{font-size:clamp(26px,7vw,36px)}
+.sheet[data-ov="adm"] .admmenu{flex:1;justify-content:space-evenly;gap:10px}
+.sheet[data-ov="adm"] .admmenu .btn{min-height:58px;font-size:20px}
+.sheet[data-ov="adm"] .row2 .btn{min-height:62px;font-size:20px}
