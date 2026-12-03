@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v787`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v788`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v787`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-03
+- Bütün "Kapat" düğmeleri kırmızı (kullanıcının isteği): `T('Close')` yazılı düğmelere `closeb` sınıfı (app/clubtour/social/net/bidprac, 60 düğme),
+  css `.btn.closeb` #c0392b. Küçük ✕ simgeleri değişmedi. v788.
 - **Admin'i yen tamamen silindi** (kullanıcının isteği): ana sayfa kutusu, sayfa, kupa, ayın sürprizi, çeviriler, Google açıklamasındaki cümle
   (v782/v783/v785 commit'leri geri alındı; robot düzeltmeleri kaldı). Sonra kullanıcının isteğiyle `admwin` kuralı ve verisi de silindi
   (fb-rules.yml'e `delpath` girdisi: deploy modunda bir üst düzey yolu siler). v787.

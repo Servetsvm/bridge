@@ -443,7 +443,7 @@ function showRankHelp() {
     <table class="res"><tbody>${row(0, T('Beginning: the first {0} boards', RK_GATE[1]))}${row(1, T('Intermediate: from {0} boards', RK_GATE[1]))}${row(2, T('Advanced: from {0} boards', RK_GATE[2]))}${row(3, T('Expert: from {0} boards — ♠A only for the championship\'s leader', RK_GATE[3]))}</tbody></table>
     <div class="muted">${T('Every 8 rating points is one card higher. A month\'s championship +3 cards, 2nd or 3rd place +1, for good.')}</div>
     ${me ? `<div class="grp"><span>${T('Your card')}</span>${rankBig(Net.prof(), myNm())}</div>` : ''}
-    <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 const rankOf = (p, name) => rankChip(cardRank(p, name));
 // the player card: the card large, and what the next one needs
@@ -505,7 +505,7 @@ async function showChamp() {
     <div class="chintro">${T('Everyone plays the same 8 boards a round — your result is set against every other player\'s. No clock: play whenever you like. The leader wears the 👑, the month\'s best takes the trophy.')}</div>
     <div class="seg" data-seg="chtab"><button data-v="all" class="${tab === 'all' ? 'on' : ''}">${T('Standings')}</button><button data-v="honour" class="${tab === 'honour' ? 'on' : ''}">🏆 ${T('Honour roll')}</button><button data-v="mine" class="${tab === 'mine' ? 'on' : ''}">${T('My rounds')}</button></div>
     ${body}
-    <div class="row2"><button class="btn gold" id="chGo">▶ ${T('Play')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold" id="chGo">▶ ${T('Play')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* ---- the robots' bidding lessons: each robot table's contract against the best contract its side could make with
    all four hands open (double dummy); a lesson when it cost 4 IMPs or more: a missed game or slam, an overbid, a wrong
@@ -1360,7 +1360,7 @@ async function botAI(seat, text) {
 const USE_LIMITS = { gemini: 1000, ai: 2000, online: 100 };
 async function showUsage() {
   let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
-  const shell = body => openOv('use', `<h2>📈 ${T('Usage and limits')}</h2>${body}<div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`);
+  const shell = body => openOv('use', `<h2>📈 ${T('Usage and limits')}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   if (!key) { showBotReview('bad'); return; }
   shell(`<div class="muted">${T('Loading…')}</div>`);
   let d = null; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/usage', { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); } catch (e) { d = { err: String(e.message || e) }; }
@@ -1383,7 +1383,7 @@ async function showUsage() {
 /* the administrator: the errors the players' devices reported (the Worker's list, read with the same review key) */
 async function showErrs() {
   let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
-  const shell = body => openOv('errs', `<h2>🐞 ${T('Errors on devices')}</h2>${body}<div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`);
+  const shell = body => openOv('errs', `<h2>🐞 ${T('Errors on devices')}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   if (!key) { showBotReview('bad'); return; }   // the key is asked for there, once
   shell(`<div class="muted">${T('Loading…')}</div>`);
   let d; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/errors', { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
@@ -1396,7 +1396,7 @@ async function showErrs() {
 async function showBotReview(f) {
   let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
   const tabs = [['bad', '👎'], ['all', T('All')], ['good', '👍'], ['blocked', '⛔']].map(([k, l]) => `<button class="btn mini-btn${k === f ? ' gold' : ''}" data-brf="${k}">${l}</button>`).join('');
-  const shell = body => openOv('botrev', `<h2>💬 ${T("Robots' chats")}</h2>${body}<div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`);
+  const shell = body => openOv('botrev', `<h2>💬 ${T("Robots' chats")}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   if (!key) { shell(`<div class="muted">${T('The review key (set once on the Worker) is kept on this device only.')}</div><div class="row2"><input class="tok" id="brKey" type="password" autocomplete="off" placeholder="${T('Review key')}"><button class="btn gold" id="brKeySave">${T('Save')}</button></div>`); return; }
   shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">${T('Loading…')}</div>`);
   let d;
@@ -1898,7 +1898,7 @@ function pracHtml() {
       ${off.length ? `<div class="pdh">${T('Not in your system')}</div>${off.map(c => item('data-pdconv', c.k, esc(c.n), sel.includes(c.k))).join('')}` : ''}
       <div class="pdh">${T('On defence: discards')}</div>${CARD_KEYS.map(k => item('data-pdconv', k, esc(pracName(k)), sel.includes(k))).join('')}
       <button class="btn gold pddone" id="pdDone">${T('Done')}</button></div>` : '';
-  return `<div class="prtop"><div class="prhd"><h2 class="prtitle">📚 ${T('Practise conventions')}</h2><button class="btn prplay" id="pdPlay">▶ ${T('Start')}</button><button class="btn mini-btn prx" id="pdClose">${T('Close')}</button></div></div>
+  return `<div class="prtop"><div class="prhd"><h2 class="prtitle">📚 ${T('Practise conventions')}</h2><button class="btn prplay" id="pdPlay">▶ ${T('Start')}</button><button class="btn mini-btn prx closeb" id="pdClose">${T('Close')}</button></div></div>
     <div class="prrow2">
       <div class="prf"><button class="prdrop sys" id="pdSys" aria-expanded="${ui.pracDrop === 'sys'}">${T('Base system')} <i>▾</i></button><div class="prval">${SET.sys === 'none' ? '—' : esc(sysName(cur.k))}</div>${sysPanel}</div>
       <div class="prf"><button class="prdrop${sel.length ? ' on' : ''}" id="pdConv" aria-expanded="${ui.pracDrop === 'conv'}">${T('Practice a convention')} <i>▾</i></button><div class="prval">${sel.length ? esc(pracNames()) : T('Off — normal random deals')}</div>${convPanel}</div>
@@ -2167,7 +2167,7 @@ function showStandings(id) {
   openOv('tour', `<h2>🏆 ${esc(t.name)}</h2><div class="muted">${T('{0} boards', t.n)} · ${t.format === 'tables' ? T('{0} tables', t.tables.length) : T('individual')} · ${T('ranked by {0}', tourSort(t) === 'imp' ? 'IMP' : 'MP %')}</div><div class="muted">${Net.tourBy(t)}</div>
     ${t.kind === 'teams' ? teamsHtml(t) : ''}${standingsHtml(id)}<div class="muted">🤖 ${T('= your score against 4 robot tables that played the same boards; it ranks the players until others have played.')}</div>
     ${otherTablesHtml(id)}
-    <div class="row2">${t.format !== 'tables' && t.state === 'live' && done < t.n ? `<button class="btn new" data-tplay="${t.id}">${done ? T('Continue') : T('Play')}</button>` : ''}${t.format === 'tables' || done >= t.n ? `<button class="btn" data-tprac="${t.id}">🔁 ${T('Practice these boards')}</button>` : ''}<button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${t.format !== 'tables' && t.state === 'live' && done < t.n ? `<button class="btn new" data-tplay="${t.id}">${done ? T('Continue') : T('Play')}</button>` : ''}${t.format === 'tables' || done >= t.n ? `<button class="btn" data-tprac="${t.id}">🔁 ${T('Practice these boards')}</button>` : ''}<button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* "Other tables": pick a board and see what everyone did on it (contract, result, score, IMPs against the robots);
    your own board opens in the replay */
@@ -2333,7 +2333,7 @@ function showTourSetup(id) {
     <div class="grp"><span>${T('Answers')}</span><div>${esc(t.by)} <span class="ok">✓ ${T('organiser')}</span>${Object.values(t.joined).filter(n => n !== t.by).map(n => ` · ${esc(n)} <span class="ok">✓</span>`).join('')}${Object.values(t.declined).map(n => ` · ${esc(n)} <span class="no">✗</span>`).join('')}</div></div>
     ${ui.tsetMsg ? `<div class="${ui.tsetMsg.no ? 'no' : 'okmsg'}">${esc(ui.tsetMsg.txt)}</div>` : ''}
     <div class="row2"><button class="btn gold" id="tSend">${T('Send the invitations')}</button><button class="btn new" id="tGo">${T('Start the tournament')}</button></div>
-    <div class="row2"><button class="btn" id="tCancel">${T('Cancel the tournament')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn" id="tCancel">${T('Cancel the tournament')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // read the seat names typed in the set-up into the tournament (organiser only)
 function readTourSeats() {
@@ -2384,7 +2384,7 @@ function showPlayer(name) {
     ${tot ? `<table class="res ptot"><thead><tr><th></th><th class="n">${T('boards')}</th><th class="n">${T('IMP / board')}</th><th class="n">MP %</th></tr></thead><tbody><tr><td>${T('Total')}</td><td class="n">${boards}</td><td class="n">${tot[1] == null ? '—' : fmtSigned(tot[1])}</td><td class="n">${tot[2] == null ? '—' : tot[2] + '%'}</td></tr></tbody></table>`
       : `<div class="muted">${T('No rating yet — it shows once this player has played (with the new version).')}</div>`}
     </div>
-    <div class="row2">${me ? '' : `<button class="btn gold" data-dm="${esc(name)}">💬 ${T('Message')}</button><button class="btn new" data-pairwith="${esc(name)}">🤝 ${T('Play as partners')}</button><button class="btn" data-friend="${esc(name)}">${isFriend(name) ? '★ ' + T('Friend') : '☆ ' + T('Add as friend')}</button>${Net.isAdmin && Net.isAdmin() ? `<button class="btn" data-akick="${esc(name)}">⛔ ${T('Out of the lobby')}</button>` : ''}`}<button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${me ? '' : `<button class="btn gold" data-dm="${esc(name)}">💬 ${T('Message')}</button><button class="btn new" data-pairwith="${esc(name)}">🤝 ${T('Play as partners')}</button><button class="btn" data-friend="${esc(name)}">${isFriend(name) ? '★ ' + T('Friend') : '☆ ' + T('Add as friend')}</button>${Net.isAdmin && Net.isAdmin() ? `<button class="btn" data-akick="${esc(name)}">⛔ ${T('Out of the lobby')}</button>` : ''}`}<button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // how many times the app was opened, rounded the way profiles show it (5000+, 1000+, 500+ …)
 function loginsTxt(n) { for (const s of [10000, 5000, 1000, 500, 100, 50]) if (n >= s) return s + '+'; return String(n); }
@@ -2457,7 +2457,7 @@ function showDm(name) {
   const draft = $('dmMsg') ? $('dmMsg').value : '';
   openOv('dm', `<h2>✉ ${esc(name)}</h2><div class="lmsgs pop" id="dmList">${list}</div>
     <div class="row2"><input class="tok" id="dmMsg" maxlength="300" placeholder="${T('Write a message…')}" value="${esc(draft)}"><button class="btn sendb" id="dmSend" title="${T("Send")}" aria-label="${T("Send")}">➤</button></div>
-    <div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   const L = $('dmList'); if (L) L.scrollTop = L.scrollHeight;
   const i = $('dmMsg'); if (i) i.focus();
 }
@@ -2467,7 +2467,7 @@ function showLChat() {
   const draft = $('lMsg2') ? $('lMsg2').value : '';
   openOv('lchat', `<h2>💬 ${T('Lobby chat')} <small class="muted">${T('{0} in the lobby', Net.lobbyCount())}</small></h2><div class="lmsgs pop" id="ovLChat">${Net.lchatHtml()}</div>
     <div class="row2"><input class="tok" id="lMsg2" maxlength="200" placeholder="${T('Write a message…')}" value="${esc(draft)}"><button class="btn sendb" id="lSend2" title="${T("Send")}" aria-label="${T("Send")}">➤</button></div>
-    <div class="row2"><button class="btn" id="lClear">🗑 ${T('Clear the chat')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn" id="lClear">🗑 ${T('Clear the chat')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   const c = $('ovLChat'); if (c) c.scrollTop = c.scrollHeight;
   if (document.activeElement !== $('lMsg2') && draft) $('lMsg2').focus();
 }
@@ -2601,7 +2601,7 @@ function showPlayPuzzle(pz) {
     <div class="auction">${auctionTable(pz.auction, false, { board: pz.bn, dealer: pz.dealer, seat: me, sel: null })}</div></div>
     ${done ? '' : `<div class="muted">${going ? T('Your try has started: continue it, it is the one that counts.') : T('Your first try is the one that counts: plan the play before you start.')}</div>`}${res}
     ${typeof Net !== 'undefined' && Net.isAdmin() ? `<div class="row2"><button class="btn mini-btn" id="pzReset">🔄 ${T('Reset my puzzle rating')}</button></div>` : ''}
-    <div class="row2">${done ? `<button class="btn" id="pzAgain">🔁 ${T('Try again (does not count)')}</button>` : going ? `<button class="btn gold" id="pzCont">▶ ${T('Continue')}</button>` : `<button class="btn gold" id="pzGo">▶ ${T('Play')}</button>`}<button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${done ? `<button class="btn" id="pzAgain">🔁 ${T('Try again (does not count)')}</button>` : going ? `<button class="btn gold" id="pzCont">▶ ${T('Continue')}</button>` : `<button class="btn gold" id="pzGo">▶ ${T('Play')}</button>`}<button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // the problem on the normal table: the auction is already made, the lead is on the table's first trick, the robots defend
 // seeing every card
@@ -2759,7 +2759,7 @@ function showPuzzle() {
   openOv('puzzle', `<h2>🧩 ${T('Puzzle')}</h2>${pzTabs('pz')}<div class="big">${pzQuestion(pz.kind)}</div>${pz.vals ? `<div class="muted">${T('Only one lead beats this contract.')} · ${esc(E.sysOf('twoone').n)}</div>` : ''}
     <div class="pzbox">${pzHand(pz.deal[2])}${auc}</div>${ctl}${res}
     ${typeof Net !== 'undefined' && Net.isAdmin() && /^p\d+$/.test(pz.day) ? `<div class="row2"><button class="btn mini-btn" id="pzReset">🔄 ${T('Reset my puzzle rating')}</button></div>` : ''}
-    <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 function pzAnswer(ans) {
   const pz = pzToday(); if (!pz) return;
@@ -2863,11 +2863,11 @@ function showEnd() {
    ${dealHtml(G.deal, U())}
    ${e.undo ? `<div class="muted">↩ ${T('Taken back: practice, not scored')}</div>` : ''}${anaHtml(HIST.find(h => h.id === e.id) || e)}
    ${rbNoteHtml(HIST.find(h => h.id === e.id) || e)}
-   <div class="row2"><button class="btn gold" id="oNext">${T('Next deal')}</button>${G.champ ? '' : `<button class="btn" id="oReplay">${T('Replay this deal')}</button>`}${G.tour ? "" : `<button class="btn" id="oShare">🔗 ${T("Share")}</button>`}<button class="btn" id="oClose">${T('Close')}</button></div>`);
+   <div class="row2"><button class="btn gold" id="oNext">${T('Next deal')}</button>${G.champ ? '' : `<button class="btn" id="oReplay">${T('Replay this deal')}</button>`}${G.tour ? "" : `<button class="btn" id="oShare">🔗 ${T("Share")}</button>`}<button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 function showAuction() {
   if (!G.auction.length) return;
-  openOv('auc', `<h2>${T('Auction')}</h2><div class="auction">${auctionTable(G.auction, false)}</div><div class="expl">${explHtml(ui.lastExpl != null ? G.auction[ui.lastExpl] : null)}</div><div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+  openOv('auc', `<h2>${T('Auction')}</h2><div class="auction">${auctionTable(G.auction, false)}</div><div class="expl">${explHtml(ui.lastExpl != null ? G.auction[ui.lastExpl] : null)}</div><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // Servet's switch (Settings, his alone): the robots see every hand, partners and opponents
 // and for every player practising conventions alone with the robots
@@ -2937,7 +2937,7 @@ function learnedMsg() {
 // the notes no longer pop up (Servet's wish): Admin → What the robots learned lists them all, newest first
 function showLearned() {
   const L = ROBOT_LEARNED.slice().sort((a, b) => b.v - a.v);
-  openOv('learned', `<h2>🤖 ${T('What the robots learned')}</h2><div class="learnlist">${L.map(x => `<div class="cvreq"><small>v${x.v}</small><div class="cvb">${esc(SET.lang === 'tr' || !x.en ? x.tr : x.en)}</div></div>`).join('')}</div><div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+  openOv('learned', `<h2>🤖 ${T('What the robots learned')}</h2><div class="learnlist">${L.map(x => `<div class="cvreq"><small>v${x.v}</small><div class="cvb">${esc(SET.lang === 'tr' || !x.en ? x.tr : x.en)}</div></div>`).join('')}</div><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* opponent robots by level (only when you play alone with robots): a beginner looks less far ahead and sometimes plays a careless card */
 function robotCard(g, t) {
@@ -3112,7 +3112,7 @@ function rtBody() {
 function rtDraw() { const el = $('rtBody'); if (!el) return; const h = rtBody(); if (el.innerHTML !== h) el.innerHTML = h; }
 function rtOpen(k) {
   RT.tab = 'live'; rtPick(k || RT.cur);
-  openOv('rt', `<h2>🤖 ${T('System table')}</h2><div id="rtBody">${rtBody()}</div><div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+  openOv('rt', `<h2>🤖 ${T('System table')}</h2><div id="rtBody">${rtBody()}</div><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
   rtLoad().then(() => { rtPick(RT.cur); rtDraw(); });
   if (RT.timer) clearInterval(RT.timer);
   RT.timer = setInterval(() => {
@@ -3220,7 +3220,7 @@ function rtOnline(k) {
   const others = rtOthers(ui.rtOn);
   openOv('rton', `<h2>🌐 ${T('Online')} · ${esc(rtSysName(ui.rtOn))}</h2>
     ${others}
-    <div class="row2"><button class="btn gold" data-rtonsit="2">🪑 ${rtFullHere(ui.rtOn) ? T('Open a new table') : T('Sit down')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold" data-rtonsit="2">🪑 ${rtFullHere(ui.rtOn) ? T('Open a new table') : T('Sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // a seat taken: the boards start now, with robots in the other seats (they play this player's card); the table is open to others
 function rtOnSit(s) {
@@ -3234,7 +3234,7 @@ function rtSitPick() {
   openOv('rtsit', `<h2>🪑 ${T('Sit down')} · ${esc(rtSysName(b.sys))}</h2>
     <div class="muted">${T('Choose a seat: you play the next boards in it with these robots.')} ${T('Your robot partner plays your own system and conventions.')}</div>
     <div class="rtseats">${[2, 3, 0, 1].map(s => `<button class="btn gold" data-rtsit="${s}">${SEAT[s]}<small>${esc(rtName(s))}</small></button>`).join('')}</div>
-    <div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // the home page's card: the six tables (their systems' names)
 // the systems' short names, for a phone (the whole name stays in the tooltip)
@@ -3272,7 +3272,7 @@ function showSettings() {
    <div class="grp"><span>${T('Sound and buzz when it is your turn')}</span>${seg('alert', [['online', T('At online tables')], ['always', T('Always')], ['off', T('Off')]], SET.alert || 'online')}</div>
    <div class="grp"><span>${T('Notifications when the app is in the background')}</span>${seg('notify', [[1, T('On')], [0, T('Off')]], SET.notify !== false ? 1 : 0)}<div class="muted">${T('Join requests, messages and invitations — in the background, and messages from the administrator even when the app is closed.')}</div><div class="pushst" id="pushSt"></div></div>
    <div class="grp"><span>${T('Table sounds')}</span>${seg('sfx', [[1, T('On')], [0, T('Off')]], SET.sfx ? 1 : 0)}</div>
-   <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button>${typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn" id="sReset">${T('Delete score history')}</button>` : ''}</div>
+   <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button>${typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn" id="sReset">${T('Delete score history')}</button>` : ''}</div>
    <div class="row2"><button class="btn" id="sLogout">🚪 ${T('Log out')} (${esc(myNm())})</button></div>
    <div class="muted ver">v${APP_V} · ${innerWidth}×${innerHeight} · ×${Math.round(devicePixelRatio * 100) / 100} · 🤖 ${Bot.dds ? 'DDS' : Bot.dds === false || typeof ddsFactory !== 'function' ? 'JS' : 'DDS…'}</div>`);
 }
@@ -3284,7 +3284,7 @@ function showHelp() {
    <div class="muted">${T('Explains every button and every option in Settings, the convention card, reading a deal from a photo, and syncing your phone and PC. Download it to keep it on your device and read it offline.')}</div>
    ${[["en", "guide-en.html", "English", "🇬🇧"], ["tr", "guide.html", "Türkçe", "🇹🇷"], ["no", "guide-no.html", "Norsk", "🇳🇴"], ["es", "guide-es.html", "Español", "🇪🇸"], ["fr", "guide-fr.html", "Français", "🇫🇷"], ["it", "guide-it.html", "Italiano", "🇮🇹"], ["de", "guide-de.html", "Deutsch", "🇩🇪"], ["ru", "guide-ru.html", "Русский", "🇷🇺"], ["pl", "guide-pl.html", "Polski", "🇵🇱"], ["zh", "guide-zh.html", "中文", "🇨🇳"]].sort((a, b) => (b[0] === SET.lang) - (a[0] === SET.lang)).map(([, f, n, fl]) => row(f, n, fl)).join("")}
    <div class="helprow"><span>🔒 <b>${T('Privacy')}</b></span><a class="btn" href="${privacyUrl()}" target="_blank" rel="noopener">${T('Open')}</a></div>
-   <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+   <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* ---- entering a deal (hand record, PBN, or the code Claude reads from a photo) ---- */
 const RANKS = { A: 12, K: 11, Q: 10, J: 9, T: 8, '9': 7, '8': 6, '7': 5, '6': 4, '5': 3, '4': 2, '3': 1, '2': 0 };
@@ -3541,7 +3541,7 @@ function showResults() {
     const rows = HIST.slice(-100).reverse().map(e => `<tr class="rev" data-rev="${e.id}"><td>${kindMark(e)} ${new Date(e.ts || 0).toLocaleDateString()}${e.tn ? `<small class="rtn">${esc(e.tn)}</small>` : ''}</td><td>${e.board}</td><td>${e.passed ? T('Pass') : conKey(e.c)}</td><td>${e.passed ? '' : e.tricks}</td><td class="n">${fmtSigned(e.us || 0)}</td><td class="n">${e.imp == null ? "—" : fmtSigned(e.imp)}</td><td class="n">${e.mp == null ? "—" : e.mp + "%"}</td></tr>`).join('');
     body = `<div class="muted">${T('Tap a board to see the auction and how it was played.')}</div><div class="muted kkey">🏆 ${T('tournament')} · 🌐 ${T('online table')} · 🤖 ${T('offline')}</div><div class="resscroll"><table class="res"><thead><tr><th>${T('Date')}</th><th>${T('Bd')}</th><th>${T('Contract')}</th><th>${T('Tr')}</th><th class="n">${T('Score')}</th><th class="n">IMP</th><th class="n">MP</th></tr></thead><tbody>${rows || `<tr><td colspan="7">${T('No boards played yet.')}</td></tr>`}</tbody></table></div>`;
   }
-  openOv('res', `<h2>${T('Results')}</h2><div class="seg" data-seg="restab"><button data-v="list" class="${tab === 'list' ? 'on' : ''}">${T('Board list')}</button><button data-v="stats" class="${tab === 'stats' ? 'on' : ''}">${T('Statistics')}</button><button data-v="week" class="${tab === 'week' ? 'on' : ''}">📈 ${T('My week')}</button>${adm ? `<button data-v="robot" class="${tab === 'robot' ? 'on' : ''}">🤖 ${T('Robots')}</button>` : ''}</div>${body}<div class="row2"><button class="btn" id="rPbn">💾 ${T('Save as PBN file')}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+  openOv('res', `<h2>${T('Results')}</h2><div class="seg" data-seg="restab"><button data-v="list" class="${tab === 'list' ? 'on' : ''}">${T('Board list')}</button><button data-v="stats" class="${tab === 'stats' ? 'on' : ''}">${T('Statistics')}</button><button data-v="week" class="${tab === 'week' ? 'on' : ''}">📈 ${T('My week')}</button>${adm ? `<button data-v="robot" class="${tab === 'robot' ? 'on' : ''}">🤖 ${T('Robots')}</button>` : ''}</div>${body}<div class="row2"><button class="btn" id="rPbn">💾 ${T('Save as PBN file')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 
 /* replay of a finished board, one card at a time: ui.revStep cards have been played.
@@ -3631,7 +3631,7 @@ function showReview(id, sel) {
     ${e.deal && !e.tour ? `<div class="row2">${e.champ ? "" : `<button class="btn" id="oRevReplay">🔁 ${T("Replay this deal")}</button>`}<button class="btn" id="oRevPbn">💾 PBN</button><button class="btn" id="oRevLin">💾 LIN</button></div>` : ""}
     ${rbNoteHtml(e)}
     <div class="row2"><button class="btn" id="oRevCopy">📋 ${T('Copy for analysis')}</button></div>
-    <div class="row2"><button class="btn" id="oRevBack">${T('Back to the list')}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn" id="oRevBack">${T('Back to the list')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* one robot table of the board just played: how the robots bid it and played it, card by card */
 function showFieldTable(i, sel) {
@@ -3645,7 +3645,7 @@ function showFieldTable(i, sel) {
     <div class="grp"><span>${T("The play — tap ▶ (or the table) to play the next card")}</span><div id="revPlay">${revPlayHtml(rec)}</div></div>
     <div class="grp"><span>${T('Auction')}</span><div class="auction">${auctionTable(auc, false, { board: e.board, dealer, seat: e.seat, sel })}</div>${sel != null && auc[sel] ? `<div class="expl">${explHtml(auc[sel])}</div>` : `<div class="muted tap">${T('Tap a call to see what it means')}</div>`}</div>
     <div class="row2"><button class="btn" id="oFtCopy">📋 ${T('Copy for analysis')}</button></div>
-    <div class="row2"><button class="btn" id="oFtBack">◀ ${T('Back')}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn" id="oFtBack">◀ ${T('Back')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* the boards played today, from the table: contract, result, score, IMPs and MP against the
    robot field, with the totals; tap a board to replay it */
@@ -3660,7 +3660,7 @@ function showHist() {
     ${L.length ? `<div class="resscroll"><table class="res"><thead><tr><th>${T('Bd')}</th><th>${T('Contract')}</th><th></th><th class="n">${T('Score')}</th><th class="n">IMP</th><th class="n">MP</th></tr></thead><tbody>${rows}</tbody>
       <tfoot><tr><td colspan="3"><b>${T('Total')}</b> · ${L.length}</td><td class="n"><b>${fmtSigned(pts)}</b></td><td class="n"><b>${sc.length ? fmtSigned(imp) : '—'}</b></td><td class="n"><b>${mp != null ? mp + '%' : '—'}</b></td></tr></tfoot></table></div>`
       : `<div class="muted">${T('No boards yet today.')}</div>`}
-    <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 
 /* ================= events ================= */
@@ -3731,7 +3731,7 @@ document.addEventListener('click', ev_ => {
   if (ev_.target.closest("[data-pmx]")) { ui.pmTo = null; render(); renderDock(); return; }
   { const ls = ev_.target.closest("[data-lscope] button"); if (ls) { ui.lscope = ls.dataset.v; showLead(); return; } }
   if (ev_.target.closest("#lLead")) { showLead(); return; }
-  function showLead() { openOv("lead", `<h2>🏅 ${T("Leaderboard")}</h2>${Net.leaderHtml(ui.lscope === "club") || `<div class="muted">${T("Nobody has a rating yet.")}</div>`}<div class="row2"><button class="btn gold" id="oClose">${T("Close")}</button></div>`); }
+  function showLead() { openOv("lead", `<h2>🏅 ${T("Leaderboard")}</h2>${Net.leaderHtml(ui.lscope === "club") || `<div class="muted">${T("Nobody has a rating yet.")}</div>`}<div class="row2"><button class="btn gold closeb" id="oClose">${T("Close")}</button></div>`); }
   { const av = ev_.target.closest("[data-av]"); if (av) { SET.av = av.dataset.av; Store.saveSettings(SET); save(); Net.shareInfo(); showPlayer(myNm() || T("You")); return; } }   // your picture
   { const pc = ev_.target.closest("div.pconv"); if (pc) { pc.classList.toggle("open"); return; } }   // the convention line on a card: tap to read it all
   { const gs = ev_.target.closest("[data-gsug]"); if (gs) { const i = $("gName"); if (i) i.value = gs.dataset.gsug; ui.gateErr = null; ui.gateSug = null; showGate(ui.gateRename); return; } }   // a free name offered on the name screen
@@ -3761,7 +3761,7 @@ document.addEventListener('click', ev_ => {
     const txt = (e ? boardText(e) + '\n\n' : '') + `Robot table ${ui.fIdx + 1}\n` + rt.join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2500)).catch(() => prompt(T('Copy'), txt)); return; }
   if (ri) { const i = +ri.dataset.ri; showReview(ui.revId, ui.revSel === i ? null : i); ui.revSel = ui.revSel === i ? null : i; return; }
-  if (ev_.target.closest('#oRevCopy')) { const e = HIST.find(h => h.id === ui.revId); if (e) { const txt = boardText(e); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2500)).catch(() => { ui.copyTxt = txt; openOv('copy', `<h2>${T('Copy for analysis')}</h2><textarea class="tok copytxt" rows="12" readonly>${esc(txt)}</textarea><div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`); }); } return; }
+  if (ev_.target.closest('#oRevCopy')) { const e = HIST.find(h => h.id === ui.revId); if (e) { const txt = boardText(e); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2500)).catch(() => { ui.copyTxt = txt; openOv('copy', `<h2>${T('Copy for analysis')}</h2><textarea class="tok copytxt" rows="12" readonly>${esc(txt)}</textarea><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`); }); } return; }
   if (ev_.target.closest('#oRevBack')) { stopRev(); if (ui.revFrom === 'hist') showHist(); else { ui.resTab = 'list'; showResults(); } return; }
   const t = ev_.target.closest('button,[data-c],[data-ai],#toast,#dExpl'); if (!t) return;
   if (t.id === 'dExpl') { ui.lastExpl = null; ui.hintBid = null; render(); return; }
@@ -3780,7 +3780,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'instGo') { instGo(); return; }
   if (t.id === 'welGo' || t.id === 'welClose') { welcomeClose(t.id === 'welGo'); return; }
   if (t.dataset.pldet) { ev_.preventDefault(); ui.plOpen = ui.plOpen === t.dataset.pldet ? null : t.dataset.pldet; showPlayers(); return; }
-  if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admBotChat">💬 ${T('Robots\' chats')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admBotChat">💬 ${T('Robots\' chats')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'admPlayers') { ui.plList = null; ui.plSel = new Set(); ui.plQ = ''; ui.plFocus = 0; showPlayers(); return; }
   if (t.id === 'plDel') { playersDelete(); return; }
   if (t.id === 'plMsg') { playersMsg(); return; }
@@ -3845,7 +3845,7 @@ document.addEventListener('click', ev_ => {
   // the club's info in a window of its own; Back returns to the club
   if (t.dataset.clubinfo) {   // full screen on the green felt, with the club's logo
     const row = t.closest('.clubrow'), lg = row && row.querySelector('.clogo');
-    openOv('clubinfo', `<div class="clubsfs one ciPage"><div class="row2 clubstop"><button class="btn" data-clubback="1">‹ ${esc(t.dataset.clubname || T('Back'))}</button><button class="btn" id="oClose">${T('Close')}</button></div>
+    openOv('clubinfo', `<div class="clubsfs one ciPage"><div class="row2 clubstop"><button class="btn" data-clubback="1">‹ ${esc(t.dataset.clubname || T('Back'))}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>
       <div class="clubrow cigreen open"><div class="cihead">${lg ? lg.outerHTML : '🏛'}<b>${esc(t.dataset.clubname || '')}</b></div><div class="cisub">ℹ️ ${T('Club info')}</div>${clubInfoHtml((ui.clubInfo || {})[t.dataset.clubinfo], { name: t.dataset.clubname || '' })}</div></div>`);
     ui.clubInfoId = t.dataset.clubinfo; ui.clubInfoName = t.dataset.clubname || '';
     return;
@@ -3860,7 +3860,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.clubplay) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubplay)); return; }
   if (t.dataset.clubres) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubres) + '&results=1'); return; }   // inside the app, as the screen
   if (t.dataset.clubteam) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubteam) + '&role=admin&setup=team&quick=team'); return; }
-  if (t.dataset.clubtm) { const c = t.dataset.clubtm; openOv('ctq', `<h2>🤝 ${T('Social Bridge')}</h2><div class="ctqbig"><button class="btn gold" data-clubsocial="${esc(c)}">🏛 ${T('At the club')}</button><button class="btn new" data-clubtmon="${esc(c)}">🌐 ${T('Online')}</button></div><div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.dataset.clubtm) { const c = t.dataset.clubtm; openOv('ctq', `<h2>🤝 ${T('Social Bridge')}</h2><div class="ctqbig"><button class="btn gold" data-clubsocial="${esc(c)}">🏛 ${T('At the club')}</button><button class="btn new" data-clubtmon="${esc(c)}">🌐 ${T('Online')}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.dataset.clubtmon) { if (typeof ctQuickPick === 'function') ctQuickPick(t.dataset.clubtmon); return; }
   if (t.dataset.clubsocial) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubsocial) + '&role=admin&quick=social'); return; }
   if (t.dataset.clubadmin) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubadmin) + '&role=admin'); return; }
@@ -3992,7 +3992,7 @@ document.addEventListener('click', ev_ => {
     case "bSet": showSettings(); break;
     case 'bShareApp': openOv('share', `<h2>📲 ${T('Send the app')}</h2><div class="muted">${T('Whoever opens the link can install BridgePlay as an app.')}</div>
       <div class="row2"><button class="btn wa" id="shareWa">${ICON_WA} WhatsApp</button><button class="btn sms" id="shareSms">${ICON_SMS} SMS</button></div>
-      <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`); break;
+      <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`); break;
     case 'shareWa': closeOv(); window.open('https://wa.me/?text=' + encodeURIComponent(appInvite()), '_blank', 'noopener'); break;
     // an SMS with the text filled in (iPhone and Android both read "sms:?&body=")
     case 'shareSms': closeOv(); location.href = 'sms:?&body=' + encodeURIComponent(appInvite()); break;
@@ -4087,7 +4087,7 @@ function welcome() {
   ui.welDone = 1; SET.welN = (SET.welN || 0) + 1; Store.saveSettings(SET);
   openOv('welcome', `<h2 class="welh">♠<i>♥</i><i>♦</i>♣ ${T('Welcome to BridgePlay')}</h2>
     <div class="welmain"><span>📚</span><div><b>${T('Practise conventions')}</b><small>${T('Pick the conventions you want to learn: the robots deal hands where they come up, and after each board you see which of your calls were right.')}</small></div></div>
-    <div class="row2"><button class="btn new" id="welGo">📚 ${T('Choose conventions')}</button><button class="btn" id="welClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn new" id="welGo">📚 ${T('Choose conventions')}</button><button class="btn closeb" id="welClose">${T('Close')}</button></div>`);
 }
 function welcomeClose(go) {
   if ($('welNo') && $('welNo').checked) { SET.welNo = 1; Store.saveSettings(SET); }
@@ -4474,7 +4474,7 @@ function showClubAsk() {
     <label class="fld">${T('Town or country')}<input id="kaC" class="tok wide" maxlength="40" autocomplete="off"></label>
     <label class="fld">${T('Note (how often you play, how many tables …)')}<textarea id="kaO" class="tok wide" rows="2" maxlength="300"></textarea></label>
     <div class="err" id="kaErr"></div>
-    <div class="row2"><button class="btn gold" id="clubAskSend">📨 ${T('Send')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold" id="clubAskSend">📨 ${T('Send')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   setTimeout(() => { const i = $('kaN'); if (i) i.focus(); }, 60);
 }
 async function sendClubAsk() {
@@ -4516,7 +4516,7 @@ async function showSup() {
     <div class="muted">${T('A question, a wish or a problem? Only the administrator reads this. The answer appears here and on the home page.')}</div>
     ${err ? `<div class="err">${err}</div>` : supMsgsHtml(th.m, true)}
     ${err ? '' : supBox('supTxt', T('Write your message…'))}
-    <div class="row2">${err ? '' : `<button class="btn new" id="supSend">📨 ${T('Send')}</button>`}<button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${err ? '' : `<button class="btn new" id="supSend">📨 ${T('Send')}</button>`}<button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   const b = $('supMsgs'); if (b) b.scrollTop = b.scrollHeight;
   if (th) Net.supRead();
 }
@@ -4540,7 +4540,7 @@ async function showSupInbox() {
   const U = L.filter(x => x.unread), Rd = L.filter(x => !x.unread);
   openOv('supin', `<h2>📨 ${T('Messages')}</h2>
     ${L.length ? U.map(row).join('') + (Rd.length ? `<div class="supsep">${T('Read')}</div>` + Rd.map(row).join('') : '') : `<div class="muted">${T('No messages yet.')}</div>`}
-    <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 async function showSupThread(k) {
   if (!Net.isAdmin()) return;
@@ -4553,7 +4553,7 @@ async function showSupThread(k) {
   openOv('supth', `<h2>📨 ${esc(th && th.n || '')}</h2>
     ${th ? supMsgsHtml(th.m, false) : `<div class="err">${T('The online database could not be reached.')}</div>`}
     ${th ? supBox('supRe', T('Your answer…')) : ''}
-    <div class="row2">${th ? `<button class="btn new" id="supReply">📨 ${T('Send')}</button><button class="btn" data-supdel="${esc(k)}">🗑 ${T('Delete the conversation')}</button>` : ''}<button class="btn" id="supBack">← ${T('Messages')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${th ? `<button class="btn new" id="supReply">📨 ${T('Send')}</button><button class="btn" data-supdel="${esc(k)}">🗑 ${T('Delete the conversation')}</button>` : ''}<button class="btn" id="supBack">← ${T('Messages')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   const b = $('supMsgs'); if (b) b.scrollTop = b.scrollHeight;
   if (th) Net.supRead(k);
 }
@@ -4587,7 +4587,7 @@ async function showConvRequests() {
     ${L.length ? L.map(r => `<div class="cvreq"><div class="cvh"><b>${esc(r.ad)}</b><small>${esc(r.kim || '')} · ${new Date(r.ts).toLocaleDateString()}</small></div>
       <div class="cvb">${symText(esc(r.acik))}</div>${r.ornek ? `<div class="cvx">${symText(esc(r.ornek))}</div>` : ''}
       <button class="btn mini-btn" data-cvdone="${esc(r.path)}">✓ ${T('Done — remove')}</button></div>`).join('') : `<div class="muted">${T('No requests yet.')}</div>`}
-    <div class="row2">${L.length ? `<button class="btn new" id="cvCopy">📋 ${T('Copy all')}</button>` : ''}<button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${L.length ? `<button class="btn new" id="cvCopy">📋 ${T('Copy all')}</button>` : ''}<button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 /* the robots' mistakes (administrator): each board where a robot's card gave away tricks double dummy, with the
    cards; copied for Claude, who improves the robots, and then removed */
@@ -4636,7 +4636,7 @@ async function showRoboErrs0() {
       ${r.not ? `<div class="cvb">📝 ${esc(r.not)}</div>` : ''}
       ${(r.er || []).map(x => `<div class="anarow">${T('Trick {0}', x[0])} · ${SEAT[x[1]]} (${role(r, x)}): ${cardH(x[2])} → ${cardH(x[3])} ${r.u ? `<b class="pos">✍️ ${T('player')}</b>` : `<b class="pos">+${x[4]}</b>`}</div>`).join('')}
       <button class="btn mini-btn" data-rbok="${esc(r.path)}" data-v="${r.ok ? 0 : 1}">${r.ok ? '↩ ' + T('Not fixed') : '✔ ' + T('Fixed')}</button> <button class="btn mini-btn" data-rbdone="${esc(r.path)}">✓ ${T('Remove')}</button></div>`).join('') : `<div class="muted">${T('No mistakes recorded yet.')}</div>`}
-    <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // the robots' table's mistakes (every card of its boards checked double dummy by the job): shown with the players'
 // ones; Remove, Fixed and Delete all hide them on this device
@@ -4708,7 +4708,7 @@ async function showLearn0() {
     ${Object.keys(bk).length ? `<table class="res stats"><tbody>${Object.entries(bk).sort((a, b) => b[1][1] - a[1][1]).map(([k, v]) => row(KB[k] || k, v, 'IMP')).join('')}</tbody></table>` : `<div class="muted">${T('No bidding lessons yet.')}</div>`}
     ${ex.length ? `<h3 class="sth">${T('Costliest examples')}</h3>${ex.map(r => `<div class="anarow">${T('Board')} ${r.b}: ${aucTxt(r.a)} → <b>${cn(r.c[0], r.c[1])} ${SEAT_AB[r.c[3]]}</b> (${T('{0} tricks', r.ddT)}) · ${T('best')}: <b>${r.best ? cn(r.best[0], r.best[1]) + ' ' + SEAT_AB[r.best[2]] : ''}</b> · <b class="neg">−${r.er[0][4]} IMP</b> · ${KB[r.bk] || ''}</div>`).join('')}` : ''}
     ${lessonBookHtml(LB)}
-    <div class="row2"><button class="btn gold" id="learnCopy">📋 ${T('Copy the report for Claude')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold" id="learnCopy">📋 ${T('Copy the report for Claude')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // the lesson book in the learning report (Servet's, so Turkish): the trial of the candidate, the accepted lessons
 function lessonBookHtml(LB) {
@@ -4822,7 +4822,7 @@ async function showClubs() {
         + ''   // (no 🌐 Online button: the TD starts an online tournament from TD → New tournament, members from 🏆 Team match → Online)   // only when the TD turned it on (Club info → Online button); pressing it asks for the TD (the owner goes straight in)
         + (t.tb || !(((ui.clubInfo || {})[t.club] || {}).tm || ((ui.clubInfo || {})[t.club] || {}).sb) ? '' : `<button class="btn clubinfob clubteamb" data-clubtm="${esc(t.club)}">🤝 ${T('Social Bridge')}</button>`)   // one Team match: at the club (scores at the tables) or online (in BridgePlay)   // Social Bridge: the same way, when the club's admin turned it on
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')) + `</div>`).join('');
-    openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn" id="oClose">${T('Close')}</button></div>
+    openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
   if (ui.overlay !== 'clubs' && ui.overlay !== 'clubinfo') ui.clubLive = null;   // back from a club's info: the list as it was
@@ -4909,7 +4909,7 @@ async function showWipe() {
   openOv('wipe', `<h2>🗑 ${T('Delete score history')}</h2>
     <div class="muted">${T('Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.')}</div>
     <div class="pllist">${rows || `<div class="muted">${T('Nobody yet.')}</div>`}</div>
-    <div class="row2"><button class="btn bad" id="wipeGo" ${sel.size ? '' : 'disabled'}>🗑 ${T('Delete the ticked ({0})', sel.size)}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn bad" id="wipeGo" ${sel.size ? '' : 'disabled'}>🗑 ${T('Delete the ticked ({0})', sel.size)}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 function wipeGo() {
   const sel = ui.wipeSel; if (!sel || !sel.size) return;
@@ -4943,7 +4943,7 @@ async function showPlayers() {
     <div class="pllist">${rows || `<div class="muted">${T('Nobody yet.')}</div>`}</div>
     <div class="muted">${T('Removing a name deletes it for good with its results, settings, logins and messages; the name becomes free again.')}</div>
     <button class="btn new" id="plMsg">✉️ ${sel.size ? T('Message to the ticked ({0})', sel.size) : T('Message to everyone ({0})', L.filter(x => !x.me).length)}</button>
-    <div class="row2"><button class="btn bad" id="plDel" ${sel.size ? '' : 'disabled'}>🗑 ${T('Remove the ticked ({0})', sel.size)}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn bad" id="plDel" ${sel.size ? '' : 'disabled'}>🗑 ${T('Remove the ticked ({0})', sel.size)}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
   const i = $('plQ'); if (i && ui.plFocus) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 // the administrator writes to every player (or the ticked ones): the message lands in each one's messages with the
@@ -5033,7 +5033,7 @@ async function showStats() {
   ui.statTab = ui.statTab || 'day';
   if (!ui.statData) { openOv('stats', `<h2>📊 ${T('Visitor statistics')}</h2><div class="muted">⏳ ${T('Loading…')}</div>`); try { [ui.statData, ui.statOn, ui.statVis] = await Promise.all([Net.loginStats(), Net.onlineNow().catch(() => []), Net.visitStats().catch(() => null)]); } catch (e) { ui.statData = null; } }
   const d = ui.statData;
-  if (!d) { openOv('stats', `<h2>📊 ${T('Visitor statistics')}</h2><div class="muted">${T('The online database could not be reached.')}</div><div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`); return; }
+  if (!d) { openOv('stats', `<h2>📊 ${T('Visitor statistics')}</h2><div class="muted">${T('The online database could not be reached.')}</div><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`); return; }
   const P = d[ui.statTab], L = Object.entries(P.by).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...L.map(x => x[1]));
   const tabs = [['day', T('Today')], ['week', T('7 days')], ['month', T('30 days')], ['year', T('365 days')]];
   const rows = L.map(([c, n]) => `<tr><td>${c === '?' ? '❔ ' + T('Unknown') : flagOf(c) + ' ' + esc(ctryName(c))}</td><td class="n"><b>${n}</b></td><td class="sbar"><i style="width:${Math.round(n / max * 100)}%"></i></td></tr>`).join('');
@@ -5045,7 +5045,7 @@ async function showStats() {
     ${statOnlineHtml(ui.statOn || [])}
     ${statActHtml(P.act)}
     <div class="muted">${T('Each internet address counts once in each period. Only you (the administrator) see this page.')}</div>
-    <div class="row2"><button class="btn" id="sRefresh">🔄 ${T('Refresh')}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn" id="sRefresh">🔄 ${T('Refresh')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // an app installed while it was still locked upright keeps that lock until the phone or tablet updates it: free it now
 try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('any').catch(() => {}); } catch (e) {}
@@ -5186,14 +5186,14 @@ async function instGo() {
   if (!INST && !isIOS()) {
     // Chrome has not offered its install window (yet): the browser menu does it
     openOv('inst', `<h2>📲 ${T('Install BridgePlay as an app')}</h2><div class="big">${T('Open the browser menu {0} and choose {1}.', '<b>⋮</b>', `<b>${T('Install app')}</b> / <b>${T('Add to Home Screen')}</b>`)}</div>
-      <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+      <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
   if (INST) { const p = INST; INST = null; p.prompt(); try { const r = await p.userChoice; if (r && r.outcome === 'accepted') { SET.instNo = 1; Store.saveSettings(SET); } } catch (e) {} render(); return; }
   openOv('inst', `<h2>📲 ${T('Install BridgePlay as an app')}</h2>
     <ol class="inststeps"><li>${T('Tap the Share button {0} at the bottom (on iPad at the top) of Safari.', '<b>⬆︎</b>')}</li><li>${T('Choose {0}.', `<b>${T('Add to Home Screen')}</b>`)}</li><li>${T('Tap {0}: BridgePlay appears on your home screen.', `<b>${T('Add')}</b>`)}</li></ol>
     <div class="muted">${T('In another browser on iPhone, open this page in Safari first.')}</div>
-    <div class="row2"><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
 }
 
 // a player's own card (a new player, and everyone once): step 1 the base system (each with a few words), then step 2

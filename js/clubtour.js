@@ -209,7 +209,7 @@ function ctShow(key, err) {
       : `<div class="grp"><span>✍️ ${T('Register as a pair')}</span><input id="ctPartner" class="tok wide" list="ctNames" maxlength="20" placeholder="${T('Your partner\'s name')}"><datalist id="ctNames">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
         <div class="muted">${T('Your partner needs a name in BridgePlay (the same name they sign in with).')}</div></div>
         <div class="row2"><button class="btn new" data-ctreg="${esc(key)}">✍️ ${T('Register')}</button><button class="btn" data-ctrobot="${esc(key)}">🤖 ${T('Register with a robot partner')}</button><button class="btn" data-ctseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button>`}
-      <button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+      <button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 async function ctSession() { const n = myNm(); if (!n || !SET.pinH) throw new Error('signin'); if (!(await Net.Cloud.session(n, SET.pinH))) throw new Error('signin'); }
 const ctPath = (x, p) => 'ot/' + encodeURIComponent(x.club) + '/' + encodeURIComponent(x.id) + p;
@@ -267,7 +267,7 @@ function ctShowOpen(key, x, err) {
       ${opener ? `<div class="row2"><button class="btn new ctgo" data-ctgo="${esc(key)}">▶ ${T('Start the tournament')}</button></div>` : pi >= 0 ? `<div class="ctlobby ok">✅ ${T('You are sitting. The game starts by itself when it is started.')}</div>` : ''}`
     : pi >= 0 ? `<div class="row2"><button class="btn new" data-ctsit="${esc(key)}">🪑 ${T('Sit down at your table')}</button></div>` : ''}
     ${tables}${err ? `<div class="err">${esc(err)}</div>` : ''}
-    <div class="row2"><button class="btn gold" data-ctresopen="${esc(key)}" data-cttab="pair">🔀 ${T('Pairings')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn gold" data-ctresopen="${esc(key)}" data-cttab="pair">🔀 ${T('Pairings')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // the lobby is read again every 4 s (and a seated player says they are still here); when it is started, the seated go to their table
 function ctLobbyWatch(key, seated) {
@@ -613,7 +613,7 @@ async function ctBmEnd(e) {
     <div class="bm3-bar"><span class="td">🏛</span><div class="ev"><b>${esc(x ? x.i.n || '' : '')}</b>${esc(x ? x.i.cn || club : club)}</div></div>
     <div class="bm3-display"><div class="bm3-contract">🏁 ${T('The tournament is over')}</div><div class="bm3-sub"><span>${all ? T('Every table has finished: the results are ready.') : T('Over for your table; {0} tables are still playing.', left)}</span></div></div>
     <div class="bm3-body"></div>
-    <div class="bm3-actions">${all ? `<button class="bm3-cancel" data-bmend="home">${T('Close')}</button><button class="bm3-ok" data-bmend="res">📊 ${T('See the results')}</button>` : `<button class="bm3-cancel" data-bmend="home">${T('Close')}</button><button class="bm3-ok" data-bmend="again">🔄 ${T('Refresh')}</button>`}</div>
+    <div class="bm3-actions">${all ? `<button class="bm3-cancel closeb" data-bmend="home">${T('Close')}</button><button class="bm3-ok" data-bmend="res">📊 ${T('See the results')}</button>` : `<button class="bm3-cancel closeb" data-bmend="home">${T('Close')}</button><button class="bm3-ok" data-bmend="again">🔄 ${T('Refresh')}</button>`}</div>
   </div></div>`);
 }
 document.addEventListener('click', ev => {
@@ -662,7 +662,7 @@ function ctWaitShow(left) {
   openOv('ctwait', `<h2>⏳ ${T('Waiting for the other tables')}</h2>
     <div class="big">${T('Round {0} is over at your table. You sit down at your next table as soon as every table has finished.', w.r + 1)}</div>
     <div class="grp"><span>${T('Tables still playing')}</span>${left.map(x => { const [a, b] = P.rounds[w.r][x.ti]; return `<div>${T('Table {0}', x.ti + 1)}: ${ctPairTxt(P.pairs[a])} – ${ctPairTxt(P.pairs[b])} · ${x.n}/${P.bpr}</div>`; }).join('')}</div>
-    <div class="row2">${long ? `<button class="btn gold" data-ctskip="1">⏭ ${T('Go on without waiting')}</button>` : ''}<button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2">${long ? `<button class="btn gold" data-ctskip="1">⏭ ${T('Go on without waiting')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // a table still playing while the others have finished the round: its players are told (once a minute)
 async function ctSlowCheck() {
@@ -770,9 +770,9 @@ function ctShowResults(club, id, d, tab, only) {
       <table class="res"><tbody>${S.boards[bn].map(q => `<tr><td>${pn(P.pairs[q.ns])}<br><small>${pn(P.pairs[q.ew])}</small></td><td>${ctCon(q.v)}${q.v.tr != null ? ' · ' + T('{0} tricks', q.v.tr) : ''}</td><td><b>${fmtSigned(q.v.ns || 0)}</b></td><td>${Math.round(q.mp)}%<br><small>${fmtSigned(q.imp)} IMP</small></td></tr>`).join('')}</tbody></table></div>`).join('') || `<div class="muted">${T('No results yet.')}</div>`;
   else if (t === 'rating') { const L = ctRating(club); body = L.length ? `<table class="res rtgt"><thead><tr><th>#</th><th>${T('Player')}</th><th>${T('Rating')}</th><th>${T('Evenings')}</th></tr></thead><tbody>${L.map((r, k) => `<tr><td>${k + 1}</td><td>${esc(r.n)}</td><td><b>${Math.round(r.r)}</b></td><td>${r.g}</td></tr>`).join('')}</tbody></table><div class="muted">${T('Everyone starts at 1500; each evening moves it by the pair\'s result.')}</div>` : `<div class="muted">${T('No results yet.')}</div>`; }
   else body = P.rounds.map((tb, r) => `<div class="grp"><span>${T('Round {0}', r + 1)}</span>${tb.map(([a, b], ti) => { const n = Object.values((((x.run.t || {})[r + '_' + ti]) || {}).res || {}).filter(Boolean).length; return `<div class="row2" style="align-items:center"><span>${T('Table {0}', ti + 1)}: ${pn(P.pairs[a])} / ${pn(P.pairs[b])} · ${n}/${P.bpr}</span>${n < P.bpr ? `<button class="btn mini-btn" data-ctwatch="${r}_${ti}">👁 ${T('Watch')}</button>` : ''}</div>`; }).join('')}</div>`).join('');
-  if (only) { openOv('ctres', `<h2>🔀 ${esc(x.i.n || '')}</h2><div class="muted">🏛 ${esc(x.i.cn || club)} · ${esc(ctWhen(x.d))}</div>${body}<div class="row2"><button class="btn" id="oClose">${T('Close')}</button></div>`); return; }
+  if (only) { openOv('ctres', `<h2>🔀 ${esc(x.i.n || '')}</h2><div class="muted">🏛 ${esc(x.i.cn || club)} · ${esc(ctWhen(x.d))}</div>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   openOv('ctres', `<h2>📊 ${esc(x.i.n || '')}</h2><div class="muted">🏛 ${esc(x.i.cn || club)} · ${esc(ctWhen(x.d))}</div>${tabs}${body}
-    <div class="row2"><button class="btn" data-ctpbn="1">⬇ PBN</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+    <div class="row2"><button class="btn" data-ctpbn="1">⬇ PBN</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
 // a board's double dummy: tricks for each declarer and strain, and the best contract
 // a board of an evening: the hands, the double dummy tricks and the best contract (also used by the clubs program)

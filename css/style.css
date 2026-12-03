@@ -2593,3 +2593,6 @@ body.homev2 .h2tile.h2online small{font-size:16px;color:#e2f6e8;margin-left:auto
 body.homev2 .h2tile.h2online{justify-content:center}
 body.homev2 .h2tile.h2online small{display:none}
 #hRobot:empty{display:none}
+/* Close buttons are red (user's request) */
+.btn.closeb,.bm3-cancel.closeb{color:#fff!important;background:#c0392b!important;border-color:#962d22!important;font-weight:800}
+.btn.closeb:hover,.bm3-cancel.closeb:hover{filter:brightness(1.08)}

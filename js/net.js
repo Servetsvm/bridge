@@ -1093,7 +1093,7 @@ const Net = (() => {
     renderL(); render();
     openOv('out', `<h2>${T('Out of the lobby')}</h2><div class="big">${T('The administrator took you out of the lobby.')}</div>
       <div class="muted">${T('You can go on playing with robots. To come back to the lobby, tap below.')}</div>
-      <div class="row2"><button class="btn new" id="lobbyBack">${T('Back to the lobby')}</button><button class="btn" id="oClose">${T('Close')}</button></div>`);
+      <div class="row2"><button class="btn new" id="lobbyBack">${T('Back to the lobby')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
   }
   async function lobbyBack() {
     const name = myName();
@@ -1933,7 +1933,7 @@ const Net = (() => {
       openOv('net', `<h2>${T('Online table')}</h2><div>${st.watching ? '👁 ' + T('You are watching this table.') : T("You sit <b>{0}</b>. The host's device runs the table; robots fill the empty seats.", SEAT[st.seat])}</div>
         ${!st.watching && G && (G.phase === 'lobby' || G.phase === 'done') ? `<div class="grp"><span>${T('Move to another seat (the host decides)')}</span><div class="row2">${[0, 1, 2, 3].filter(s => s !== st.seat && !(st.names || {})[s]).map(s => `<button class="btn" data-sit="${s}">${SEAT[s]}</button>`).join('') || `<span class="muted">${T('No free seat')}</span>`}</div></div>` : ''}
         ${scoreHtml()}
-        <div class="row2"><button class="btn" id="nLeave">🚪 ${T('Leave the table')}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+        <div class="row2"><button class="btn" id="nLeave">🚪 ${T('Leave the table')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
       return;
     }
     if (st.host) {
@@ -1955,7 +1955,7 @@ const Net = (() => {
       <div class="grp"><span>${T('Your name')}</span><input class="tok wide" id="nName" maxlength="20" readonly value="${esc(myName())}" placeholder="${T('Your name')}"></div>
       <div class="grp"><span>${T('Open tables')}</span>${tablesHtml()}</div>
       ${st.msg ? `<div class="${/…$/.test(st.msg) ? 'okmsg' : 'err'}">${esc(T(st.msg))}</div>` : ''}
-      <div class="row2"><button class="btn new" id="nStart">${T('Open an online table')}</button><button class="btn gold" id="oClose">${T('Close')}</button></div>`);
+      <div class="row2"><button class="btn new" id="nStart">${T('Open an online table')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
   }
   const panelRefresh = () => { if (ui.overlay === 'net') panel(); };
   function showJoin(code) {
