@@ -68,7 +68,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v783`, kulü
 - Admin'i yen, kullanıcının seçtiği hediye düzeni (v783): kazanmak için +10 IMP (`CHAL_WIN`); kartta 🎯 Admin Avcısı kupası (×n, `trophyHtml`, `ADM`/`admLoad`);
   **ayın sürprizi**: kapanan her ayın kazananlarından biri kurayla (`admDraw`: ay numarasından belirli, herkes aynı sonucu görür), sayfada liste,
   yöneticiye ay başında bir kez uyarı (`admDrawNote`, `SET.chalDrawn`); hediyeyi yönetici ✉️ ile verir. Her kazanışta yöneticiye mesaj artık yok.
-  **Firebase kuralı `admwin` henüz yüklenmedi** (Actions → Firebase rules → deploy; otomatik deneme güvenlik denetimince durduruldu): yüklenene dek liste boş.
+  Firebase kuralı `admwin` kullanıcının isteğiyle yüklendi (Actions → Firebase rules → deploy, status ok).
 - Robot hakemi (scratchpad, depoda değil): robot-robot 3000 elde bariz hata az; asıl sorun insan ortağın tekliflerini anlamamak. Açık kaynak BEN
   (insan gibi teklif veren yapay zekâ) ortak koltuğunda denenmek üzere kuruldu, güvenlik denetimi çalıştırmayı durdurdu → kullanıcının iznine bağlı (yarım).
 
