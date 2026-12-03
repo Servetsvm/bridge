@@ -74,7 +74,7 @@ const ui = { selLvl: 0, hintBid: null, hintCard: null, lastExpl: null, toast: nu
 const online = () => typeof Net !== "undefined" && Net.on;
 const guest = () => typeof Net !== "undefined" && Net.guest;
 // your seat (a tournament, and the system table watched, always from South); a spectator has no seat of their own (meSeat -1)
-const U = () => (G && G.ct ? G.ct.seat : guest() ? Net.st.seat : G && (G.champ || G.rtv) ? 2 : G && G.tour && G.tour.table == null ? (G.tour.seat ?? 2) : SET.seat);
+const U = () => (G && G.ct ? G.ct.seat : guest() ? Net.st.seat : G && (G.champ || G.rtv || G.chal) ? 2 : G && G.tour && G.tour.table == null ? (G.tour.seat ?? 2) : SET.seat);
 const meSeat = () => (guest() && Net.st.watching ? -1 : G && G.watch ? -1 : U());
 const delay = () => G && G.watch ? 1700 : [1100, 650, 250][SET.speed];   // watching the robots: slowly, to follow every card
 const $ = id => document.getElementById(id);
@@ -264,7 +264,7 @@ const Field = {
       else if (f.dd.tab && !online() && !f.les) { f.les = 1; this.lessons(m.id, L, f, f.dd.tab); }   // the table came first: the lessons now
       { const r = RHIST.find(h => h.id === m.id); if (r) { applyField(r, f); r.normC = f.normC ? { ...f.normC } : null; saveRH(); scheduleSync(); } }
       const e = HIST.find(h => h.id === m.id);
-      if (e) { applyField(e, f); Store.saveRec(e); scheduleSync(); if (e.tour && e.tour.table == null) tourSend(e); }
+      if (e) { applyField(e, f); Store.saveRec(e); scheduleSync(); if (e.tour && e.tour.table == null) tourSend(e); if (e.chal) chalCheck(); }
     }
     if (m.type === 'dd') { f.dd[m.key] = m.t; const e = HIST.find(h => h.id === m.id); if (e) e.dd = { ...f.dd }; const r = RHIST.find(h => h.id === m.id); if (r) { r.dd = { ...f.dd }; saveRH(); scheduleSync(); } }
     if (m.type === 'ddtable') {
@@ -350,6 +350,56 @@ function champSend(e) {
   const c = e.c ? [e.c.level, e.c.strain, e.c.dbl || 0, e.c.decl] : null;
   const x = { us: e.us || 0, c, t: e.tricks ?? null, ...(e.imp != null ? { fi: e.imp, fm: e.mp } : {}) };
   Net.champPut(e.champ.r, e.champ.b, x).then(() => { CH.at = 0; champLoad(true); }).catch(() => flash(T('Your championship result could not be sent — check the connection.'), 3500));
+}
+/* ---- "Beat the Admin": 16 boards against the robots called Admin (East-West). Every board is compared with the robot
+   tables that play it (IMP); ahead after 16 boards wins a surprise gift from the Admin (the winner is told, the Admin
+   gets a message, the name goes on the list of winners). No taking back, no hints; a board left is dealt again ---- */
+const CHAL_N = 16;
+const chalLive = () => !!(G && G.chal && (G.phase === 'bid' || G.phase === 'play'));
+function chalImp(c) { let s = 0, w = 0; for (const id of c.ids) { const e = HIST.find(h => h.id === id); if (e && e.imp != null) s += e.imp; else w++; } return { s: Math.round(s * 10) / 10, w }; }
+function startChal() {
+  if (!myNm()) { flash(T('Could not send — sign in with your name and PIN first.'), 2600); return; }
+  const c = SET.chal || (SET.chal = { id: Date.now(), ids: [], cur: null });
+  if (c.ids.length >= CHAL_N) { chalCheck(true); return; }
+  const cur = c.cur || (c.cur = { bn: c.ids.length + 1, deal: freshDeal(dealerOf(c.ids.length + 1)) });
+  Store.saveSettings(SET);
+  ui.saved = null; closeOv(); if (typeof Net !== 'undefined') Net.st.soloPub = false;
+  ui.chalNext = { id: c.id, b: cur.bn };
+  newBoard(cur.deal, cur.bn);
+  flash('🏆 ' + T('Beat the Admin') + ' · ' + cur.bn + '/' + CHAL_N, 2200);
+}
+// after the 16th board (its robot tables done, or two minutes later): won or lost
+function chalCheck(force) {
+  const c = SET.chal; if (!c || c.ids.length < CHAL_N) return;
+  const r = chalImp(c);
+  if (r.w && !force) { if (!c.endAt) { c.endAt = Date.now(); Store.saveSettings(SET); } if (Date.now() - c.endAt < 120000) { setTimeout(() => chalCheck(), 5000); return; } }
+  const win = r.s > 0;
+  SET.chal = null; SET.chalLast = { imp: r.s, win, ts: Date.now() }; Store.saveSettings(SET); save();
+  if (win && typeof Net !== 'undefined' && Net.Cloud.on) {
+    Net.admWinPut(String(c.id), { n: String(myNm()).slice(0, 20), imp: r.s, ts: Date.now() }).catch(() => {});
+    if (!Net.isAdmin()) Net.supSend('🏆 ' + T('I beat the Admin over {0} boards: {1} IMP. My surprise gift?', CHAL_N, fmtSigned(r.s))).catch(() => {});
+  }
+  sfx(win ? 'good' : 'bad');
+  showChal();
+}
+// the page: the rules, your match so far or its end, and the winners
+async function showChal() {
+  const c = SET.chal, L0 = SET.chalLast, r = c ? chalImp(c) : null;
+  const last = L0 && Date.now() - L0.ts < 864e5 ? (L0.win ? `<div class="chalwin">🎉 ${T('You beat the Admin: {0} IMP!', fmtSigned(L0.imp))}<br><small>${T('Your surprise gift comes from the Admin in ✉️ Messages.')}</small></div>` : `<div class="challose">${T('The Admin won this time: {0} IMP. Try again!', fmtSigned(L0.imp))}</div>`) : '';
+  const prog = c ? `<div class="chalprog">${T('Board {0} of {1}', Math.min(c.ids.length + 1, CHAL_N), CHAL_N)} · ${T('so far')} <b>${fmtSigned(r.s)} IMP</b></div>` : '';
+  const html = W => `<h2>🏆 ${T('Beat the Admin')}</h2>
+    ${last}
+    <div class="muted">${T('Play {0} boards against the Admin\'s robots (East-West), with a robot partner. Every board is compared with the robot tables that play the same cards. Finish ahead (more than 0 IMP) and you win a surprise gift from the Admin! No taking back and no hints.', CHAL_N)}</div>
+    ${prog}
+    <div class="row2"><button class="btn gold" id="chalGo">▶ ${c ? T('Continue') : T('Start')}</button><button class="btn" id="oClose">${T('Close')}</button></div>
+    <h3 class="sth">🎖 ${T('They beat the Admin')}</h3>${W}`;
+  openOv('chal', html(`<div class="muted">⏳ ${T('Loading…')}</div>`));
+  let W = null; try { W = await Net.admWinGet(); } catch (e) {}
+  if (ui.overlay !== 'chal') return;
+  const rows = [];
+  for (const [k, o] of Object.entries(W || {})) for (const x of Object.values(o || {})) if (x && x.n) rows.push(x);
+  rows.sort((a, b) => b.ts - a.ts);
+  openOv('chal', html(rows.length ? `<table class="res"><tbody>${rows.slice(0, 50).map(x => `<tr><td>${esc(x.n)}</td><td class="n">${fmtSigned(x.imp)} IMP</td><td class="n">${new Date(x.ts).toLocaleDateString()}</td></tr>`).join('')}</tbody></table>` : `<div class="muted">${T('Nobody yet: be the first!')}</div>`));
 }
 /* ---- the months of the championship (UTC months, the same for everyone) ---- */
 const MONTH_MIN = 40;
@@ -841,7 +891,8 @@ function newBoard(replay, boardNo, tour, extra) {
   UNDO.length = 0;
   G = { id: Date.now().toString(36) + E.rnd(1e6).toString(36), board: bn, dealer: dealerOf(bn), deal, auction: [], phase: 'bid', play: null, result: null, claimed: false, field: null, tour: tour || null, cards: sideCards() };
   if (extra) Object.assign(G, extra);   // a club tournament's board (js/clubtour.js): its id, seats and the tournament's card
-  if (ui.champNext) { G.champ = ui.champNext; ui.champNext = null; }   // a championship board (from South, a closed table)
+  if (ui.champNext) { G.champ = ui.champNext; ui.champNext = null; }
+  if (ui.chalNext) { G.chal = ui.chalNext; ui.chalNext = null; }   // a board of "Beat the Admin" (South, a closed table)   // a championship board (from South, a closed table)
   Object.assign(ui, { selLvl: 0, hintBid: null, hintCard: null, lastExpl: null, toast: null, overlay: null, photoMsg: null, photoHands: null, signal: null, fixSeat: null, fixCard: null });
   $('ov').hidden = true;
   Field.start(G);
@@ -1003,12 +1054,14 @@ function finishBoard() {
   // where it was played, for the Results list: a tournament (with its name), an online table, or alone with robots
   e.kind = G.tour || G.tprac || G.champ ? 't' : online() ? 'o' : 'r';
   if (G.champ && !online()) { e.champ = { ...G.champ }; e.tn = T('Championship') + ' · ' + T('Round {0}', G.champ.r); champSend(e); }
+  if (G.chal && !online()) { e.chal = { ...G.chal }; e.kind = 't'; e.tn = T('Beat the Admin') + ' · ' + G.chal.b + '/' + CHAL_N; const c = SET.chal; if (c && c.id === G.chal.id && !c.ids.includes(e.id)) { c.ids.push(e.id); c.cur = null; Store.saveSettings(SET); } }
   if (e.kind === 't' && (G.tour || G.tprac)) { const id = (G.tour || G.tprac).id, t = typeof Net !== 'undefined' && Net.st.tours && Net.st.tours[id]; if (t && t.name) e.tn = String(t.name).slice(0, 40); }
   HIST = HIST.filter(h => h.id !== e.id); HIST.push(e);
   Store.saveRec(e);
   save(); render();
   scheduleSync();
   if (g && !online()) RoboAna.add(e);   // the robots' cards are checked for mistakes
+  if (e.chal) chalCheck();
   // the cards you played in a robot's place go to the robot mistakes list
   if (g && G.fixes && G.fixes.length && !online()) { e.fx = G.fixes.slice(); Net.roboErr(e, G.fixes.map(([t, s, c, b]) => ({ t, s, c, b, lost: 0 })), true).then(() => flash('🤖 ' + T('Your corrections were sent to improve the robots'), 2600)).catch(() => {}); }
 }
@@ -1217,6 +1270,7 @@ function vHand(seat) {
 function seatName(seat) {
   if (G && G.ct) { if (seat === U()) return myNm() || T('You'); const t = CT.tbl, s = t && t.plan0 && t.seats && t.seats[seat]; return s && s.k && !ctPresent(s.k) && s.bn ? s.bn : G.ct.seats[seat]; }   // an open evening: a player who has gone shows as the robot playing for them
   if (G && G.rtv) return rtName(seat, RT.all[G.rtv.k]);
+  if (G && G.chal && sideOf(seat) === 1) return 'Admin';
   if (seat === meSeat()) return (online() && Net.st.names[U()]) || myNm() || T('You');
   // a robots' table's seat taken: the robots keep their names (while the system stays that table's)
   if (!online() && SET.rtNames && SET.rtNames.sys === SET.sys && SET.rtNames.n[seat]) return SET.rtNames.n[seat];
@@ -1948,6 +2002,7 @@ function homeShell2() {
         ${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}
         ${rtOnlineBtn()}
+        ${tile('id="hChal" type="button"', '🏆', T('Beat the Admin'), `${T('{0} boards · a surprise gift', CHAL_N)}<span id="hChalP"></span>`).replace('class="h2tile"', 'class="h2tile h2chal"')}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -2010,6 +2065,7 @@ function renderHome() {
     } else set("hDaily", "");
   }
   { const pzS = pzState(), pzP = pzProg(), wait = pzS.day === 'p' + pzP.i && pzS.ok === false && !pzLive();   // the puzzle: its rating; ⏳ while the next waits
+    { const c = SET.chal; set("hChalP", c ? ` · ${Math.min(c.ids.length + 1, CHAL_N)}/${CHAL_N} · ${fmtSigned(chalImp(c).s)}` : ''); if (c && c.ids.length >= CHAL_N) setTimeout(() => chalCheck(), 0); }
     set("hPuzzle", pzP.t || wait || pzS.ok ? ` · ${wait ? "⏳" : pzS.day === 'p' + pzP.i && pzS.ok ? "✅" : "🧩"}${pzP.t ? " " + Math.round(pzP.r) : ""}` : ""); }
 
   const per = Store.periods(HIST)[0];
@@ -2099,7 +2155,7 @@ function tableBoard() {
   Net.note(T('Tournament board {0} of {1}', b, t.n));
 }
 // the next deal after a board: tournaments go on with their own boards
-function nextDeal() { if (G && G.champ) { startChamp(); return; } if (G && G.tour) nextTourBoard(); else if (G && G.tprac) practiceTour(G.tprac.id, G.tprac.b + 1); else if (!(ui.dealQ && nextFileDeal())) newBoard(); }
+function nextDeal() { if (G && G.champ) { startChamp(); return; } if (G && G.chal) { if (SET.chal) startChal(); else showChal(); return; } if (G && G.tour) nextTourBoard(); else if (G && G.tprac) practiceTour(G.tprac.id, G.tprac.b + 1); else if (!(ui.dealQ && nextFileDeal())) newBoard(); }
 /* practice a tournament's boards again (yours or one you did not play): nothing is recorded in the tournament;
    after each board your score is compared with everyone who played it there */
 function practiceTour(id, b) {
@@ -3831,6 +3887,8 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
+  if (t.id === 'hChal') { showChal(); return; }
+  if (t.id === 'chalGo') { startChal(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
   if (t.id === 'bRtList') { rtOpen(G && G.rtv ? G.rtv.k : RT.cur); return; }
   if (t.dataset.rtsit != null) { rtSit(+t.dataset.rtsit); return; }
@@ -3945,6 +4003,7 @@ document.addEventListener('click', ev_ => {
   switch (t.id) {
     case "bNew": case "oNext2":
       if (G && G.ct) { ctGoNext(); break; }   // a club table: the next board of the round, or the next round
+      if (G && G.chal) { if (G.phase === 'done') nextDeal(); else flash('🏆 ' + T('Finish this board first'), 2000); break; }
       if (G && G.tour && !guest()) { if (G.phase === 'done') nextTourBoard(); else flash(T('Finish this tournament board first'), 2000); break; }
       if (guest()) { if (G.phase === "done") Net.send({ t: "next" }); else Net.askNewDeal(); break; }
       if (online() && (G.phase === "bid" || G.phase === "play")) {
@@ -3962,6 +4021,7 @@ document.addEventListener('click', ev_ => {
     case 'oShow': showEnd(); break;
     case 'bHint':
       if (G.pz && G.pz.first) { flash('🧩 ' + T('No hints in the puzzle'), 1800); break; }
+      if (G.chal) { flash('🏆 ' + T('No hints against the Admin'), 1800); break; }
       if (guest() && G.phase === "play") { if (userControls(G.play.turn) && G.play.trick.length < 4) Net.send({ t: "hint" }); break; } // the host works it out
       if (G.phase === 'bid' && bidTurn() === U()) { ui.hintBid = E.aiBid(G.auction, U(), G.deal[U()], G.cards); SET.expl = true; render(); }
       else if (G.phase === 'play' && userControls(G.play.turn) && G.play.trick.length < 4) { ui.hintCard = E.aiPlay(G.play, G.play.turn); render(); }
@@ -3971,7 +4031,7 @@ document.addEventListener('click', ev_ => {
       if (G && G.ct) break;   // a club table: no taking back
       if (online() && !guest()) { requestUndo("host", Net.st.names[SET.seat] || "Host", SET.seat).then(ok => { if (ok === false) flash(T("Nothing to take back, or the other side said no"), 1800); }); break; }
       if (guest()) { undo(); break; }
-      if (G && (G.tour || G.tprac || G.champ || G.pz || G.rtv)) { flash('🏆 ' + T('No taking back in a tournament'), 1800); break; }
+      if (G && (G.tour || G.tprac || G.champ || G.pz || G.rtv || G.chal)) { flash('🏆 ' + T('No taking back in a tournament'), 1800); break; }
       if (UNDO.some(u => u.by === ME())) { if (undo()) { G.undo = 1; save(); flash('↩ ' + T('Taken back: this board is now practice, not scored'), 2200); } break; }
       if (canFix()) { if (UNDO.some(u => u.by === 'robotfix')) askYes(T("Take back the robot's card?"), fixUndo); else fixUndo(); break; }
       flash(T('Nothing to take back'), 1500); break;

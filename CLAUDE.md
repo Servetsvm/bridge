@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v781`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v782`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,16 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v781`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-03
+- **🏆 Admin'i yen** (kullanıcının isteği, rakip adı "Admin"): ana sayfada altın kutu (`#hChal`, `.h2chal`) → `showChal` (kurallar, ilerleme, "Admin'i yenenler"
+  listesi) → `startChal`: 16 el, oyuncu Güney, Doğu-Batı robotlarının adı Admin (`seatName`), geri alma/ipucu/Yeni El yok, yarım kalan el aynen
+  yeniden dağıtılır (`SET.chal.cur`). Her elin IMP'si robot masalarına karşı (`e.imp`); 16 el bitince toplam > 0 → kazandı: `admwin/<oyuncu>/<maç>`
+  (yeni Firebase kuralı, yalnız ekleme) + yöneticiye ✉️ mesaj ("sürpriz hediyem?"). Hediye ne olacağı kullanıcıda (✉️ ile verilir).
+  Google açıklaması (10 dil `<dil>/index.html` + kök index; description/og/twitter) başına "🏆 Bana rakip ol: 16 elde Admin'i yenersen sürpriz bir hediye…"
+  (eski SEO betiği apply.py yeniden çalışırsa bunu siler). v782.
+- Robot hakemi (scratchpad, depoda değil): robot-robot 3000 elde bariz hata az; asıl sorun insan ortağın tekliflerini anlamamak. Açık kaynak BEN
+  (insan gibi teklif veren yapay zekâ) ortak koltuğunda denenmek üzere kuruldu, güvenlik denetimi çalıştırmayı durdurdu → kullanıcının iznine bağlı (yarım).
 
 ### 2026-12-02
 - Google aramasında simge yoktu: Google favicon'u ana adresten (`servetsvm.github.io/`) alır, orada depo yoktu. Kullanıcı `Servetsvm/servetsvm.github.io`
