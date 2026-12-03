@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v786`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v787`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v786`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-03
+- **Admin'i yen tamamen silindi** (kullanıcının isteği): ana sayfa kutusu, sayfa, kupa, ayın sürprizi, çeviriler, Google açıklamasındaki cümle
+  (v782/v783/v785 commit'leri geri alındı; robot düzeltmeleri kaldı). Firebase kuralı `admwin` ve içindeki veri duruyor (zararsız). v787.
 - **🏆 Admin'i yen** (kullanıcının isteği, rakip adı "Admin"): ana sayfada altın kutu (`#hChal`, `.h2chal`) → `showChal` (kurallar, ilerleme, "Admin'i yenenler"
   listesi) → `startChal`: 16 el, oyuncu Güney, Doğu-Batı robotlarının adı Admin (`seatName`), geri alma/ipucu/Yeni El yok, yarım kalan el aynen
   yeniden dağıtılır (`SET.chal.cur`). Her elin IMP'si robot masalarına karşı (`e.imp`); 16 el bitince toplam > 0 → kazandı: `admwin/<oyuncu>/<maç>`
