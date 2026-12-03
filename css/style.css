@@ -2252,7 +2252,7 @@ body.four .bmsy.s0{color:#1a8a3a}body.four .bmsy.s1{color:#e07000}
 .clubsfs > .row2{gap:10px}
 .clubsfs > .row2 .btn{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .clubsfs > .row2 .btn[data-clubopen]{background:#1f5d36!important;color:#fff!important;border:2px solid #174a2b!important}
-.clubsfs > .row2 #oClose{background:#fff!important;color:#1f5d36!important;border:2px solid #1f5d36!important}
+.clubsfs > .row2 #oClose{background:#c0392b!important;color:#fff!important;border:2px solid #962d22!important}
 .clubsfs .clubrow > .row2 .btn[data-clubplay]{background:#1f5d36!important;color:#fff!important;border:2px solid #174a2b!important;border-radius:14px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 /* each club its own colour */
 .clubrow.cc0,:root[data-theme="dark"] .clubrow.cc0{background:linear-gradient(#ffe27a,#f2c230);border-color:#b8901a;color:#2a2108}
@@ -2493,7 +2493,7 @@ body.homev2 .h2tile.h2sys .rtchip .rtemo{font-style:normal;font-size:13px;opacit
 #updBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:10px;background:#173d28;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:15px;max-width:calc(100% - 24px);box-sizing:border-box}
 #updBar span{flex:1;white-space:nowrap}
 #updBar .btn{padding:8px 14px}
-#updBar .updx{background:transparent;color:#fff;border:0;padding:6px 8px}
+#updBar .updx{padding:6px 10px}
 .offready{margin:8px 0 2px;font-size:14px;border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.04)}
 .offready:empty{display:none}
 .offready.ok{background:#e3f4e8;color:#15572f;font-weight:700}

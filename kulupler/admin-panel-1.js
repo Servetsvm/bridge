@@ -258,7 +258,7 @@ window.quickSocialPick=function(){
     <div class="bm3-body"><div class="bm3-step">${L('Number of tables')}</div><div class="bm3-keys k5">${PL.map(v=>key(v,_qsW.pl===v*4,`_qsSet('pl',${v*4})`)).join('')}</div>
     <div class="bm3-step">${L('Number of boards')}</div><div class="bm3-keys k4">${NB.map(v=>key(v,_qsW.nb===v,`_qsSet('nb',${v})`)).join('')}</div>
     <div class="bm3-note" style="padding:10px 12px;text-align:center;font-size:1.05rem;"><b>${_qsW.pl/4}</b> ${L('tables')} · <b>${_qsW.nb}</b> ${L('boards')}</div></div>
-    <div class="bm3-actions"><button class="bm3-cancel" onclick="location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID))">✕</button><button class="bm3-ok" onclick="quickSocialGo()">▶ ${L('Start now')}</button></div></div></div>`;
+    <div class="bm3-actions"><button class="closeb bm3-cancel" onclick="location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID))">${L('Close')}</button><button class="bm3-ok" onclick="quickSocialGo()">▶ ${L('Start now')}</button></div></div></div>`;
 };
 window._qsSet=(k,v)=>{ _qsW[k]=v; quickSocialPick(); };
 window.quickSocialGo=async function(){
@@ -528,7 +528,7 @@ window.bgShowPlayersLink=async function(){
   openModal('🔗 '+L('The players’ link'),`<div style="font-size:0.85rem;color:var(--text2);margin-bottom:10px;">${L('It opens this tournament’s tables only: each player taps their table. They can also find it in BridgePlay under Clubs.')}</div>
     <input readonly value="${link}" onclick="this.select()" style="width:100%;font-size:0.76rem;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);box-sizing:border-box;">
     <div style="display:flex;gap:8px;margin-top:10px;"><a class="btn btn-full" style="background:#25d366;color:#fff;text-decoration:none;text-align:center;" href="https://wa.me/?text=${msg}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-full btn-ghost" style="text-decoration:none;text-align:center;" href="sms:?&body=${msg}">SMS</a><button class="btn btn-full btn-ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText('${link}').then(()=>toast('📋'))">📋 ${L('Copy')}</button></div>`,
-    `<button class="btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+    `<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
 };
 // the tables' codes: each table's own; the admin gives each table its code (a player types it after choosing the table)
 // table number → code (the running tournament's entry carries them)
@@ -656,7 +656,7 @@ function updateStalledBanner(stalled){
         <div style="font-weight:700;color:var(--red);font-size:0.86rem;margin-bottom:4px;">Slow Table${stalled.length>1?'s':''}</div>
         <div style="font-size:0.76rem;color:var(--text2);line-height:1.5;">${lines}</div>
       </div>
-      <button onclick="_stalledBannerDismissed=true;document.getElementById('stalledTableAlert')?.remove();" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;">✕</button>
+      <button onclick="_stalledBannerDismissed=true;document.getElementById('stalledTableAlert')?.remove();" class="closeb">${L('Close')}</button>
     </div>`;
 }
 
@@ -982,7 +982,7 @@ window.clubLogoPick=async function(){
   let cur=null; try{ const r=await fetchT(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/logo.json'),{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); cur=await r.json(); }catch(e){ toast('❌ '+t('Could not read the club logo — check the connection and try again')+' ('+String(e&&e.message||e).slice(0,40)+')',6000); return; }
   const grid=['S','H','D','C'].map(su=>`<div class="clogo-row">${[...LOGO_RK].map(rk=>`<button class="clogo-btn${cur===rk+su?' on':''}" onclick="clubLogoSave('${rk+su}')">${clubLogoHtml(rk+su)}</button>`).join('')}</div>`).join('');
   openModal(t('Club logo'), `<div style="font-size:0.85rem;color:var(--text2);margin-bottom:10px;">${t("Choose a card: it is shown before your club's name in BridgePlay's Clubs.")}</div><div class="clogo-up">${LOGO_IMG.test(cur||'')?`<span class="clogo-cur">${clubLogoHtml(cur)}</span>`:''}<label class="btn">📷 ${t('Upload a picture')}<input type="file" accept="image/*" style="display:none" onchange="clubLogoFile(this)"></label><span>${t('or choose a card:')}</span></div><div class="clogo-grid">${grid}</div>`,
-    `<button class="btn" onclick="clubLogoSave(null)">${t('Default')}</button><button class="btn btn-gold" onclick="closeModal()">${t('Close')}</button>`);
+    `<button class="btn" onclick="clubLogoSave(null)">${t('Default')}</button><button class="closeb btn btn-gold" onclick="closeModal()">${t('Close')}</button>`);
 };
 // a picture from the device: made square (128 px, the whole picture in it) and kept small, in the club's data
 window.clubLogoFile=function(inp){

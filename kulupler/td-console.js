@@ -210,7 +210,7 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🎴','Club logo','clubLogoPick()'),
     b('ℹ️','Club info','tdcInfo()'),
     b('🔑','Club password','tdcPw()'),
-    b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+    b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
 // Kept in the club's own data (gate/clubs/<id>/bm/info), like the logo

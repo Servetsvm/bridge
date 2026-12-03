@@ -1004,7 +1004,7 @@ window.ctQuickPick = function (club, np, nb) {
     <div class="grp"><span>${T('Number of tables')}</span><div class="ctqkeys k5">${[2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => k(v, q.np === v * 4, 'np|' + v * 4)).join('')}</div></div>
     <div class="grp"><span>${T('Number of boards')}</span><div class="ctqkeys k4">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => k(v, q.nb === v, 'nb|' + v)).join('')}</div></div>
     <div class="ctqsum"><b>${c.tables}</b> ${T('tables')} · <b>${c.b}</b> ${T('boards')}</div>
-    <div class="ctqact"><button class="btn" id="oClose">✕</button><button class="btn new" data-ctq="go">🪑 ${T('Open the tables')}</button></div>`);
+    <div class="ctqact"><button class="btn closeb" id="oClose">${T('Close')}</button><button class="btn new" data-ctq="go">🪑 ${T('Open the tables')}</button></div>`);
 };
 async function ctQuickStart() {
   const q = ui.ctq; if (!q) return;

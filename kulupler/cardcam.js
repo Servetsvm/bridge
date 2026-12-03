@@ -68,8 +68,8 @@ function ccAnalyse(board,h,done){
 window.ccShowDD=function(board){
   const h=handOf(board); if(!h) return;
   const a=ddOf(board);
-  if(!a){ layer(`<div class="cc-wrap"><div class="cc-top"><button class="btn btn-ghost btn-sm" onclick="ccClose()">✕</button><b class="cc-title">Board <span>${esc(board)}</span></b><span></span></div><div class="cc-hint">⏳ <span>Double dummy…</span></div></div>`); ccAnalyse(board,h,()=>{ if(ddOf(board)) ccShowDD(board); }); return; }
-  layer(`<div class="cc-wrap"><div class="cc-top"><button class="btn btn-ghost btn-sm" onclick="ccClose()">✕</button><b class="cc-title">Board <span>${esc(board)}</span></b><span></span></div>
+  if(!a){ layer(`<div class="cc-wrap"><div class="cc-top"><button class="btn btn-ghost btn-sm closeb" onclick="ccClose()">${L('Close')}</button><b class="cc-title">Board <span>${esc(board)}</span></b><span></span></div><div class="cc-hint">⏳ <span>Double dummy…</span></div></div>`); ccAnalyse(board,h,()=>{ if(ddOf(board)) ccShowDD(board); }); return; }
+  layer(`<div class="cc-wrap"><div class="cc-top"><button class="btn btn-ghost btn-sm closeb" onclick="ccClose()">${L('Close')}</button><b class="cc-title">Board <span>${esc(board)}</span></b><span></span></div>
     ${ddBoardHtml(h,a,board)}
     <button class="btn btn-gold btn-full" onclick="ccClose()">OK</button></div>`);
 };

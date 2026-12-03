@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v788`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v789`, kulüpler `kulup-v222`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v788`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-03
+- Küçük ✕ kapatma düğmeleri de kırmızı "Kapat" (pencere çubuğu `.fbar #oClose`, ana sayfa kartları `data-hsec`, sohbet `dClose`, yeni sürüm şeridi `updx`,
+  Sosyal Bridge kurulumu; kulupler: sonuçlar, kamera, hızlı kurulum, masa uyarısı + bütün L('Close') düğmeleri `closeb`). Kulüpler sayfasının beyaz Kapat'ı da kırmızı.
+  Silme/çıkarma ✕'leri (kickx, tdel, pmx) değişmedi. v789 / kulup-v222.
 - Bütün "Kapat" düğmeleri kırmızı (kullanıcının isteği): `T('Close')` yazılı düğmelere `closeb` sınıfı (app/clubtour/social/net/bidprac, 60 düğme),
   css `.btn.closeb` #c0392b. Küçük ✕ simgeleri değişmedi. v788.
 - **Admin'i yen tamamen silindi** (kullanıcının isteği): ana sayfa kutusu, sayfa, kupa, ayın sürprizi, çeviriler, Google açıklamasındaki cümle
@@ -186,7 +189,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v788`, kulü
   Metinler scratchpad seo/content.py + apply.py (tekrar çalıştırılabilir). v744.
 - Kullanıcı: "Sosyal Bridge kalsın" → v719'daki ad değişikliği geri alındı: kulüp kartı düğmesi 🤝 Sosyal Bridge (Kulüpte / Online seçimi aynı),
   online kurulum "Sosyal Bridge · Online", yeni akşamın adı Sosyal Bridge, kulüpte hızlı kurulum başlığı ve turnuva adı, TD Hareket listesi (social),
-  MV adları, kulüp bilgisi onay kutusu "Sosyal Bridge düğmesi". Gerçek Takım maçı (movement 'team') adıyla kalır. v743 / kulup-v221.
+  MV adları, kulüp bilgisi onay kutusu "Sosyal Bridge düğmesi". Gerçek Takım maçı (movement 'team') adıyla kalır. v743 / kulup-v222.
 - Takım maçı seçicileri de masa sayısıyla (2–10): BridgePlay online (`ctQuickPick`, np = masa×4) ve kulüpte hızlı (`quickSocialPick`, pl = masa×4).
   Kulüp bilgisi: tek onay kutusu "🏆 Takım maçı düğmesi (kulüpte ya da online; masa ve el sayısı)" (`sb`, eski `tm` de işaretli gösterir);
   eski 2 masalık Takım maçı ve 🌐 Online onay kutuları kalktı; kulüp kartındaki 🌐 Online düğmesi kalktı (TD online'ı TD → Yeni turnuva'dan). v742 / kulup-v220.
