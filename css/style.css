@@ -2603,3 +2603,16 @@ body.homev2 .h2tile.h2chal small{font-size:14px;color:#4a3600;margin-left:auto;t
 .challose{background:#fdf0e6;border:1px solid #d9a066;border-radius:12px;padding:10px;margin:8px 0;text-align:center;color:#7a4a12}
 .chalprog{margin:10px 0;font-size:17px;text-align:center}
 body.homev2 .h2tile.h2chal small{display:block!important}
+/* "Beat the Admin": a whole page, big type */
+#ov:has(.sheet[data-ov="chal"]){padding:0}
+.sheet[data-ov="chal"]{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box;padding:24px max(16px,calc((100% - 760px)/2)) 32px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.sheet[data-ov="chal"] h2{font-size:clamp(28px,8vw,38px)}
+.sheet[data-ov="chal"] .muted{font-size:18px;line-height:1.5}
+.sheet[data-ov="chal"] .chalprog{font-size:22px}
+.sheet[data-ov="chal"] .chalwin{font-size:22px}
+.sheet[data-ov="chal"] .chalwin small,.sheet[data-ov="chal"] .challose{font-size:18px}
+.sheet[data-ov="chal"] .row2 .btn{min-height:64px;font-size:22px}
+.sheet[data-ov="chal"] h3.sth{font-size:22px;margin-top:10px}
+.sheet[data-ov="chal"] table.res td{font-size:18px;padding:10px 8px}
+.sheet[data-ov="chal"] .fbar{display:none}
+.sheet[data-ov="chal"] table.res small{font-size:15px}

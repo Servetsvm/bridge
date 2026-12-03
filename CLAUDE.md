@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v784`, kulüpler `kulup-v221`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v785`, kulüpler `kulup-v221`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -75,6 +75,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v784`, kulü
   Robot-robot hakemi `h/hakem.js`/`h/h2.js`. 600 elde BEN'li çift = robot çifti (−1 IMP). Düzeltilen yanlış okumalar (v784): explainCall'da bilinmeyen
   yeni renk (açıcının ortağı, pas geçmemiş, kendi 1SA'sından sonra değil) f:1 (sıçrama gf), rakip rengi cue f:1, 2SA açışa yeni renk gf; 4♣ Gerber
   değil (ortak sinek söylediyse / rakip araya girdiyse); overcall'a 4M yükseltme 5+ zayıf da (meta min 5). cmpold 6×20000 +93, BEN 400 el +8.
+  Admin'i yen sayfası tam sayfa, büyük yazı (`.sheet[data-ov="chal"]`, kullanıcının telefon ekranı), v785.
   Sıradaki fikirler: 1♠–3♥ gibi tanımsız sıçramalar, 2♣–2♠–3SA–4SA kantitatif, BEN'i başka sistemlerle (SAYC config var) denemek.
 
 ### 2026-12-02
