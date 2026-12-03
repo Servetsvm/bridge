@@ -2579,7 +2579,7 @@ body.homev2 .h2tile.h2sys .rton:hover{filter:brightness(1.1)}
 .btn.ctgo{min-height:72px;font-size:24px;font-weight:800;width:100%}
 .ctforce{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;font-size:18px;padding:14px 18px;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 /* the convention card's Close (was ✕): a red button with the word */
-.btn.hclosex{font-size:15px;font-weight:800;color:#fff;background:#c0392b;border-color:#962d22;padding:7px 14px;white-space:nowrap}
+.btn.hclosex{font-size:15px;font-weight:800;color:#fff!important;background:#c0392b!important;border-color:#962d22!important;padding:7px 14px;white-space:nowrap}
 .btn.hclosex:hover{filter:brightness(1.08)}
 /* a hidden card (another player's, at an online table) drawn as its back, never as "undefined" */
 .card.cback{background:repeating-linear-gradient(45deg,#7d1626 0 6px,#a3283a 6px 12px);border-color:#f1e9d6}
@@ -2610,3 +2610,13 @@ body.homev2 .h2tile.h2online small{display:none}
 .sheet[data-ov="stats"] h2,.sheet[data-ov="players"] h2,.sheet[data-ov="plmsg"] h2,.sheet[data-ov="plpin"] h2,.sheet[data-ov="supin"] h2,.sheet[data-ov="supth"] h2,.sheet[data-ov="convreq"] h2,.sheet[data-ov="roboerr"] h2,.sheet[data-ov="botrev"] h2,.sheet[data-ov="errs"] h2,.sheet[data-ov="use"] h2,.sheet[data-ov="learned"] h2,.sheet[data-ov="learn"] h2,.sheet[data-ov="wipe"] h2{font-size:clamp(22px,6vw,30px)}
 .sheet[data-ov="stats"] > .row2:last-child,.sheet[data-ov="players"] > .row2:last-child,.sheet[data-ov="plmsg"] > .row2:last-child,.sheet[data-ov="plpin"] > .row2:last-child,.sheet[data-ov="supin"] > .row2:last-child,.sheet[data-ov="supth"] > .row2:last-child,.sheet[data-ov="convreq"] > .row2:last-child,.sheet[data-ov="roboerr"] > .row2:last-child,.sheet[data-ov="botrev"] > .row2:last-child,.sheet[data-ov="errs"] > .row2:last-child,.sheet[data-ov="use"] > .row2:last-child,.sheet[data-ov="learned"] > .row2:last-child,.sheet[data-ov="learn"] > .row2:last-child,.sheet[data-ov="wipe"] > .row2:last-child{position:sticky;bottom:0;margin-top:auto;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:var(--sheet);z-index:2}
 .sheet[data-ov="stats"] > .row2:last-child .btn,.sheet[data-ov="players"] > .row2:last-child .btn,.sheet[data-ov="plmsg"] > .row2:last-child .btn,.sheet[data-ov="plpin"] > .row2:last-child .btn,.sheet[data-ov="supin"] > .row2:last-child .btn,.sheet[data-ov="supth"] > .row2:last-child .btn,.sheet[data-ov="convreq"] > .row2:last-child .btn,.sheet[data-ov="roboerr"] > .row2:last-child .btn,.sheet[data-ov="botrev"] > .row2:last-child .btn,.sheet[data-ov="errs"] > .row2:last-child .btn,.sheet[data-ov="use"] > .row2:last-child .btn,.sheet[data-ov="learned"] > .row2:last-child .btn,.sheet[data-ov="learn"] > .row2:last-child .btn,.sheet[data-ov="wipe"] > .row2:last-child .btn{min-height:52px;font-size:18px}
+/* Night mode: the lobby's grey texts were hard to read on the dark panel (user, 2026-12-03) */
+:root[data-theme="dark"] .lph,:root[data-theme="dark"] .lp .lpn small,:root[data-theme="dark"] .lp .lpi,:root[data-theme="dark"] .lmsgs .cm small,:root[data-theme="dark"] .cm small,:root[data-theme="dark"] .pchat h3 small,:root[data-theme="dark"] .lpfoot{color:#c3c9bf!important}
+:root[data-theme="dark"] .lp.st-off .lpn span{color:#aeb4aa!important}
+:root[data-theme="dark"] .lp .lpn:hover,:root[data-theme="dark"] .lp .lpi:hover{background:#2a312d;color:#fff}
+:root[data-theme="dark"] .lplayers{background:#1a1f1c;border-color:#3a443e;color:#e8ece4}
+:root[data-theme="dark"] .lpfoot{border-top-color:#3a443e}
+:root[data-theme="dark"] .cm.sys{color:#b9c0b5}
+:root[data-theme="dark"] .cm.bot{background:rgba(217,178,92,.22);color:#f3ead2}
+:root[data-theme="dark"] .lmsgs .muted,:root[data-theme="dark"] .lplayers .muted{color:#c3c9bf}
+:root[data-theme="dark"] .pchat input::placeholder,:root[data-theme="dark"] #dock input::placeholder{color:#a9b0a5}

@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v793`, kulüpler `kulup-v222`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulüpler `kulup-v222`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v793`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-03
+- Gece modunda lobi (kullanıcı: bazı yazılar belli olmuyor): gri yazılar (.lph, .lpn small, .lpi, .cm small, çevrimdışı ad, placeholder) açık gri,
+  .lplayers koyu zemin; ana sayfa kartlarının Kapat'ı (`.hclosex`) gece modunda gri kalıyordu → !important ile kırmızı. Kontrast ölçüldü (≥4.5). v794.
 - Robot sohbeti dili (kullanıcı: Nora'nın ekranı Norveççe, robotlar İngilizce cevap veriyordu): `chatLang` artık ekran dilini esas alır; başka dile
   yalnız satır açıkça o dildeyse geçer (özel harf ya da o dilin 2+ kelimesi ve ekran dilinden fazla). "ok", "hi" → ekran dili. v793.
 - Yönetici menüsünden açılan bütün ekranlar da tam sayfa (stats, players, plmsg, plpin, supin, supth, convreq, roboerr, botrev, errs, use, learned, learn, wipe;
