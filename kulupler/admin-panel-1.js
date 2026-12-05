@@ -249,15 +249,13 @@ function teamScoreHtml(){
    started at once, no opening lead asked; its results are listed apart as a team match */
 /* the quick Social Bridge (BridgePlay's Social Bridge button, any member): the players and the boards chosen on one
    screen, then set up and started at once like the quick team match (no password, tables without codes, ends by itself) */
-let _qsW={pl:12,nb:12};
+let _qsW={pl:40,nb:24};   // Social Bridge: 10 tables and 24 boards, cut to those played when it ends (socialTrim)
 window.quickSocialPick=function(){
   const L=v=>window.i18nText?i18nText(v):v, PL=[2,3,4,5,6,7,8,9,10], NB=[8,12,16,20,24,28,32,36];
   const key=(v,on,fn)=>`<button class="bm3-key${on?' on':''}" style="${on?'background:#1f5d36;color:#fff;border-color:#1f5d36;':''}" onclick="${fn}">${v}</button>`;
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w tdc"><div class="bm3-screen">
     <div class="bm3-bar"><span class="td tdbtn">🤝</span><div class="ev"><b>${cleanData(CLUB_NAME||'')}</b>${L('Social Bridge')}</div><span class="td" style="visibility:hidden">🤝</span></div>
-    <div class="bm3-body"><div class="bm3-step">${L('Number of tables')}</div><div class="bm3-keys k5">${PL.map(v=>key(v,_qsW.pl===v*4,`_qsSet('pl',${v*4})`)).join('')}</div>
-    <div class="bm3-step">${L('Number of boards')}</div><div class="bm3-keys k4">${NB.map(v=>key(v,_qsW.nb===v,`_qsSet('nb',${v})`)).join('')}</div>
-    <div class="bm3-note" style="padding:10px 12px;text-align:center;font-size:1.05rem;"><b>${_qsW.pl/4}</b> ${L('tables')} · <b>${_qsW.nb}</b> ${L('boards')}</div></div>
+    <div class="bm3-body"><div class="bm3-note" style="padding:14px 12px;text-align:center;font-size:1.05rem;line-height:1.45">${L('The number of tables and boards is not fixed: everything is ready for up to 10 tables and 24 boards. When the tournament ends, tables nobody played at and boards nobody played are left out.')}</div></div>
     <div class="bm3-actions"><button class="closeb bm3-cancel" onclick="location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID))">${L('Close')}</button><button class="bm3-ok" onclick="quickSocialGo()">▶ ${L('Start now')}</button></div></div></div>`;
 };
 window._qsSet=(k,v)=>{ _qsW[k]=v; quickSocialPick(); };
@@ -747,6 +745,8 @@ window.adminFinish=async function(){
   const s=getState();
   s.status='finished';
   s._finishedAt=new Date().toISOString();
+  const tr=socialTrim(s,getBoards(),getPairs(),getMovements());   // Social Bridge: only the tables and the boards played
+  if(tr){ Object.assign(s,tr.state); setBoards(tr.boards); setPairs(tr.pairs); setMovements(tr.movements); }
   setState(s);
   setLive(false);
   setTableLocks({});   // the tables are free again

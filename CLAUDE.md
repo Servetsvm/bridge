@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulüpler `kulup-v222`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulüpler `kulup-v223`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,12 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-05
+- **Sosyal Bridge'de masa/board sayısı sorulmaz** (kullanıcının isteği; TD başta olmayabilir, ekleme düğmesi yok): TD "Yeni turnuva" ve hızlı
+  Sosyal Bridge (`quickSocialPick`) 10 masa / 24 board kurar (`SOC_T/SOC_B`, açıklama notu, 10 dil). Bitince (`adminFinish`, `bgQuickFinish`,
+  `.github/stale/close.js` boşta kapanma) `socialTrim` (core.js; close.js'de kopyası): skoru olmayan masalar çıkar, kalanlar 1,2,3… diye
+  yeniden numaralanır (boards/pairs/movements), son oynanan board'dan sonrası düşer; state tableCount/totalBoards gerçek sayı. 10'dan çok masa yok. kulup-v223.
 
 ### 2026-12-03
 - Gece modunda lobi (kullanıcı: bazı yazılar belli olmuyor): gri yazılar (.lph, .lpn small, .lpi, .cm small, çevrimdışı ad, placeholder) açık gri,

@@ -86,6 +86,8 @@
     "More":"Diğer",
     "Hands":"Eller",
     "Correct":"Düzelt",
+    "The number of tables and boards is not fixed: everything is ready for up to 10 tables and 24 boards. When the tournament ends, tables nobody played at and boards nobody played are left out.":"Masa ve board sayısı belli değil: 10 masaya ve 24 board'a kadar her şey hazır. Turnuva bitince kimsenin oynamadığı masalar ve oynanmayan board'lar sonuçtan çıkar.",
+    "Up to":"En çok",
     "Pairs stay; any free board":"Çiftler yerinde; boştaki herhangi bir el",
     "Pairings by the standings":"Eşleşme sıralamaya göre",
     "Every table the same boards":"Her masa aynı elleri oynar",

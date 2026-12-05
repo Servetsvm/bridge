@@ -47,8 +47,10 @@ const warnText = club => `⏰ ${club}: 1 saattir skor girilmedi. Turnuva bittiys
     // half an hour after the message, still no score: finished
     if (idle >= CLOSE && t(s._idleWarnAt) > last && Date.now() - t(s._idleWarnAt) >= 25 * 60e3) {
       s.status = 'finished'; s._finishedAt = new Date().toISOString(); s._autoFinished = 'idle';
-      const [pairs, movements, hands, dd] = await Promise.all(['pairs', 'movements', 'hands', 'dd'].map(k => get(base + '/' + k).catch(() => null)));
-      const rec = { state: { ...s }, boards: B, pairs: pairs || {}, movements: movements || {}, hands: hands || [], dd: dd || {}, finished: s._finishedAt };
+      let [pairs, movements, hands, dd] = await Promise.all(['pairs', 'movements', 'hands', 'dd'].map(k => get(base + '/' + k).catch(() => null)));
+      let Bx = B; const tr = socialTrim(s, B, pairs || {}, movements || {});   // Social Bridge: only the tables and the boards played
+      if (tr) { Object.assign(s, tr.state); Bx = tr.boards; pairs = tr.pairs; movements = tr.movements; if (!DRY) { await put(base + '/boards', Bx); await put(base + '/pairs', pairs); await put(base + '/movements', movements); } }
+      const rec = { state: { ...s }, boards: Bx, pairs: pairs || {}, movements: movements || {}, hands: hands || [], dd: dd || {}, finished: s._finishedAt };
       await put(base + '/state', s);
       if (any) {
         if (s._quickTeam) await put(base + '/teamArch/q' + (t(s._startedAt) || Date.now()), rec);
@@ -63,3 +65,18 @@ const warnText = club => `⏰ ${club}: 1 saattir skor girilmedi. Turnuva bittiys
     }
   }
 })().catch(e => { console.log('error', e.message); process.exit(1); });
+
+// the same as kulupler/core.js socialTrim (keep the two alike)
+function socialTrim(st,B,P,M){
+  if(!st||st.movement!=='social') return null;
+  const r=st.currentRound||1, used=[]; let maxB=0;
+  for(let t=1;t<=(st.tableCount||0);t++){ let any=false; for(const k in B){ const p=k.split('_'); if(+p[0]===t&&+p[1]===r&&(B[k]||{}).status==='done'){ any=true; if(+p[2]>maxB) maxB=+p[2]; } } if(any) used.push(t); }
+  if(!used.length) return null;
+  const nB={}, nP={}, nM={};
+  used.forEach((t,i)=>{ const n=i+1, m=M[r+'_'+t]||{};
+    for(const k in B){ const p=k.split('_'); if(+p[0]===t&&+p[1]===r&&+p[2]<=maxB) nB[n+'_'+r+'_'+p[2]]=B[k]; }
+    for(const d of ['ns','ew']){ const o=P[m[d]||(d+'_'+t)]; if(o) nP[d+'_'+n]={...o,id:d+'_'+n,startTable:n}; }
+    nM[r+'_'+n]={...m,ns:'ns_'+n,ew:'ew_'+n,boardStart:1,boardEnd:maxB}; });
+  const s2={...st,tableCount:used.length,totalBoards:maxB,boardsPerRound:maxB,_setupPlayers:used.length*4};
+  return {state:s2,boards:nB,pairs:nP,movements:nM};
+}

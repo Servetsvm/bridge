@@ -643,6 +643,22 @@ async function bgAutoNextRound(){
 // press Finish) — its result goes to the club's team matches, it leaves the list of tournaments being played
 const quickArcId=s=>'q'+(Date.parse(s._startedAt||0)||Date.now());   // one id a match: two phones finishing at once add it once
 const quickDone=(B,s,mv)=>{ let total=0,done=0; for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[s.currentRound+'_'+t]; if(!m) continue; for(let b=m.boardStart||1;b<=(m.boardEnd||0);b++){ total++; if((B[t+'_'+s.currentRound+'_'+b]||{}).status==='done') done++; } } return {total,done}; };
+/* Social Bridge (2026-12-05): set up for 10 tables and 24 boards, nobody needs to know beforehand how many come; when it is
+   finished the tables nobody played at are left out (the others numbered 1, 2, 3 …) and the boards after the last one played
+   are dropped — the results and the archive show the evening as it was played */
+function socialTrim(st,B,P,M){
+  if(!st||st.movement!=='social') return null;
+  const r=st.currentRound||1, used=[]; let maxB=0;
+  for(let t=1;t<=(st.tableCount||0);t++){ let any=false; for(const k in B){ const p=k.split('_'); if(+p[0]===t&&+p[1]===r&&(B[k]||{}).status==='done'){ any=true; if(+p[2]>maxB) maxB=+p[2]; } } if(any) used.push(t); }
+  if(!used.length) return null;
+  const nB={}, nP={}, nM={};
+  used.forEach((t,i)=>{ const n=i+1, m=M[r+'_'+t]||{};
+    for(const k in B){ const p=k.split('_'); if(+p[0]===t&&+p[1]===r&&+p[2]<=maxB) nB[n+'_'+r+'_'+p[2]]=B[k]; }
+    for(const d of ['ns','ew']){ const o=P[m[d]||(d+'_'+t)]; if(o) nP[d+'_'+n]={...o,id:d+'_'+n,startTable:n}; }
+    nM[r+'_'+n]={...m,ns:'ns_'+n,ew:'ew_'+n,boardStart:1,boardEnd:maxB}; });
+  const s2={...st,tableCount:used.length,totalBoards:maxB,boardsPerRound:maxB,_setupPlayers:used.length*4};
+  return {state:s2,boards:nB,pairs:nP,movements:nM};
+}
 let _bgQuickFinishing=false;
 async function bgQuickFinish(){
   if(_bgQuickFinishing) return; _bgQuickFinishing=true;
@@ -653,8 +669,10 @@ async function bgQuickFinish(){
     const B=await DB.get('boards')||{}, mv=await DB.get('movements')||{}; let total=0,done=0;
     for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[s.currentRound+'_'+t]; if(!m) continue; let n=0,d=0; for(let b=m.boardStart||1;b<=(m.boardEnd||0);b++){ n++; if((B[t+'_'+s.currentRound+'_'+b]||{}).status==='done') d++; } if(d){ total+=n; done+=d; } }
     if(!total||done<total) return;
-    s.status='finished'; s._finishedAt=new Date().toISOString(); await setState(s);
-    const rec={state:{...s},boards:B,pairs:await DB.get('pairs')||{},movements:mv,hands:_cache['hands']||[],dd:_cache['dd']||{},finished:s._finishedAt};
+    s.status='finished'; s._finishedAt=new Date().toISOString();
+    let P0=await DB.get('pairs')||{}, B0=B, M0=mv; const tr=socialTrim(s,B,P0,mv); if(tr){ Object.assign(s,tr.state); B0=tr.boards; P0=tr.pairs; M0=tr.movements; await DB.set('boards',B0); await setPairs(P0); await setMovements(M0); }
+    await setState(s);
+    const rec={state:{...s},boards:B0,pairs:P0,movements:M0,hands:_cache['hands']||[],dd:_cache['dd']||{},finished:s._finishedAt};
     if(s._quickTeam){ try{ await fetch(await fbUrl('/teamArch/'+quickArcId(s)+'.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)}); }catch(e){} }
     else { s._autoFinished=1; const arc=await archivesFresh(); if(!arc.some(a=>a&&a.state&&a.state._startedAt===s._startedAt)){ arc.unshift(rec); await setArchives(arc); } }   // a club tournament: its archive, as the TD's Finish
     try{ await fetch(await fbRootUrl('/live/'+CLUB_ID+'.json'),{method:'DELETE'}); }catch(e){}
