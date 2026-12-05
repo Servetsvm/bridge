@@ -204,6 +204,8 @@ function renderTablesTab(){
         <div style="color:var(--gold);">🟡 ${ew.name}${ew.isPhantom?' 👻':''}</div>
       </div>
       <div style="font-size:0.7rem;color:var(--text3);">Boards ${m.boardStart||'?'}–${m.boardEnd||'?'}</div>
+      ${(()=>{ const l=isLocked?(getTableLocks()||{})[s.currentRound+'_'+t]:null;   // whose phone enters this table's scores (2026-12-05)
+        return l&&l.n?`<div style="font-size:0.8rem;margin-top:3px;">📱 ${cleanData(l.n)}</div>`:''; })()}
       ${(()=>{ // the boards this table has played (their numbers only, no scores)
         const L=v=>window.i18nText?i18nText(v):v, pl=[]; for(let b=m.boardStart||1;b<=(m.boardEnd||3);b++){ const d=boards[t+'_'+s.currentRound+'_'+b]; if(d&&d.status==='done') pl.push([b,d]); }
         return pl.length?`<div class="tc-played"><span>${L('Played')}:</span> ${pl.map(([b])=>`<b>${b}</b>`).join('')}</div>`:''; })()}

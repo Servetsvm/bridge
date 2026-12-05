@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v810`, kulüpler `kulup-v265`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v811`, kulüpler `kulup-v266`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v810`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- 57 oyuncu yazısı (el sonu koçu, Haftam, bildirimler, hesap silme, gizlilik, ders, geri alma, turnuva bitti mi?) DE/ES/FR/IT/PL/RU/ZH'ye çevrildi (scratchpad tr7.py → js/lang.js); kalan 48 eksik yalnız yönetici ekranları. Ekran → Masalar kartında "📱 ad" (skoru giren telefon, `screen-panel.js`). v811 / kulup-v266.
 - Genel kontrol (kullanıcı: kılavuzdan önce): sözdizimi, smoke test, bugünkü kulüp sahte testleri (mvok, mvok2, view, lk, tk, h6chk) geçti. Düzeltilen: `bgTakenTap` masayı alınca eski telefona `kicks` yazar (yoksa iki telefon aynı masada skor girebilirdi); "Show the auction" 9 dilde yoktu; kulüp TR "with the chosen conventions". Eksik kalan: app.js'te ~50 oyuncu yazısı (el sonu koçu ipuçları, Haftam, bildirimler, hesap silme, gizlilik) DE/ES/FR/IT/PL/RU/ZH'de İngilizce (TR/NO tam). v810 / kulup-v265.
 - Açık masalar'da oyuncunun adına basınca artık oyuncu kartı açılır (eskiden özel mesaj; kartta 💬 Mesaj var) (kullanıcı): `showPlayer`'da başka oyuncunun tam konvansiyon kartı (`.pcardfull`: temel sistem + açıklaması, açık konvansiyonlar; dokununca açıklama), tek satır özet yalnız oyuncu kendisi yazdıysa. v809.
 - Masa numarası ekranında alınmış masalar artık gizlenmiyor (kullanıcı: Nora Masa 1'i almıştı, hiç görünmüyordu): gri kare + "📱 ad" (kilidin `n`'si). Basınca `bgTakenTap`: BridgePlay adı kilitteki adla aynıysa (telefonu kapanmış / başka cihaz) kilit bu telefona geçer (bu telefonun bu turdaki diğer kilidi silinir) → isim ekranı; başkasıysa "başka telefonda" ekranı. Mock ile denendi. kulup-v264.
