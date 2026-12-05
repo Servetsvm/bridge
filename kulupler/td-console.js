@@ -120,6 +120,8 @@ function calc(w){
 }
 const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,32]};
 const tdcTot=w=>!['social','team','swiss'].includes(w.mov);
+// the total boards to choose from (the user, 2026-12-05: buttons, no − +): whole rounds of the boards per round, at most 32 and the full movement
+const totOpts=w=>{ const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, o=[]; for(let r=1;r<=full&&r*bpr<=32;r++) if(r*bpr>=8||r===full) o.push([r*bpr,r]); return o.length?o:[[bpr,1]]; };
 // online (from home): whole tables (robots fill the empty seats), so the number of tables is chosen; the players are four a table
 const tdcTbl=k=>{ const w=TDC.w; if(k==='tables'||k==='half') w.players=(+w.tables||2)*4+(w.half&&w.where!=='online'?2:0); if(k==='mov'&&w.mov==='social') socFix(w); };
 // Social Bridge (2026-12-05): no tables or boards asked — set up for 10 tables and 24 boards, cut to those played when it ends
@@ -159,7 +161,7 @@ function drawSetup(fin){
     ${w.mov==='social'?''
       :`<div class="bm3-step">${L('Boards per round')}</div><div class="bm3-keys k4">${[1,2,3,4,5,6,7,8].map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
     ${w.mov==='swiss'?`<div class="bm3-step">${L('Number of rounds')}</div>${stepper('swr',null)}`:''}
-    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div>${stepper('tot',[12,16,20,24,28,32])}`:''}
+    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r])=>`<button class="bm3-key${calc(w).total===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="tdcSet1('tot',${n})">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
     ${sumHtml()}
     ${again?'':menuHtml()}`;
   frame(again?L('Set up again'):L('New tournament'),body,(again?`<button class="bm3-cancel" onclick="TDC.v='home';TDC.w=null;tdcDraw()">‹ ${L('Back')}</button>`:'<span></span>')+`<button class="bm3-ok" id="tdcCreateBtn" onclick="tdcCreate()"${setupErr()?' disabled':''}>🚀 ${L('Create the tournament')}</button>`);
