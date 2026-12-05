@@ -13830,8 +13830,8 @@ function seatLabel(seat) {
   let myNm = ""; try { myNm = localStorage.getItem("bridge-table-name") || ""; } catch (e) {}
   const mine = (online() && Net.st.names[U()]) || myNm;
   let who = seat === meSeat() ? (mine || T("You")) : nm ? nm + (Net.st.away && Net.st.away[seat] ? " (" + T("away · robot plays") + ")" : g && userControls(seat) ? " (" + T("you play") + ")" : "") : (g && userControls(seat) ? T("You play") : esc(seatName(seat)));   // a robots' table's robot: its name
-  // the host can tap a player's name to remove them from the table (a robot takes the seat)
-  if (online() && !guest() && nm && seat !== meSeat()) who = `<b class="pname" data-kickask="${seat}" title="${T('Remove')}">${esc(who)}</b><button class="kickx" data-kickask="${seat}" title="${T('Remove')}">✕</button>`;
+  // a player at your online table looks like a robot's name (no ✕: the user, 2026-12-05); ☰ → Online → Seats has Remove
+  if (nm && seat !== meSeat()) who = esc(who);
   else if (seat === meSeat()) who = `<b class="pname" data-who="${esc(mine || T('You'))}">${esc(who)}</b>`;   // your own label opens your card (to change what the others see)
   const turn = (G.phase === 'bid' && bidTurn() === seat) || (G.phase === 'play' && g.turn === seat);
   return `<span class="lbl${turn ? ' turn' : ''}"><span class="${vulOf(G.board, seat) ? 'vn' : ''}">${SEAT[seat]}</span> ${who} ${tags.join('')}</span>`;
@@ -13902,7 +13902,7 @@ function auctionTable(auction, phaseBid, rv) {
   setTimeout(() => { if (!rv) ui.aucSeen = aucKey; }, 0);
   const cols = [3, 0, 1, 2], board = rv ? rv.board : G.board, me = rv ? rv.seat : U(), sel = rv ? rv.sel : ui.lastExpl;
   const turnS = !rv && phaseBid && G && G.phase === 'bid' ? bidTurn() : -1;
-  let o = '<table><thead><tr>' + cols.map(s => `<th class="${vulOf(board, s) ? 'v' : ''} ${s === me ? 'me' : ''}${s === turnS ? ' turn' : ''}">${SEAT[s]}${rv ? '' : `<small>${esc(seatName(s))}</small>`}${!rv && online() && !guest() && Net.st.names[s] && s !== meSeat() ? `<button class="kickx" data-kickask="${s}" title="${T('Remove')}">✕</button>` : ''}${!rv && G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.plan0 && !CT.tbl.watch && CT.tbl.seats && CT.tbl.seats[s] && CT.tbl.seats[s].k && s !== U() && !(CT.tbl.kick || {})[CT.tbl.seats[s].k] ? `<button class="kickx" data-ctkick="${esc(CT.tbl.seats[s].k)}" title="${T('Remove')}">✕</button>` : ''}</th>`).join('') + '</tr></thead><tbody><tr>';
+  let o = '<table><thead><tr>' + cols.map(s => `<th class="${vulOf(board, s) ? 'v' : ''} ${s === me ? 'me' : ''}${s === turnS ? ' turn' : ''}">${SEAT[s]}${rv ? '' : `<small>${esc(seatName(s))}</small>`}${!rv && G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.plan0 && !CT.tbl.watch && CT.tbl.seats && CT.tbl.seats[s] && CT.tbl.seats[s].k && s !== U() && !(CT.tbl.kick || {})[CT.tbl.seats[s].k] ? `<button class="kickx" data-ctkick="${esc(CT.tbl.seats[s].k)}" title="${T('Remove')}">✕</button>` : ''}</th>`).join('') + '</tr></thead><tbody><tr>';
   let col = cols.indexOf(rv ? rv.dealer : G.dealer); for (let i = 0; i < col; i++) o += '<td></td>';
   auction.forEach((e, i) => { o += `<td><span class="c${i === sel ? " sel" : ""}${!rv && i === auction.length - 1 && G && G.phase === "bid" && ui.aucSeen !== G.id + ":" + auction.length ? " newc" : ""}${e.m && e.m.cv ? ' cvb' : ''}${e.al ? ' alrt' : ''}" ${rv ? 'data-ri' : 'data-ai'}="${i}">${callHtml(e.call)}${e.al ? '!' : ''}</span></td>`; col++; if (col === 4) { o += '</tr><tr>'; col = 0; } });
   if (phaseBid) o += '<td>?</td>';
