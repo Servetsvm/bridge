@@ -128,10 +128,10 @@ window.bgPlayerNames=function(prefix,n){
 window.bgSeatEdit=function(k){
   window._bgSeatK=k;
   const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
-  pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">Table ${e.n}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${BG_SEATS[k]}</div></div>
+  // Cancel (red) left of the table, OK right of it (the user, 2026-12-05): both in sight above the name list
+  pe.innerHTML=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px;"><button class="btn" style="margin:0;background:#c0392b;color:#fff;border:0;font-weight:700;font-size:1.1rem;min-height:56px" onclick="bgPlayerNames('${e.prefix}',${e.n})">✕ Cancel</button><div class="bm-lcd" style="text-align:center;margin:0;"><div class="bm-lcd-row inv" style="display:inline-block;">Table ${e.n}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${BG_SEATS[k]}</div></div><button class="btn-primary" style="margin:0;font-size:1.1rem;min-height:56px" onclick="bgSeatOk('${k}')">✓ OK</button></div>
     <input id="peInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="Member number or name" value="${cleanData(e.seats[k]||'')}" oninput="bgSeatLook()" onkeydown="if(event.key==='Enter')bgSeatOk('${k}')">
-    <div id="peFound" class="pe-found"></div>
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;"><button class="btn btn-ghost" onclick="bgPlayerNames('${e.prefix}',${e.n})">✕ Cancel</button><button class="btn-primary" style="margin:0;" onclick="bgSeatOk('${k}')">✓ OK</button></div>`;
+    <div id="peFound" class="pe-found"></div>`;
   setTimeout(()=>document.getElementById('peInput')?.focus(),80);
 };
 // a member number typed: its name under the box (or that it is unknown, so a name can be typed instead)
