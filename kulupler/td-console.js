@@ -195,7 +195,7 @@ function drawRun(){ TDC.arc=null;
   let tot=0,dn=0; const tiles=[], legend=new Set();
   for(let t=1;t<=s.tableCount;t++){ const i=tableInfo(t,s,B,A,calls,thr); tot+=i.n; dn+=i.d;
     const st=i.call?'call':i.done?'done':i.slow?'slow':i.pend?'pend':''; if(st&&st!=='done') legend.add(st);
-    tiles.push(`<button class="tdc-tile ${st}" ${qtMember()&&tdcTaken(s,t)?'disabled style="opacity:.55;cursor:default"':`onclick="${qtMember()?`tdcSit(${t})`:`tdcGo('table',{t:${t},r:${s.currentRound}})`}"`}><b>${t}</b><small>${qtMember()&&tdcTaken(s,t)?'🔒':''}${i.call?'📣 TD':i.done?'✓':i.slow?'⚠️ '+i.d+'/'+i.n:i.d+'/'+i.n}</small><i>${num(i.m.ns)}–${num(i.m.ew)}</i></button>`); }
+    tiles.push(`<button class="tdc-tile ${st}" ${qtMember()&&tdcTaken(s,t)?'disabled style="opacity:.55;cursor:default"':`onclick="${qtMember()?`tdcSit(${t})`:`tdcGo('table',{t:${t},r:${s.currentRound}})`}"`}><b>${t}</b><small>${qtMember()&&tdcTaken(s,t)?'🔒':''}${i.call?'📣 TD':i.done?'✓':i.slow?'⚠️ '+i.d+'/'+i.n:i.d+'/'+i.n}</small><i>${num(i.m.ns)}–${num(i.m.ew)}</i>${(()=>{ const l=isTableLocked(t)?(getTableLocks()||{})[s.currentRound+'_'+t]:null; return l?`<i style="font-size:.7rem">📱 ${cleanData(String(l.n||'').split(' ')[0]||'✓')}</i>`:''; })()}</button>`); }
   const all=tot>0&&dn>=tot, last=s.currentRound>=s.roundCount, social=s.movement==='social';
   const sub=`<div class="tdc-round"><b>${L('Round')} ${s.currentRound} / ${s.roundCount} · ${L((MOVS.find(m=>m[0]===s.movement)||[])[1]||s.movement||'')}</b><span>${dn}/${tot} ${L('boards')}</span><div class="tdc-bar"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div></div>`;
   const body=`<div class="tdc-tiles">${tiles.join('')}</div>
@@ -354,7 +354,8 @@ function drawTable(){
     ${d.a?`<div class="tdc-tnav">${Array.from({length:nT},(_,i)=>i+1).map(n=>`<button class="${n===t?'on':''}" onclick="tdcGo('table',{t:${n}})">${n}</button>`).join('')}</div>`:''}
     ${calls[t]?`<div class="tdc-callrow">📣 ${L('This table calls the TD')} <button onclick="tdCallDone(${t})">✓ ${L('Answered')}</button></div>`:''}`;
   const body=`<div class="bm3-tdlist">${rows||`<div class="bm3-note">${L('No boards')}</div>`}</div>
-    <div class="tdc-tools"><button class="btn" onclick="tdNames(${t},${r},'admin',${d.a?TDC.arc:'undefined'})">👥 ${L('Players')}</button>${!d.a&&r===s.currentRound?`<button class="btn" onclick="tdcFree(${t})">🚪 ${L('Free the table')}</button>`:''}</div>`;
+    <div class="tdc-tools"><button class="btn" onclick="tdNames(${t},${r},'admin',${d.a?TDC.arc:'undefined'})">👥 ${L('Players')}</button>${!d.a&&r===s.currentRound&&isTableLocked(t)?`<button class="btn" onclick="tdcFree(${t})">🚪 ${L('Free the BridgeScore')}</button>`:''}</div>
+    ${!d.a&&r===s.currentRound?(()=>{ const l=isTableLocked(t)?(getTableLocks()||{})[r+'_'+t]:null; return `<div class="bm3-note" style="font-size:1rem">📱 BridgeScore: ${l?`<b>${cleanData(l.n||L('a phone'))}</b>`:L('not opened yet')}</div>`; })():''}`;
   frame((d.a?'📜 '+cleanData(s.name||'')+' · ':'')+L('Table')+' '+t,body,`<span></span><button class="bm3-ok" onclick="${d.a?"tdcGo('arc',{t:null,r:null})":"tdcGo('run',{t:null,r:null})"}">‹ ${d.a?L('Back'):L('All tables')}</button>`,sub);
 }
 window.tdcEdit=k=>{ const [t,r,b]=String(k).split('_').map(Number); if(TDC.arc!=null){ window._tdEdit={back:'admin',r,arc:TDC.arc}; bmTableNo=t; bmEnterBoard(b); return; } adminEditBoard(k); };
