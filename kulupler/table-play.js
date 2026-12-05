@@ -203,7 +203,24 @@ window.bgPlayerEntry=async function(prefix){
         <button class="btn" style="width:100%" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
       return; } }
   pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${s.name||'BridgeGate'}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">Select your table number</div></div>
-    <div class="bm3-keys k4" style="padding:0;">${Array.from({length:s.tableCount||0},(_,i)=>i+1).filter(n=>!taken.has(n)).map(n=>`<button class="bm3-key" onclick="bgPlayerNames('${prefix}',${n})">${n}</button>`).join('')}</div>`;
+    <div class="bm3-keys k4" style="padding:0;">${Array.from({length:s.tableCount||0},(_,i)=>i+1).map(n=>{
+      // a taken table shows whose phone holds its BridgeScore (the user, 2026-12-05: Nora had table 1, it was not shown at all)
+      if(!taken.has(n)) return `<button class="bm3-key" onclick="bgPlayerNames('${prefix}',${n})">${n}</button>`;
+      const l=lk[s.currentRound+'_'+n]||{};
+      return `<button class="bm3-key" style="background:#eef1ef;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData(String(l.n||'').split(' ')[0]||'🔒')}</small></button>`; }).join('')}</div>`;
+};
+// a taken table tapped: the player whose name is on it (their phone closed, or another phone of theirs) takes its BridgeScore here;
+// anyone else is told the BridgeScore is on that phone
+window.bgTakenTap=async function(prefix,n){
+  let lk={}; try{ lk=await DB.get('tableLocks')||{}; }catch(e){}
+  const s=getState(), k=s.currentRound+'_'+n, l=lk[k], u=(typeof me==='function'&&me())||{};
+  const norm=x=>String(x||'').trim().toLocaleLowerCase();
+  if(l&&l.n&&u.name&&norm(l.n)===norm(String(u.name).slice(0,30))){
+    // this phone's other tables this round are freed: one table a phone
+    Object.keys(lk).forEach(x=>{ if(x!==k&&x.startsWith(s.currentRound+'_')&&lk[x]&&lk[x].by===BM_DEV) delete lk[x]; });
+    lk[k]={...l,lockedAt:Date.now(),by:BM_DEV}; _cache['tableLocks']=lk; await DB.set('tableLocks',lk);
+    bgPlayerNames(prefix,n); return; }
+  bgTakenHere(prefix,n,l);
 };
 // the four players at the chosen table, drawn as the table: North at the top, South at the bottom, West and East at the sides
 const BG_SEATS={N:'North',S:'South',E:'East',W:'West'};
