@@ -3866,6 +3866,7 @@ document.addEventListener('click', ev_ => {
   if (ev_.target.closest("[data-stats]")) { ui.statData = null; showStats(); return; }   // the administrator's visitor statistics
   const pw = ev_.target.closest('[data-who]'); if (pw) { showPlayer(pw.dataset.who); return; }
   const pwx = ev_.target.closest('[data-pairwith]'); if (pwx) { closeOv(); Net.playWith(pwx.dataset.pairwith); return; }
+  const sai = ev_.target.closest('[data-sainv]'); if (sai) { Net.inviteOpp(sai.dataset.sainv); return; }
   const sax = ev_.target.closest('[data-sitagainst]'); if (sax) { closeOv(); Net.sitAgainst(sax.dataset.sitagainst); return; }
   const fr = ev_.target.closest('[data-friend]'); if (fr) { toggleFriend(fr.dataset.friend); showPlayer(fr.dataset.friend); render(); return; }
   const ka = ev_.target.closest('[data-kickask]'); if (ka) { const s = +ka.dataset.kickask, n = Net.st.names[s] || SEAT[s]; askYes(T('Remove {0} from the table? A robot plays the seat.', n), () => Net.kick(s)); return; }

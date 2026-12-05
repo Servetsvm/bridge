@@ -103,15 +103,16 @@ const Net = (() => {
   function claimSlot() { if (st.slot || !navigator.onLine) return Promise.resolve(); return st.claimP || (st.claimP = claimSlot0().finally(() => { st.claimP = null; })); }
   async function claimSlot0() {
     st.claiming = true;
-    try { await loadLib(); } catch (e) { st.claiming = false; return; }
+    try { await loadLib(); } catch (e) { st.claiming = false; st.slotErr = 'lib'; return; }
+    st.slotErr = 'rooms';   // stays if no room could be taken (why is noted below: shown in the online record for the administrator)
     for (let k = 1; k <= ROOMS && !st.slot; k++) {
       const p = await new Promise(res => {
         const p = new Peer(ROOM(k), PEER_OPT); let opened = false;
-        const t = setTimeout(() => { try { p.destroy(); } catch (e) {} res(null); }, 8000);
+        const t = setTimeout(() => { st.slotErr = 'timeout'; try { p.destroy(); } catch (e) {} res(null); }, 8000);
         p.on('open', () => { opened = true; clearTimeout(t); res(p); });
         // taken by another player: try the next room (only while claiming — later errors, such as asking an
         // empty room in the lobby, must not give the address away)
-        p.on('error', () => { if (opened) return; clearTimeout(t); try { p.destroy(); } catch (e) {} res(null); });
+        p.on('error', e => { if (opened) return; st.slotErr = (e && e.type) || 'error'; clearTimeout(t); try { p.destroy(); } catch (x) {} res(null); });
       });
       if (!p) continue;
       st.slot = { peer: p, k };
@@ -734,7 +735,7 @@ const Net = (() => {
         try { const kk = await Cloud.get('online/' + fbKey(name) + '/kick'); if (kk && kk > kickSeen()) { setKickSeen(kk); kickedOut(); return; } } catch (e) {}
         const pc = w === 'robots' && typeof pracList === 'function' && pracList().length ? 1 : 0;   // practising conventions
         const ti = w === 'robots' ? tableInfo() : null;
-        await Cloud.put('online/' + fbKey(name), { name, ts: Date.now(), at: w, p: prof(), pc, ...(ti ? { tbi: { k: ti.k || 0, pub: ti.pub ? 1 : 0, ph: ti.phase || '', b: ti.board || 0, ct: ti.ct || null, n: ti.names || {} } } : {}), ...(pc ? { pcl: pracList().join(',') } : {}), ...(w === 'table' ? { tb: { n: Object.values(st.names || {}).filter(Boolean).map(v => String(v).slice(0, 20)).sort().join(', ').slice(0, 90), pv: st.priv ? 1 : 0 } } : {}) });
+        await Cloud.put('online/' + fbKey(name), { name, ts: Date.now(), at: w, p: prof(), pc, ...(ti ? { tbi: { k: ti.k || 0, ...(ti.k ? {} : { e: String(st.slotErr || (st.claiming ? 'claiming' : 'none')).slice(0, 24) }), pub: ti.pub ? 1 : 0, ph: ti.phase || '', b: ti.board || 0, ct: ti.ct || null, n: ti.names || {} } } : {}), ...(pc ? { pcl: pracList().join(',') } : {}), ...(w === 'table' ? { tb: { n: Object.values(st.names || {}).filter(Boolean).map(v => String(v).slice(0, 20)).sort().join(', ').slice(0, 90), pv: st.priv ? 1 : 0 } } : {}) });
         bs('ok');
         if (st.cloudFail) { st.cloudFail = 0; render(); }
         if (st.loggedDay !== today()) { await Cloud.put('logins/' + today() + '/' + fbKey(name), { name, ts: Date.now(), ...(await ipTag()), ...(SET.act && SET.act.d === today() ? { a: actOut() } : {}) }); st.loggedDay = today(); st.prSent = ''; }
@@ -2093,12 +2094,23 @@ const Net = (() => {
     if (st.guest || (typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch)) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; }
     // their table: found in the lobby, or (mobile networks often hide it) from their minute record online/<name>
     let tb = (st.tables || []).find(x => x.host && nameKey(x.host) === nameKey(name) && x.k);
-    if (!tb) { const c = (st.cloud && st.cloud.on || []).find(x => x.name && nameKey(x.name) === nameKey(name) && x.tbi && x.tbi.k); if (c) tb = { k: c.tbi.k, host: c.name, names: c.tbi.n || {}, pub: !!c.tbi.pub, solo: 1, cl: 1 }; }
+    // their record, read now (the list kept here can be a minute old)
+    let rec = null; if (!tb && Cloud.on) { try { rec = await Cloud.get('online/' + fbKey(name)); } catch (e) {} }
+    if (!rec) rec = (st.cloud && st.cloud.on || []).find(x => x.name && nameKey(x.name) === nameKey(name)) || null;
+    if (rec && Date.now() - (rec.ts || 0) > 3 * 60e3) rec = null;
+    if (!tb && rec && rec.tbi && rec.tbi.k) tb = { k: rec.tbi.k, host: rec.name, names: rec.tbi.n || {}, pub: !!rec.tbi.pub, solo: 1, cl: 1 };
     if (tb && !st.host) { st.offer = tb; st.msg = ''; st.want = 'opp'; st.sitNow = true; join('room-' + tb.k, myName() || 'Guest', 'opp', null, false, true); return; }
+    // playing with robots, but their phone has no table address (it could not reach the connection service): nobody can
+    // sit at that table. Say so instead of opening a table of yours unasked
+    if (!tb && !st.host && rec && rec.at === 'robots' && rec.tbi && !rec.tbi.k) {
+      openOv('net', `<h2>⚔️ ${esc(name)}</h2><p>${T('{0} is playing with robots, but their phone could not open an online table, so nobody can sit at it now. You can open your table and invite them; the invitation reaches them only once their phone connects.', esc(name))}</p><div class="row2"><button class="btn gold" data-sainv="${esc(name)}">📨 ${T('Open my table and invite')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+      return;
+    }
     // no table of theirs: open yours without the table window and invite them as an opponent
     if (!st.host) { await host(false, true); if (!st.host) return; }
     inviteToTable(name, (SET.seat + 1) % 4);
   }
+  async function inviteOpp(name) { closeOv(); if (!st.host) { await host(false, true); if (!st.host) return; } inviteToTable(name, (SET.seat + 1) % 4); }
   async function playWith(name) {
     if (st.guest) { flash(T('Leave the table you are at first'), 2000); return; }
     if (!st.host) { await host(false, true); if (!st.host) return; }
@@ -2106,5 +2118,5 @@ const Net = (() => {
   }
   // tell the lobby at once what is played here (e.g. a tournament board started)
   const shareInfo = () => { if (st.slot) meshSend(tableInfo()); };
-  return { statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
+  return { statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, inviteOpp, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
 })();
