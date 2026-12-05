@@ -1667,20 +1667,20 @@ const Net = (() => {
 
   /* ---- guest ---- */
   // retry: reconnecting after a dropped connection (screen locked, app switched, network blip) — same seat, no join screen
-  async function join(code, name, want, retry, auto) {
+  async function join(code, name, want, retry, auto, quick) {   // quick: the seat is already chosen, no join window (only a short note)
     setName(name);
     // each request you make has its own number; automatic tries (reconnecting, coming back after a refresh) reuse it,
     // so the host is not asked again for a request already answered, but a new request of yours is always asked
     let rq = null; try { rq = localStorage.getItem("bridge-req-id"); } catch (e) {}
     if (!(retry || auto) || !rq) { rq = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); try { localStorage.setItem("bridge-req-id", rq); } catch (e) {} }
-    if (!retry && !auto) { st.msg = T("Connecting to table {0}…", code); showJoin(code); }   // coming back after a refresh: nothing pops up
+    if (!retry && !auto) { st.msg = T("Connecting to table {0}…", code); if (quick) flash(T("Connecting to table {0}…", (st.offer && st.offer.host) || code), 4000); else showJoin(code); }   // coming back after a refresh: nothing pops up
     try {
       await loadLib();
       const peer = await new Promise((res, rej) => { const p = new Peer(PEER_OPT); p.on('open', () => res(p)); p.on('error', e => rej(new Error('Could not reach the connection service (' + (e.type || 'error') + ').'))); });
       const conn = peer.connect(PREFIX + code, { reliable: true });
       st.joinPeer = peer;
       let welcomed = false, failed = false, waiting = false;
-      const fail = msg => { if (welcomed || failed) return; failed = true; try { peer.destroy(); } catch (e) {} if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; showJoin(code); };
+      const fail = msg => { if (welcomed || failed) return; failed = true; try { peer.destroy(); } catch (e) {} if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; if (quick) { flash(T(msg), 4500); return; } showJoin(code); };
       setTimeout(() => { if (!welcomed && !waiting) fail('The table could not be reached. Check the link, and that the host still has the app open. Some mobile networks block direct connections — try Wi-Fi.'); }, retry ? 8000 : 15000);
       peer.on('error', e => { if (e.type === 'peer-unavailable') fail('That table is not open any more.'); });
       peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
@@ -1715,7 +1715,7 @@ const Net = (() => {
         else if (d.t === "hint" && G && d.id === G.id && G.phase === "play") { ui.hintCard = d.c; render(); }
       });
       conn.on('close', () => { if (st.guest && st.conn === conn) lost(); });
-    } catch (e) { if (retry) retry(false); else { st.msg = e.message; showJoin(code); } }
+    } catch (e) { if (retry) retry(false); else if (quick) { st.msg = e.message; flash(T(e.message), 4500); } else { st.msg = e.message; showJoin(code); } }
   }
   /* the table you sit at is remembered on the device: if the app is closed or the phone drops out, opening
      the app again takes you straight back to the same table and seat (the host knows you by your device id) */
@@ -2018,7 +2018,7 @@ const Net = (() => {
     if ((t.dataset.jsit || t.dataset.jsw) && (st.on || (typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch))) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; }
     if (t.dataset.jsit) { const k = t.dataset.jsit, tb = (st.tables || []).find(x => x.k === +k), h = tb ? tb.host : '';
       openOv('net', `<h2>🪑 ${T('Sit down')}${h ? ' · ' + esc(h) : ''}</h2><div class="row2"><button class="btn gold" data-jsw="${k}|partner">🤝 ${T('Partner')}</button><button class="btn" data-jsw="${k}|opp">⚔️ ${T('Opponent')}</button></div><div class="row2"><button class="btn" id="oClose">${T('Cancel')}</button></div>`); return; }
-    if (t.dataset.jsw) { const [k, w] = t.dataset.jsw.split('|'), tb = (st.tables || []).find(x => x.k === +k); st.offer = tb || null; st.msg = ''; st.want = w; st.sitNow = true; showJoin('room-' + k); join('room-' + k, myName() || 'Guest', w); return; }
+    if (t.dataset.jsw) { const [k, w] = t.dataset.jsw.split('|'), tb = (st.tables || []).find(x => x.k === +k); st.offer = tb || null; st.msg = ''; st.want = w; st.sitNow = true; closeOv(); join('room-' + k, myName() || 'Guest', w, null, false, true); return; }
     if (t.dataset.jt) { const tb = (st.tables || []).find(x => x.k === +t.dataset.jt); st.offer = tb || null; st.msg = ''; st.sitNow = false; showJoin('room-' + t.dataset.jt); return; }
     if (t.dataset.jw) { const tb = (st.tables || []).find(x => x.k === +t.dataset.jw); st.offer = tb || null; st.msg = ''; st.want = 'watch'; st.sitNow = false; showJoin('room-' + t.dataset.jw); join('room-' + t.dataset.jw, myName() || 'Guest', 'watch'); return; }
     if (t.dataset.want) { st.want = t.dataset.want; const n = document.getElementById('nName'); if (n) setName(n.value.trim()); showJoin(st.joinCode); return; }
@@ -2089,7 +2089,7 @@ const Net = (() => {
     // their table: found in the lobby, or (mobile networks often hide it) from their minute record online/<name>
     let tb = (st.tables || []).find(x => x.host && nameKey(x.host) === nameKey(name) && x.k);
     if (!tb) { const c = (st.cloud && st.cloud.on || []).find(x => x.name && nameKey(x.name) === nameKey(name) && x.tbi && x.tbi.k); if (c) tb = { k: c.tbi.k, host: c.name, names: c.tbi.n || {}, pub: !!c.tbi.pub, solo: 1, cl: 1 }; }
-    if (tb && !st.host) { st.offer = tb; st.msg = ''; st.want = 'opp'; st.sitNow = true; showJoin('room-' + tb.k); join('room-' + tb.k, myName() || 'Guest', 'opp'); return; }
+    if (tb && !st.host) { st.offer = tb; st.msg = ''; st.want = 'opp'; st.sitNow = true; join('room-' + tb.k, myName() || 'Guest', 'opp', null, false, true); return; }
     // no table of theirs: open yours without the table window and invite them as an opponent
     if (!st.host) { await host(false, true); if (!st.host) return; }
     inviteToTable(name, (SET.seat + 1) % 4);
