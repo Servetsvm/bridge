@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — Instrukcja</title>
-<meta name="description" content="Instrukcja BridgePlay: brydż online, roboty, mistrzostwa, mierzenie poziomu, ćwiczenie konwencji i odczyt rozdania ze zdjęcia.">
+<meta name="description" content="Instrukcja BridgePlay: brydż z robotami i online, karta konwencji, zagadki, wpisywanie wyników klubowych w BridgeScore i ekrany sędziego turnieju.">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide-pl.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -24,68 +24,97 @@
   main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
   h1{font-size:28px;margin:0 0 4px}
   h2{font-size:21px;margin:34px 0 8px;padding-top:12px;border-top:2px solid var(--felt)}
+  h3{font-size:17px;margin:20px 0 4px}
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
   .note{background:#fff8dc;border-left:4px solid var(--gold);padding:8px 12px;border-radius:4px;margin:10px 0}
+  nav{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:16px 0}
+  nav a{color:var(--felt);text-decoration:none}
+  nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
+  @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <a href="guide-en.html">English</a> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <a href="guide-fr.html">Français</a> <a href="guide-it.html">Italiano</a> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <b>Polski</b> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — Instrukcja</h1>
-<p class="lead">Co robi każdy przycisk i każda opcja. Aplikacja jest pod adresem <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-en.html">English</a> · <a href="guide-de.html">Deutsch</a> · <a href="guide-ru.html">Русский</a></p>
+<p class="lead">Adres: <code>https://servetsvm.github.io/bridge/</code> · Za darmo, w 10 językach, na telefonie i komputerze; po instalacji działa też bez internetu.</p>
 
-<h2>1. Strona startowa</h2>
-<p>Aplikacja zawsze otwiera się na stronie startowej: nic nie jest rozdawane i żaden stół się nie otwiera.</p>
+<nav><b>Spis treści</b>
+<ol>
+<li><a href="#start">Na początek: nazwa, PIN, instalacja</a></li>
+<li><a href="#home">Strona główna</a></li>
+<li><a href="#play">Gra z robotami</a></li>
+<li><a href="#card">Karta konwencji</a></li>
+<li><a href="#online">Gra online i inni gracze</a></li>
+<li><a href="#puzzle">Zagadka, ćwiczenia i wpisanie rozdania</a></li>
+<li><a href="#results">Wyniki, ranking i Mój tydzień</a></li>
+<li><a href="#club">W klubie jako gracz: BridgeScore</a></li>
+<li><a href="#td">W klubie jako sędzia</a></li>
+<li><a href="#settings">Ustawienia</a></li>
+</ol></nav>
+
+<h2 id="start">1. Na początek: nazwa, PIN, instalacja</h2>
 <ul>
-<li>Na górze: <b>🌐 Język</b>, <span class="k">⚙</span> Ustawienia i <span class="k">?</span> ta instrukcja.</li>
-<li><b>Twoje imię</b> i <b>Twój system</b> (2/1, SAYC, Acol, SEF, Precision, Polish Club): system widać przy twoim imieniu na sali, a twój partner robot też nim gra.</li>
-<li><span class="k">🤖 Graj z robotami</span> (zielony): grasz z robotami (także offline). Twój stół widać na sali; jeśli ktoś poprosi o miejsce, ty decydujesz.</li>
-<li><span class="k">🌐 Otwórz stół online</span> (niebieski): własny stół, publiczny lub prywatny.</li>
-<li><span class="k">Znajdź mi stół</span> (żółty): szuka stołu, przy którym gra robot, i prosi o miejsce; gdy gospodarz się zgodzi, zajmujesz miejsce robota.</li>
-<li><span class="k">🏆 Turnieje</span> (fioletowy), <span class="k">👁 Kibicuj przy stole</span> (turkusowy), <span class="k">📋 Konwencje</span> (brązowy).</li>
-<li><span class="k">👥 Gracze na sali</span> i <span class="k">💬 Czat sali</span>. Dotknij imienia gracza, aby zobaczyć jego system i bilans; dotknij wiersza „Dziś: …”, aby zobaczyć swój.</li>
+<li><b>Logowanie:</b> za pierwszym razem wybierz nazwę i 4-cyfrowy PIN jako nowy gracz. Na innym telefonie lub komputerze zaloguj się tą samą nazwą i PIN-em („Mam konto”): ranking, wyniki i karta idą z tobą.</li>
+<li><b>Instalacja na telefonie:</b> aplikacja sama to zaproponuje („📲 Zainstalować jako aplikację?”). Inaczej menu ⋮ Chrome → <i>Dodaj do ekranu głównego</i>; na iPhonie Safari → Udostępnij → <i>Do ekranu początkowego</i>. Na komputerze: ikona „Zainstaluj” w pasku adresu.</li>
+<li><b>Bez internetu:</b> po instalacji z robotami gra się offline (nawet w samolocie). Stoły online, kluby i sala wymagają internetu.</li>
+<li><b>Aktualizacje:</b> nowa wersja wczytuje się sama przy otwarciu („Aktualizacja…”).</li>
 </ul>
 
-<h2 id="practice">📚 Ćwiczenie konwencji</h2>
-<p>Do tego służy strona: grać rozdania, w których pojawiają się wybrane konwencje. Użyj pola <b>📚 Ćwiczenie konwencji</b> na górze strony startowej.</p>
-<ul>
-<li><b>System bazowy ▾</b> — system, który grasz ty i roboty (2/1, SAYC, Acol, SEF, Precision, Wspólny Język / Polski Trefl).</li>
-<li><b>Ćwicz konwencję ▾</b> — zaznacz dowolnie wiele (u góry <b>Podstawy</b>: Transfer, silne 2♣, słabe dwa…). <b>Wyłączone</b> — zwykłe rozdania.</li>
-<li><b>▶ Rozdaj ćwiczenie</b> — rozdanie, w którym pojawia się jedna z nich; dla rzadkich (Gambling 3BA, Gerber, Smolen…) potrzebne ręce są budowane specjalnie.</li>
-<li><b>⚠</b> — ostrzeżenie, jeśli konwencja nigdy nie pojawia się w twoim systemie bazowym (np. silne 2♣ w Precision).</li>
-<li><b>📚 Pokaż…</b> — żółta linia nad pudełkiem licytacyjnym, gdy możesz użyć ćwiczonej konwencji (bez podawania odzywki).</li>
-</ul>
-<p><b>Po rozdaniu</b> dotknij wyniku pośrodku: <b>✓</b> dobra odzywka, <b>✗</b> twoja odzywka i odzywka systemu z wyjaśnieniem (<span class="k">🔁</span> zagraj to samo rozdanie jeszcze raz), <b>🤝</b> konwencyjna odzywka partnera z wyjaśnieniem. „Dobrze” = system robotów (system bazowy i karta).</p>
-<p><b>Twoje postępy</b>: dla każdej konwencji rozegrane rozdania i odsetek dobrych odzywek; <span class="k">🎯 Ćwicz moje słabe strony</span> wybiera trzy najsłabsze. <b>➕ Dodaj konwencję</b> — poproś o konwencję, której roboty jeszcze nie znają.</p>
-
-<h2>2. Górny pasek</h2>
+<h2 id="home">2. Strona główna</h2>
 <table>
-<tr><th>Element</th><th>Działanie</th></tr>
-<tr><td><span class="k">Numer rozdania</span></td><td>Czerwone krawędzie oznaczają strefę, <b>D</b> rozdającego.</td></tr>
-<tr><td><span class="k">Kontrakt</span></td><td>Kontrakt, rozgrywający i lewy obu stron („My / Oni”). Dotknij, aby zobaczyć całą licytację z objaśnieniami.</td></tr>
-<tr><td><span class="k">⌂</span> / <span class="k">🚪</span></td><td>Na stronę startową / opuść stół (pytanie pojawia się na stronie).</td></tr>
-<tr><td><span class="k">Rozdaj</span> / <span class="k">Cofnij</span> / <span class="k">Podpowiedź</span></td><td>Nowe rozdanie (w trakcie pyta „Na pewno?”) / cofnij ostatnią odzywkę lub kartę / co zrobiłby robot na twoim miejscu.</td></tr>
-<tr><td><span class="k">Claim</span></td><td>Gdy zostało 8 lew lub mniej: wybierasz, ile z nich bierzesz.</td></tr>
-<tr><td><span class="k">💬</span> / <span class="k">☰</span></td><td>Czat (czerwona liczba to nowe wiadomości) / menu: Online, dźwięk 🔔 / 🔕, 📜 Historia, Wyniki, Ustawienia i Pomoc.</td></tr>
+<tr><th>Część</th><th>Co robi</th></tr>
+<tr><td><span class="k">💬 Sala</span></td><td>Czat sali i gracze online. Dotknij gracza, aby otworzyć jego kartę gracza.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Wygląd dzienny / nocny.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Wyniki: twoje rozdania, rankingi, Mój tydzień (rozdział 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Pomoc i ta instrukcja.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Ustawienia (rozdział 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Wysyła adres aplikacji znajomemu przez WhatsApp.</td></tr>
+<tr><td><span class="k">Twój pasek</span></td><td>Twoja litera lub zdjęcie, ranga karty (♣2 … ♠A), ranking i zmierzony poziom. Dotknij litery, aby zobaczyć swoją kartę gracza: nazwa, system, poziom, kraj, klub, zdjęcie.</td></tr>
+<tr><td><span class="k">Graj offline → ▶ Start</span></td><td>Gra z trzema robotami (rozdział 3). Niedokończone rozdanie pokazuje „Kontynuuj”.</td></tr>
+<tr><td><span class="k">📋 Moja karta konwencji</span></td><td>Wybierz system i konwencje; twój partner-robot gra według twojej karty (rozdział 4).</td></tr>
+<tr><td><span class="k">🏛 Kluby</span></td><td>Kluby: usiąść w turnieju, ruch, ekran, wyniki, sędzia (rozdziały 8–9).</td></tr>
+<tr><td><span class="k">🧩 Zagadka</span></td><td>Problem dnia i ćwiczenie licytacji (rozdział 6).</td></tr>
+<tr><td><span class="k">🌐 Karta systemu online</span></td><td>Usiądź od razu z systemem swojej karty; roboty zajmują wolne miejsca, a twój stół jest otwarty dla innych (rozdział 5).</td></tr>
+<tr><td><span class="k">Otwarte stoły</span></td><td>Stoły, przy których teraz się gra. Dotknij <b>nazwy</b> gracza, aby zobaczyć jego kartę gracza i kartę konwencji; <span class="k">🪑 Usiądź</span>, aby dołączyć jako partner lub przeciwnik.</td></tr>
+<tr><td><span class="k">🏛️ Załóż własny klub</span></td><td>Wyślij nazwę klubu i federację; administrator otwiera klub, a ID i hasło przychodzą w wiadomości. Za darmo.</td></tr>
 </table>
-<p>Dotknij odzywki, aby zobaczyć jej znaczenie. Podczas rozgrywki dotknij środka stołu, aby zobaczyć ostatnią lewę. Plakietka gracza, który ma ruch, świeci na żółto; dziadek naprzeciwko leży kolorami w kolumnach; zagrana karta wjeżdża od gracza, a skończona lewa odjeżdża do strony, która ją wzięła. Na końcu żółty pasek pokazuje wynik i IMP; dotknij go, aby zobaczyć szczegóły (10 stołów robotów, kontrakt typowy, wynik w widne karty).</p>
 
-<h2>3. Ustawienia</h2>
+<h2 id="play">3. Gra z robotami</h2>
+<p>Jesteś Południem; partner i przeciwnicy to roboty. Każde rozdanie porównuje się z wirtualnymi stołami robotów grającymi to samo rozdanie (IMP lub MP); ten wynik zmienia twój ranking.</p>
+<table>
+<tr><th>Przycisk</th><th>Co robi</th></tr>
+<tr><td><span class="k">Pole rozdania</span></td><td>Numer rozdania; czerwona ramka to strefa, <b>D</b> rozdający.</td></tr>
+<tr><td><span class="k">Pole kontraktu</span></td><td>Kontrakt i lewy. Dotknij, aby zobaczyć całą licytację z objaśnieniami.</td></tr>
+<tr><td><span class="k">Cofnij</span></td><td>Cofa twoją ostatnią odzywkę lub kartę. Rozdanie z cofnięciem staje się ćwiczeniem, bez zapisu.</td></tr>
+<tr><td><span class="k">Podpowiedź 💡</span></td><td>Co zrobiłby robot na twoim miejscu: odzywka i jej znaczenie, albo karta.</td></tr>
+<tr><td><span class="k">Claim</span></td><td>Zgłoś wszystkie (lub część) pozostałych lew; roboty przyjmują lub odrzucają.</td></tr>
+<tr><td><span class="k">☰ Menu</span></td><td>Historia, wyniki, ustawienia, czat, dźwięk, odejście od stołu.</td></tr>
+</table>
 <ul>
-<li><b>Wygląd kart</b>: klasyczny lub wachlarz. <b>Twoje miejsce</b>: N, E, S lub W (twoja ręka zawsze na dole).</li>
-<li><b>Zapis</b>: każde rozdanie gra się też przy 10 stołach robotów-ekspertów. <b>IMP</b> (teamy) lub <b>Matchpoints %</b> (pary).</li>
-<li><b>System przeciwników</b>: jak nasz lub standard (SAYC). <b>Tempo robotów</b>, <b>objaśnienia</b>, <b>automatyczna karta wymuszona</b>, <b>dźwięk ruchu</b>.</li>
-<li><b>Trening konwencji</b>: każde nowe rozdanie jest dobierane tak, abyś ty (lub partner) mógł jej użyć. <b>Wpisz rozdanie</b>: wpisz (<code>AKQ2.K73.J5.T942</code>, PBN) lub odczytaj ze zdjęcia (zdjęcie zostaje na twoim urządzeniu i jest od razu zapominane).</li>
+<li><b>Objaśnienia:</b> znaczenie każdej odzywki jest pokazane; dotknij odzywki w licytacji, aby je zobaczyć.</li>
+<li><b>Gdy partner jest rozgrywającym</b>, robot rozgrywa.</li>
+<li><b>Koniec rozdania:</b> wynik, tabela double dummy (lewy w każdym kontrakcie) i <b>trener</b>: lewy stracone w rozgrywce i właściwa karta. <span class="k">▶ Następne rozdanie</span> na środku — dalej.</li>
+<li>Nigdy nie dostajesz dwa razy tego samego rozdania.</li>
 </ul>
 
-<h2>4. Nasza karta konwencyjna</h2>
-<p>Wybierz <b>system bazowy</b> (2/1, SAYC, Acol, SEF, Precision Club, Polish Club): włączą się jego konwencje, potem każdą możesz zmienić. Twój partner robot gra tym samym systemem. Dotknij nazwy konwencji, aby przeczytać pełny opis po polsku.</p>
+<h2 id="card">4. Karta konwencji</h2>
+<p>Strona główna → <span class="k">📋 Moja karta konwencji</span>. Najpierw <b>system podstawowy</b>: 2/1 Game Force, SAYC, Acol, SEF, Precision lub Wspólny Język (Polski Trefl). System włącza swoje konwencje; potem włącz lub wyłącz każdą z nich. Konwencji, których nie można grać razem (↔), nie da się wybrać jednocześnie.</p>
+<ul>
+<li>Partner-robot licytuje i objaśnia według <b>twojej karty</b>. Przy stole online robot każdej strony gra kartą gracza z tej strony.</li>
+<li>Twoja karta widnieje na twojej karcie gracza: inni dotykają twojej nazwy i widzą system i konwencje; dotknięcie konwencji otwiera objaśnienie.</li>
+<li>Kartę możesz wysłać partnerowi przez WhatsApp lub SMS.</li>
+</ul>
+<h3>Wszystkie konwencje</h3>
 <!--convtable-->
 <p>Każdą konwencję można włączyć lub wyłączyć w Naszej karcie konwencyjnej; system bazowy włącza swoje (kolumna „Włączona w”). Pary oznaczone ↔ wykluczają się: włączenie jednej wyłącza drugą. Robot-partner gra i objaśnia dokładnie te znaczenia.</p>
 <table>
@@ -149,55 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2>5. Gra online ze znajomymi</h2>
+<h2 id="online">5. Gra online i inni gracze</h2>
+<ul>
+<li><b>🌐 Karta systemu online:</b> siadasz od razu z systemem swojej karty. Twój stół pojawia się w Otwartych stołach; przychodzący gracz siada na wolnym miejscu bez pytania. Właściciel stołu może usunąć gracza czerwonym <span class="k">✕</span> przy nazwie.</li>
+<li><b>Otwarte stoły → 🪑 Usiądź:</b> wybierz <span class="k">🤝 Partner</span> lub <span class="k">⚔️ Przeciwnik</span>. Pełny stół (cztery osoby) ma tylko <span class="k">👁 Kibicuj</span>. Siedząc przy stole nie możesz usiąść przy innym: najpierw opuść swój.</li>
+<li><b>Karta gracza</b> (dotknij nazwy): kraj, ranga karty, ranking, poziom, klub, rozdania i wyniki oraz <b>karta konwencji</b>. Przyciski: <span class="k">💬 Wiadomość</span>, <span class="k">🤝 Graj w parze</span> (zaprasza do twojego stołu jako partnera), <span class="k">⚔️ Usiądź jako przeciwnik</span> (sadza cię przy jego otwartym stole jako przeciwnika albo zaprasza go do twojego jako przeciwnika), <span class="k">☆ Dodaj znajomego</span>.</li>
+<li><b>Sala:</b> czat dla wszystkich; lista pokazuje najpierw znajomych, potem grających, będących w sali i offline. Roboty też rozmawiają.</li>
+<li><b>✉️ Wiadomość do administratora:</b> pytania, pomysły, błędy; odpowiedź przychodzi w tej samej rozmowie (i jako powiadomienie przy zamkniętej aplikacji).</li>
+</ul>
+
+<h2 id="puzzle">6. Zagadka, ćwiczenia i wpisanie rozdania</h2>
+<ul>
+<li><b>🧩 Problem dnia:</b> to samo rozdanie i jedno pytanie dla wszystkich (co otwierasz, co odpowiadasz, co wistujesz). Potem: właściwa odpowiedź i dlaczego.</li>
+<li><b>🎯 Ćwiczenie licytacji:</b> rozdanie i licytacja; znajdź właściwą odzywkę, potem zobacz licytację robotów.</li>
+<li><b>Trenuj konwencję</b> (Ustawienia): rozdania, w których pojawia się wybrana konwencja (Stayman, RKCB, Michaels…). Włącza się sama w twojej karcie.</li>
+<li><b>Zagraj konkretne rozdanie</b> (Ustawienia): plik PBN lub LIN, protokół rozdań albo <b>zdjęcie</b> (zrzut ekranu czterech rąk lub protokołu). Wpisane rozdanie to ćwiczenie, bez zapisu.</li>
+<li><b>Lekcja:</b> wszyscy grają rozdania z pliku PBN/LIN; w wynikach widać, jak grał każdy.</li>
+</ul>
+
+<h2 id="results">7. Wyniki, ranking i Mój tydzień</h2>
+<ul>
+<li><b>Ranking:</b> rośnie lub spada z twoimi IMP przeciw stołom robotów; pierwsze rozdania liczą się bardziej. <b>Ranga karty</b> zaczyna od ♣2 i rośnie ku ♠A.</li>
+<li><b>🕘 Wyniki:</b> każde zagrane rozdanie (kontrakt, wynik, IMP/MP; dotknij — ręce i licytacja), rankingi dnia / miesiąca / wszech czasów. Udostępnij rozdanie przez 🔗 albo zapisz jako PBN/LIN.</li>
+<li><b>Mój tydzień:</b> ile lew straciłeś w tym tygodniu w rozgrywce (jako rozgrywający / w obronie), najczęstszy błąd, jak często osiągałeś kontrakt sali, i wskazówka.</li>
+</ul>
+
+<h2 id="club">8. W klubie jako gracz: BridgeScore</h2>
+<p>W klubie gra się prawdziwymi kartami przy prawdziwych stołach; przy każdym stole wyniki wpisuje <b>jeden telefon</b>: <b>BridgeScore</b>. Pozostali tylko grają.</p>
+<h3>Karta klubu</h3>
+<p>Strona główna → <span class="k">🏛 Kluby</span> → dotknij swojego klubu. W czasie turnieju na górze jest zielony przycisk <span class="k">🪑 Stół nr</span>. Pod nim:</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ Sędzia</span></td><td>Ekran sędziego (rozdział 9). Pyta o hasło klubu; właściciel klubu wchodzi bez niego.</td></tr>
+<tr><td><span class="k">🔀 Ruch</span></td><td>Plan: która para przy którym stole w której rundzie, z jakimi rozdaniami; bieżąca runda na żółto. Pod spodem nazwiska.</td></tr>
+<tr><td><span class="k">📺 Ekran</span></td><td>Ranking i stoły na żywo (na telewizor lub tablet w klubie). Przy każdym stole widać, czyj telefon wpisuje (📱 nazwa).</td></tr>
+<tr><td><span class="k">📄 Wyniki</span></td><td>Zakończone turnieje: ranking, wyniki każdego rozdania przy wszystkich stołach, double dummy. Zielony przycisk <span class="k">WhatsApp</span> wysyła ranking jako obrazek.</td></tr>
+<tr><td><span class="k">🤝 Brydż towarzyski</span></td><td>(jeśli sędzia włączył) szybko organizuje wieczór bez pytań: gracze siadają; wyniki pokazują tyle stołów, ile grało.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(jeśli sędzia włączył) rozdania do maszyny rozdającej, w których pojawiają się wybrane konwencje: pliki PBN, DLM, DUP, BRI.</td></tr>
+<tr><td><span class="k">ℹ️ Informacje o klubie</span></td><td>Adres (dojazd), osoba kontaktowa (zadzwoń / SMS), e-mail, dni i godziny turniejów.</td></tr>
+</table>
+<h3>Siadanie</h3>
 <ol>
-<li>Wszyscy otwierają ten sam adres: https://servetsvm.github.io/bridge/.</li>
-<li><span class="k">🌐 Otwórz stół online</span>: <b>stół publiczny</b> widać na sali i każdy może poprosić o miejsce; <b>stół prywatny</b> ma 🔒: zaproszeni siadają od razu, inni muszą prosić, bez kibiców. Zaproszenie: <span class="k">Zaproś do mojego stołu</span> obok imienia.</li>
-<li>Aby usiąść: <span class="k">Poproś o miejsce</span>, wybierz partnera, przeciwnika lub dowolne miejsce. Prośba trafia do gospodarza z dźwiękiem; <span class="k">✕ Zamknij — odpowiedz później</span> zostawia ją w oczekiwaniu.</li>
-<li>Gospodarz przyjmuje lub odrzuca i naciska <span class="k">Start</span>. W trakcie gry może dotknąć imienia gracza, aby go usunąć (miejsce zajmie robot), i zamknąć stół przyciskiem <span class="k">🚪</span>.</li>
-<li>Gracz, który stracił połączenie, jest oznaczony „nieobecny · gra robot” i odzyskuje miejsce, jeśli wróci w ciągu 10 minut.</li>
+<li><span class="k">🪑 Stół nr</span> → numery stołów. Zajęty stół to szare pole z nazwą osoby, która otworzyła tam BridgeScore (📱 Nora). Jeśli jej telefon się zamknął, ta osoba dotyka <b>swojej nazwy</b> i BridgeScore otwiera się znowu na jej telefonie; pozostali widzą „BridgeScore tego stołu jest na innym telefonie” i tylko grają.</li>
+<li>Wybierz swój stół. Od razu zostaje przypisany do tego telefonu.</li>
+<li>Wpisz cztery nazwiska (Północ, Południe, Wschód, Zachód) → <span class="k">Kontynuuj →</span>. Ekran powie, które rozdania przynieść do stołu.</li>
+</ol>
+<p>Jeden telefon trzyma jeden stół na rundę. Zły stół? Sędzia poprawi to hasłem klubu.</p>
+<h3>Wpisywanie wyniku</h3>
+<ol>
+<li>Wybierz rozdanie (następne jest gotowe).</li>
+<li>Kontrakt: wysokość, kolor, X / XX, rozgrywający, lewy. Jeśli klub chce — wist.</li>
+<li>Podaj telefon przeciwnikowi: <span class="k">Przeciwnik ✓ Akceptuj</span>. Jeśli błąd — <span class="k">‹ Wstecz</span>.</li>
+<li>Po akceptacji widzisz wyniki tego rozdania przy innych stołach.</li>
 </ol>
 <ul>
-<li><span class="k">🤝 Graj w parze</span> na karcie gracza: otwiera stół i zaprasza go na miejsce naprzeciwko. <span class="k">👁 Kibicuj</span>: gospodarz (lub gracz z robotami) przyjmuje lub odrzuca kibica; rozdaniu turniejowemu może kibicować tylko ktoś, kto już zagrał ten turniej lub był już przy tym stole.</li>
-<li><b>Prywatne wiadomości</b>: 💬 obok imienia; jeśli tej osoby nie ma na sali, wiadomość dotrze, gdy się pojawi (⏳ / ✓). <b>Znajomi</b>: ☆ na karcie gracza.</li>
-<li><b>Cofnij</b> i <b>claim</b> przy stole online: druga strona zgadza się lub nie; przy claimie pozostałe karty leżą odkryte. Gracz, który nie gra przez 45 sekund, dostaje przypomnienie.</li>
-<li>Połączenie jest bezpośrednie między urządzeniami; w niektórych sieciach komórkowych nie działa, przez Wi-Fi zwykle tak.</li>
+<li><b>Gdy zniknie internet</b>, wynik czeka w telefonie („⏳ Czekam na połączenie”) i wyśle się sam po powrocie sieci.</li>
+<li><b>Przy 2–3 stołach</b> to samo rozdanie nigdy nie jest grane jednocześnie przy dwóch stołach: rozdanie otwarte przy innym stole pokazuje 🔒 z numerem stołu, bierze się następne wolne.</li>
+<li><span class="k">📣 Wezwij sędziego</span> wzywa sędziego do stołu.</li>
 </ul>
+<h3>Koniec rundy</h3>
+<ol>
+<li>Gdy stół zagrał wszystkie rozdania, otwiera się <b>przewodnik ruchu</b>: nowy stół i linia (➜ Stół 3 · Wschód–Zachód), rozdania do zabrania i twoi <b>⚔️ przeciwnicy</b>.</li>
+<li><span class="k">OK</span> → telefon wraca do karty klubu. Dotknij <span class="k">🪑 Stół nr</span>: „Wasz stół 3 · Runda 2”.</li>
+<li>Jeśli inne stoły nie skończyły: „⏳ Runda zacznie się, gdy inne stoły skończą”. Ekran odświeża się sam.</li>
+<li>Gdy runda się zacznie, dotknij zielonego przycisku <span class="k">👆 Otwórz BridgeScore stołu 3</span>; nazwiska są już wpisane. Pierwszy telefon, który otworzy stół, wpisuje wyniki.</li>
+</ol>
+<p>Gracze, którzy nie wpisują wyników, też widzą swój nowy stół (jeśli ich nazwa w BridgePlay jest wśród nazwisk pary). Po ostatniej rundzie turniej zamyka się sam i trafia do Wyników.</p>
 
-<h2>6. Turnieje</h2>
+<h2 id="td">9. W klubie jako sędzia</h2>
+<p>Karta klubu → <span class="k">🧑‍⚖️ Sędzia</span> → hasło klubu (właściciel klubu wchodzi bez niego).</p>
+<h3>Nowy turniej</h3>
 <ul>
-<li>🏆 Turnieje → <span class="k">➕ Nowy turniej</span>: nazwa, rozdania (4–24), format, punktacja (MP % lub IMP), czas (3 godziny, 1 dzień, 3 dni).</li>
-<li><b>Indywidualny</b>: każdy gra te same rozdania przy własnym stole z robotami; otwarty dla całej sali; przed pierwszym rozdaniem wybierasz miejsce (N, E, S, W) i je zachowujesz.</li>
-<li><b>Przy stołach</b>: graczy każdego stołu wpisuje się z góry; puste miejsca zajmują roboty.</li>
-<li>Kolumny 🤖 IMP i 🤖 MP % to twój wynik przeciw 10 stołom robotów. <b>Inne stoły</b> pokazują kontrakt każdego w każdym rozdaniu. <span class="k">🔁 Przećwicz te rozdania</span> po zakończeniu. Tylko organizator może zamknąć turniej przyciskiem ✕.</li>
+<li><b>Gdzie:</b> 🏛 W klubie albo 🌐 Online (z domu; roboty zajmują wolne miejsca).</li>
+<li><b>Ruch:</b> Howell (domyślnie), Mitchell, Barometr, System szwajcarski, Brydż towarzyski, Mecz drużynowy.</li>
+<li><b>Liczba stołów</b>; przy nieparzystej liczbie par <b>½ pół stołu</b> (jedna para pauzuje w każdej rundzie).</li>
+<li><b>Rozdań na rundę</b> i <b>Rozdania łącznie</b>: pod każdym wyborem jest liczba rund. Zbyt długi pełny Howell jest skracany; w skróconym Howellu żadna para nie gra dwa razy tych samych rozdań ani z tymi samymi przeciwnikami.</li>
+<li><span class="k">Utwórz turniej</span> → zaczyna się od razu, gracze mogą siadać.</li>
 </ul>
-
-<h2>Turniej dnia, ranking, udostępnianie i analiza</h2>
+<h3>Ekran stołów</h3>
 <ul>
-<li><b>🗓 Turniej dnia</b> (strona startowa): codziennie te same 8 rozdań dla wszystkich, z robotami, ty na S. Wiersz pokazuje, ile rozdań zagrałeś i twoje miejsce; dotknij — następne rozdanie lub tabela. Tabele z dwóch poprzednich dni zostają.</li>
-<li><b>Ranking</b>: 1500 + twoje IMP przeciw stołom robotów w ostatnich 200 rozdaniach (ostrożnie przy niewielu rozdaniach). Widać go na karcie gracza. <b>🏅 Najlepsi</b>: w 👥 Gracze na sali — pierwsza dziesiątka tygodnia.</li>
-<li><b>🔗 Udostępnij</b>: na końcu rozdania lub przy rozdaniu w Wynikach; link idzie przez menu udostępniania telefonu albo jest kopiowany. Kto go otworzy, gra to samo rozdanie z robotami. Rozdań turniejowych nie można udostępniać.</li>
-<li><b>🔍 Sprawdź moją rozgrywkę</b>: każda karta twojej linii jest porównana w widne karty z innymi; karta, która straciła lewy, pojawia się z lepszą kartą i liczbą lew, które by dała.</li>
-<li>Ustawienia: <b>Ekran</b> (automatycznie / jasny / ciemny), <b>Rozmiar kart</b> (normalne / duże), <b>Dźwięki stołu</b>, <b>Powiadomienia</b> (gdy aplikacja jest otwarta w tle; zamknięta nic nie dostaje).</li>
-<li>Objaśnienia odzywek robotów są teraz w twoim języku.</li>
-<li><b>Imię i PIN</b>: przy pierwszym uruchomieniu wybierasz imię i 4-cyfrowy PIN; nikt inny nie zajmie imienia, a tym samym imieniem i PIN-em logujesz się na innym urządzeniu. Imię zmieniasz ✏️ na swojej karcie.</li>
-<li><b>Czat sali</b>: gracze po lewej — najpierw znajomi, potem grający, czekający na sali i na końcu offline; u góry online / grają / offline. Dotknij imienia, aby napisać <b>prywatną wiadomość</b>: jest fioletowa i widzi ją tylko ten gracz (✕ wraca do czatu ogólnego). ⓘ otwiera kartę. W trakcie gry czat jest w menu ☰.</li>
-<li><b>Logowanie</b>: „🆕 Jestem nowy" — wolne imię i PIN (gdy imię zajęte, proponowane są wolne); „🔑 Mam już imię" — logowanie imieniem i PIN-em. Wyniki, ranking i ustawienia trafiają na każde urządzenie z tym samym imieniem i PIN-em.</li>
-<li><b>Wygląd</b> (Ustawienia): Stół (zielony, niebieski, drewno, czerwony, ciemny), Rewers kart, Talia (2 lub 4 kolory: ♣ zielony, ♦ pomarańczowy). Pole miejsca jest czerwone po partii, zielone przed. Wybierz <b>obrazek</b> na swojej karcie; widać go przy imieniu.</li>
-<li><b>Klawiatura</b> (komputer): licytacja „1", potem „s" = 1♠ (c d h s n), p = pas, x = kontra, r = rekontra; rozgrywka ← → wybór karty, Enter ją gra, albo „a", potem „s" = A♠.</li>
-<li><b>🧩 Problem dnia</b> (strona główna): codziennie to samo rozdanie i jedno pytanie dla wszystkich — czym otwierasz, partner otworzył co odpowiadasz, co wistujesz. Potem widzisz odzywkę robota i jej znaczenie albo ile lew daje obronie każdy wist (double dummy). Liczone są kolejne dni z dobrą odpowiedzią.</li>
-<li><b>Roboty przeciwników</b> (Ustawienia): Początkujący, Średni lub Ekspert. Tylko gdy grasz sam z robotami; partner zawsze gra najlepiej, w turniejach i przy stołach online roboty są ekspertami.</li>
-<li><b>Klub</b>: wpisz swój klub na karcie. W rankingu zakładka „🏛 twój klub" to ranking klubu; zakładając turniej, w „Kto może grać" możesz ograniczyć go do graczy klubu.</li>
-<li><b>Gdy gospodarz wychodzi</b>: zamykając stół w trakcie rozdania, „Przekaż stół" daje rozdanie jednemu graczowi, a pozostali przechodzą do niego; za ciebie gra robot. Gdy aplikacja gospodarza się zamknie, po minucie pozostali grają dalej przy stole pierwszego gracza z nowym rozdaniem.</li>
-<li><b>Pliki PBN / LIN</b>: w Wynikach „Zapisz jako plik PBN" zapisuje wszystkie rozdania; w szczegółach rozdania 💾 PBN / 💾 LIN zapisuje to rozdanie. W „Wpisz rozdanie" przycisk „Otwórz plik PBN lub LIN" gra rozdania z pliku po kolei.</li>
+<li>Każdy stół: runda, zagrane rozdania (3/4), 📣 wezwanie sędziego, ⚠️ stół długo bez wyniku. Pod spodem: <b>📱 BridgeScore: nazwa</b> (czyj telefon wpisuje) albo „jeszcze nie otwarty”.</li>
+<li><span class="k">🚪 Zwolnij BridgeScore</span>: BridgeScore zamyka się na tamtym telefonie, a stół się zwalnia; inny telefon może go otworzyć i wpisywać. Wpisane wyniki zostają. (Na zepsuty telefon albo gracza przy złym stole.)</li>
+<li>Dotknij stołu: jego rozdania; <span class="k">✏️ Popraw</span>, <span class="k">ADJ</span> (wynik arbitralny), <span class="k">Nie grano</span>, <span class="k">🗑</span>, <span class="k">👥 Gracze</span> (popraw nazwiska). Poprzednie rundy przez ‹ ›.</li>
+<li><b>Następna runda:</b> zaczyna się sama, gdy wszystkie stoły skończą. Jeśli ustawienia klubu mówią inaczej, uruchom ją przyciskiem <span class="k">⏭ Następna runda</span> na dole.</li>
+<li><span class="k">🏁 Zakończ turniej</span>, <span class="k">🗑 Usuń</span>. Zapomniany turniej: po 30 minutach bez wyniku osoba, która go zaczęła, dostaje wiadomość; po 60 minutach kończy się sam i trafia do archiwum.</li>
+<li><b>Menu → Archiwum:</b> poprzednie turnieje i mecze; otwórz, aby poprawić, albo usuń.</li>
 </ul>
-
-<h2>7. Synchronizacja i instalacja</h2>
-<p>Wyniki i statystyki można synchronizować między telefonem a komputerem przez prywatny plik na GitHubie: Ustawienia → Sync, z tokenem <code>gist</code>. <span class="note">Token jest jak hasło: nikomu go nie podawaj.</span></p>
+<h3>Ustawienia klubu i informacje o klubie</h3>
 <ul>
-<li><b>Telefon:</b> otwórz adres w Chrome → menu ⋮ → <i>Dodaj do ekranu głównego</i>. Działa też offline.</li>
-<li><b>Komputer:</b> ikona „Zainstaluj” w pasku adresu Chrome lub Edge.</li>
-<li>Nowe wersje instalują się same przy następnym otwarciu.</li>
+<li><b>⚙️ Ustawienia klubu:</b> 🃏 Wist (pytać / nie), 🏳️ Federacja (NBF / TBF: numery członkowskie i strefa czasowa), ⏭ Następna runda (sama / uruchamia sędzia).</li>
+<li><b>ℹ️ Informacje o klubie:</b> adres, osoba kontaktowa, telefon, e-mail, logo, dni i godziny turniejów (z rodzajem turnieju). Z „▶ Brydż towarzyski zaczyna się sam” w dniu turnieju o tej godzinie tworzy się brydż towarzyski, który startuje, gdy otworzy się pierwszy stół (czas norweski). Pola wyboru: pokaż przyciski <b>🤝 Brydż towarzyski</b> i <b>🃏 Convention Dealer</b> na karcie klubu.</li>
+</ul>
+<div class="note">Właściciel klubu i sędzia nie muszą być tą samą osobą: ekran sędziego otworzy każdy, kto zna hasło klubu.</div>
+
+<h2 id="settings">10. Ustawienia</h2>
+<ul>
+<li><b>📖 Instrukcja:</b> ta strona; pobierz ją, aby czytać offline.</li>
+<li><b>🌐 Język:</b> 10 języków (English, Türkçe, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>Trenuj konwencję</b> i <b>Zagraj konkretne rozdanie</b> (rozdział 6).</li>
+<li><b>Dźwięki stołu:</b> dźwięk i wibracja, gdy twoja kolej (zawsze / przy stołach online / wyłączone).</li>
+<li><b>Powiadomienia:</b> prośby, wiadomości, zaproszenia; wiadomości administratora przychodzą też przy zamkniętej aplikacji.</li>
+<li><b>Usuń historię wyników:</b> rozdania i ranking zaczynają się od nowa.</li>
+<li><b>🔒 Prywatność</b>, <b>🗑 Usuń moje konto</b> (administrator usunie je w ciągu 30 dni), <b>Wyloguj</b>.</li>
 </ul>
 </main>
 </body>

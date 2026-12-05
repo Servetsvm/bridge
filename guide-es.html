@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — Guía de uso</title>
-<meta name="description" content="Guía de BridgePlay: jugar al bridge en línea, los robots, el campeonato, medir tu nivel, practicar convenciones y leer una mano desde una foto.">
+<meta name="description" content="Guía de uso de BridgePlay: bridge contra robots y online, la tarjeta de convenciones, problemas, anotar los resultados del club con BridgeScore y las pantallas del director del torneo.">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide-es.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -28,8 +28,7 @@
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
-  .r{color:var(--red)}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
@@ -38,113 +37,84 @@
   nav a{color:var(--felt);text-decoration:none}
   nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
   @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <a href="guide-en.html">English</a> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <b>Español</b> <a href="guide-fr.html">Français</a> <a href="guide-it.html">Italiano</a> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — Guía de uso</h1>
-<p class="lead">Qué hace cada botón y cada opción de Ajustes. La aplicación está en <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-en.html">English</a> · <a href="guide-fr.html">Français</a> · <a href="guide-no.html">Norsk</a> · <a href="guide.html">Türkçe</a></p>
+<p class="lead">Dirección: <code>https://servetsvm.github.io/bridge/</code> · Gratis, en 10 idiomas, en el móvil y el ordenador; instalada también funciona sin internet.</p>
 
-<nav><b>Contenido</b>
+<nav><b>Índice</b>
 <ol>
-<li><a href="#home">Página de inicio</a></li>
-<li><a href="#bar">Barra superior y botones</a></li>
-<li><a href="#practice">Practicar convenciones</a></li>
-<li><a href="#deal">Jugar una mano concreta — escribiéndola o leyendo una foto</a></li>
-<li><a href="#basic">Estilo de cartas, asiento, puntuación, rivales, velocidad…</a></li>
-<li><a href="#card">Nuestra tarjeta de convenciones</a></li>
-<li><a href="#sync">Sincronizar entre dispositivos</a></li>
-<li><a href="#results">Resultados y estadísticas</a></li>
-<li><a href="#online">Jugar en línea con amigos</a></li>
-<li><a href="#tour">Torneos</a></li>
-<li><a href="#install">Instalar en el móvil y en el PC</a></li>
+<li><a href="#start">Primeros pasos: nombre, PIN, instalar</a></li>
+<li><a href="#home">La página de inicio</a></li>
+<li><a href="#play">Jugar con los robots</a></li>
+<li><a href="#card">La tarjeta de convenciones</a></li>
+<li><a href="#online">Jugar online y otros jugadores</a></li>
+<li><a href="#puzzle">Problema, práctica e introducir una mano</a></li>
+<li><a href="#results">Resultados, rating y Mi semana</a></li>
+<li><a href="#club">En el club como jugador: BridgeScore</a></li>
+<li><a href="#td">En el club como director del torneo</a></li>
+<li><a href="#settings">Ajustes</a></li>
 </ol></nav>
 
-<h2 id="home">1. Página de inicio</h2>
-<p>La aplicación siempre se abre en la página de inicio: no se reparte nada y no se abre ninguna mesa.</p>
+<h2 id="start">1. Primeros pasos: nombre, PIN, instalar</h2>
 <ul>
-<li>Arriba: <b>🌐 Idioma</b> (English, Türkçe, Norsk, Español, Français), <span class="k">⚙</span> Ajustes y <span class="k">?</span> esta guía.</li>
-<li><b>Tu nombre</b> y <b>Tu sistema</b> (2/1, SAYC, Acol, SEF, Precision, Polish Club): el sistema aparece junto a tu nombre en el salón y tu compañero robot también lo juega.</li>
-<li><span class="k">🤖 Jugar con robots</span> (verde): juegas con robots (también sin conexión). Tu mesa aparece en el salón como «jugando con robots»; si alguien pide unirse, tú decides.</li>
-<li><span class="k">🌐 Abrir una mesa en línea</span> (azul): abre tu propia mesa en línea, pública o privada (ver más abajo).</li>
-<li><span class="k">Siéntame en una mesa</span> (amarillo): busca una mesa abierta donde juega un robot y pide unirse; si el anfitrión acepta, ocupas el sitio del robot.</li>
-<li><span class="k">🏆 Torneos</span> (morado): la lista de torneos.</li>
-<li><span class="k">👁 Mirar una mesa</span>: te lleva como espectador a la mesa en línea con más gente. <span class="k">📋 Convenciones</span>: nuestra tarjeta de convenciones.</li>
-<li><span class="k">👥 Jugadores en el salón</span> y <span class="k">💬 Chat del salón</span>. Toca el nombre de un jugador para ver su sistema y su puntuación (hoy, esta semana, este mes, este año, todo); toca la línea «Hoy: …» para ver la tuya.</li>
+<li><b>Entrar:</b> la primera vez elige un nombre y un PIN de 4 cifras como jugador nuevo. En otro móvil u ordenador entra con el mismo nombre y PIN («Ya tengo cuenta»): tu rating, resultados y tarjeta te acompañan.</li>
+<li><b>Instalar en el móvil:</b> la aplicación lo ofrece («📲 ¿Instalar como aplicación?»). Si no, menú ⋮ de Chrome → <i>Añadir a pantalla de inicio</i>; en iPhone Safari → Compartir → <i>Añadir a pantalla de inicio</i>. En el ordenador: el icono «Instalar» de la barra de direcciones.</li>
+<li><b>Sin internet:</b> instalada, se juega con los robots sin conexión (incluso en el avión). Las mesas online, los clubes y el salón necesitan internet.</li>
+<li><b>Actualizaciones:</b> la versión nueva se carga sola al abrir la aplicación («Actualizando…»).</li>
 </ul>
 
-<h2 id="bar">2. Barra superior y botones</h2>
+<h2 id="home">2. La página de inicio</h2>
 <table>
 <tr><th>Parte</th><th>Qué hace</th></tr>
-<tr><td><span class="k">Número de mano</span></td><td>Los bordes rojos marcan el lado vulnerable, <b>D</b> marca al repartidor.</td></tr>
-<tr><td><span class="k">Contrato</span></td><td>El contrato y el declarante, con las bazas de cada lado en grande («Nos. / Ellos»). Tócalo para ver toda la subasta con explicaciones.</td></tr>
-<tr><td><span class="k">Hoy</span></td><td>El total de IMP de hoy (o la media de MP) y el resultado de la última mano.</td></tr>
-<tr><td><span class="k">⌂</span></td><td>Vuelve a la página de inicio (una mano a medias no se guarda).</td></tr>
-<tr><td><span class="k">Repartir</span></td><td>Reparte una mano nueva. A mitad de mano pregunta otra vez («¿Seguro?») para que no pierdas una mano sin querer.</td></tr>
-<tr><td><span class="k">Atrás</span></td><td>Deshace tu última voz o carta, con las jugadas de los robots que vinieron después. Toca otra vez para retroceder más.</td></tr>
-<tr><td><span class="k">Pista</span></td><td>Muestra lo que haría el robot en tu lugar: la voz sugerida con su significado, o la carta sugerida (sube en tu mano).</td></tr>
-<tr><td><span class="k">Reclamar</span></td><td>Con 8 bazas o menos por jugar: eliges cuántas de las bazas restantes haces.</td></tr>
-<tr><td><span class="k">🚪</span></td><td>Dejar la mesa (pregunta antes, dentro de la página).</td></tr>
-<tr><td><span class="k">💬</span></td><td>El chat; un número rojo muestra los mensajes nuevos.</td></tr>
-<tr><td><span class="k">☰</span></td><td>Menú: En línea, sonido de turno 🔔 / 🔕, 📜 Historial, Resultados, Ajustes y Ayuda.</td></tr>
+<tr><td><span class="k">💬 Salón</span></td><td>Chat del salón y jugadores conectados. Toca un jugador para abrir su ficha.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Aspecto de día / de noche.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Resultados: tus manos, clasificaciones, Mi semana (apartado 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Ayuda y esta guía.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Ajustes (apartado 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Envía la dirección de la aplicación a un amigo por WhatsApp.</td></tr>
+<tr><td><span class="k">Tu franja</span></td><td>Tu letra o foto, rango de carta (♣2 … ♠A), rating y nivel medido. Toca tu letra para ver tu propia ficha: nombre, sistema, nivel, país, club, foto.</td></tr>
+<tr><td><span class="k">Jugar sin conexión → ▶ Empezar</span></td><td>Juega con tres robots (apartado 3). Una mano sin terminar muestra «Continuar».</td></tr>
+<tr><td><span class="k">📋 Mi tarjeta de convenciones</span></td><td>Elige sistema y convenciones; tu compañero robot juega tu tarjeta (apartado 4).</td></tr>
+<tr><td><span class="k">🏛 Clubes</span></td><td>Los clubes: sentarse en un torneo, movimiento, pantalla, resultados, director (apartados 8–9).</td></tr>
+<tr><td><span class="k">🧩 Problema</span></td><td>Problema del día y práctica de subasta (apartado 6).</td></tr>
+<tr><td><span class="k">🌐 Tarjeta de sistema online</span></td><td>Siéntate al momento con el sistema de tu tarjeta; los robots ocupan los asientos libres y tu mesa queda abierta a otros (apartado 5).</td></tr>
+<tr><td><span class="k">Mesas abiertas</span></td><td>Mesas en juego ahora. Toca el <b>nombre</b> de un jugador para ver su ficha y su tarjeta; <span class="k">🪑 Sentarse</span> para unirte como compañero o rival.</td></tr>
+<tr><td><span class="k">🏛️ Crea tu propio club</span></td><td>Envía el nombre del club y la federación; el administrador abre el club y te llega un mensaje con el ID y la contraseña. Gratis.</td></tr>
 </table>
-<p><b>Explicación de las voces:</b> toca cualquier voz en la tabla de la subasta para ver qué significa y a qué convención pertenece; vuelve a tocar para cerrar. Las voces con un subrayado de puntos son convencionales.</p>
-<p><b>Última baza:</b> durante el carteo, toca el centro verde de la mesa para ver la última baza terminada (la carta ganadora va marcada). Toca otra vez, o espera 4 segundos, para volver.</p>
-<p><b>Al jugar:</b> la etiqueta del jugador al que le toca se ilumina en amarillo. El muerto de enfrente se coloca con un palo por columna, como en una mesa real. La carta jugada llega deslizándose desde su jugador y la baza terminada se desliza hacia el lado que la ganó.</p>
-<p><b>Fin de la mano:</b> las cuatro manos quedan a la vista y el cartel amarillo muestra el resultado y los IMP. Toca el cartel para ver los detalles (mesas de robots, contrato normal, resultado a doble muerto); <span class="k">Siguiente mano</span> empieza otra.</p>
-<p><b>Señales del compañero en defensa:</b> cuando tu compañero robot señala en las primeras bazas (un descarte Lavinthal o una carta alta/baja en tu salida), una línea amarilla bajo la mesa te dice lo que pide.</p>
 
-<h2 id="practice">3. Practicar convenciones</h2>
-<p>Para esto está el sitio: jugar manos donde aparecen las convenciones que eliges. Usa el recuadro <b>📚 Practicar convenciones</b> arriba de la página de inicio.</p>
-<ul>
-<li><b>Sistema base ▾</b> — el sistema que juegan tú y los robots (2/1, SAYC, Acol, SEF, Precision, Trébol polaco). Su nombre aparece debajo.</li>
-<li><b>Practicar una convención ▾</b> — marca las que quieras practicar, tantas como quieras. Arriba, <b>Básicos (todos los sistemas)</b>: Transferencia, 2♣ fuerte, Dos débil, Doblo negativo… y luego las de tu sistema y las que no están en él. Una convención marcada se activa en tu tarjeta. <b>Desactivado — manos normales al azar</b> termina la práctica.</li>
-<li><b>▶ Repartir práctica</b> — reparte una mano donde aparece una de ellas. Para las convenciones raras (Gambling 3NT, Gerber, Smolen…) se construyen las manos necesarias, sin esperas.</li>
-<li><b>⚠ aviso</b> — si una convención elegida nunca aparece en tu sistema base (p. ej. 2♣ fuerte en Precision), aparece un aviso bajo el recuadro.</li>
-<li><b>📚 Avisarme cuando pueda usar una convención que practico</b> — si está marcado, una línea amarilla aparece sobre la caja de subasta en el turno en que encaja una convención. No dice qué voz.</li>
-</ul>
-<h3>Repaso al final de la mano</h3>
-<p>El resultado del centro muestra un resumen (p. ej. <b>📚 Stayman ✓</b>). Tócalo para ver el <b>Repaso de convenciones</b>:</p>
-<ul>
-<li><b>✓</b> — tu voz es la del sistema; se muestra su significado.</li>
-<li><b>✗</b> — tu voz y <b>lo que dice el sistema</b>, con el motivo. <span class="k">🔁 Juega esta mano otra vez y encuentra la voz correcta</span> reparte las mismas cartas.</li>
-<li><b>🤝</b> — la voz convencional del compañero, su significado y una breve descripción de la convención (no puntúa).</li>
-</ul>
-<p>«Correcto» es lo que dice el sistema de los robots: tu sistema base y tu tarjeta de convenciones.</p>
-<h3>Tu progreso</h3>
-<p>Bajo el recuadro: para cada convención, las manos jugadas y cuántas voces fueron correctas (verde 80 %+, naranja 50 %+, rojo menos). <span class="k">🎯 Practicar mis puntos débiles</span> elige las tres más flojas y reparte al momento. El progreso va con tu cuenta y se ve en tus otros dispositivos si has iniciado sesión.</p>
-<p><b>➕ Añadir una convención</b> — pide una convención que los robots aún no conocen; las peticiones llegan al administrador y se añaden a los robots.</p>
-
-<h2 id="deal">4. Jugar una mano concreta</h2>
-<h3>Desde una foto o captura de pantalla</h3>
-<ol>
-<li><span class="k">Enter a deal</span> → <span class="k">📷 Read from a photo or screenshot</span> → elige la imagen.</li>
-<li>Se muestran las cuatro manos leídas. Si una carta está mal, corrígela en el código de abajo.</li>
-<li><span class="k">Play this deal</span>.</li>
-</ol>
-<p>Lee la <b>pantalla de fin de mano</b> de tu aplicación de bridge (cuatro manos abiertas dibujadas como cartas) y las <b>hojas de manos</b> que listan ♠ <span class="r">♥ ♦</span> ♣ para cada mano (el diez escrito como «T» o «10»).</p>
-<div class="note"><b>Privacidad y memoria:</b> la imagen se lee solo en tu dispositivo. La aplicación nunca la guarda ni la sube, y se borra de la memoria en cuanto se leen las cartas. Las cartas leídas se olvidan al empezar la mano o cerrar la ventana. (La captura de tu galería no se toca: bórrala tú si quieres.)</div>
-<h3>Escribir las manos</h3>
-<p>Cada mano como <code>picas.corazones.diamantes.tréboles</code>, p. ej. <code>AKQ2.K73.J5.T942</code> (T = 10). Bastan tres manos: deja la cuarta vacía y se completa con las cartas que faltan. O pega un código PBN: <code>N:AKQ2.K73.J5.T942 …</code> (cuatro manos en sentido horario desde Norte). Elige el <span class="k">repartidor</span> y la <span class="k">vulnerabilidad</span>.</p>
-
-<h2 id="basic">5. Ajustes básicos</h2>
+<h2 id="play">3. Jugar con los robots</h2>
+<p>Eres Sur; tu compañero y los rivales son robots. Cada mano se compara con mesas virtuales de robots que juegan la misma mano (IMP o MP); ese resultado mueve tu rating.</p>
 <table>
-<tr><th>Ajuste</th><th>Explicación</th></tr>
-<tr><td><span class="k">Estilo de cartas</span></td><td><b>Clásico</b>: cartas blancas planas una junto a otra, como en las aplicaciones de club. <b>Abanico moderno</b>: cartas superpuestas en abanico.</td></tr>
-<tr><td><span class="k">Tu asiento</span></td><td>Dónde te sientas (Norte, Este, Sur, Oeste). Tu mano siempre está abajo. Cuando tu bando declara, juegas también la mano del compañero.</td></tr>
-<tr><td><span class="k">Puntuación</span></td><td>Cada mano se juega también en 10 mesas de robots expertos. <b>IMP</b>: tu resultado se compara con cada mesa, se convierte en IMP y se promedia (equipos). <b>Matchpoints (%)</b>: el porcentaje de mesas que superas (parejas).</td></tr>
-<tr><td><span class="k">Sistema de los rivales</span></td><td><b>Igual que el nuestro</b>: los rivales usan tu tarjeta. <b>Estándar (SAYC)</b>: un sistema estándar sencillo. Sus voces se explican con su propio sistema.</td></tr>
-<tr><td><span class="k">Velocidad de los robots</span></td><td>Lo rápido que declaran y juegan los robots.</td></tr>
-<tr><td><span class="k">Explicaciones</span></td><td>Si al tocar una voz se muestra su explicación.</td></tr>
-<tr><td><span class="k">Jugar automáticamente una carta forzada</span></td><td>Juega por ti tu única carta legal.</td></tr>
-<tr><td><span class="k">Sonido de turno</span></td><td>Un sonido corto y una vibración cuando te toca: en mesas en línea (por defecto), siempre o nunca. También con 🔔 / 🔕 en el menú ☰.</td></tr>
-<tr><td><span class="k">Borrar el historial</span></td><td>Borra el historial de resultados de este dispositivo (no se puede deshacer).</td></tr>
+<tr><th>Botón</th><th>Qué hace</th></tr>
+<tr><td><span class="k">Caja de la mano</span></td><td>Número de mano; el borde rojo marca la zona, <b>D</b> el repartidor.</td></tr>
+<tr><td><span class="k">Caja del contrato</span></td><td>El contrato y las bazas. Tócala para ver toda la subasta con explicaciones.</td></tr>
+<tr><td><span class="k">Atrás</span></td><td>Deshace tu última voz o carta. Una mano con deshacer pasa a ser práctica, no puntúa.</td></tr>
+<tr><td><span class="k">Pista 💡</span></td><td>Lo que haría el robot en tu lugar: la voz y su significado, o la carta.</td></tr>
+<tr><td><span class="k">Reclamar</span></td><td>Reclama todas (o algunas) de las bazas restantes; los robots aceptan o rechazan.</td></tr>
+<tr><td><span class="k">☰ Menú</span></td><td>Historial, resultados, ajustes, chat, sonido, dejar la mesa.</td></tr>
 </table>
-<p>Los cambios se aplican desde la siguiente mano. Una mano <b>nunca se te reparte dos veces</b> (salvo si eliges «Volver a jugar esta mano»).</p>
+<ul>
+<li><b>Explicaciones:</b> se muestra el significado de cada voz; toca una voz de la subasta para verlo.</li>
+<li><b>Si tu compañero es el declarante</b>, el robot juega la mano.</li>
+<li><b>Final de la mano:</b> el resultado, la tabla double dummy (bazas en cada contrato) y el <b>entrenador</b>: las bazas que perdiste en el carteo y la carta correcta. <span class="k">▶ Siguiente mano</span> en el centro sigue.</li>
+<li>Nunca te sale la misma mano dos veces.</li>
+</ul>
 
-<h2 id="card">6. Nuestra tarjeta de convenciones</h2>
-<p><b>Sistema base</b> («Tu sistema» junto a tu nombre en la página de inicio, 📋 Convenciones o Ajustes; aparece junto a tu nombre en el salón): 2/1 forcing a manga, SAYC, Acol (mayores de cuatro, 1SA débil 12-14), Estándar francés SEF (2♦ forcing a manga), Precision Club (1♣ 16+, 1SA 13-15, 2♣ y 2♦ especiales) y Polish Club (1♣ 12-14 equilibrada / tréboles largos / 18+, Multi 2♦). Al elegir un sistema se activan sus convenciones; luego puedes cambiar cualquiera. Tu compañero robot juega el mismo sistema (y también los rivales con «Igual que el nuestro»). Por defecto: 2/1. Cada convención se puede activar o desactivar; las parejas marcadas con «↔» se sustituyen entre sí. Las descripciones completas aparecen en la propia aplicación, en tu idioma.</p>
+<h2 id="card">4. La tarjeta de convenciones</h2>
+<p>Inicio → <span class="k">📋 Mi tarjeta de convenciones</span>. Primero el <b>sistema base</b>: 2/1 Game Force, SAYC, Acol, SEF, Precision o Trébol polaco. El sistema activa sus convenciones; luego activa o desactiva cada una. Las convenciones que no se pueden jugar juntas (↔) no se pueden elegir a la vez.</p>
+<ul>
+<li>Tu compañero robot subasta y explica con <b>tu tarjeta</b>. En una mesa online el robot de cada lado juega la tarjeta del jugador de ese lado.</li>
+<li>Tu tarjeta aparece en tu ficha: otros tocan tu nombre y ven tu sistema y convenciones; tocando una convención se abre su explicación.</li>
+<li>Puedes enviar la tarjeta a tu compañero por WhatsApp o SMS.</li>
+</ul>
+<h3>Todas las convenciones</h3>
 <!--convtable-->
 <p>Cada convención se activa o desactiva en Nuestra tarjeta de convenciones; el sistema base activa las suyas (columna «Activa en»). Las marcadas ↔ se excluyen: al activar una se desactiva la otra. El robot compañero juega y explica exactamente estos significados.</p>
 <table>
@@ -208,73 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2 id="sync">7. Sincronizar entre dispositivos</h2>
-<p>Los resultados, las estadísticas y la lista de manos vistas se guardan en un archivo <b>privado</b> de tu cuenta de GitHub, para que el móvil y el PC se unan solos. Sin conexión todo se guarda en el dispositivo y se une al volver a estar en línea.</p>
+<h2 id="online">5. Jugar online y otros jugadores</h2>
+<ul>
+<li><b>🌐 Tarjeta de sistema online:</b> te sientas al momento con el sistema de tu tarjeta. Tu mesa aparece en Mesas abiertas; quien llega se sienta en un asiento libre sin preguntar. El dueño de la mesa puede sacar a un jugador con la <span class="k">✕</span> roja junto al nombre.</li>
+<li><b>Mesas abiertas → 🪑 Sentarse:</b> elige <span class="k">🤝 Compañero</span> o <span class="k">⚔️ Rival</span>. Una mesa llena (cuatro personas) solo tiene <span class="k">👁 Mirar</span>. Mientras estás en una mesa no puedes sentarte en otra: deja primero la tuya.</li>
+<li><b>Ficha del jugador</b> (toca un nombre): país, rango de carta, rating, nivel, club, manos y resultados, y la <b>tarjeta de convenciones</b>. Botones: <span class="k">💬 Mensaje</span>, <span class="k">🤝 Jugar como compañeros</span> (lo invita a tu mesa como compañero), <span class="k">⚔️ Sentarse como rival</span> (te sienta en su mesa abierta como rival, o lo invita a la tuya como rival), <span class="k">☆ Añadir amigo</span>.</li>
+<li><b>Salón:</b> chat para todos; la lista muestra primero amigos, luego quienes juegan, quienes están en el salón y los desconectados. Los robots también charlan.</li>
+<li><b>✉️ Mensaje al administrador:</b> preguntas, ideas o errores; la respuesta llega en la misma conversación (y como notificación con la aplicación cerrada).</li>
+</ul>
+
+<h2 id="puzzle">6. Problema, práctica e introducir una mano</h2>
+<ul>
+<li><b>🧩 Problema del día:</b> la misma mano y una pregunta para todos (qué abres, qué respondes, qué sales). Después: la respuesta correcta y por qué.</li>
+<li><b>🎯 Práctica de subasta:</b> una mano y una subasta; encuentra la voz correcta y mira la subasta de los robots.</li>
+<li><b>Practicar una convención</b> (Ajustes): manos donde aparece la convención elegida (Stayman, RKCB, Michaels…). Se activa sola en tu tarjeta.</li>
+<li><b>Jugar una mano concreta</b> (Ajustes): un archivo PBN o LIN, una hoja de manos o una <b>foto</b> (captura de las cuatro manos o de una hoja). Una mano introducida es práctica, no puntúa.</li>
+<li><b>Lección:</b> todos juegan las manos de un archivo PBN/LIN; en los resultados ves cómo jugó cada uno.</li>
+</ul>
+
+<h2 id="results">7. Resultados, rating y Mi semana</h2>
+<ul>
+<li><b>Rating:</b> sube o baja con tus IMP contra las mesas de robots; las primeras manos cuentan más. El <b>rango de carta</b> empieza en ♣2 y sube hacia ♠A.</li>
+<li><b>🕘 Resultados:</b> cada mano jugada (contrato, resultado, IMP/MP; toca para ver la mano y la subasta), clasificaciones del día / del mes / de siempre. Comparte una mano con 🔗 o guárdala como PBN/LIN.</li>
+<li><b>Mi semana:</b> cuántas bazas perdiste esta semana en el carteo (como declarante / en defensa), tu error más frecuente, cuántas veces llegaste al contrato del campo, y un consejo.</li>
+</ul>
+
+<h2 id="club">8. En el club como jugador: BridgeScore</h2>
+<p>En el club se juega con cartas en mesas reales; en cada mesa <b>un solo móvil</b> anota los resultados: <b>BridgeScore</b>. Los demás solo juegan.</p>
+<h3>La ficha del club</h3>
+<p>Inicio → <span class="k">🏛 Clubes</span> → toca tu club. Durante un torneo hay un botón verde <span class="k">🪑 Mesa n.º</span> arriba. Debajo:</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ Director</span></td><td>La pantalla del director (apartado 9). Pide la contraseña del club; el dueño del club entra sin ella.</td></tr>
+<tr><td><span class="k">🔀 Movimiento</span></td><td>El plan: qué pareja se sienta en qué mesa en cada ronda, con qué manos; la ronda en juego en amarillo. Debajo, los nombres.</td></tr>
+<tr><td><span class="k">📺 Pantalla</span></td><td>Clasificación y mesas en directo (para una TV o tableta del club). Cada mesa muestra qué móvil anota (📱 nombre).</td></tr>
+<tr><td><span class="k">📄 Resultados</span></td><td>Torneos terminados: clasificación, resultados de cada mano en todas las mesas, double dummy. El botón verde <span class="k">WhatsApp</span> envía la clasificación como imagen.</td></tr>
+<tr><td><span class="k">🤝 Bridge social</span></td><td>(si el director lo activó) monta una velada rápida sin preguntas: los jugadores se sientan; los resultados muestran las mesas jugadas.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(si el director lo activó) manos para máquina repartidora donde salen las convenciones elegidas: archivos PBN, DLM, DUP, BRI.</td></tr>
+<tr><td><span class="k">ℹ️ Información del club</span></td><td>Dirección (cómo llegar), persona de contacto (llamar / SMS), correo, días y horas de torneo.</td></tr>
+</table>
+<h3>Sentarse</h3>
 <ol>
-<li>Abre <code>github.com/settings/tokens/new?scopes=gist</code>. <b>Expiration</b>: <i>No expiration</i>. Marca solo <b>gist</b>. <span class="k">Generate token</span>.</li>
-<li>Copia el código que empieza por <code>ghp_…</code> (GitHub lo muestra una sola vez).</li>
-<li>En la aplicación: Ajustes → Sync → pegar → <span class="k">Connect</span>. Haz lo mismo en tu otro dispositivo.</li>
+<li><span class="k">🪑 Mesa n.º</span> → los números de mesa. Una mesa ocupada es una caja gris con el nombre de quien abrió su BridgeScore (📱 Nora). Si su móvil se cerró, toca <b>su propio nombre</b> y el BridgeScore se abre de nuevo en su móvil; los demás ven «El BridgeScore de esta mesa está en otro móvil» y solo juegan.</li>
+<li>Elige tu mesa. Queda tomada para este móvil al instante.</li>
+<li>Escribe los nombres de los cuatro (Norte, Sur, Este, Oeste) → <span class="k">Continuar →</span>. La pantalla indica qué manos llevar a la mesa.</li>
 </ol>
-<div class="note">El código funciona como una contraseña: no lo compartas nunca. <span class="k">Disconnect</span> lo quita del dispositivo.</div>
-
-<h2 id="results">8. Resultados y estadísticas</h2>
-<p>En el menú ☰ → <b>Resultados</b>: pestaña <b>Estadísticas</b> con manos jugadas, IMP totales y por mano (o MP %) y puntos totales para hoy, esta semana, este mes, este año y todo; pestaña <b>Manos</b> con fecha, contrato, bazas, puntuación e IMP/MP de las últimas 100 manos. Toca una mano para ver las cuatro manos, la subasta (toca una voz para su significado) y repetir el carteo carta a carta: ▶ juega la siguiente carta (◀ atrás, ⏮ ⏭ inicio/fin, Play la reproduce sola).</p>
-<p><span class="k">📜 Historial</span> (menú ☰, mientras juegas): las manos de hoy con contrato, resultado, puntuación, IMP, MP y los totales; ◀ ▶ pasan a la mano anterior o siguiente.</p>
-<p>En los detalles de fin de mano: el <b>contrato normal</b> (el más frecuente en las mesas de robots), el resultado a <b>doble muerto</b> de tu contrato y del contrato normal, y el resultado de cada mesa de robots.</p>
-
-<h2 id="online">9. Jugar en línea con amigos</h2>
+<p>Un móvil tiene una mesa por ronda. Si se eligió la mesa equivocada, el director lo corrige con la contraseña del club.</p>
+<h3>Anotar un resultado</h3>
 <ol>
-<li>Todos abren la aplicación desde el mismo enlace: https://servetsvm.github.io/bridge/.</li>
-<li>Para abrir una mesa (sin contraseña, cualquiera puede): <span class="k">🌐 Abrir una mesa en línea</span> y elige: una <b>mesa pública</b> aparece en el salón y cualquiera puede pedir unirse; una <b>mesa privada</b> aparece con 🔒: los invitados se sientan enseguida, los demás deben pedírtelo y nadie puede mirar. Para invitar, toca <span class="k">Invitar a mi mesa</span> junto a un nombre en 👥 <b>Jugadores en el salón</b>; el jugador recibe una ventana y se sienta enseguida con <span class="k">Unirse</span>.</li>
-<li>Para unirte a una mesa toca <span class="k">Pedir unirse</span> (o <span class="k">Siéntame en una mesa</span>), escribe tu nombre, elige compañero, rival o cualquier sitio libre y toca <span class="k">Unirse</span>. La petición llega a quien abrió la mesa, con su propia ventana y un sonido. <span class="k">✕ Cerrar — responder más tarde</span> la deja esperando en el panel En línea.</li>
-<li>El dueño de la mesa responde cada petición con <span class="k">Aceptar</span> o <span class="k">Rechazar</span> y pulsa <span class="k">Empezar</span> cuando todos están sentados. Durante el juego puede tocar el nombre de un jugador para quitarlo (un robot ocupa su sitio) y cerrar la mesa con <span class="k">🚪</span>.</li>
-<li>Para dejar una mesa ajena: <span class="k">🚪</span> en la barra superior. Un jugador que pierde la conexión aparece como «ausente · juega un robot»; si vuelve en 10 minutos recupera su sitio.</li>
+<li>Elige la mano (la siguiente está lista).</li>
+<li>El contrato: nivel, palo, X / XX, declarante, bazas. Si el club lo pide, la salida.</li>
+<li>Pasa el móvil a un rival: <span class="k">Rival ✓ Aceptar</span>. Si hay un error, <span class="k">‹ Atrás</span>.</li>
+<li>Aceptado, ves los resultados de la misma mano en las otras mesas.</li>
 </ol>
 <ul>
-<li><span class="k">🤝 Jugar como compañeros</span> en la tarjeta de un jugador: abre una mesa y lo invita al sitio de enfrente.</li>
-<li><span class="k">👁 Mirar</span>: el anfitrión (o quien juega con robots) acepta o rechaza al espectador; una mano de torneo solo la puede mirar quien ya jugó ese torneo o estuvo en esa mesa; ves las cuatro manos y puedes escribir en el chat de la mesa.</li>
-<li><b>Mensajes privados</b>: toca 💬 junto a un nombre. Si la persona no está en el salón, el mensaje se entrega cuando llegue (⏳ esperando, ✓ entregado).</li>
-<li><b>Amigos</b>: <span class="k">☆ Añadir como amigo</span> en la tarjeta de un jugador; los amigos aparecen primero con ★ y te avisan cuando llegan.</li>
-<li><b>Atrás</b> y <b>Reclamar</b> en una mesa en línea: el otro bando acepta o rechaza; los robots comprueban la reclamación a doble muerto. Durante una reclamación las manos restantes se ven boca arriba en la mesa con un pequeño Aceptar / Rechazar en el centro.</li>
-<li>El anfitrión recuerda con un sonido a un jugador que no juega en 45 segundos (otra vez a los 90).</li>
-<li>La conexión es directa entre los dispositivos. En algunas redes móviles no se puede establecer: el Wi-Fi suele funcionar.</li>
+<li><b>Si se va internet</b>, el resultado espera en el móvil («⏳ Esperando la conexión») y se envía solo al volver.</li>
+<li><b>Con 2–3 mesas</b> la misma mano nunca se juega a la vez en dos mesas: una mano abierta en otra mesa muestra 🔒 y su número de mesa, y se toma la siguiente libre.</li>
+<li><span class="k">📣 Llamar al director</span> lo llama a tu mesa.</li>
 </ul>
+<h3>Final de ronda</h3>
+<ol>
+<li>Cuando la mesa termina sus manos se abre la <b>guía de movimiento</b>: tu nueva mesa y dirección (➜ Mesa 3 · Este–Oeste), las manos que llevar y tus <b>⚔️ rivales</b>.</li>
+<li><span class="k">OK</span> → el móvil vuelve a la ficha del club. Toca <span class="k">🪑 Mesa n.º</span>: «Su mesa 3 · Ronda 2».</li>
+<li>Si las otras mesas no han terminado: «⏳ La ronda empieza cuando las otras mesas terminen». La pantalla se actualiza sola.</li>
+<li>Al empezar la ronda, toca el botón verde <span class="k">👆 Abrir el BridgeScore de la mesa 3</span>; los nombres ya están puestos. El primer móvil que abre la mesa anota.</li>
+</ol>
+<p>Los jugadores que no anotan también ven su nueva mesa (si su nombre de BridgePlay está entre los de la pareja). Tras la última ronda el torneo se cierra solo y pasa a Resultados.</p>
 
-<h2 id="tour">10. Torneos</h2>
+<h2 id="td">9. En el club como director del torneo</h2>
+<p>Ficha del club → <span class="k">🧑‍⚖️ Director</span> → la contraseña del club (el dueño entra sin ella).</p>
+<h3>Nuevo torneo</h3>
 <ul>
-<li>🏆 Torneos → <span class="k">➕ Nuevo torneo</span>: nombre, número de manos (4–24), <b>formato</b>, clasificación (MP % o IMP) y cuánto tiempo se mantiene (3 horas, 1 día, 3 días).</li>
-<li><b>Individual</b>: cada uno juega las mismas manos en su mesa con robots. Está abierto a todo el salón; antes de la primera mano eliges dónde te sientas (N, E, S u O) y mantienes ese sitio. Los N–S se clasifican con N–S y los E–O con E–O.</li>
-<li><b>En mesas</b>: eliges el número de mesas y escribes de antemano los jugadores de cada mesa (los robots ocupan los sitios vacíos). <span class="k">Enviar las invitaciones</span> → <span class="k">Empezar el torneo</span>.</li>
-<li>Cada mano se juega también en 10 mesas de robots: las columnas 🤖 IMP y 🤖 MP % son tu resultado contra ellas y clasifican a los jugadores mientras nadie más ha jugado. <b>Otras mesas</b> muestra el contrato y el resultado de todos en cada mano.</li>
-<li><span class="k">🔁 Practicar estas manos</span> (torneo terminado): vuelves a jugar las mismas manos como práctica y tu resultado se compara con el del torneo.</li>
-<li>Solo el organizador puede cerrar un torneo con ✕; si no, desaparece solo al final del tiempo elegido.</li>
+<li><b>Dónde:</b> 🏛 En el club, o 🌐 En línea (desde casa; los robots ocupan los asientos libres).</li>
+<li><b>Movimiento:</b> Howell (por defecto), Mitchell, Barómetro, Suizo, Bridge social, Partido por equipos.</li>
+<li><b>Número de mesas</b>; con parejas impares, <b>½ media mesa</b> (una pareja descansa cada ronda).</li>
+<li><b>Manos por ronda</b> y <b>Total de manos</b>: bajo cada opción se indica el número de rondas. Un Howell completo demasiado largo se acorta; en el Howell acortado ninguna pareja juega dos veces las mismas manos ni contra los mismos rivales.</li>
+<li><span class="k">Crear el torneo</span> → empieza al momento y los jugadores pueden sentarse.</li>
 </ul>
-
-<h2 id="new">Torneo diario, rating, compartir y análisis</h2>
+<h3>La pantalla de mesas</h3>
 <ul>
-<li><b>🗓 Torneo diario</b> (inicio): las mismas 8 manos para todos cada día, jugadas con robots desde Sur. La línea muestra cuántas manos llevas y tu puesto; tócala para la siguiente mano o la clasificación. Se guardan las clasificaciones de los dos días anteriores.</li>
-<li><b>Rating</b>: 1500 + tus IMP contra las mesas de robots en tus últimas 200 manos (prudente con pocas manos). Aparece en la ficha del jugador. <b>🏅 Clasificación</b>: en 👥 Jugadores en la sala, los 10 mejores de la semana.</li>
-<li><b>🔗 Compartir</b>: al final de una mano o en una mano de Resultados; el enlace sale por el menú de compartir del móvil o se copia. Quien lo abre juega la misma mano con robots. Las manos de torneo no se comparten.</li>
-<li><b>🔍 Revisar mi carteo</b>: cada carta de tu línea se compara a doble muerto con las demás; una carta que perdió bazas aparece con la carta mejor y las bazas que habría ganado.</li>
-<li>Ajustes: <b>Pantalla</b> (automático / claro / oscuro), <b>Tamaño de cartas</b> (normal / grandes), <b>Sonidos de mesa</b>, <b>Notificaciones</b> (con la app abierta en segundo plano; una app cerrada no recibe nada).</li>
-<li>Las explicaciones de las voces de los robots salen ahora en tu idioma.</li>
-<li><b>Nombre y PIN</b>: al abrir la app por primera vez eliges tu nombre y un PIN de 4 cifras; nadie más puede usar el nombre y con el mismo nombre y PIN entras desde otro dispositivo. Cambia tu nombre con ✏️ en tu ficha.</li>
-<li><b>Chat de la sala</b>: los jugadores a la izquierda — primero los amigos, luego los que juegan, los que esperan y al final los desconectados; arriba, los conectados / jugando / desconectados. Toca un nombre para un <b>mensaje privado</b>: sale en morado y solo lo ve esa persona (✕ vuelve al chat abierto). ⓘ abre la ficha. Durante la partida el chat está en el menú ☰.</li>
-<li><b>Entrar</b>: "🆕 Soy nuevo" toma un nombre libre y un PIN (si el nombre está ocupado, se ofrecen nombres libres); "🔑 Ya tengo nombre" entra con tu nombre y PIN. Tus resultados, rating y ajustes llegan a cada dispositivo con el mismo nombre y PIN.</li>
-<li><b>Aspecto</b> (Ajustes): Mesa (verde, azul, madera, roja, oscura), Dorso, Baraja (2 o 4 colores: ♣ verde, ♦ naranja). La casilla del puesto es roja si esa línea es vulnerable, verde si no. Elige una <b>imagen</b> en tu ficha; aparece junto a tu nombre en la lista.</li>
-<li><b>Teclado</b> (PC): en la subasta "1" y luego "s" = 1♠ (c d h s n), p = paso, x = doblo, r = redoblo; en el carteo ← → elige carta y Enter la juega, o escribe "a" y luego "s" = A♠.</li>
-<li><b>🧩 Problema del día</b> (inicio): la misma mano y una pregunta para todos cada día — qué abres, tu compañero abrió qué respondes, qué sales. Después ves el canto del robot y su significado, o cuántas bazas da a la defensa cada salida (doble muerto). Se cuentan los días seguidos acertados.</li>
-<li><b>Robots rivales</b> (Ajustes): Principiante, Medio o Experto. Solo cuando juegas solo con robots; tu compañero juega siempre lo mejor y en torneos y mesas online los robots son expertos.</li>
-<li><b>Club</b>: escribe tu club en tu ficha. En la clasificación, la pestaña "🏛 tu club" es la del club; al crear un torneo, "Quién puede jugar" lo limita a los jugadores de tu club.</li>
-<li><b>Cuando el anfitrión se va</b>: si cierras la mesa a mitad de mano, "Pasar la mesa" da la mano a un jugador y los demás van a su mesa; un robot juega tu puesto. Si la app del anfitrión se cierra, al minuto los demás siguen en la mesa del primer jugador con una mano nueva.</li>
-<li><b>Archivos PBN / LIN</b>: en Resultados, "Guardar como archivo PBN" guarda todas las manos; en el detalle de una mano, 💾 PBN / 💾 LIN guarda esa mano. En "Introducir una mano", "Abrir un archivo PBN o LIN" juega las manos del archivo una tras otra.</li>
+<li>Cada mesa: la ronda, manos hechas (3/4), 📣 llamada al director, ⚠️ mesa sin resultado desde hace rato. Debajo: <b>📱 BridgeScore: nombre</b> (qué móvil anota) o «todavía no abierto».</li>
+<li><span class="k">🚪 Liberar el BridgeScore</span>: el BridgeScore se cierra en ese móvil y la mesa queda libre; otro móvil puede abrirla y anotar. Los resultados ya anotados se quedan. (Para un móvil averiado o un jugador en la mesa equivocada.)</li>
+<li>Toca una mesa: sus manos; <span class="k">✏️ Corregir</span>, <span class="k">ADJ</span> (resultado ajustado), <span class="k">No jugado</span>, <span class="k">🗑</span>, <span class="k">👥 Jugadores</span> (corregir nombres). Rondas anteriores con ‹ ›.</li>
+<li><b>Siguiente ronda:</b> empieza sola cuando todas las mesas terminan. Si los ajustes del club dicen otra cosa, iníciala con <span class="k">⏭ Siguiente ronda</span> abajo.</li>
+<li><span class="k">🏁 Terminar el torneo</span>, <span class="k">🗑 Borrar</span>. Torneo olvidado: tras 30 minutos sin resultados quien lo empezó recibe un mensaje; a los 60 minutos termina solo y se guarda.</li>
+<li><b>Menú → Registros:</b> torneos y partidos anteriores; ábrelos para corregir o bórralos.</li>
 </ul>
-
-<h2 id="install">11. Instalar en el móvil y en el PC</h2>
+<h3>Ajustes e información del club</h3>
 <ul>
-<li><b>Móvil:</b> abre la dirección en Chrome → menú ⋮ → <i>Añadir a la pantalla de inicio</i>. Se abre desde su icono y funciona sin conexión.</li>
-<li><b>PC:</b> el icono «Instalar» en la barra de direcciones de Chrome o Edge.</li>
-<li><b>Actualizaciones:</b> las nuevas versiones se instalan solas la próxima vez que abras la aplicación.</li>
+<li><b>⚙️ Ajustes del club:</b> 🃏 Salida (se pregunta / no), 🏳️ Federación (NBF / TBF: números de socio y zona horaria), ⏭ Siguiente ronda (sola / la inicia el director).</li>
+<li><b>ℹ️ Información del club:</b> dirección, contacto, teléfono, correo, logo, días y horas de torneo (con el tipo de torneo). Con «▶ El Bridge social empieza solo» en un día de torneo, a esa hora se monta un Bridge social que empieza al abrirse la primera mesa (hora de Noruega). Casillas: mostrar los botones <b>🤝 Bridge social</b> y <b>🃏 Convention Dealer</b> en la ficha del club.</li>
+</ul>
+<div class="note">El dueño del club y el director no tienen que ser la misma persona: quien sepa la contraseña del club puede abrir la pantalla del director.</div>
+
+<h2 id="settings">10. Ajustes</h2>
+<ul>
+<li><b>📖 Guía de uso:</b> esta página; descárgala para leerla sin conexión.</li>
+<li><b>🌐 Idioma:</b> 10 idiomas (English, Türkçe, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>Practicar una convención</b> y <b>Jugar una mano concreta</b> (apartado 6).</li>
+<li><b>Sonidos de mesa:</b> sonido y vibración cuando te toca (siempre / en mesas online / desactivado).</li>
+<li><b>Notificaciones:</b> peticiones, mensajes, invitaciones; los mensajes del administrador llegan aunque la aplicación esté cerrada.</li>
+<li><b>Borrar el historial:</b> tus manos y tu rating empiezan de nuevo.</li>
+<li><b>🔒 Privacidad</b>, <b>🗑 Borrar mi cuenta</b> (el administrador la borra en 30 días), <b>Cerrar sesión</b>.</li>
 </ul>
 </main>
 </body>

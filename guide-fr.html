@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — Guide d’utilisation</title>
-<meta name="description" content="Guide de BridgePlay : jouer au bridge en ligne, les robots, le championnat, mesurer votre niveau, travailler les conventions et lire une donne sur une photo.">
+<meta name="description" content="Guide d’utilisation de BridgePlay : bridge contre des robots et en ligne, la carte de conventions, problèmes, saisie des scores du club avec BridgeScore et les écrans de l’arbitre.">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide-fr.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -28,8 +28,7 @@
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
-  .r{color:var(--red)}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
@@ -38,113 +37,84 @@
   nav a{color:var(--felt);text-decoration:none}
   nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
   @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <a href="guide-en.html">English</a> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <b>Français</b> <a href="guide-it.html">Italiano</a> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — Guide d’utilisation</h1>
-<p class="lead">Ce que fait chaque bouton et chaque option des Réglages. L’application se trouve à <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-en.html">English</a> · <a href="guide-es.html">Español</a> · <a href="guide-no.html">Norsk</a> · <a href="guide.html">Türkçe</a></p>
+<p class="lead">Adresse : <code>https://servetsvm.github.io/bridge/</code> · Gratuit, en 10 langues, sur téléphone et ordinateur ; installé, il marche aussi sans internet.</p>
 
 <nav><b>Sommaire</b>
 <ol>
-<li><a href="#home">Page d’accueil</a></li>
-<li><a href="#bar">Barre du haut et boutons</a></li>
-<li><a href="#practice">S’entraîner sur les conventions</a></li>
-<li><a href="#deal">Jouer une donne précise — la saisir ou lire une photo</a></li>
-<li><a href="#basic">Style des cartes, place, marque, adversaires, vitesse…</a></li>
-<li><a href="#card">Notre feuille de conventions</a></li>
-<li><a href="#sync">Synchroniser entre appareils</a></li>
-<li><a href="#results">Résultats et statistiques</a></li>
-<li><a href="#online">Jouer en ligne avec des amis</a></li>
-<li><a href="#tour">Tournois</a></li>
-<li><a href="#install">Installer sur téléphone et PC</a></li>
+<li><a href="#start">Pour commencer : nom, PIN, installation</a></li>
+<li><a href="#home">La page d’accueil</a></li>
+<li><a href="#play">Jouer avec les robots</a></li>
+<li><a href="#card">La carte de conventions</a></li>
+<li><a href="#online">Jouer en ligne et les autres joueurs</a></li>
+<li><a href="#puzzle">Problème, entraînement et saisie d’une donne</a></li>
+<li><a href="#results">Résultats, classement et Ma semaine</a></li>
+<li><a href="#club">Au club comme joueur : BridgeScore</a></li>
+<li><a href="#td">Au club comme arbitre</a></li>
+<li><a href="#settings">Réglages</a></li>
 </ol></nav>
 
-<h2 id="home">1. Page d’accueil</h2>
-<p>L’application s’ouvre toujours sur la page d’accueil : aucune carte n’est distribuée et aucune table n’est ouverte.</p>
+<h2 id="start">1. Pour commencer : nom, PIN, installation</h2>
 <ul>
-<li>En haut : <b>🌐 Langue</b> (English, Türkçe, Norsk, Español, Français), <span class="k">⚙</span> Réglages et <span class="k">?</span> ce guide.</li>
-<li><b>Votre nom</b> et <b>Votre système</b> (2/1, SAYC, Acol, SEF, Precision, Polish Club) : le système s’affiche à côté de votre nom dans le salon et votre partenaire robot le joue aussi.</li>
-<li><span class="k">🤖 Jouer avec des robots</span> (vert) : vous jouez avec des robots (aussi hors ligne). Votre table apparaît dans le salon comme « joue avec des robots » ; si quelqu’un demande à rejoindre, c’est vous qui décidez.</li>
-<li><span class="k">🌐 Ouvrir une table en ligne</span> (bleu) : ouvre votre propre table en ligne, publique ou privée (voir plus bas).</li>
-<li><span class="k">Placez-moi à une table</span> (jaune) : trouve une table ouverte où joue un robot et demande à la rejoindre ; si l’hôte accepte, vous prenez la place du robot.</li>
-<li><span class="k">🏆 Tournois</span> (violet) : la liste des tournois.</li>
-<li><span class="k">👁 Regarder une table</span> : vous emmène en spectateur à la table en ligne la plus fréquentée. <span class="k">📋 Conventions</span> : notre feuille de conventions.</li>
-<li><span class="k">👥 Joueurs dans le salon</span> et <span class="k">💬 Chat du salon</span>. Touchez le nom d’un joueur pour voir son système et son classement (aujourd’hui, cette semaine, ce mois-ci, cette année, depuis le début) ; touchez la ligne « Aujourd’hui : … » pour voir le vôtre.</li>
+<li><b>Connexion :</b> la première fois, choisissez un nom et un PIN à 4 chiffres comme nouveau joueur. Sur un autre téléphone ou ordinateur, connectez-vous avec le même nom et PIN (« J’ai un compte ») : classement, résultats et carte vous suivent.</li>
+<li><b>Installer sur le téléphone :</b> l’application le propose (« 📲 Installer comme application ? »). Sinon menu ⋮ de Chrome → <i>Ajouter à l’écran d’accueil</i> ; sur iPhone Safari → Partager → <i>Sur l’écran d’accueil</i>. Sur ordinateur : l’icône « Installer » de la barre d’adresse.</li>
+<li><b>Sans internet :</b> installé, on joue avec les robots hors ligne (même en avion). Tables en ligne, clubs et salon demandent internet.</li>
+<li><b>Mises à jour :</b> la nouvelle version se charge seule à l’ouverture (« Mise à jour… »).</li>
 </ul>
 
-<h2 id="bar">2. Barre du haut et boutons</h2>
+<h2 id="home">2. La page d’accueil</h2>
 <table>
-<tr><th>Élément</th><th>Rôle</th></tr>
-<tr><td><span class="k">Numéro de donne</span></td><td>Les bords rouges marquent le camp vulnérable, <b>D</b> marque le donneur.</td></tr>
-<tr><td><span class="k">Contrat</span></td><td>Le contrat et le déclarant, avec les levées de chaque camp en grand (« Nous / Eux »). Touchez-le pour voir toutes les enchères expliquées.</td></tr>
-<tr><td><span class="k">Aujourd’hui</span></td><td>Le total d’IMP du jour (ou la moyenne en MP) et le résultat de la dernière donne.</td></tr>
-<tr><td><span class="k">⌂</span></td><td>Retour à la page d’accueil (une donne commencée n’est pas gardée).</td></tr>
-<tr><td><span class="k">Donner</span></td><td>Distribue une nouvelle donne. En cours de donne, il redemande (« Sûr ? ») pour ne pas perdre une donne par erreur.</td></tr>
-<tr><td><span class="k">Retour</span></td><td>Reprend votre dernière enchère ou carte, avec les coups des robots qui ont suivi. Touchez encore pour remonter plus loin.</td></tr>
-<tr><td><span class="k">Indice</span></td><td>Montre ce que ferait le robot à votre place : l’enchère proposée avec sa signification, ou la carte proposée (elle se soulève dans votre main).</td></tr>
-<tr><td><span class="k">Réclamer</span></td><td>Avec 8 levées ou moins à jouer : vous choisissez combien des levées restantes vous faites.</td></tr>
-<tr><td><span class="k">🚪</span></td><td>Quitter la table (la question s’affiche dans la page).</td></tr>
-<tr><td><span class="k">💬</span></td><td>Le chat ; un chiffre rouge indique les nouveaux messages.</td></tr>
-<tr><td><span class="k">☰</span></td><td>Menu : En ligne, son de tour 🔔 / 🔕, 📜 Historique, Résultats, Réglages et Aide.</td></tr>
+<tr><th>Partie</th><th>Rôle</th></tr>
+<tr><td><span class="k">💬 Salon</span></td><td>Discussion du salon et joueurs connectés. Touchez un joueur pour ouvrir sa fiche.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Mode jour / nuit.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Résultats : vos donnes, classements, Ma semaine (partie 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Aide et ce guide.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Réglages (partie 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Envoie l’adresse de l’application à un ami sur WhatsApp.</td></tr>
+<tr><td><span class="k">Votre bandeau</span></td><td>Votre lettre ou photo, rang de carte (♣2 … ♠A), classement et niveau mesuré. Touchez votre lettre pour votre propre fiche : nom, système, niveau, pays, club, photo.</td></tr>
+<tr><td><span class="k">Jouer hors ligne → ▶ Commencer</span></td><td>Jouez avec trois robots (partie 3). Une donne inachevée affiche « Continuer ».</td></tr>
+<tr><td><span class="k">📋 Ma carte de conventions</span></td><td>Choisissez système et conventions ; votre partenaire robot joue votre carte (partie 4).</td></tr>
+<tr><td><span class="k">🏛 Clubs</span></td><td>Les clubs : s’asseoir dans un tournoi, mouvement, écran, résultats, arbitre (parties 8–9).</td></tr>
+<tr><td><span class="k">🧩 Problème</span></td><td>Problème du jour et entraînement aux enchères (partie 6).</td></tr>
+<tr><td><span class="k">🌐 Fiche système en ligne</span></td><td>Asseyez-vous tout de suite avec le système de votre carte ; les robots occupent les places vides et votre table est ouverte aux autres (partie 5).</td></tr>
+<tr><td><span class="k">Tables ouvertes</span></td><td>Tables en cours. Touchez le <b>nom</b> d’un joueur pour sa fiche et sa carte ; <span class="k">🪑 S’asseoir</span> pour rejoindre comme partenaire ou adversaire.</td></tr>
+<tr><td><span class="k">🏛️ Créez votre propre club</span></td><td>Envoyez le nom du club et la fédération ; l’administrateur ouvre le club et vous recevez l’ID et le mot de passe par message. Gratuit.</td></tr>
 </table>
-<p><b>Explication des enchères :</b> touchez n’importe quelle enchère dans le tableau pour voir sa signification et la convention à laquelle elle appartient ; touchez encore pour fermer. Les enchères soulignées en pointillé sont conventionnelles.</p>
-<p><b>Dernière levée :</b> pendant le jeu de la carte, touchez le centre vert de la table pour voir la dernière levée (la carte gagnante est entourée). Touchez encore, ou attendez 4 secondes, pour revenir.</p>
-<p><b>Pendant le jeu :</b> l’étiquette du joueur dont c’est le tour s’allume en jaune. Le mort en face de vous est étalé avec une couleur par colonne, comme à une vraie table. La carte jouée glisse depuis son joueur et la levée terminée glisse vers le camp qui l’a gagnée.</p>
-<p><b>Fin de la donne :</b> les quatre mains restent visibles et le bandeau jaune affiche le résultat et les IMP. Touchez le bandeau pour les détails (tables de robots, contrat normal, résultat à quatre jeux) ; <span class="k">Donne suivante</span> en commence une autre.</p>
-<p><b>Signaux du partenaire en défense :</b> quand votre partenaire robot signale dans les premières levées (défausse Lavinthal, ou carte haute/basse sur votre entame), une ligne jaune sous la table vous dit ce qu’il demande.</p>
 
-<h2 id="practice">3. S’entraîner sur les conventions</h2>
-<p>C’est la raison d’être du site : jouer des mains où apparaissent les conventions que vous choisissez. Utilisez l’encadré <b>📚 S’entraîner sur les conventions</b> en haut de la page d’accueil.</p>
-<ul>
-<li><b>Système de base ▾</b> — le système que vous et les robots jouez (2/1, SAYC, Acol, SEF, Precision, Trèfle polonais). Son nom s’affiche en dessous.</li>
-<li><b>S’entraîner sur une convention ▾</b> — cochez celles à travailler, autant que vous voulez. En haut, <b>Bases (tous les systèmes)</b> : Transfert, 2♣ fort, Deux faible, Contre négatif… puis celles de votre système et les autres. Une convention cochée est activée sur votre carte. <b>Désactivé — donnes aléatoires normales</b> termine l’entraînement.</li>
-<li><b>▶ Donne d’entraînement</b> — distribue une main où l’une d’elles apparaît. Pour les conventions rares (Gambling 3SA, Gerber, Smolen…) les mains nécessaires sont construites, sans attente.</li>
-<li><b>⚠ avertissement</b> — si une convention choisie n’apparaît jamais dans votre système de base (p. ex. 2♣ fort en Precision), un avertissement s’affiche sous l’encadré.</li>
-<li><b>📚 M’indiquer quand une convention travaillée peut être utilisée</b> — coché, une ligne jaune apparaît au-dessus de la boîte d’enchères au tour où une convention s’applique. Elle ne dit pas laquelle.</li>
-</ul>
-<h3>Bilan en fin de donne</h3>
-<p>Le résultat au centre affiche un résumé (p. ex. <b>📚 Stayman ✓</b>). Touchez-le pour le <b>Bilan des conventions</b> :</p>
-<ul>
-<li><b>✓</b> — votre enchère est celle du système ; son sens est indiqué.</li>
-<li><b>✗</b> — votre enchère et <b>ce que le système annonce</b>, avec la raison. <span class="k">🔁 Rejouez cette main et trouvez la bonne enchère</span> redistribue les mêmes cartes.</li>
-<li><b>🤝</b> — l’enchère conventionnelle du partenaire, son sens et une courte description de la convention (non comptée).</li>
-</ul>
-<p>« Juste » signifie ce qu’annonce le système des robots : votre système de base et votre carte de conventions.</p>
-<h3>Vos progrès</h3>
-<p>Sous l’encadré : pour chaque convention, les mains jouées et la part d’enchères justes (vert 80 %+, orange 50 %+, rouge en dessous). <span class="k">🎯 Travailler mes points faibles</span> choisit les trois plus faibles et distribue aussitôt. Les progrès suivent votre compte et s’affichent sur vos autres appareils une fois connecté.</p>
-<p><b>➕ Ajouter une convention</b> — demandez une convention que les robots ne connaissent pas ; les demandes vont à l’administrateur et sont ajoutées aux robots.</p>
-
-<h2 id="deal">4. Jouer une donne précise</h2>
-<h3>À partir d’une photo ou d’une capture d’écran</h3>
-<ol>
-<li><span class="k">Enter a deal</span> → <span class="k">📷 Read from a photo or screenshot</span> → choisissez l’image.</li>
-<li>Les quatre mains lues s’affichent. Si une carte est fausse, corrigez-la dans le code en dessous.</li>
-<li><span class="k">Play this deal</span>.</li>
-</ol>
-<p>Elle lit l’<b>écran de fin de donne</b> de votre application de bridge (quatre mains ouvertes dessinées en cartes) et les <b>diagrammes</b> qui listent ♠ <span class="r">♥ ♦</span> ♣ pour chaque main (le dix écrit « T » ou « 10 »).</p>
-<div class="note"><b>Confidentialité et mémoire :</b> l’image est lue uniquement sur votre appareil. L’application ne la garde ni ne l’envoie jamais, et elle est effacée de la mémoire dès que les cartes sont lues. Les cartes lues sont oubliées quand vous commencez la donne ou fermez la fenêtre. (La capture dans votre galerie n’est pas touchée : supprimez-la vous-même si vous voulez.)</div>
-<h3>Saisir les mains</h3>
-<p>Chaque main sous la forme <code>piques.cœurs.carreaux.trèfles</code>, p. ex. <code>AKQ2.K73.J5.T942</code> (T = 10). Trois mains suffisent : laissez la quatrième vide, elle est complétée avec les cartes restantes. Ou collez un code PBN : <code>N:AKQ2.K73.J5.T942 …</code> (quatre mains dans le sens horaire depuis Nord). Choisissez le <span class="k">donneur</span> et la <span class="k">vulnérabilité</span>.</p>
-
-<h2 id="basic">5. Réglages de base</h2>
+<h2 id="play">3. Jouer avec les robots</h2>
+<p>Vous êtes Sud ; partenaire et adversaires sont des robots. Chaque donne est comparée à des tables virtuelles de robots qui jouent la même donne (IMP ou MP) ; ce résultat fait bouger votre classement.</p>
 <table>
-<tr><th>Réglage</th><th>Explication</th></tr>
-<tr><td><span class="k">Style des cartes</span></td><td><b>Classique</b> : cartes blanches plates côte à côte, comme dans les applications de club. <b>Éventail moderne</b> : cartes superposées en éventail.</td></tr>
-<tr><td><span class="k">Votre place</span></td><td>Où vous êtes assis (Nord, Est, Sud, Ouest). Votre main est toujours en bas. Quand votre camp joue le contrat, vous jouez aussi la main du partenaire.</td></tr>
-<tr><td><span class="k">Marque</span></td><td>Chaque donne est aussi jouée à 10 tables de robots experts. <b>IMP</b> : votre score est comparé à chaque table, converti en IMP puis moyenné (par quatre). <b>Matchpoints (%)</b> : le pourcentage de tables que vous battez (par paires).</td></tr>
-<tr><td><span class="k">Système des adversaires</span></td><td><b>Comme le nôtre</b> : les adversaires utilisent votre feuille. <b>Standard (SAYC)</b> : un système standard simple. Leurs enchères sont expliquées selon leur propre système.</td></tr>
-<tr><td><span class="k">Vitesse des robots</span></td><td>La rapidité avec laquelle les robots enchérissent et jouent.</td></tr>
-<tr><td><span class="k">Explications</span></td><td>Si toucher une enchère affiche son explication.</td></tr>
-<tr><td><span class="k">Jouer automatiquement une carte forcée</span></td><td>Joue pour vous votre seule carte légale.</td></tr>
-<tr><td><span class="k">Son de tour</span></td><td>Un son court et une vibration quand c’est votre tour : aux tables en ligne (par défaut), toujours ou jamais. Aussi avec 🔔 / 🔕 dans le menu ☰.</td></tr>
-<tr><td><span class="k">Effacer l’historique</span></td><td>Efface l’historique des scores sur cet appareil (irréversible).</td></tr>
+<tr><th>Bouton</th><th>Rôle</th></tr>
+<tr><td><span class="k">Case de la donne</span></td><td>Numéro ; le bord rouge montre la vulnérabilité, <b>D</b> le donneur.</td></tr>
+<tr><td><span class="k">Case du contrat</span></td><td>Le contrat et les levées. Touchez-la pour toutes les enchères avec explications.</td></tr>
+<tr><td><span class="k">Retour</span></td><td>Annule votre dernière enchère ou carte. Une donne annulée devient un entraînement, sans score.</td></tr>
+<tr><td><span class="k">Indice 💡</span></td><td>Ce que ferait le robot à votre place : l’enchère et son sens, ou la carte.</td></tr>
+<tr><td><span class="k">Réclamer</span></td><td>Réclamez toutes (ou une partie) des levées restantes ; les robots acceptent ou refusent.</td></tr>
+<tr><td><span class="k">☰ Menu</span></td><td>Historique, résultats, réglages, discussion, son, quitter la table.</td></tr>
 </table>
-<p>Les changements s’appliquent dès la donne suivante. Une donne ne vous est <b>jamais distribuée deux fois</b> (sauf si vous choisissez « Rejouer cette donne »).</p>
+<ul>
+<li><b>Explications :</b> le sens de chaque enchère est affiché ; touchez une enchère pour le voir.</li>
+<li><b>Quand votre partenaire est déclarant</b>, le robot joue la donne.</li>
+<li><b>Fin de donne :</b> le résultat, le tableau double dummy (levées dans chaque contrat) et le <b>coach</b> : les levées perdues au jeu de la carte et la bonne carte. <span class="k">▶ Donne suivante</span> au centre pour continuer.</li>
+<li>Vous ne recevez jamais deux fois la même donne.</li>
+</ul>
 
-<h2 id="card">6. Notre feuille de conventions</h2>
-<p><b>Système de base</b> (« Votre système » à côté de votre nom sur la page d’accueil, 📋 Conventions ou Réglages ; il s’affiche à côté de votre nom dans le salon) : 2/1 forcing de manche, SAYC, Acol (majeures quatrièmes, 1SA faible 12-14), Standard Français SEF (2♦ forcing de manche), Precision Club (1♣ 16+, 1SA 13-15, 2♣ et 2♦ spéciaux) et Polish Club (1♣ 12-14 régulier / trèfles longs / 18+, Multi 2♦). Choisir un système active ses conventions ; vous pouvez ensuite modifier chacune. Votre partenaire robot joue le même système (et les adversaires aussi avec « Comme le nôtre »). Par défaut : 2/1. Chaque convention peut être activée ou désactivée ; les paires marquées « ↔ » se remplacent l’une l’autre. Les descriptions complètes s’affichent dans l’application, dans votre langue.</p>
+<h2 id="card">4. La carte de conventions</h2>
+<p>Accueil → <span class="k">📋 Ma carte de conventions</span>. D’abord le <b>système de base</b> : 2/1 Game Force, SAYC, Acol, SEF, Precision ou Trèfle polonais. Le système active ses conventions ; ensuite activez ou désactivez chacune. Les conventions incompatibles (↔) ne peuvent pas être choisies ensemble.</p>
+<ul>
+<li>Votre partenaire robot enchérit et explique avec <b>votre carte</b>. À une table en ligne, le robot de chaque camp joue la carte du joueur de ce camp.</li>
+<li>Votre carte apparaît sur votre fiche : les autres touchent votre nom et voient système et conventions ; toucher une convention ouvre son explication.</li>
+<li>Vous pouvez envoyer la carte à votre partenaire par WhatsApp ou SMS.</li>
+</ul>
+<h3>Toutes les conventions</h3>
 <!--convtable-->
 <p>Chaque convention s’active ou se désactive dans Notre carte de conventions ; le système de base active les siennes (colonne « Active en »). Les paires marquées ↔ s’excluent : en activer une désactive l’autre. Le robot partenaire joue et explique exactement ces sens.</p>
 <table>
@@ -208,73 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2 id="sync">7. Synchroniser entre appareils</h2>
-<p>Les scores, les statistiques et la liste des donnes vues sont gardés dans un fichier <b>privé</b> de votre compte GitHub, pour que le téléphone et le PC se rejoignent tout seuls. Hors ligne, tout est gardé sur l’appareil et fusionné au retour en ligne.</p>
+<h2 id="online">5. Jouer en ligne et les autres joueurs</h2>
+<ul>
+<li><b>🌐 Fiche système en ligne :</b> vous vous asseyez tout de suite avec le système de votre carte. Votre table apparaît dans Tables ouvertes ; un joueur qui arrive prend une place libre sans demander. Le propriétaire de la table peut retirer un joueur avec la <span class="k">✕</span> rouge à côté du nom.</li>
+<li><b>Tables ouvertes → 🪑 S’asseoir :</b> choisissez <span class="k">🤝 Partenaire</span> ou <span class="k">⚔️ Adversaire</span>. Une table pleine (quatre personnes) n’a que <span class="k">👁 Regarder</span>. Assis à une table, vous ne pouvez pas en rejoindre une autre : quittez d’abord la vôtre.</li>
+<li><b>Fiche joueur</b> (touchez un nom) : pays, rang de carte, classement, niveau, club, donnes et résultats, et la <b>carte de conventions</b>. Boutons : <span class="k">💬 Message</span>, <span class="k">🤝 Jouer en partenaires</span> (l’invite à votre table comme partenaire), <span class="k">⚔️ S’asseoir en adversaire</span> (vous assoit à sa table ouverte comme adversaire, ou l’invite à la vôtre comme adversaire), <span class="k">☆ Ajouter un ami</span>.</li>
+<li><b>Salon :</b> discussion pour tous ; la liste montre d’abord les amis, puis ceux qui jouent, ceux du salon et ceux hors ligne. Les robots discutent aussi.</li>
+<li><b>✉️ Message à l’administrateur :</b> questions, idées ou erreurs ; la réponse arrive dans la même conversation (et en notification, application fermée).</li>
+</ul>
+
+<h2 id="puzzle">6. Problème, entraînement et saisie d’une donne</h2>
+<ul>
+<li><b>🧩 Problème du jour :</b> la même donne et une question pour tous (que ouvrez-vous, que répondez-vous, qu’entamez-vous). Ensuite : la bonne réponse et pourquoi.</li>
+<li><b>🎯 Entraînement aux enchères :</b> une donne et des enchères ; trouvez la bonne enchère, puis voyez celles des robots.</li>
+<li><b>S’entraîner à une convention</b> (Réglages) : des donnes où apparaît la convention choisie (Stayman, RKCB, Michaels…). Elle s’active toute seule dans votre carte.</li>
+<li><b>Jouer une donne précise</b> (Réglages) : un fichier PBN ou LIN, une feuille de donnes ou une <b>photo</b> (capture des quatre mains ou d’une feuille). Une donne saisie est un entraînement, sans score.</li>
+<li><b>Leçon :</b> tout le monde joue les donnes d’un fichier PBN/LIN ; les résultats montrent comment chacun a joué.</li>
+</ul>
+
+<h2 id="results">7. Résultats, classement et Ma semaine</h2>
+<ul>
+<li><b>Classement :</b> monte ou descend selon vos IMP contre les tables de robots ; les premières donnes comptent plus. Le <b>rang de carte</b> part de ♣2 et monte vers ♠A.</li>
+<li><b>🕘 Résultats :</b> chaque donne jouée (contrat, résultat, IMP/MP ; touchez pour la donne et les enchères), classements du jour / du mois / de tous les temps. Partagez une donne avec 🔗 ou enregistrez-la en PBN/LIN.</li>
+<li><b>Ma semaine :</b> combien de levées vous avez perdues cette semaine au jeu de la carte (en déclarant / en défense), votre erreur la plus fréquente, combien de fois vous avez atteint le contrat du champ, et un conseil.</li>
+</ul>
+
+<h2 id="club">8. Au club comme joueur : BridgeScore</h2>
+<p>Au club on joue avec de vraies cartes ; à chaque table <b>un seul téléphone</b> saisit les scores : <b>BridgeScore</b>. Les autres jouent seulement.</p>
+<h3>La fiche du club</h3>
+<p>Accueil → <span class="k">🏛 Clubs</span> → touchez votre club. Pendant un tournoi, un bouton vert <span class="k">🪑 Table n°</span> est en haut. En dessous :</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ Arbitre</span></td><td>L’écran de l’arbitre (partie 9). Demande le mot de passe du club ; le propriétaire entre sans.</td></tr>
+<tr><td><span class="k">🔀 Mouvement</span></td><td>Le plan : quelle paire à quelle table à chaque tour, avec quelles donnes ; le tour en cours en jaune. Les noms en dessous.</td></tr>
+<tr><td><span class="k">📺 Écran</span></td><td>Classement et tables en direct (pour une télé ou tablette au club). Chaque table montre quel téléphone saisit (📱 nom).</td></tr>
+<tr><td><span class="k">📄 Résultats</span></td><td>Tournois terminés : classement, résultats de chaque donne à toutes les tables, double dummy. Le bouton vert <span class="k">WhatsApp</span> envoie le classement en image.</td></tr>
+<tr><td><span class="k">🤝 Bridge social</span></td><td>(si l’arbitre l’a activé) organise une soirée rapide sans questions : les joueurs s’assoient ; les résultats montrent les tables jouées.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(si l’arbitre l’a activé) donnes pour machine à distribuer où sortent les conventions choisies : fichiers PBN, DLM, DUP, BRI.</td></tr>
+<tr><td><span class="k">ℹ️ Infos du club</span></td><td>Adresse (itinéraire), contact (appel / SMS), e-mail, jours et heures des tournois.</td></tr>
+</table>
+<h3>S’asseoir</h3>
 <ol>
-<li>Ouvrez <code>github.com/settings/tokens/new?scopes=gist</code>. <b>Expiration</b> : <i>No expiration</i>. Cochez seulement <b>gist</b>. <span class="k">Generate token</span>.</li>
-<li>Copiez le code qui commence par <code>ghp_…</code> (GitHub ne le montre qu’une fois).</li>
-<li>Dans l’application : Réglages → Sync → coller → <span class="k">Connect</span>. Faites de même sur votre autre appareil.</li>
+<li><span class="k">🪑 Table n°</span> → les numéros de table. Une table prise est une case grise avec le nom de qui a ouvert son BridgeScore (📱 Nora). Si son téléphone s’est fermé, cette personne touche <b>son propre nom</b> et le BridgeScore se rouvre sur son téléphone ; les autres voient « Le BridgeScore de cette table est sur un autre téléphone » et jouent seulement.</li>
+<li>Choisissez votre table. Elle est prise pour ce téléphone aussitôt.</li>
+<li>Saisissez les quatre noms (Nord, Sud, Est, Ouest) → <span class="k">Continuer →</span>. L’écran indique les donnes à apporter.</li>
 </ol>
-<div class="note">Le code fonctionne comme un mot de passe : ne le partagez jamais. <span class="k">Disconnect</span> le retire de l’appareil.</div>
-
-<h2 id="results">8. Résultats et statistiques</h2>
-<p>Menu ☰ → <b>Résultats</b> : onglet <b>Statistiques</b> avec les donnes jouées, les IMP au total et par donne (ou MP %) et le total des points pour aujourd’hui, cette semaine, ce mois-ci, cette année et depuis le début ; onglet <b>Donnes</b> avec date, contrat, levées, score et IMP/MP des 100 dernières donnes. Touchez une donne pour voir les quatre mains, les enchères (touchez une enchère pour sa signification) et rejouer la carte pas à pas : ▶ joue la carte suivante (◀ retour, ⏮ ⏭ début/fin, Play la déroule toute seule).</p>
-<p><span class="k">📜 Historique</span> (menu ☰, en cours de partie) : les donnes du jour avec contrat, résultat, score, IMP, MP et les totaux ; ◀ ▶ passent à la donne précédente ou suivante.</p>
-<p>Dans les détails de fin de donne : le <b>contrat normal</b> (le plus fréquent aux tables de robots), le résultat <b>à quatre jeux</b> de votre contrat et du contrat normal, et le résultat de chaque table de robots.</p>
-
-<h2 id="online">9. Jouer en ligne avec des amis</h2>
+<p>Un téléphone tient une table par tour. Mauvaise table ? L’arbitre corrige avec le mot de passe du club.</p>
+<h3>Saisir un score</h3>
 <ol>
-<li>Tout le monde ouvre l’application depuis le même lien : https://servetsvm.github.io/bridge/.</li>
-<li>Pour ouvrir une table (sans mot de passe, tout le monde peut) : <span class="k">🌐 Ouvrir une table en ligne</span> et choisissez : une <b>table publique</b> apparaît dans le salon et chacun peut demander à la rejoindre ; une <b>table privée</b> apparaît avec 🔒 : les invités s’assoient tout de suite, les autres doivent vous demander, et personne ne peut regarder. Pour inviter, touchez <span class="k">Inviter à ma table</span> à côté d’un nom dans 👥 <b>Joueurs dans le salon</b> ; le joueur reçoit une fenêtre et s’assoit tout de suite avec <span class="k">Rejoindre</span>.</li>
-<li>Pour rejoindre une table, touchez <span class="k">Demander à rejoindre</span> (ou <span class="k">Placez-moi à une table</span>), tapez votre nom, choisissez partenaire, adversaire ou n’importe quelle place libre et touchez <span class="k">Rejoindre</span>. La demande arrive chez celui qui a ouvert la table, dans sa propre fenêtre avec un son. <span class="k">✕ Fermer — répondre plus tard</span> la laisse en attente dans le panneau En ligne.</li>
-<li>Le propriétaire de la table répond à chaque demande par <span class="k">Accepter</span> ou <span class="k">Refuser</span> et appuie sur <span class="k">Commencer</span> quand tout le monde est assis. Pendant le jeu, il peut toucher le nom d’un joueur pour le retirer (un robot prend sa place) et fermer la table avec <span class="k">🚪</span>.</li>
-<li>Pour quitter la table de quelqu’un d’autre : <span class="k">🚪</span> dans la barre du haut. Un joueur qui perd la connexion s’affiche « absent · un robot joue » ; s’il revient dans les 10 minutes, il retrouve sa place.</li>
+<li>Choisissez la donne (la suivante est prête).</li>
+<li>Le contrat : palier, couleur, X / XX, déclarant, levées. Si le club le demande, l’entame.</li>
+<li>Passez le téléphone à un adversaire : <span class="k">Adversaire ✓ Accepter</span>. En cas d’erreur, <span class="k">‹ Retour</span>.</li>
+<li>Une fois accepté, vous voyez les résultats de la même donne aux autres tables.</li>
 </ol>
 <ul>
-<li><span class="k">🤝 Jouer en partenaires</span> sur la fiche d’un joueur : ouvre une table et l’invite à la place en face de vous.</li>
-<li><span class="k">👁 Regarder</span> : l’hôte (ou le joueur avec des robots) accepte ou refuse le spectateur ; une donne de tournoi ne peut être regardée que par quelqu’un qui a déjà joué ce tournoi ou est déjà venu à cette table ; vous voyez les quatre mains et pouvez écrire dans le chat de la table.</li>
-<li><b>Messages privés</b> : touchez 💬 à côté d’un nom. Si la personne n’est pas dans le salon, le message lui est remis à son arrivée (⏳ en attente, ✓ remis).</li>
-<li><b>Amis</b> : <span class="k">☆ Ajouter comme ami</span> sur la fiche d’un joueur ; les amis apparaissent en premier avec ★ et vous êtes prévenu de leur arrivée.</li>
-<li><b>Retour</b> et <b>Réclamer</b> à une table en ligne : l’autre camp accepte ou refuse ; les robots vérifient la réclamation à quatre jeux. Pendant une réclamation, les cartes restantes sont visibles sur la table avec un petit Accepter / Refuser au centre.</li>
-<li>L’hôte rappelle par un son un joueur qui ne joue pas depuis 45 secondes (puis à 90).</li>
-<li>La connexion est directe entre les appareils. Sur certains réseaux mobiles elle ne peut pas s’établir : le Wi-Fi fonctionne en général.</li>
+<li><b>Si internet coupe</b>, le score attend sur le téléphone (« ⏳ En attente de connexion ») et part tout seul au retour.</li>
+<li><b>Avec 2–3 tables</b>, la même donne n’est jamais jouée en même temps à deux tables : une donne ouverte ailleurs montre 🔒 et son numéro de table, et la donne libre suivante est prise.</li>
+<li><span class="k">📣 Appeler l’arbitre</span> l’appelle à votre table.</li>
 </ul>
+<h3>Fin de tour</h3>
+<ol>
+<li>Quand la table a joué toutes ses donnes, le <b>guide de mouvement</b> s’ouvre : nouvelle table et orientation (➜ Table 3 · Est–Ouest), les donnes à prendre et vos <b>⚔️ adversaires</b>.</li>
+<li><span class="k">OK</span> → le téléphone revient à la fiche du club. Touchez <span class="k">🪑 Table n°</span> : « Votre table 3 · Tour 2 ».</li>
+<li>Si les autres tables n’ont pas fini : « ⏳ Le tour commence quand les autres tables ont fini. » L’écran se met à jour seul.</li>
+<li>Quand le tour commence, touchez le bouton vert <span class="k">👆 Ouvrir le BridgeScore de la table 3</span> ; les noms sont déjà remplis. Le premier téléphone qui ouvre la table saisit.</li>
+</ol>
+<p>Les joueurs qui ne saisissent pas voient aussi leur nouvelle table (si leur nom BridgePlay figure parmi ceux de la paire). Après le dernier tour, le tournoi se ferme seul et passe dans Résultats.</p>
 
-<h2 id="tour">10. Tournois</h2>
+<h2 id="td">9. Au club comme arbitre</h2>
+<p>Fiche du club → <span class="k">🧑‍⚖️ Arbitre</span> → le mot de passe du club (le propriétaire entre sans).</p>
+<h3>Nouveau tournoi</h3>
 <ul>
-<li>🏆 Tournois → <span class="k">➕ Nouveau tournoi</span> : nom, nombre de donnes (4–24), <b>format</b>, classement (MP % ou IMP) et durée de conservation (3 heures, 1 jour, 3 jours).</li>
-<li><b>Individuel</b> : chacun joue les mêmes donnes à sa propre table avec des robots. Il est ouvert à tout le salon ; avant la première donne vous choisissez votre place (N, E, S ou O) et la gardez. Les N–S sont classés avec les N–S, les E–O avec les E–O.</li>
-<li><b>Aux tables</b> : choisissez le nombre de tables et saisissez à l’avance les joueurs de chaque table (les robots occupent les places vides). <span class="k">Envoyer les invitations</span> → <span class="k">Lancer le tournoi</span>.</li>
-<li>Chaque donne est aussi jouée à 10 tables de robots : les colonnes 🤖 IMP et 🤖 MP % sont votre résultat contre elles et classent les joueurs tant que personne d’autre n’a joué. <b>Autres tables</b> montre le contrat et le résultat de chacun sur chaque donne.</li>
-<li><span class="k">🔁 Rejouer ces donnes</span> (tournoi terminé) : vous rejouez les mêmes donnes à l’entraînement et votre résultat est comparé à celui du tournoi.</li>
-<li>Seul l’organisateur peut fermer un tournoi avec ✕ ; sinon il disparaît tout seul à la fin de la durée choisie.</li>
+<li><b>Où :</b> 🏛 Au club, ou 🌐 En ligne (depuis chez soi ; les robots occupent les places vides).</li>
+<li><b>Mouvement :</b> Howell (par défaut), Mitchell, Baromètre, Suisse, Bridge social, Match par équipes.</li>
+<li><b>Nombre de tables</b> ; avec un nombre impair de paires, <b>½ demi-table</b> (une paire se repose à chaque tour).</li>
+<li><b>Donnes par tour</b> et <b>Total des donnes</b> : sous chaque choix figure le nombre de tours. Un Howell complet trop long est raccourci ; dans le Howell raccourci aucune paire ne joue deux fois les mêmes donnes ni les mêmes adversaires.</li>
+<li><span class="k">Créer le tournoi</span> → il démarre aussitôt et les joueurs peuvent s’asseoir.</li>
 </ul>
-
-<h2 id="new">Tournoi du jour, classement, partage et analyse</h2>
+<h3>L’écran des tables</h3>
 <ul>
-<li><b>🗓 Tournoi du jour</b> (accueil) : les mêmes 8 donnes pour tous chaque jour, jouées avec les robots en Sud. La ligne indique vos donnes jouées et votre place ; touchez-la pour la donne suivante ou le classement. Les classements des deux jours précédents restent visibles.</li>
-<li><b>Classement</b> : 1500 + vos IMP contre les tables de robots sur vos 200 dernières donnes (prudent avec peu de donnes). Il figure sur la fiche du joueur. <b>🏅 Meilleurs joueurs</b> : sous 👥 Joueurs dans le salon, le top 10 de la semaine.</li>
-<li><b>🔗 Partager</b> : en fin de donne ou sur une donne des Résultats ; le lien passe par le menu de partage du téléphone ou est copié. Qui l’ouvre joue la même donne avec les robots. Les donnes de tournoi ne se partagent pas.</li>
-<li><b>🔍 Vérifier mon jeu de la carte</b> : chaque carte de votre camp est comparée en double mort aux autres ; une carte qui a perdu des levées apparaît avec la meilleure carte et les levées gagnées.</li>
-<li>Réglages : <b>Écran</b> (automatique / clair / sombre), <b>Taille des cartes</b> (normale / grandes), <b>Sons de la table</b>, <b>Notifications</b> (app ouverte en arrière-plan ; une app fermée ne reçoit rien).</li>
-<li>Les explications des enchères des robots sont maintenant dans votre langue.</li>
-<li><b>Nom et PIN</b> : à la première ouverture vous choisissez votre nom et un PIN à 4 chiffres ; personne d’autre ne peut prendre ce nom, et le même nom et PIN servent sur un autre appareil. Changez de nom avec ✏️ sur votre fiche.</li>
-<li><b>Chat du salon</b> : les joueurs à gauche — d’abord les amis, puis ceux qui jouent, ceux qui attendent et enfin ceux hors ligne ; en haut, en ligne / en jeu / hors ligne. Touchez un nom pour un <b>message privé</b> : il apparaît en violet et seul ce joueur le voit (✕ revient au chat ouvert). ⓘ ouvre la fiche. En partie, le chat est dans le menu ☰.</li>
-<li><b>Connexion</b> : « 🆕 Je suis nouveau » prend un nom libre et un PIN (si le nom est pris, des noms libres sont proposés) ; « 🔑 J'ai déjà un nom » se connecte avec nom et PIN. Résultats, classement et réglages vous suivent sur chaque appareil avec le même nom et PIN.</li>
-<li><b>Apparence</b> (Réglages) : Table (verte, bleue, bois, rouge, sombre), Dos des cartes, Jeu (2 ou 4 couleurs : ♣ vert, ♦ orange). La case de la place est rouge quand ce camp est vulnérable, verte sinon. Choisissez une <b>image</b> sur votre fiche ; elle apparaît près de votre nom.</li>
-<li><b>Clavier</b> (ordinateur) : enchères « 1 » puis « s » = 1♠ (c d h s n), p = passe, x = contre, r = surcontre ; jeu ← → choisit une carte, Entrée la joue, ou tapez « a » puis « s » = A♠.</li>
-<li><b>🧩 Problème du jour</b> (accueil) : chaque jour la même donne et une question pour tous — qu'ouvrez-vous, votre partenaire a ouvert que répondez-vous, qu'entamez-vous. Ensuite vous voyez l'enchère du robot et son sens, ou combien de levées chaque entame donne à la défense (double mort). Les jours réussis d'affilée sont comptés.</li>
-<li><b>Robots adverses</b> (Réglages) : Débutant, Moyen ou Expert. Seulement quand vous jouez seul avec les robots ; votre partenaire joue toujours au mieux, tournois et tables en ligne utilisent des robots experts.</li>
-<li><b>Club</b> : indiquez votre club sur votre fiche. Dans le classement, l'onglet « 🏛 votre club » est le classement du club ; en créant un tournoi, « Qui peut jouer » le limite aux joueurs du club.</li>
-<li><b>Quand l'hôte part</b> : en fermant la table pendant une donne, « Confier la table » donne la donne à un joueur et les autres le rejoignent ; un robot joue votre place. Si l'app de l'hôte se ferme, au bout d'une minute les autres continuent à la table du premier joueur avec une nouvelle donne.</li>
-<li><b>Fichiers PBN / LIN</b> : dans Résultats, « Enregistrer en fichier PBN » enregistre toutes les donnes ; dans le détail d'une donne, 💾 PBN / 💾 LIN l'enregistre. Dans « Saisir une donne », « Ouvrir un fichier PBN ou LIN » joue les donnes du fichier l'une après l'autre.</li>
+<li>Chaque table : le tour, les donnes faites (3/4), 📣 appel à l’arbitre, ⚠️ table sans score depuis longtemps. En dessous : <b>📱 BridgeScore : nom</b> (quel téléphone saisit) ou « pas encore ouvert ».</li>
+<li><span class="k">🚪 Libérer le BridgeScore</span> : le BridgeScore se ferme sur ce téléphone et la table devient libre ; un autre téléphone peut l’ouvrir et saisir. Les scores déjà saisis restent. (Pour un téléphone en panne ou un joueur à la mauvaise table.)</li>
+<li>Touchez une table : ses donnes ; <span class="k">✏️ Corriger</span>, <span class="k">ADJ</span> (score ajusté), <span class="k">Non joué</span>, <span class="k">🗑</span>, <span class="k">👥 Joueurs</span> (corriger les noms). Tours précédents avec ‹ ›.</li>
+<li><b>Tour suivant :</b> commence seul quand toutes les tables ont fini. Si les réglages du club disent autrement, lancez-le avec <span class="k">⏭ Tour suivant</span> en bas.</li>
+<li><span class="k">🏁 Terminer le tournoi</span>, <span class="k">🗑 Supprimer</span>. Tournoi oublié : après 30 minutes sans score, celui qui l’a lancé reçoit un message ; après 60 minutes il se termine seul et est archivé.</li>
+<li><b>Menu → Archives :</b> tournois et matchs précédents ; ouvrez-en un pour corriger, ou supprimez-le.</li>
 </ul>
-
-<h2 id="install">11. Installer sur téléphone et PC</h2>
+<h3>Réglages et infos du club</h3>
 <ul>
-<li><b>Téléphone :</b> ouvrez l’adresse dans Chrome → menu ⋮ → <i>Ajouter à l’écran d’accueil</i>. Elle s’ouvre depuis son icône et fonctionne hors ligne.</li>
-<li><b>PC :</b> l’icône « Installer » dans la barre d’adresse de Chrome ou Edge.</li>
-<li><b>Mises à jour :</b> les nouvelles versions s’installent toutes seules à la prochaine ouverture.</li>
+<li><b>⚙️ Réglages du club :</b> 🃏 Entame (demandée / non), 🏳️ Fédération (NBF / TBF : numéros de licence et fuseau horaire), ⏭ Tour suivant (seul / lancé par l’arbitre).</li>
+<li><b>ℹ️ Infos du club :</b> adresse, contact, téléphone, e-mail, logo, jours et heures des tournois (avec le type de tournoi). Avec « ▶ Le Bridge social démarre seul » un jour de tournoi, un Bridge social est créé à cette heure et commence à l’ouverture de la première table (heure de Norvège). Cases : afficher les boutons <b>🤝 Bridge social</b> et <b>🃏 Convention Dealer</b> sur la fiche du club.</li>
+</ul>
+<div class="note">Le propriétaire du club et l’arbitre peuvent être deux personnes : quiconque connaît le mot de passe du club peut ouvrir l’écran de l’arbitre.</div>
+
+<h2 id="settings">10. Réglages</h2>
+<ul>
+<li><b>📖 Guide d’utilisation :</b> cette page ; téléchargez-la pour la lire hors ligne.</li>
+<li><b>🌐 Langue :</b> 10 langues (English, Türkçe, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>S’entraîner à une convention</b> et <b>Jouer une donne précise</b> (partie 6).</li>
+<li><b>Sons de la table :</b> son et vibration quand c’est votre tour (toujours / aux tables en ligne / désactivé).</li>
+<li><b>Notifications :</b> demandes, messages, invitations ; les messages de l’administrateur arrivent même application fermée.</li>
+<li><b>Effacer l’historique :</b> vos donnes et votre classement repartent de zéro.</li>
+<li><b>🔒 Confidentialité</b>, <b>🗑 Supprimer mon compte</b> (l’administrateur le supprime sous 30 jours), <b>Se déconnecter</b>.</li>
 </ul>
 </main>
 </body>

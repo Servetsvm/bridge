@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — Kullanım Kılavuzu</title>
-<meta name="description" content="BridgePlay kullanım kılavuzu: online briç oynamak, robotlar, şampiyona, seviyeni ölçmek, konvansiyon çalışmak ve eli fotoğraftan okutmak.">
+<meta name="description" content="BridgePlay kullanım kılavuzu: robotlarla ve online briç, konvansiyon kartı, bulmaca, kulüpte BridgeScore ile skor girme ve TD (turnuva yöneticisi) ekranları.">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -28,8 +28,7 @@
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
-  .r{color:var(--red)}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
@@ -38,94 +37,84 @@
   nav a{color:var(--felt);text-decoration:none}
   nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
-  @media print{h2{break-before:auto}nav{display:none}}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
+  @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <a href="guide-en.html">English</a> <b>Türkçe</b> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <a href="guide-fr.html">Français</a> <a href="guide-it.html">Italiano</a> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — Kullanım Kılavuzu</h1>
-<p class="lead">Ayarlar (Settings) ekranındaki her seçeneğin ve üst çubuktaki düğmelerin açıklaması. Uygulamanın adresi: <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-en.html">English</a> · <a href="guide-no.html">Norsk</a> · <a href="guide-es.html">Español</a> · <a href="guide-fr.html">Français</a></p>
+<p class="lead">Adres: <code>https://servetsvm.github.io/bridge/</code> · Ücretsiz, 10 dilde, telefon ve bilgisayarda, kurulunca internetsiz de çalışır.</p>
 
 <nav><b>İçindekiler</b>
 <ol>
-<li><a href="#bar">Üst çubuk ve düğmeler</a></li>
-<li><a href="#practice">Konvansiyon çalış</a></li>
-<li><a href="#deal">Play a specific deal — el girme ve fotoğraftan okuma</a></li>
-<li><a href="#basic">Card style, seat, scoring, opponents, speed…</a></li>
-<li><a href="#card">Our convention card — konvansiyon kartı</a></li>
-<li><a href="#sync">Sync between devices — cihazlar arası eşitleme</a></li>
-<li><a href="#results">Results — sonuçlar ve istatistik</a></li>
-<li><a href="#online">Arkadaşlarla online oyun</a></li>
-<li><a href="#install">Telefona ve PC'ye kurma</a></li>
+<li><a href="#start">Başlarken: ad, PIN, kurma</a></li>
+<li><a href="#home">Ana sayfa</a></li>
+<li><a href="#play">Robotlarla oynamak</a></li>
+<li><a href="#card">Konvansiyon kartı</a></li>
+<li><a href="#online">Online oynamak ve oyuncular</a></li>
+<li><a href="#puzzle">Bulmaca, alıştırma ve el girme</a></li>
+<li><a href="#results">Sonuçlar, puan ve Haftam</a></li>
+<li><a href="#club">Kulüpte oyuncu: BridgeScore</a></li>
+<li><a href="#td">Kulüpte TD (turnuva yöneticisi)</a></li>
+<li><a href="#settings">Ayarlar</a></li>
 </ol></nav>
 
-<h2 id="bar">1. Üst çubuk ve düğmeler</h2>
+<h2 id="start">1. Başlarken: ad, PIN, kurma</h2>
+<ul>
+<li><b>Giriş:</b> ilk açılışta <span class="k">🆕 Yeni oyuncuyum</span> ile bir ad ve 4 rakamlı PIN seçersin. Başka telefonda ya da bilgisayarda <span class="k">🔑 Hesabım var</span> ile aynı ad ve PIN'le girersin; puanın, sonuçların ve konvansiyon kartın oraya da gelir.</li>
+<li><b>Telefona kurma:</b> uygulama sorar (“📲 Uygulama olarak kurulsun mu?”). Sormazsa Chrome ⋮ menüsü → <i>Ana ekrana ekle</i>. iPhone'da Safari → Paylaş → <i>Ana Ekrana Ekle</i>. Bilgisayarda adres çubuğundaki “Yükle” simgesi.</li>
+<li><b>İnternetsiz:</b> kurulduktan sonra robotlarla oyun internetsiz de çalışır (uçakta bile). Online masa, kulüp ve lobi internet ister.</li>
+<li><b>Güncelleme:</b> yeni sürüm uygulamayı açınca kendiliğinden yüklenir (“Güncelleniyor…”).</li>
+</ul>
+
+<h2 id="home">2. Ana sayfa</h2>
 <table>
 <tr><th>Bölüm</th><th>Ne işe yarar</th></tr>
-<tr><td><span class="k">Board kutusu</span></td><td>Board numarası. Kırmızı kenarlar zonda (vulnerable) olan tarafı, <b>D</b> dağıtıcıyı gösterir.</td></tr>
-<tr><td><span class="k">Contract</span></td><td>Oynanan kontrat ve deklaran; altında “Us / Them” alınan löve sayıları. Dokununca bütün teklifler açıklamalarıyla görünür.</td></tr>
-<tr><td><span class="k">Today</span></td><td>Bugünkü toplam IMP (ya da MP ortalaması) ve son elin sonucu.</td></tr>
-<tr><td><span class="k">New Deal</span></td><td>Yeni el dağıtır. El ortasındaysan yanlışlıkla basmaman için ikinci dokunuşta onay ister (“Sure?”).</td></tr>
-<tr><td><span class="k">Undo</span></td><td>Son teklifini ya da son oynadığın kartı (robotların ondan sonraki hamleleriyle birlikte) geri alır. Üst üste basarak daha geriye gidebilirsin.</td></tr>
-<tr><td><span class="k">Hint</span></td><td>Yapay zekânın senin yerinde ne yapacağını gösterir: teklifte önerilen teklif ve anlamı, oyunda önerilen kart (yukarı kalkar).</td></tr>
-<tr><td><span class="k">Claim</span></td><td>Son 8 löve kaldığında açılır. Kalan löveler en iyi oyuna (çift kukla) göre hesaplanır ve el biter.</td></tr>
-<tr><td><span class="k">🚪</span> / <span class="k">💬</span></td><td>Masadan kalk (soru sayfanın içinde sorulur) / sohbet; yeni mesaj sayısı kırmızı rakamla görünür.</td></tr>
-<tr><td><span class="k">☰</span></td><td>Menü: Online, sıra sesi 🔔 / 🔕, 📜 Geçmiş, Sonuçlar, Ayarlar ve Yardım (kılavuz Türkçe, English, Norsk, Español ya da Français).</td></tr>
+<tr><td><span class="k">💬 Lobi</span></td><td>Lobi sohbeti ve çevrimiçi oyuncular. Bir oyuncuya dokununca oyuncu kartı açılır.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Gündüz / gece görünümü.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Sonuçlar: oynadığın eller, sıralama, Haftam (bölüm 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Yardım ve bu kılavuz.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Ayarlar (bölüm 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Uygulamanın adresini bir arkadaşına WhatsApp ile gönderir.</td></tr>
+<tr><td><span class="k">Senin kartın</span></td><td>Harfin ya da simgen, kart rütben (♣2 … ♠A), puanın ve ölçülen seviyen. Harfine dokununca kendi oyuncu kartın açılır: ad, sistem, seviye, ülke, kulüp, resim.</td></tr>
+<tr><td><span class="k">Offline oyna → ▶ Başla</span></td><td>Üç robotla oynarsın (bölüm 3). Yarım kalan el varsa “Devam et”.</td></tr>
+<tr><td><span class="k">📋 Konvansiyon kartım</span></td><td>Sistemini ve konvansiyonlarını seçersin; robot ortağın bu kartla oynar (bölüm 4).</td></tr>
+<tr><td><span class="k">🏛 Kulüpler</span></td><td>Kulüplerin listesi: turnuvaya oturma, hareket, ekran, sonuçlar, TD (bölüm 8–9).</td></tr>
+<tr><td><span class="k">🧩 Bulmaca</span></td><td>Günün problemi ve teklif alıştırması (bölüm 6).</td></tr>
+<tr><td><span class="k">🌐 Online Sistem Kart</span></td><td>Kendi kartının sistemiyle hemen bir masaya oturursun; boş koltuklarda robotlar oynar, masan başkalarına açıktır (bölüm 5).</td></tr>
+<tr><td><span class="k">Açık masalar</span></td><td>Şu an oynanan masalar. Oyuncunun <b>adına</b> dokununca oyuncu kartı ve konvansiyon kartı açılır; <span class="k">🪑 Otur</span> ile masaya ortak ya da rakip olarak oturursun.</td></tr>
+<tr><td><span class="k">🏛️ Kendi kulübünü kur</span></td><td>Kulübünün adını ve federasyonunu yazıp talep gönderirsin; yönetici kulübü açar, kulüp kimliği ve şifresi sana mesajla gelir. Ücretsiz.</td></tr>
 </table>
-<p><b>Teklif açıklaması:</b> Teklif tablosunda bir teklife dokun → anlamı ve konvansiyonun tanımı açılır. Tekrar dokununca kapanır. Altı noktalı çizgili teklifler konvansiyonludur.</p>
-<p><b>Son löve:</b> oyun sırasında masanın ortasındaki yeşil alana dokun, son biten löve görünür (alan kart çerçevelidir). Tekrar dokun ya da 4 saniye bekle, masaya döner.</p>
-<p><b>El sonunda:</b> dört el masada açık kalır, ortadaki sarı kutuda sonuç ve IMP yazar. Sarı kutuya dokununca ayrıntılar (robot masaları, normal kontrat, çift kukla sonucu), <span class="k">Next deal</span> ile yeni el.</p>
-<p><b>Savunmada partnerin işareti:</b> Robot partnerin ilk lövelerde işaret verirse (Lavinthal atışı ya da yüksek/küçük kart) ne istediği ekranın altında sarı bir satırda yazar.</p>
 
-<h2 id="practice">2. Konvansiyon çalış</h2>
-<p>Sitenin asıl amacı bu: seçtiğin konvansiyonların çıktığı elleri oynayıp öğrenmek. Ana sayfanın en üstündeki <b>📚 Konvansiyon çalış</b> kutusunu kullan.</p>
-<ul>
-<li><b>Temel sistem ▾</b> — robotların ve senin oynadığın sistem (2/1, SAYC, Acol, SEF, Precision, Polish Club). Altında seçili sistemin adı yazar.</li>
-<li><b>Konvansiyon çalış ▾</b> — çalışmak istediklerini işaretle; istediğin kadar seçebilirsin. En üstte <b>Temeller (her sistemde)</b>: Transfer, Güçlü 2♣, Zayıf iki, Negatif kontr… Altında sisteminde olanlar ve olmayanlar. Seçtiğin konvansiyon kartında kapalıysa kendiliğinden açılır. <b>Kapalı — normal rastgele eller</b> ile çalışmayı bitirirsin.</li>
-<li><b>▶ Çalışma eli dağıt</b> — seçtiklerinden birinin çıktığı bir el dağıtır. Nadir konvansiyonlar (Gambling 3NT, Gerber, Smolen…) için gereken eller özel olarak kurulur, beklemezsin.</li>
-<li><b>⚠ uyarı</b> — seçtiğin bir konvansiyon temel sisteminde hiç çıkmıyorsa (ör. Precision'da Güçlü 2♣) kutunun altında uyarı görünür.</li>
-<li><b>📚 Teklif sırasında konvansiyon fırsatını göster</b> — işaretlersen, çalıştığın bir konvansiyonu kullanman gereken turda teklif kutusunun üstünde sarı bir satır çıkar. Hangi teklif olduğunu söylemez.</li>
-</ul>
-<h3>El sonunda değerlendirme</h3>
-<p>Ortadaki sonuç kutusunda kısa bir özet görünür (ör. <b>📚 Stayman ✓</b>). Kutuya dokununca <b>Konvansiyon değerlendirmesi</b> açılır:</p>
-<ul>
-<li><b>✓</b> — teklifin sistemle aynı; anlamı yazar.</li>
-<li><b>✗</b> — teklifin ve <b>sistemde doğrusu</b>, nedeniyle birlikte. <span class="k">🔁 Bu eli tekrar oyna, doğru teklifi bul</span> ile aynı kartları yeniden oynarsın.</li>
-<li><b>🤝</b> — ortağının konvansiyonlu teklifi, anlamı ve konvansiyonun kısa tanımı (puana sayılmaz).</li>
-</ul>
-<p>"Doğru" ölçüsü robotların sistemidir: senin temel sistemin ve konvansiyon kartın.</p>
-<h3>İlerlemen</h3>
-<p>Kutunun altında her konvansiyon için kaç el oynadığın ve tekliflerinin yüzde kaçının doğru olduğu görünür (yeşil %80+, turuncu %50+, kırmızı altı). <span class="k">🎯 Zayıf yanlarımı çalıştır</span> en zayıf üç konvansiyonu seçip hemen el dağıtır. İlerleme hesabına bağlıdır; giriş yaptıysan başka cihazda da görünür.</p>
-<p><b>➕ Konvansiyon ekle</b> — robotların bilmediği bir konvansiyonu iste; istekler yöneticiye gider ve robotlara eklenir.</p>
-
-<h2 id="deal">3. Play a specific deal — el girme ve fotoğraftan okuma</h2>
-<h3>Fotoğraftan / ekran görüntüsünden</h3>
-<ol>
-<li><span class="k">Enter a deal</span> → <span class="k">📷 Read from a photo or screenshot</span> → galeriden resmi seç.</li>
-<li>Okunan dört el önizlemede görünür. Yanlış kart varsa alttaki kodu düzelt.</li>
-<li><span class="k">Play this deal</span>.</li>
-</ol>
-<p>Okuyabildiği resimler: oynadığın bridge uygulamasının <b>el sonu ekranı</b> (dört el açık, kutucuk kartlar) ve <b>el kaydı sayfaları</b> (her elde ♠ <span class="r">♥ ♦</span> ♣ satırları; 10 “T” ya da “10” yazılabilir).</p>
-<div class="note"><b>Gizlilik ve hafıza:</b> Resim sadece telefonunda okunur; hiçbir yere kaydedilmez, yüklenmez, uygulamada saklanmaz. Kartlar okunduktan hemen sonra resim hafızadan silinir. Eli başlatınca ya da pencereyi kapatınca okunan sonuç da silinir. (Galerindeki ekran görüntüsünü istersen kendin silebilirsin; uygulama ona dokunmaz.)</div>
-<h3>Elle yazarak</h3>
-<p>Her el: <code>maça.kupa.karo.sinek</code>, ör. <code>AKQ2.K73.J5.T942</code> (T = 10). Üç eli yazman yeterli; boş bıraktığın dördüncü el kalan kartlarla dolar. Ya da PBN kodu yapıştır: <code>N:AKQ2.K73.J5.T942 …</code> (Kuzey'den başlayıp saat yönünde dört el). <span class="k">Dealer</span> ve <span class="k">Vulnerable</span> ile dağıtıcı ve zonu seç.</p>
-
-<h2 id="basic">4. Temel ayarlar</h2>
+<h2 id="play">3. Robotlarla oynamak</h2>
+<p>Sen Güney'sin, ortağın ve rakipler robot. Her el aynı eli oynayan sanal robot masalarıyla karşılaştırılır (IMP ya da MP); bu sonuç puanını belirler.</p>
 <table>
-<tr><th>Ayar</th><th>Açıklama</th></tr>
-<tr><td><span class="k">Card style</span></td><td><b>Classic tiles</b>: üst üste binmeyen beyaz kutucuk kartlar (kulüp uygulamaları gibi). <b>Modern fan</b>: yelpaze görünüm.</td></tr>
-<tr><td><span class="k">Your seat</span></td><td>Oturduğun yer (Kuzey, Doğu, Güney, Batı). Senin elin her zaman altta görünür. Kontratı senin tarafın alırsa partnerinin elini de sen oynarsın.</td></tr>
-<tr><td><span class="k">Scoring</span></td><td>Her el 10 uzman robot masasında da oynanır. <b>IMP</b>: sonucun her masayla karşılaştırılıp IMP'e çevrilir, ortalaması alınır (takım puanlaması). <b>Matchpoints (%)</b>: kaç masadan iyi yaptığın yüzde olarak (çift turnuvası puanlaması).</td></tr>
-<tr><td><span class="k">Opponents' system</span></td><td><b>Same as ours</b>: rakipler senin kartınla oynar. <b>Standard (SAYC)</b>: rakipler sade standart sistem (Stayman, Jacoby 2NT, Gerber; Lavinthal yok). Rakibin teklifleri kendi sistemine göre açıklanır.</td></tr>
-<tr><td><span class="k">Robot speed</span></td><td>Robotların teklif ve kart hızı.</td></tr>
-<tr><td><span class="k">Bid explanations</span></td><td>Teklife dokununca açıklama gösterilsin mi.</td></tr>
-<tr><td><span class="k">Play a forced card automatically</span></td><td>Tek oynanabilir kartın varsa kendiliğinden oynanır.</td></tr>
-<tr><td><span class="k">Delete score history</span></td><td>Bu cihazdaki bütün skor geçmişini siler (geri alınamaz).</td></tr>
+<tr><th>Düğme</th><th>Ne işe yarar</th></tr>
+<tr><td><span class="k">Board kutusu</span></td><td>Board numarası; kırmızı kenar zondaki tarafı, <b>D</b> dağıtıcıyı gösterir.</td></tr>
+<tr><td><span class="k">Kontrat kutusu</span></td><td>Kontrat ve alınan löveler. Dokununca bütün deklarasyon açıklamalarıyla görünür.</td></tr>
+<tr><td><span class="k">Undo</span></td><td>Son teklifini ya da kartını geri alır. Geri alınan el alıştırma olur, puana sayılmaz.</td></tr>
+<tr><td><span class="k">Hint 💡</span></td><td>Robotun senin yerinde ne yapacağını gösterir: teklif ve anlamı ya da kart.</td></tr>
+<tr><td><span class="k">Claim</span></td><td>Kalan lövelerin hepsini (ya da bir kısmını) istersin; robotlar kabul eder ya da reddeder.</td></tr>
+<tr><td><span class="k">☰ Menü</span></td><td>Geçmiş, sonuçlar, ayarlar, sohbet, ses, masadan kalkma.</td></tr>
 </table>
-<p>Ayar değişiklikleri bir sonraki elde geçerli olur. Aynı el sana <b>asla ikinci kez</b> dağıtılmaz (“Replay this deal” ile bilerek tekrar oynamak hariç).</p>
+<ul>
+<li><b>Açıklamalar:</b> her teklifin anlamı ekranda yazılır; deklarasyon tablosunda bir teklife dokununca ne demek olduğu çıkar.</li>
+<li><b>Ortağın deklarer olursa</b> eli robot ortağın oynar.</li>
+<li><b>El sonu:</b> sonuç, double dummy tablosu (her kontratta kaç löve yapılır) ve <b>el sonu koçu</b>: kart oyununda kaybettiğin löveler ve doğru kart (“Üçüncü el yüksek…”, “Koz atak daha iyiydi…”). Ortadaki <span class="k">▶ Sonraki el</span> ile devam edersin.</li>
+<li>Aynı el sana ikinci kez dağıtılmaz.</li>
+</ul>
 
-<h2 id="card">5. Our convention card — konvansiyon kartı</h2>
-<p><b>Temel sistem</b> (ana sayfada adının yanındaki “Your system”, Konvansiyon kartımız ya da Ayarlar; lobide adının yanında görünür): 2/1 Game Force, SAYC, Acol (4'lü majör, zayıf 1NT 12-14), Fransız Standardı SEF (2♦ oyun forsu), Precision Club (1♣ 16+, 1NT 13-15, 2♣ ve 2♦ özel) ve Polish Club (1♣ 12-14 dengeli / uzun sinek / 18+, Multi 2♦). Sistemi seçince o sisteme ait konvansiyonlar açılır; sonra tek tek değiştirebilirsin. Robot partnerin aynı sistemi oynar (rakipler “Same as ours” seçiliyse onlar da). Varsayılan: 2/1.</p>
+<h2 id="card">4. Konvansiyon kartı</h2>
+<p>Ana sayfada <span class="k">📋 Konvansiyon kartım</span>. Önce <b>temel sistem</b>: 2/1 Game Force, SAYC, Acol, SEF, Precision ya da Polish Club. Sistem kendi konvansiyonlarını açar; sonra istediğin konvansiyonu açıp kapatırsın. Birbiriyle oynanamayanlar (↔) birlikte seçilemez.</p>
+<ul>
+<li>Robot ortağın <b>senin kartınla</b> deklare eder ve açıklar. Online masada her tarafın robotu o taraftaki oyuncunun kartıyla oynar.</li>
+<li>Kartın oyuncu kartında herkese görünür: başkası adına dokununca sistemini ve konvansiyonlarını görür; bir konvansiyona dokununca açıklaması açılır.</li>
+<li>Kartı WhatsApp ya da SMS ile ortağına gönderebilirsin.</li>
+</ul>
+<h3>Bütün konvansiyonlar</h3>
 <!--convtable-->
 <p>Her konvansiyon Konvansiyon kartımız’da açılıp kapatılabilir; temel sistem kendi konvansiyonlarını açar (“Açık olduğu sistem” sütunu). ↔ ile işaretliler birbirini dışlar: biri açılınca diğeri kapanır. Robot partner tam olarak bu anlamlarla oynar ve açıklar.</p>
 <table>
@@ -189,80 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2 id="sync">6. Sync between devices — cihazlar arası eşitleme</h2>
-<p>Skorlar, istatistikler ve görülmüş el listesi GitHub hesabındaki <b>gizli</b> bir dosyada tutulur; PC ve telefon kendiliğinden birleşir. İnternetsiz oynadığında her şey cihazda saklanır, internet gelince eşitlenir.</p>
+<h2 id="online">5. Online oynamak ve oyuncular</h2>
+<ul>
+<li><b>🌐 Online Sistem Kart:</b> kendi kartının sistemiyle hemen oturursun. Masan Açık masalar'da görünür; gelen oyuncu sormadan boş koltuğa oturur. Masa sahibi bir oyuncuyu adının yanındaki kırmızı <span class="k">✕</span> ile çıkarabilir.</li>
+<li><b>Açık masalar → 🪑 Otur:</b> önce <span class="k">🤝 Ortak</span> ya da <span class="k">⚔️ Rakip</span> seçersin. Dört kişi dolu masada yalnız <span class="k">👁 İzle</span> vardır. Bir masada oturuyorken başka masaya oturamazsın: önce masandan kalk.</li>
+<li><b>Oyuncu kartı</b> (bir oyuncunun adına dokun): ülke, kart rütbesi, puan, seviye, kulüp, toplam el ve sonuçlar, <b>konvansiyon kartı</b>. Düğmeler: <span class="k">💬 Mesaj</span> (özel mesaj), <span class="k">🤝 Partner olarak oyna</span> (onu masana ortak olarak çağırır), <span class="k">⚔️ Rakip olarak otur</span> (açık masası varsa ona rakip olarak oturursun, yoksa onu masana rakip olarak çağırırsın), <span class="k">☆ Arkadaş ekle</span>.</li>
+<li><b>Lobi:</b> herkese açık sohbet; oyuncular listesinde önce arkadaşlar, sonra oyunda olanlar, lobidekiler ve çevrimdışılar. Robotlar da sohbete katılır.</li>
+<li><b>✉️ Yöneticiye mesaj:</b> soru, öneri ya da hata için; cevap aynı konuşmaya gelir (uygulama kapalıyken bildirim de gelebilir).</li>
+</ul>
+
+<h2 id="puzzle">6. Bulmaca, alıştırma ve el girme</h2>
+<ul>
+<li><b>🧩 Günün problemi:</b> herkese aynı el ve tek soru (ne açarsın, ne cevap verirsin, hangi kartla atak yaparsın). Cevaptan sonra doğru cevap ve açıklaması.</li>
+<li><b>🎯 Teklif alıştırması:</b> bir el ve deklarasyon; doğru teklifi bulursun, sonra robotların deklarasyonunu görürsün.</li>
+<li><b>Konvansiyon çalış</b> (Ayarlar): seçtiğin konvansiyonun çıktığı eller dağıtılır (Stayman, RKCB, Michaels…). Seçilen konvansiyon kartında kendiliğinden açılır.</li>
+<li><b>Belli bir el oyna</b> (Ayarlar): PBN ya da LIN dosyası, el kaydı ya da <b>fotoğraf</b> (dört elin ekran görüntüsü ya da el kâğıdı). Girdiğin el alıştırmadır, puana sayılmaz.</li>
+<li><b>Ders:</b> PBN/LIN dosyasındaki elleri herkes oynar; sonuçlarda kimin nasıl oynadığını görürsün.</li>
+</ul>
+
+<h2 id="results">7. Sonuçlar, puan ve Haftam</h2>
+<ul>
+<li><b>Puan (reyting):</b> robot masalarına karşı aldığın IMP'lerle yükselir ya da düşer; ilk eller daha çok etkiler. <b>Kart rütbesi</b> ♣2'den başlar, puan yükseldikçe ♠A'ya kadar çıkar.</li>
+<li><b>🕘 Sonuçlar:</b> oynadığın her el (kontrat, sonuç, IMP/MP; dokununca el ve deklarasyon), günlük/aylık/tüm zamanlar sıralaması. Eli 🔗 paylaşabilir, PBN/LIN olarak kaydedebilirsin.</li>
+<li><b>Haftam:</b> bu hafta kart oyununda (deklarer / savunma) kaç löve kaybettin, en sık hatan, sahayla aynı kontrata ne kadar çıktın, ve önerisi.</li>
+</ul>
+
+<h2 id="club">8. Kulüpte oyuncu: BridgeScore</h2>
+<p>Kulüpte kartlar gerçek masada oynanır; skoru her masada <b>bir telefon</b> girer: <b>BridgeScore</b>. Diğer oyuncular yalnız oynar.</p>
+<h3>Kulüp kartı</h3>
+<p>Ana sayfa → <span class="k">🏛 Kulüpler</span> → kulübüne dokun. Turnuva varsa üstte yeşil <span class="k">🪑 Masa No</span>. Altında:</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ TD</span></td><td>Turnuva yöneticisinin ekranı (bölüm 9). Kulüp şifresi ister; kulübün sahibine sormaz.</td></tr>
+<tr><td><span class="k">🔀 Hareket</span></td><td>Şema: hangi turda hangi çift hangi masada, hangi board'larla; süren tur sarı. Altında oyuncuların adları.</td></tr>
+<tr><td><span class="k">📺 Ekran</span></td><td>Canlı sıralama ve masalar (kulüpteki TV ya da tablet için). Her masada skoru kimin telefonunun girdiği (📱 ad) yazar.</td></tr>
+<tr><td><span class="k">📄 Sonuçlar</span></td><td>Bitmiş turnuvalar: sıralama, her board'un bütün masalardaki sonuçları, double dummy. Yeşil <span class="k">WhatsApp</span> düğmesi sıralamayı resim olarak gönderir.</td></tr>
+<tr><td><span class="k">🤝 Sosyal Bridge</span></td><td>(TD açtıysa) hiçbir şey sormadan hızlı bir akşam kurar: oyuncular masaya oturur, kaç masa oynandıysa sonuçta o kadar görünür.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(TD açtıysa) dağıtma makinesi için seçtiğin konvansiyonların çıktığı eller: PBN, DLM, DUP, BRI dosyası.</td></tr>
+<tr><td><span class="k">ℹ️ Kulüp bilgisi</span></td><td>Adres (yol tarifi), irtibat kişisi (ara / SMS), e-posta, turnuva günleri ve saatleri.</td></tr>
+</table>
+<h3>Masaya oturmak</h3>
 <ol>
-<li><code>github.com/settings/tokens/new?scopes=gist</code> sayfasını aç. <b>Expiration</b>: <i>No expiration</i>. Sadece <b>gist</b> işaretli olsun. <span class="k">Generate token</span>.</li>
-<li><code>ghp_…</code> ile başlayan kodu kopyala (GitHub bir kez gösterir).</li>
-<li>Uygulamada Settings → Sync bölümüne yapıştır → <span class="k">Connect</span>. Aynısını diğer cihazda da yap.</li>
+<li><span class="k">🪑 Masa No</span> → masa numaraları. Alınmış masa gri kutudur, altında BridgeScore'u açan kişinin adı (📱 Nora). Telefonu kapanan kişi <b>kendi adına</b> basınca BridgeScore kendi telefonunda yeniden açılır; başkası basarsa “Bu masanın BridgeScore'u başka bir telefonda” görür ve yalnız oynar.</li>
+<li>Masanı seç. Masa hemen bu telefona alınır.</li>
+<li>Dört oyuncunun adını gir (Kuzey, Güney, Doğu, Batı) → <span class="k">Devam →</span>. Ekranda hangi board'ları masaya götüreceğin yazar.</li>
 </ol>
-<div class="note">Bu kod bir şifre gibidir; kimseyle paylaşma. <span class="k">Disconnect</span> ile cihazdaki bağlantıyı kaldırabilirsin.</div>
-
-<h2 id="results">7. Results — sonuçlar ve istatistik</h2>
-<p><b>Statistics</b> sekmesi: Bugün, Bu hafta, Bu ay, Bu yıl ve Tümü için oynanan el sayısı, toplam ve el başı IMP (ya da MP %) ve toplam puan. <b>Boards</b> sekmesi: son 100 elin tarihi, kontratı, löve sayısı, puanı ve IMP/MP'si. Bir ele dokununca dört el, müzayede (bir teklife dokununca anlamı) ve oyun görünür: ▶ ile kartlar masada tek tek oynanır (◀ geri, ⏮ ⏭ başa/sona, Play kendiliğinden oynatır).</p>
-<p>El sonu ayrıntılarında: <b>Normal contract</b> (robot masalarında en çok oynanan kontrat), senin kontratın ve normal kontratın <b>çift kukla</b> sonucu (kusursuz oyunda kaç löve yapılır) ve 10 robot masasının tek tek sonuçları. Ekranda IMP ve MP birlikte görünür.</p>
-
-<h2 id="online">Arkadaşlarla online oyun</h2>
+<p>Bir telefon bir turda tek masa tutar. Yanlış masa seçildiyse TD kulüp şifresiyle düzeltir (<span class="k">🔑 TD: başka masa seç</span>).</p>
+<h3>Skor girmek</h3>
 <ol>
-<li>Herkes uygulamayı aynı linkten açar: https://servetsvm.github.io/bridge/. Uygulama her açılışta temiz ana sayfayla başlar; kart dağıtılmaz, masa kurulmaz. <span class="k">🤖 Robotlarla oyna</span> ile robotlarla tek başına oynanır (internet yoksa da).</li>
-<li>Online masa açmak için (şifre yok, herkes açabilir): ana sayfada <span class="k">🌐 Online masa aç</span> ve seç: <b>Herkese açık masa</b> lobide listelenir, herkes katılmak isteyebilir; <b>Kapalı masa</b> lobide 🔒 ile görünür: davet ettiklerin hemen oturur, diğerleri katılmak isteyince sen kabul edersin, izleyici alınmaz. Davet için 👥 <b>Lobideki oyuncular</b> listesinde (ana sayfada, bekleme salonunda ya da Online panelinde) <span class="k">Masama davet et</span>; davet edilene bir pencere gelir, <span class="k">Katıl</span> deyince onaysız oturur. Katılma isteği gelince ekranda ayrı bir pencere açılır ve ses çalar; <span class="k">✕ Kapat — sonra cevapla</span> ile kapatırsan istek Online panelinde bekler, aynı istek sayfayı yenilesen de tekrar açılmaz. Lobide bir oyuncunun adına basınca sistemini ve puanını (bugün, bu hafta, bu ay, bu yıl, tümü) görürsün; ana sayfadaki “Bugün: …” satırına basınca kendi puanını görürsün (Sonuçlar düğmesi ana sayfada yok; ellerin listesi oyun sırasında Results ile açılır). <span class="k">🤖 Robotlarla oyna</span> ile robotlarla oynarsın; masan lobide “robotlarla oynuyor” diye görünür, isteyen <span class="k">Katılmak iste</span> der ve sen kabul edersin. Reddettiğin ya da “sonra” dediğin kişi yeniden isterse sana yine sorulur; sadece sayfa yenilenince otomatik tekrarlanan istekler tekrar sorulmaz. Masa boş bir bekleme salonu olarak açılır ve herkesin lobisinde <b>Açık masalar</b> listesinde görünür (her kenarda oyuncunun adı ya da Robot). Masayı sen açtıysan üst çubuktaki <span class="k">🚪 Masayı kapat</span> masayı herkes için kapatır; oyun sırasında bir oyuncunun adına basarak onu masadan çıkarırsın (yerine robot oynar). Üst çubuktaki 🔔 / 🔕 sıra sende olunca çalan sesi açıp kapatır. Başkasının masasında oturuyor ya da izliyorsan üst çubuktaki <span class="k">🚪 Kalk</span> ile masadan kalkarsın. Bağlantısı kopan oyuncunun adının yanında “uzakta · robot oynuyor” yazar; 10 dakika içinde dönmezse koltuk boşalır.</li>
-<li>Bir masaya katılmak için <span class="k">Katılmak iste</span> (ya da <span class="k">Beni uygun masaya al</span>): adını yaz, ortak, rakip ya da herhangi boş yer seç, <span class="k">Katıl</span>. İstek masayı açana gider.</li>
-<li>Masayı açan istekleri <span class="k">Kabul</span> ya da <span class="k">Reddet</span> ile cevaplar; herkes oturunca <span class="k">Başla</span>'ya basar.</li>
-<li>Host istediği oyuncuyu <span class="k">Kaldır</span> ile masadan çıkarabilir. Masadan düşen ya da uygulamayı kapatan oyuncu 10 dakika içinde linki yeniden açarsa kendiliğinden aynı masaya, aynı koltuğa döner; bilerek <span class="k">Leave the table</span> diyen ise masadan çıkar ve koltuğu hemen boşalır.</li>
+<li>Board'u seç (sıradaki board hazır gelir).</li>
+<li>Kontrat: seviye, renk, X / XX, oynayan (deklarer), yapılan löve. Kulüp istiyorsa ilk atak kartı.</li>
+<li>Telefonu rakibe ver: <span class="k">Rakip ✓ Kabul et</span>. Yanlışsa <span class="k">‹ Geri</span>.</li>
+<li>Kabul edilince aynı board'un diğer masalardaki sonuçlarını görürsün.</li>
 </ol>
-<h3>Ana sayfa</h3>
 <ul>
-<li>Uygulama her zaman ana sayfayla açılır: kart dağıtılmaz, masa açılmaz. En üstte <b>🌐 Dil</b> (English, Türkçe, Norsk, Español, Français), <span class="k">⚙</span> Ayarlar ve <span class="k">?</span> bu kılavuz var. Menüler, düğmeler, yön adları ve konvansiyon kartı seçilen dilde görünür (robotların teklif açıklamaları İngilizce kalır).</li>
-<li><b>Adın</b> ve <b>Sistemin</b>: sistemin lobide adının yanında görünür, robot partnerin de onu oynar.</li>
-<li>Ana düğmeler, her biri kendi renginde: <span class="k">🤖 Robotlarla oyna</span> (yeşil), <span class="k">🌐 Online masa aç</span> (mavi), <span class="k">Beni uygun masaya al</span> (sarı: içinde robot oynayan açık bir masa bulur ve katılma isteği gönderir; host kabul edince robotun yerine oturursun), <span class="k">🏆 Turnuvalar</span> (mor), <span class="k">👁 Bir masa izle</span> (turkuaz) ve <span class="k">📋 Konvansiyon kartı</span> (kahverengi). Oyundayken <span class="k">⌂</span> ya da <span class="k">🚪</span> sıfırdan açılmış ana sayfaya döner (yarım kalan el saklanmaz).</li>
-<li><b>Konvansiyon kartı</b>: temel sistemi seç, konvansiyonları ana sayfadan aç/kapat; açıklaması için ada dokun.</li>
-<li><b>Lobi sohbeti</b>: bilgisayarda sağda bir sütun; telefonda (ve dar pencerede) 💬 düğmesiyle ekranın altından açılır (okunmamış mesaj sayısını gösterir), Gönder ya da ✕ ile kapanır. Turnuvalar, konvansiyon kartı ve lobideki oyuncular da üstteki düğmelerle açılır. Uygulamayı o an açık tutan herkes yazışabilir. 🗑 sohbeti bu cihazda kalıcı olarak temizler (eski mesajlar geri gelmez). Oyun sırasında da sohbet var: bilgisayarda masanın sağında sütun, telefonda üst çubukta ☰’ın yanındaki 💬 ile alttan açılır (yeni mesaj sayısı kırmızı rakamla görünür) ve ✕’e basana kadar açık kalır; online masada <b>Masa</b> ve <b>Lobi</b> sekmeleri vardır.</li>
-<li>Online masada misafir oyun sırasında <span class="k">Yeni El</span>'e basınca host'a <b>yeni el isteği</b> gider. Online panelinde <b>masa skoru</b> (NS–EW) görünür; misafir skorun sıfırlanmasını isteyebilir. Her iki isteğe de host karar verir.</li>
+<li><b>İnternet giderse</b> skor telefonda bekler (“⏳ Bağlantı bekleniyor”), bağlantı gelince kendiliğinden gönderilir.</li>
+<li><b>2–3 masalı turnuvada</b> aynı board aynı anda iki masada oynanmaz: başka masada açık olan board 🔒 masa numarasıyla görünür, sıradaki boş board'a geçilir.</li>
+<li><span class="k">📣 TD çağır</span> ile TD'yi masaya çağırırsın.</li>
 </ul>
-<h3>Turnuva, seyirci, profil ve sıra uyarısı</h3>
-<ul>
-<li><b>Turnuva listesi</b>: Tümü, Kayıt açık, Oynanıyor ve Benimkiler sekmeleri; her turnuvada adı ve düzenleyeni, biçimi, el sayısı, sıralama türü, oyuncu sayısı, durumu ve kalan süre ile düğmeleri (Kaydol, Oyna, Sıralama…) görünür. Telefonda her turnuva küçük bir kart olur.</li>
-<li><b>Turnuva</b>: 🏆 Turnuvalar → <span class="k">➕ Yeni turnuva</span>. Hazırlık ekranında önce bir <b>tür</b> seç: ⚡ Speedball (bireysel, 4 el, MP, 3 saat), 🤖 Robotlu bireysel (8 el, MP, bir gün), 🌙 Günlük (12 el, IMP, bir gün), 👥 Çiftler (MP) ve 💼 IMP çiftleri (masalarda), 🏅 Takım maçı (iki masada dörder kişilik iki takım; eller masa masa IMP ile karşılaştırılır, skor tablosuyla) ya da ⚙ Özel. Tür seçenekleri doldurur; sonra: ad, el sayısı (4–24), <b>biçim</b>, sıralama (MP % ya da IMP) ve saklama süresi (3 saat, 1 gün, 3 gün). <b>Bireysel</b>: davet ettiğin oyuncular aynı elleri kendi masalarında robotlarla, South'ta oturarak oynar. Bireysel turnuva lobideki herkese açıktır: Turnuvalar listesinde ve oynayanın masa kartında “🏆 Turnuvaya katıl” düğmesiyle görünür, saklama süresi boyunca isteyen katılıp aynı elleri oynar. <b>Masalarda</b> (varsayılan, 2 masayla açılır): masa sayısını seç (1–6) ve her masanın N, E, S, W oyuncularını önceden yaz (lobideki isimler önerilir; boş koltuğu robot oynar). <span class="k">Davetleri gönder</span> → cevaplar ✓/✗ → <span class="k">Turnuvayı başlat</span> (tek başına da olur: boş koltukları robotlar oynar, masan hemen açılır ve lobide listelenir; sonradan gelen biri robotun yerine oturmak için isteyebilir). Başlayınca her masaya ilk yazılan oyuncu <span class="k">Masa N'i aç</span> der; diğerlerine davet gider ve onaysız kendi koltuklarına otururlar (ya da <span class="k">Masa N'e katıl</span>). Bütün masalar aynı elleri oynar; sıralama N–S ve E–W çiftleri için ayrı çıkar. Turnuvayı sadece açan kişi kapatabilir: listede onun için turnuvanın yanında ✕ vardır. Bireysel turnuvada ilk elden önce nereye oturacağın (N, E, S, W) sorulur ve bütün ellerde orada oturursun; K–G oyuncuları K–G ile, D–B oyuncuları D–B ile sıralanır. Her el ayrıca 10 robot masasında oynanır; sıralamadaki 🤖 IMP ve 🤖 MP % sütunları senin bu masalara karşı puanındır, henüz başka kimse oynamadıysa sıralama buna göre yapılır.</li>
-<li><b>Özel mesaj</b>: 👥 Lobideki oyuncular listesinde bir ismin yanındaki 💬 ile sadece o kişiye mesaj yazılır; gelen mesaj sesle bildirilir ve kırmızı sayı olarak görünür.</li>
-<li><b>Seyirci</b>: açık masalar listesinde online bir masada <span class="k">👁 İzle</span>. Host kabul edince dört eli de görürsün; teklif veremez, kart oynayamazsın ama masa sohbetine yazabilirsin.</li>
-<li><b>Oyuncu kartı</b>: lobide bir ada bas: ad, oyuncunun nerede olduğu, Ülke/Bölge, Beceri düzeyi, Oluşturma tarihi (ilk oynadığı gün), Girişler (uygulamayı kaç kez açtığı: 50+, 100+ … 5000+), Ünvan (oynadığı el sayısına göre: Yeni gelen, Oyuncu 100+, Stratejist 500+, Usta 2000+, Büyük usta 5000+), tek satırda konvansiyon kartı (sistem, 1NT aralığı ve açık konvansiyonlar), tüm zamanların toplamı (el, el başına IMP, MP %) ve Mesaj, Partner olarak oyna, Arkadaş ekle düğmeleri. Kendi kartında (“Bugün: …” satırı) adını, sistemini, beceri düzeyini ve ülkeni değiştirebilir, konvansiyon kartını açabilirsin.</li>
-<li><b>Sıra uyarısı</b>: teklif ya da kart sırası sana gelince kısa bir ses ve titreşim. Ayarlar → “Sound and buzz when it is your turn”: online masalarda (varsayılan), her zaman ya da kapalı.</li>
-</ul>
-<ul>
-<li>Masayı senin cihazın yönetir (kurallar, robotlar, puan): oyun boyunca uygulamayı açık tut. Herkese sadece görmesi gereken kartlar gönderilir.</li>
-<li>El sürerken yeni eli sadece ev sahibi dağıtabilir; el bitince herkes <span class="k">Next deal</span> diyebilir.</li>
-<li><span class="k">Undo</span> kendi son teklifini ya da kartını geri alır; online masada karşı tarafta oyuncu varsa önce ona sorulur (Kabul / Reddet), karşıda robotlar varsa hemen yapılır. <span class="k">Claim</span>: kalan lövelerin kaçını aldığını seçersin; karşı taraftaki oyuncu kabul ya da reddeder, robotlar ise çift-dummy ile kontrol eder ve fazlasını kabul etmez. Robotlar kalan lövelerin hepsini garanti alıyorsa (son 2–8 löve) kendileri claim yapar ve sana sorar; reddedersen oyun devam eder. Masa sohbeti olan bitenleri herkese yazar. Claim sorulurken dört elin kalan kartları masada açık görünür; ortadaki küçük kutudan Kabul ya da Reddet seçersin (ayrı pencere açılmaz). <b>Oyun sırasında</b>: sırası gelen oyuncunun ad etiketi sarı yanar; kontrat kutusunda iki tarafın löveleri büyük görünür. <span class="k">📜 Geçmiş</span> bugün oynadığın elleri (kontrat, sonuç, puan, IMP, MP ve toplam) gösterir; bir ele basınca eller, açık artırma ve oyun kart kart açılır, ◀ ▶ ile önceki ve sonraki ele geçersin. Üst çubukta sadece sık kullanılan düğmeler durur; Online, ses 🔔, 📜 Geçmiş, Sonuçlar, Ayarlar ve Yardım <span class="k">☰</span> menüsündedir. Masa sahibi 45 saniye oynamayan oyuncuya otomatik hatırlatma gönderir (90. saniyede bir daha); masa sahibine de haber verilir. Turnuva sıralamasının altındaki <b>Diğer masalar</b> bölümünde bir el seçip herkesin o eldeki kontratını, sonucunu ve puanını görürsün. Lobide olmayan birine yazdığın mesaj (posta) o lobiye gelince iletilir (⏳ bekliyor, ✓ iletildi). Bir oyuncunun kartında <span class="k">☆ Arkadaş ekle</span>: arkadaşların lobide ★ ile en üstte görünür ve geldiklerinde haber verilir. Karşındaki dummy gerçek masadaki gibi her renk ayrı bir sütunda açılır; oynanan kart oynayanın yönünden kayarak gelir, löve alan tarafa toplanır. Bir oyuncunun kartında <span class="k">🤝 Partner olarak oyna</span>: lobide görünen bir masa açılır ve o kişi karşına (partner yerine) davet edilir; diğer iki yer rakipler içindir. Ana sayfadaki <span class="k">👁 Bir masa izle</span> en kalabalık online masaya izleyici olarak götürür; izleme isteği masa sahibine (ya da robotlarla oynayan oyuncuya) gider, o kabul ya da reddeder; bir turnuva elini sadece o turnuvayı zaten oynamış ya da o masaya daha önce girmiş biri izleyebilir. Bitirdiğin bir turnuvanın sıralamasında <span class="k">🔁 Bu elleri tekrar oyna</span>: aynı elleri alıştırma olarak oynarsın (turnuvaya kaydedilmez), her elden sonra sonucun turnuvadakilerle karşılaştırılır.</li>
-<li><span class="k">Chat</span> (üst çubuk): bütün masaya yaz ya da hazır mesajlardan birine dokun (Well played, Sorry partner, 👍…). Düğmede okunmamış mesaj sayısı görünür.</li>
-<li>Her oyuncunun sonucu kendi istatistiğine de kaydedilir.</li>
-<li>Bağlantısı kopan oyuncunun yerine robot hemen oynamaya başlar; koltuk 10 dakika ona ayrılır ve döndüğünde (uygulama kendiliğinden yeniden bağlanır) onaysız aynı yere oturur. Başka bir koltuğa geçmek isteyen oyuncu bekleme salonunda <span class="k">Sit here</span> ile (ya da el bitince Online panelinden) istek gönderir; host kabul ederse geçer. <span class="k">Close the table</span> masayı kapatır; misafirler kendi oyunlarına döner.</li>
-<li>Bağlantı cihazlar arasında doğrudan kurulur. Bazı mobil operatörlerde kurulamayabilir — Wi-Fi'da genelde çalışır.</li>
-</ul>
+<h3>Tur sonu</h3>
+<ol>
+<li>Masanın bütün board'ları bitince <b>hareket rehberi</b> açılır: yeni masan ve yönün (➜ Masa 3 · Doğu–Batı), götüreceğin board'lar ve <b>⚔️ rakiplerin</b>.</li>
+<li><span class="k">OK</span> → telefon kulüp kartına döner. <span class="k">🪑 Masa No</span>'ya bas: “Masanız 3 · Tur 2”.</li>
+<li>Diğer masalar bitmediyse ekranda “⏳ Diğer masalar bitirince tur başlar”; ekran kendiliğinden yenilenir.</li>
+<li>Tur başlayınca yeşil <span class="k">👆 BridgeScore'u aç: Masa 3</span> düğmesine bas; isimler hazır gelir. Masayı ilk açan telefon skoru girer.</li>
+</ol>
+<p>Skor girmeyen oyuncuların telefonu da (BridgePlay adı çiftin adlarındaysa) yeni masayı kendiliğinden gösterir. Son tur bitince turnuva kendiliğinden kapanır ve sonuçlar Sonuçlar'a gelir.</p>
 
-<h2 id="new">Günlük turnuva, puan, paylaşma ve analiz</h2>
+<h2 id="td">9. Kulüpte TD (turnuva yöneticisi)</h2>
+<p>Kulüp kartı → <span class="k">🧑‍⚖️ TD</span> → kulüp şifresi (kulübün sahibi şifresiz girer).</p>
+<h3>Yeni turnuva</h3>
 <ul>
-<li><b>🗓 Günlük turnuva</b> (ana sayfa): her gün herkese aynı 8 el; robotlarla Güney’den oynarsın. Satırda kaç el oynadığın ve kaçıncı olduğun görünür; dokununca sıradaki el ya da sıralama açılır. Önceki iki günün sıralaması da kalır.</li>
-<li><b>Puan</b>: 1500 + son 200 elde robot masalarına karşı kazandığın IMP’ler (az elde temkinli hesaplanır). Oyuncu kartında görünür. <b>🏅 Liderlik tablosu</b>: 👥 Lobideki oyuncular bölümünde, bu hafta görülen oyuncuların ilk 10’u.</li>
-<li><b>🔗 Paylaş</b>: el sonunda ya da Sonuçlar’daki bir elde; link telefonun paylaşma menüsüyle gider ya da kopyalanır. Linki açan kişi aynı eli robotlarla oynar. Turnuva elleri paylaşılamaz.</li>
-<li><b>🔍 Kart oyunumu kontrol et</b>: tarafının oynadığı her kart double dummy ile diğer kartlarla karşılaştırılır; löve kaybettiren kart, daha iyi kart ve kazanılacak löve sayısıyla gösterilir.</li>
-<li>Ayarlar: <b>Ekran</b> (otomatik / açık / koyu), <b>Kart boyutu</b> (normal / büyük), <b>Masa sesleri</b>, <b>Bildirimler</b> (uygulama arka planda açıkken; tamamen kapalı uygulamaya bildirim gitmez).</li>
-<li>Robotun deklarasyon açıklamaları artık seçtiğin dilde.</li>
-<li><b>Ad ve PIN</b>: ilk açılışta adını ve 4 rakamlı bir PIN belirlersin; başkası aynı adı alamaz, başka cihazda aynı ad ve PIN ile girersin. Adını kartındaki ✏️ ile değiştirirsin.</li>
-<li><b>Lobi sohbeti</b>: sol tarafta oyuncular — önce arkadaşlar, sonra oyunda olanlar, lobide bekleyenler ve en sonda çevrimdışılar; üstte çevrimiçi / oyunda / çevrimdışı sayıları. Bir ada dokununca ona <b>özel mesaj</b> yazarsın: mor renkte görünür, sadece o kişi görür (✕ ile genel sohbete dönersin). ⓘ oyuncu kartını açar. Oyun sırasında sohbet ☰ menüsündedir.</li>
-<li><b>Giriş</b>: "🆕 Yeni oyuncuyum" ile boş bir isim ve PIN seçersin (isim alınmışsa boş isimler önerilir); "🔑 Hesabım var" ile adın ve PIN'inle girersin. Sonuçların, puanın ve ayarların aynı isim ve PIN ile her cihaza gelir.</li>
-<li><b>Görünüş</b> (Ayarlar): Masa (yeşil, mavi, ahşap, kırmızı, koyu), Kart arkası, Deste (2 renk ya da 4 renk: ♣ yeşil, ♦ turuncu). Zondaki tarafın yer kutusu kırmızı, olmayanınki yeşil. Kartında bir <b>simge</b> seçebilirsin; listede adının yanında görünür.</li>
-<li><b>Klavye</b> (PC): ihalede "1" sonra "s" = 1♠ (c d h s n), p = pas, x = kontr, r = sürkontr; oyunda ← → ile kart seç, Enter ile oyna, ya da "a" sonra "s" = A♠.</li>
-<li><b>🧩 Günün problemi</b> (ana sayfa): herkese her gün aynı el ve tek soru — ne açarsın, ortağın açtı ne cevap verirsin, hangi kartla atak yaparsın. Cevaptan sonra robotun deklarasyonu ve anlamı, atakta da her kartın savunmaya kaç löve getirdiği (double dummy) görünür. Üst üste doğru günler sayılır.</li>
-<li><b>Rakip robotlar</b> (Ayarlar): Yeni başlayan, Orta ya da Uzman. Yalnızca robotlarla tek başına oynarken geçerli; ortağın hep en iyisini oynar, turnuvalarda ve online masalarda robotlar uzmandır.</li>
-<li><b>Kulüp</b>: kartına kulübünü yaz. Sıralamada "🏛 kulübün" sekmesi kulüp sıralamasını gösterir; turnuva açarken "Kimler oynayabilir"den yalnız kulübün oyuncularını seçebilirsin.</li>
-<li><b>Masa sahibi ayrılınca</b>: el ortasında masayı kapatırken "Masayı devret" dersen el bir oyuncuya geçer, diğerleri onun masasına taşınır, senin yerinde robot oynar. Masa sahibinin uygulaması kapanırsa bir dakika sonra kalan oyuncular ilk oyuncunun masasında yeni elle devam eder.</li>
-<li><b>PBN / LIN dosyaları</b>: Sonuçlar'da "PBN dosyası olarak kaydet" bütün elleri, bir elin ayrıntısında 💾 PBN / 💾 LIN o eli kaydeder. "El gir" ekranında "PBN ya da LIN dosyası aç" dosyadaki elleri sırayla oynatır.</li>
+<li><b>Nerede:</b> 🏛 Kulüpte ya da 🌐 Online (evden; boş koltuklarda robotlar oynar).</li>
+<li><b>Hareket:</b> Howell (varsayılan), Mitchell, Barometre, İsviçre, Sosyal Bridge, Takım maçı.</li>
+<li><b>Masa sayısı</b>, çift sayısı tek ise <b>½ Yarım masa</b> (bir çift her turda dinlenir).</li>
+<li><b>Tur başına board</b> ve <b>Toplam board</b>: seçeneklerin altında kaç tur olacağı yazar. Tam Howell çok uzunsa kısaltılır; kısaltılmış Howell'de hiçbir çift aynı board'u ya da aynı rakibi iki kez görmez.</li>
+<li><span class="k">Turnuvayı oluştur</span> → turnuva hemen başlar, oyuncular masaya oturabilir.</li>
 </ul>
-
-<h2 id="install">8. Telefona ve PC'ye kurma</h2>
+<h3>Masalar ekranı</h3>
 <ul>
-<li><b>Telefon:</b> Chrome'da adresi aç → ⋮ menüsü → <i>Ana ekrana ekle</i>. Simgeden açılır, internetsiz de çalışır.</li>
-<li><b>PC:</b> Chrome/Edge'de adres çubuğundaki “Yükle” simgesi.</li>
-<li><b>Güncelleme:</b> Yeni sürümler uygulamayı bir sonraki açışında kendiliğinden yüklenir.</li>
+<li>Her masa: tur, kaç board bitti (3/4), 📣 TD çağrısı, uzun süre skor gelmeyen masa ⚠️. Altında <b>📱 BridgeScore: ad</b> (skoru kimin telefonu giriyor) ya da “henüz açılmadı”.</li>
+<li><span class="k">🚪 BridgeScore'u boşalt</span>: o telefonda BridgeScore kapanır, masa boşalır, başka telefon açıp skor girebilir. Girilmiş skorlar silinmez. (Telefonu bozulan ya da yanlış masayı alan oyuncu için.)</li>
+<li>Masaya dokun: board'lar; <span class="k">✏️ Düzelt</span>, <span class="k">ADJ</span> (hakem kararı skoru), <span class="k">Oynanmadı</span>, <span class="k">🗑</span>, <span class="k">👥 Oyuncular</span> (adları düzelt). Önceki turlar ‹ › ile.</li>
+<li><b>Sonraki tur:</b> bütün masalar bitince kendiliğinden başlar. Kulüp ayarlarında “Devam etme” seçiliyse altta <span class="k">⏭ Sonraki tur</span> düğmesiyle sen başlatırsın.</li>
+<li><span class="k">🏁 Turnuvayı bitir</span>, <span class="k">🗑 Sil</span>. Unutulan turnuva: 30 dakika skor gelmezse turnuvayı başlatana mesaj gider, 60 dakikada kendiliğinden biter ve kaydedilir.</li>
+<li><b>Menü → Kayıtlar:</b> eski turnuvalar ve takım maçları; açıp skor düzeltebilir ya da silebilirsin.</li>
+</ul>
+<h3>Kulüp ayarları ve kulüp bilgisi</h3>
+<ul>
+<li><b>⚙️ Kulüp ayarları:</b> 🃏 İlk atak kartı (sorulsun / sorulmasın), 🏳️ Federasyon (NBF / TBF: üye numaraları ve saat), ⏭ Sonraki tur (kendiliğinden / TD başlatır).</li>
+<li><b>ℹ️ Kulüp bilgisi:</b> adres, irtibat kişisi, telefon, e-posta, logo, turnuva günleri ve saatleri (turnuva şekliyle). Bir turnuva gününde “▶ Sosyal Bridge kendiliğinden başlasın” seçilirse o saatte Sosyal Bridge kendiliğinden kurulur ve ilk masa açılınca başlar (saat Norveç saatidir). Onay kutuları: kulüp kartında <b>🤝 Sosyal Bridge</b> ve <b>🃏 Convention Dealer</b> düğmeleri görünsün.</li>
+</ul>
+<div class="note">Kulüp sahibi ve TD aynı kişi olmak zorunda değildir: kulüp şifresini bilen herkes TD ekranına girer.</div>
+
+<h2 id="settings">10. Ayarlar</h2>
+<ul>
+<li><b>📖 Kullanım kılavuzu:</b> bu sayfa; indirip internetsiz de okuyabilirsin.</li>
+<li><b>🌐 Dil:</b> 10 dil (Türkçe, English, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>Konvansiyon çalış</b> ve <b>Belli bir el oyna</b> (bölüm 6).</li>
+<li><b>Masa sesleri:</b> sıra sana gelince ses ve titreşim (her zaman / yalnız online masalarda / kapalı).</li>
+<li><b>Bildirimler:</b> katılma istekleri, mesajlar, davetler; yöneticinin mesajı uygulama kapalıyken de gelir.</li>
+<li><b>Skor geçmişini sil:</b> ellerin ve puanın sıfırdan başlar.</li>
+<li><b>🔒 Gizlilik</b>, <b>🗑 Hesabımı sil</b> (yönetici 30 gün içinde siler), <b>Çıkış</b>.</li>
 </ul>
 </main>
 </body>

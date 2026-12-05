@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — User Guide</title>
-<meta name="description" content="BridgePlay user guide: playing bridge online, the robots, the championship, measuring your level, practising conventions and reading a deal from a photo.">
+<meta name="description" content="BridgePlay user guide: bridge with robots and online, the convention card, puzzles, entering club scores with BridgeScore and the tournament director's (TD) screens.">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -28,8 +28,7 @@
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
-  .r{color:var(--red)}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
@@ -38,94 +37,84 @@
   nav a{color:var(--felt);text-decoration:none}
   nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
   @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <b>English</b> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <a href="guide-fr.html">Français</a> <a href="guide-it.html">Italiano</a> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — User Guide</h1>
-<p class="lead">What every option in Settings and every button in the top bar does. The app lives at <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-no.html">Norsk</a> · <a href="guide.html">Türkçe</a> · <a href="guide-es.html">Español</a> · <a href="guide-fr.html">Français</a> Â· <a href="guide-it.html">Italiano</a> Â· <a href="guide-de.html">Deutsch</a> Â· <a href="guide-ru.html">Русский</a> Â· <a href="guide-pl.html">Polski</a> Â· <a href="guide-zh.html">中文</a></p>
+<p class="lead">Address: <code>https://servetsvm.github.io/bridge/</code> · Free, in 10 languages, on phone and computer; once installed it also works without internet.</p>
 
 <nav><b>Contents</b>
 <ol>
-<li><a href="#bar">Top bar and buttons</a></li>
-<li><a href="#practice">Practise conventions</a></li>
-<li><a href="#deal">Play a specific deal — typing it in or reading a photo</a></li>
-<li><a href="#basic">Card style, seat, scoring, opponents, speed…</a></li>
-<li><a href="#card">Our convention card</a></li>
-<li><a href="#sync">Sync between devices</a></li>
-<li><a href="#results">Results and statistics</a></li>
-<li><a href="#online">Play online with friends</a></li>
-<li><a href="#install">Installing on phone and PC</a></li>
+<li><a href="#start">Getting started: name, PIN, install</a></li>
+<li><a href="#home">The home page</a></li>
+<li><a href="#play">Playing with the robots</a></li>
+<li><a href="#card">The convention card</a></li>
+<li><a href="#online">Playing online and other players</a></li>
+<li><a href="#puzzle">Puzzle, practice and entering a deal</a></li>
+<li><a href="#results">Results, rating and My week</a></li>
+<li><a href="#club">At the club as a player: BridgeScore</a></li>
+<li><a href="#td">At the club as the TD (tournament director)</a></li>
+<li><a href="#settings">Settings</a></li>
 </ol></nav>
 
-<h2 id="bar">1. Top bar and buttons</h2>
+<h2 id="start">1. Getting started: name, PIN, install</h2>
+<ul>
+<li><b>Log in:</b> the first time, choose a name and a 4-digit PIN as a new player. On another phone or computer log in with the same name and PIN (“I have an account”): your rating, results and convention card come with you.</li>
+<li><b>Install on a phone:</b> the app offers it (“📲 Install as an app?”). Otherwise Chrome ⋮ menu → <i>Add to Home screen</i>; on an iPhone Safari → Share → <i>Add to Home Screen</i>. On a computer: the “Install” icon in the address bar.</li>
+<li><b>Without internet:</b> once installed, playing with the robots works offline (even on a plane). Online tables, clubs and the lobby need internet.</li>
+<li><b>Updates:</b> a new version loads by itself when you open the app (“Updating…”).</li>
+</ul>
+
+<h2 id="home">2. The home page</h2>
 <table>
 <tr><th>Part</th><th>What it does</th></tr>
-<tr><td><span class="k">Board box</span></td><td>The board number. Red edges mark the vulnerable side, <b>D</b> marks the dealer.</td></tr>
-<tr><td><span class="k">Contract</span></td><td>The contract and declarer, with tricks taken (“Us / Them”). Tap it to see the whole auction with explanations.</td></tr>
-<tr><td><span class="k">Today</span></td><td>Today's IMP total (or MP average) and the result of the last board.</td></tr>
-<tr><td><span class="k">New Deal</span></td><td>Deals a new board. In the middle of a board it asks once more (“Sure?”) so you cannot lose a board by accident.</td></tr>
-<tr><td><span class="k">Undo</span></td><td>Takes back your last call or card, together with the robots' moves after it. Tap again to go further back.</td></tr>
-<tr><td><span class="k">Hint</span></td><td>Shows what the robot would do in your place: the suggested call with its meaning, or the suggested card (it rises in your hand).</td></tr>
-<tr><td><span class="k">Claim</span></td><td>Available with 8 tricks or fewer left. The remaining tricks are settled by perfect (double-dummy) play and the board ends.</td></tr>
-<tr><td><span class="k">🚪</span> / <span class="k">💬</span></td><td>Leave the table (asked inside the page) / the chat, with a red count of new messages.</td></tr>
-<tr><td><span class="k">☰</span></td><td>Menu: Online, the turn sound 🔔 / 🔕, 📜 History, Results, Settings and Help (the guide in English, Türkçe, Norsk, Español or Français).</td></tr>
+<tr><td><span class="k">💬 Lobby</span></td><td>Lobby chat and the players online. Tap a player to open their player card.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Day / night look.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Results: your boards, rankings, My week (section 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Help and this guide.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Settings (section 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Sends the app's address to a friend on WhatsApp.</td></tr>
+<tr><td><span class="k">Your strip</span></td><td>Your letter or picture, card rank (♣2 … ♠A), rating and measured level. Tap your letter to open your own player card: name, system, level, country, club, picture.</td></tr>
+<tr><td><span class="k">Play offline → ▶ Start</span></td><td>Play with three robots (section 3). An unfinished board shows “Continue”.</td></tr>
+<tr><td><span class="k">📋 My convention card</span></td><td>Choose your system and conventions; your robot partner plays your card (section 4).</td></tr>
+<tr><td><span class="k">🏛 Clubs</span></td><td>The clubs: sit down in a tournament, movement, screen, results, TD (sections 8–9).</td></tr>
+<tr><td><span class="k">🧩 Puzzle</span></td><td>Problem of the day and bidding practice (section 6).</td></tr>
+<tr><td><span class="k">🌐 Online System Card</span></td><td>Sit down at once with your card's system; robots play the empty seats and your table is open to others (section 5).</td></tr>
+<tr><td><span class="k">Open tables</span></td><td>Tables being played now. Tap a player's <b>name</b> for their player card and convention card; <span class="k">🪑 Sit down</span> to join as partner or opponent.</td></tr>
+<tr><td><span class="k">🏛️ Start your own club</span></td><td>Send your club's name and federation; the administrator opens the club and its ID and password come to you in a message. Free.</td></tr>
 </table>
-<p><b>Bid explanations:</b> tap any call in the auction table to see what it means and which convention it belongs to; tap again to close. Calls with a dotted underline are conventional.</p>
-<p><b>Last trick:</b> during play, tap the green middle of the table to see the last finished trick (the winning card is outlined). Tap again, or wait 4 seconds, to go back.</p>
-<p><b>End of the board:</b> all four hands stay open on the table and the yellow banner shows the result and IMPs. Tap the banner for details (robot tables, normal contract, double-dummy result); <span class="k">Next deal</span> starts a new board.</p>
-<p><b>Partner's signals on defence:</b> when your robot partner signals in the first tricks (a Lavinthal discard, or a high/low card on your lead), a yellow line under the table tells you what it asks for.</p>
 
-<h2 id="practice">2. Practise conventions</h2>
-<p>This is what the site is for: playing hands where the conventions you choose come up. Use the <b>📚 Practise conventions</b> box at the top of the home page.</p>
-<ul>
-<li><b>Base system ▾</b> — the system you and the robots play (2/1, SAYC, Acol, SEF, Precision, Polish Club). Its name is shown underneath.</li>
-<li><b>Practice a convention ▾</b> — tick the ones to practise, as many as you like. At the top, <b>Basics (every system)</b>: Transfer, Strong 2♣, Weak two, Negative double… then the ones in your system and the ones not in it. A convention you tick is switched on in your card. <b>Off — normal random deals</b> ends practice.</li>
-<li><b>▶ Deal practice</b> — deals a hand where one of them comes up. For rare conventions (Gambling 3NT, Gerber, Smolen…) the hands they need are built for you, so there is no waiting.</li>
-<li><b>⚠ warning</b> — if a chosen convention never comes up in your base system (e.g. Strong 2♣ in Precision), a warning appears under the box.</li>
-<li><b>📚 Show me when a practised convention can be used</b> — when ticked, a yellow line appears over the bidding box on the turn where a practised convention fits. It does not say which call.</li>
-</ul>
-<h3>Review at the end of the board</h3>
-<p>The result in the middle shows a short summary (e.g. <b>📚 Stayman ✓</b>). Tap it for the <b>Convention review</b>:</p>
-<ul>
-<li><b>✓</b> — your call is the system's; its meaning is shown.</li>
-<li><b>✗</b> — your call and <b>what the system bids</b>, with the reason. <span class="k">🔁 Play this hand again and find the right call</span> deals the same cards again.</li>
-<li><b>🤝</b> — partner's conventional call, what it means and a short description of the convention (not scored).</li>
-</ul>
-<p>"Right" means what the robots' system bids: your base system and your convention card.</p>
-<h3>Your progress</h3>
-<p>Under the box: for each convention, the hands played and how often your calls were right (green 80%+, orange 50%+, red below). <span class="k">🎯 Practise my weak spots</span> picks your three weakest and deals at once. Progress belongs to your account and shows on your other devices when you are signed in.</p>
-<p><b>➕ Add a convention</b> — ask for a convention the robots do not know yet; requests go to the administrator and are added to the robots.</p>
-
-<h2 id="deal">3. Play a specific deal</h2>
-<h3>From a photo or screenshot</h3>
-<ol>
-<li><span class="k">Enter a deal</span> → <span class="k">📷 Read from a photo or screenshot</span> → choose the picture.</li>
-<li>The four hands it read are shown. If a card is wrong, fix it in the code below.</li>
-<li><span class="k">Play this deal</span>.</li>
-</ol>
-<p>It reads the <b>end-of-board screen</b> of your bridge app (four open hands drawn as card tiles) and <b>hand records</b> that list ♠ <span class="r">♥ ♦</span> ♣ for each hand (ten written as “T” or “10”).</p>
-<div class="note"><b>Privacy and memory:</b> the picture is read on your device only. It is never saved, uploaded or kept by the app, and it is cleared from memory as soon as the cards are read. The cards that were read are forgotten when you start the deal or close the window. (The screenshot in your gallery is untouched — delete it yourself if you like.)</div>
-<h3>Typing the hands</h3>
-<p>Each hand as <code>spades.hearts.diamonds.clubs</code>, e.g. <code>AKQ2.K73.J5.T942</code> (T = 10). Three hands are enough — leave the fourth empty and it is filled with the remaining cards. Or paste a PBN code: <code>N:AKQ2.K73.J5.T942 …</code> (four hands clockwise from North). Choose <span class="k">Dealer</span> and <span class="k">Vulnerable</span>.</p>
-
-<h2 id="basic">4. Basic settings</h2>
+<h2 id="play">3. Playing with the robots</h2>
+<p>You are South; your partner and the opponents are robots. Every board is compared with virtual robot tables that play the same deal (IMP or MP); that result moves your rating.</p>
 <table>
-<tr><th>Setting</th><th>Explanation</th></tr>
-<tr><td><span class="k">Card style</span></td><td><b>Classic tiles</b>: flat white card tiles side by side, like club bridge apps. <b>Modern fan</b>: overlapping fanned cards.</td></tr>
-<tr><td><span class="k">Your seat</span></td><td>Where you sit (North, East, South, West). Your hand is always at the bottom. When your side declares you play partner's hand too.</td></tr>
-<tr><td><span class="k">Scoring</span></td><td>Every board is also played at 10 expert robot tables. <b>IMP</b>: your score is compared with each table and converted to IMPs, then averaged (teams scoring). <b>Matchpoints (%)</b>: the percentage of tables you beat (pairs scoring).</td></tr>
-<tr><td><span class="k">Opponents' system</span></td><td><b>Same as ours</b>: the opponents use your card. <b>Standard (SAYC)</b>: a plain standard system (Stayman, Jacoby 2NT, Gerber; no Lavinthal). Their calls are explained by their own system.</td></tr>
-<tr><td><span class="k">Robot speed</span></td><td>How fast the robots bid and play.</td></tr>
-<tr><td><span class="k">Bid explanations</span></td><td>Whether tapping a call shows its explanation.</td></tr>
-<tr><td><span class="k">Play a forced card automatically</span></td><td>Plays your only legal card for you.</td></tr>
-<tr><td><span class="k">Delete score history</span></td><td>Deletes the score history on this device (cannot be undone).</td></tr>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td><span class="k">Board box</span></td><td>Board number; a red edge marks the vulnerable side, <b>D</b> the dealer.</td></tr>
+<tr><td><span class="k">Contract box</span></td><td>The contract and tricks taken. Tap it to see the whole auction with explanations.</td></tr>
+<tr><td><span class="k">Undo</span></td><td>Takes back your last call or card. A board with a take-back becomes practice, not scored.</td></tr>
+<tr><td><span class="k">Hint 💡</span></td><td>What the robot would do in your seat: the call and its meaning, or the card.</td></tr>
+<tr><td><span class="k">Claim</span></td><td>Claim all (or some) of the remaining tricks; the robots accept or refuse.</td></tr>
+<tr><td><span class="k">☰ Menu</span></td><td>History, results, settings, chat, sound, leaving the table.</td></tr>
 </table>
-<p>Changes apply from the next deal. A deal is <b>never dealt to you twice</b> (except when you choose “Replay this deal”).</p>
+<ul>
+<li><b>Explanations:</b> the meaning of every call is shown; tap a call in the auction to see what it means.</li>
+<li><b>When your partner is declarer</b> the robot partner plays the hand.</li>
+<li><b>End of the board:</b> the result, the double dummy table (tricks in every contract) and the <b>coach</b>: the tricks you lost in the play and the right card (“Third hand high…”, “A trump lead was better…”). <span class="k">▶ Next deal</span> in the middle goes on.</li>
+<li>You never get the same deal twice.</li>
+</ul>
 
-<h2 id="card">5. Our convention card</h2>
-<p><b>Base system</b> (“Your system” next to your name on the home page, Our convention card or Settings; it shows next to your name in the lobby): 2/1 Game Force, SAYC, Acol (4-card majors, weak 1NT 12-14), French Standard SEF (2♦ game force), Precision Club (1♣ 16+, 1NT 13-15, special 2♣ and 2♦) and Polish Club (1♣ 12-14 balanced / long clubs / 18+, Multi 2♦). Choosing a system switches on its conventions; you can then change any of them. Your robot partner bids the same system (and so do the opponents with “Same as ours”). Default: 2/1.</p>
+<h2 id="card">4. The convention card</h2>
+<p>Home page → <span class="k">📋 My convention card</span>. First the <b>base system</b>: 2/1 Game Force, SAYC, Acol, SEF, Precision or Polish Club. The system switches its own conventions on; then switch any convention on or off. Conventions that cannot be played together (↔) cannot both be chosen.</p>
+<ul>
+<li>Your robot partner bids and explains with <b>your card</b>. At an online table each side's robot plays the card of the player on that side.</li>
+<li>Your card shows on your player card: others tap your name and see your system and conventions; tapping a convention opens its explanation.</li>
+<li>You can send the card to your partner on WhatsApp or by SMS.</li>
+</ul>
+<h3>All conventions</h3>
 <!--convtable-->
 <p>Every convention can be switched on or off in Our convention card; the base system switches its own ones on (column “On in”). Pairs marked ↔ exclude each other: switching one on switches the other off. The robot partner plays and explains exactly these meanings.</p>
 <table>
@@ -189,80 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2 id="sync">6. Sync between devices</h2>
-<p>Scores, statistics and the list of deals you have seen are kept in a <b>private</b> file on your GitHub account, so your phone and PC merge automatically. Offline, everything is kept on the device and merges when it is online again.</p>
+<h2 id="online">5. Playing online and other players</h2>
+<ul>
+<li><b>🌐 Online System Card:</b> you sit down at once with your card's system. Your table shows in Open tables; a player who comes sits in an empty seat without asking. The table's owner can remove a player with the red <span class="k">✕</span> next to the name.</li>
+<li><b>Open tables → 🪑 Sit down:</b> choose <span class="k">🤝 Partner</span> or <span class="k">⚔️ Opponent</span>. A full table (four people) has only <span class="k">👁 Watch</span>. While you sit at a table you cannot sit at another: leave yours first.</li>
+<li><b>Player card</b> (tap a player's name): country, card rank, rating, level, club, boards and results, and the <b>convention card</b>. Buttons: <span class="k">💬 Message</span>, <span class="k">🤝 Play as partners</span> (invites them to your table as your partner), <span class="k">⚔️ Sit as an opponent</span> (sits you at their open table as an opponent, or invites them to yours as an opponent), <span class="k">☆ Add friend</span>.</li>
+<li><b>Lobby:</b> chat for everyone; the players list shows friends first, then those playing, those in the lobby and those offline. The robots chat too.</li>
+<li><b>✉️ Message to the administrator:</b> for questions, ideas or errors; the answer comes in the same conversation (and as a notification when the app is closed).</li>
+</ul>
+
+<h2 id="puzzle">6. Puzzle, practice and entering a deal</h2>
+<ul>
+<li><b>🧩 Problem of the day:</b> the same deal and one question for everyone (what do you open, what do you answer, what do you lead). After you answer: the right answer and why.</li>
+<li><b>🎯 Bidding practice:</b> a deal and an auction; find the right call, then see the robots' auction.</li>
+<li><b>Practice a convention</b> (Settings): deals where the convention you choose comes up (Stayman, RKCB, Michaels…). It is switched on in your card automatically.</li>
+<li><b>Play a specific deal</b> (Settings): a PBN or LIN file, a hand record or a <b>photo</b> (a screenshot of the four hands or a hand record). A deal you enter is practice, not scored.</li>
+<li><b>Lesson:</b> everyone plays the deals of a PBN/LIN file; in the results you see how each player played each one.</li>
+</ul>
+
+<h2 id="results">7. Results, rating and My week</h2>
+<ul>
+<li><b>Rating:</b> goes up or down with your IMPs against the robot tables; the first boards count more. The <b>card rank</b> starts at ♣2 and climbs to ♠A as the rating rises.</li>
+<li><b>🕘 Results:</b> every board you played (contract, result, IMP/MP; tap for the deal and the auction), daily / monthly / all-time rankings. Share a board with 🔗 or save it as PBN/LIN.</li>
+<li><b>My week:</b> how many tricks you lost this week in the play (as declarer / in defence), your most frequent mistake, how often you reached the field's contract, and a tip.</li>
+</ul>
+
+<h2 id="club">8. At the club as a player: BridgeScore</h2>
+<p>At the club the cards are played at real tables; at each table <b>one phone</b> enters the scores: <b>BridgeScore</b>. The other players only play.</p>
+<h3>The club card</h3>
+<p>Home page → <span class="k">🏛 Clubs</span> → tap your club. During a tournament there is a green <span class="k">🪑 Table No</span> at the top. Below it:</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ TD</span></td><td>The tournament director's screen (section 9). Asks for the club password; the club's owner gets in without it.</td></tr>
+<tr><td><span class="k">🔀 Movement</span></td><td>The plan: which pair sits at which table in which round, with which boards; the round being played is yellow. The players' names below.</td></tr>
+<tr><td><span class="k">📺 Screen</span></td><td>Live ranking and tables (for a TV or tablet at the club). Each table shows whose phone enters its scores (📱 name).</td></tr>
+<tr><td><span class="k">📄 Results</span></td><td>Finished tournaments: ranking, every board's results at all tables, double dummy. The green <span class="k">WhatsApp</span> button sends the ranking as a picture.</td></tr>
+<tr><td><span class="k">🤝 Social Bridge</span></td><td>(if the TD switched it on) sets up a quick evening without any questions: players sit down; the results show as many tables as were played.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(if the TD switched it on) boards for a dealing machine in which the conventions you choose come up: PBN, DLM, DUP, BRI files.</td></tr>
+<tr><td><span class="k">ℹ️ Club info</span></td><td>Address (directions), contact person (call / SMS), e-mail, tournament days and times.</td></tr>
+</table>
+<h3>Sitting down</h3>
 <ol>
-<li>Open <code>github.com/settings/tokens/new?scopes=gist</code>. <b>Expiration</b>: <i>No expiration</i>. Only <b>gist</b> ticked. <span class="k">Generate token</span>.</li>
-<li>Copy the code starting with <code>ghp_…</code> (GitHub shows it only once).</li>
-<li>In the app: Settings → Sync → paste → <span class="k">Connect</span>. Do the same on your other device.</li>
+<li><span class="k">🪑 Table No</span> → the table numbers. A taken table is a grey box with the name of whoever opened its BridgeScore (📱 Nora). If that person's phone was closed, they tap <b>their own name</b> and the BridgeScore opens again on their phone; anyone else sees “This table's BridgeScore is on another phone” and only plays.</li>
+<li>Choose your table. It is taken for this phone at once.</li>
+<li>Enter the four players' names (North, South, East, West) → <span class="k">Continue →</span>. The screen tells you which boards to bring to the table.</li>
 </ol>
-<div class="note">The code works like a password — never share it. <span class="k">Disconnect</span> removes it from the device.</div>
-
-<h2 id="results">7. Results and statistics</h2>
-<p><b>Statistics</b> tab: boards played, total and per-board IMPs (or MP %), and total points for Today, This week, This month, This year and All time. <b>Boards</b> tab: date, contract, tricks, score and IMP/MP of the last 100 boards. Tap a board to see the four hands, the auction (tap a call for its meaning) and replay the play card by card at the table: ▶ plays the next card (◀ back, ⏮ ⏭ start/end, Play runs it by itself).</p>
-<p>In the end-of-board details: the <b>normal contract</b> (the most common one at the robot tables), the <b>double-dummy</b> result of your contract and of the normal contract (tricks with perfect play), and each robot table's result. The screen shows both IMP and MP.</p>
-
-<h2 id="online">Play online with friends</h2>
+<p>One phone holds one table a round. If the wrong table was chosen, the TD fixes it with the club password (<span class="k">🔑 TD: choose another table</span>).</p>
+<h3>Entering a score</h3>
 <ol>
-<li>Everyone opens the app from the same link: https://servetsvm.github.io/bridge/. It always starts fresh on the home page: nothing is dealt and no table is opened. <span class="k">🤖 Play with robots</span> plays alone with robots (also offline).</li>
-<li>To open an online table (no password, anyone can): on the home page tap <span class="k">🌐 Open an online table</span> and choose: a <b>Public table</b> is listed in the lobby and anyone can ask to join; a <b>Private table</b> shows in the lobby with 🔒: invited players sit down at once, anyone else has to ask and you accept, and nobody can watch. To invite, tap <span class="k">Invite to my table</span> next to a name under 👥 <b>Players in the lobby</b> (home page, waiting room or Online panel); the player gets a window and sits down at once with <span class="k">Join</span>. A join request opens its own window with a sound; <span class="k">✕ Close — answer later</span> keeps the request waiting in the Online panel and the same request does not pop up again, even after a page refresh. Tap a player's name in the lobby to see their system and rating (today, this week, month, year, all time); tap the “Today: …” line on the home page to see your own (there is no Results button on the home page; the list of your boards opens with Results while playing). <span class="k">🤖 Play with robots</span> plays with robots; your table shows in the lobby as “playing with robots”, anyone can tap <span class="k">Ask to join</span> and you accept. A player you declined or put off can ask again and you are asked again; only the automatic tries after a page refresh are not asked twice. The table opens as an empty waiting room and is listed under <b>Open tables</b> in everyone's lobby (the player's name or Robot at each side). If you opened the table, <span class="k">🚪 Close table</span> in the top bar closes it for everyone; during play tap a player's name to remove them (a robot takes the seat). 🔔 / 🔕 in the top bar turns the your-turn sound on and off. Sitting at or watching someone else's table, leave with <span class="k">🚪 Leave</span> in the top bar. A player who lost the connection shows “away · robot plays” next to their name; if they are not back within 10 minutes the seat is free.</li>
-<li>To join a table tap <span class="k">Ask to join</span> (or <span class="k">Seat me at a table</span>), type your name, pick partner, opponent or any free seat and tap <span class="k">Join</span>. The request goes to the player who opened the table.</li>
-<li>The table's owner answers each request with <span class="k">Accept</span> or <span class="k">Decline</span>, and presses <span class="k">Start</span> when everyone is seated.</li>
-<li>The host can take a player off with <span class="k">Remove</span>. A player who drops out or closes the app goes straight back to the same table and seat when they open the link again within 10 minutes; a player who taps <span class="k">Leave the table</span> leaves for good and the seat is freed at once.</li>
+<li>Choose the board (the next one is ready).</li>
+<li>The contract: level, suit, X / XX, declarer, tricks made. If the club wants it, the opening lead.</li>
+<li>Hand the phone to an opponent: <span class="k">Opponent ✓ Accept</span>. If it is wrong, <span class="k">‹ Back</span>.</li>
+<li>Once accepted you see the same board's results at the other tables.</li>
 </ol>
-<h3>Home page</h3>
 <ul>
-<li>The app always opens on the home page: nothing is dealt and no table is opened. At the top: <b>🌐 Language</b> (English, Türkçe, Norsk, Español, Français), <span class="k">⚙</span> Settings and <span class="k">?</span> this guide. Menus, buttons, seats and the convention card follow the language (the robots' bid explanations stay in English).</li>
-<li><b>Your name</b> and <b>Your system</b>: the system shows next to your name in the lobby and your robot partner bids it too.</li>
-<li>The main buttons, each in its own colour: <span class="k">🤖 Play with robots</span> (green), <span class="k">🌐 Open an online table</span> (blue), <span class="k">Seat me at a table</span> (yellow: finds an open table where a robot is playing and asks to join; when its host accepts, you take the robot's seat), <span class="k">🏆 Tournaments</span> (purple), <span class="k">👁 Watch a table</span> (teal) and <span class="k">📋 Convention card</span> (brown). <span class="k">⌂</span> or <span class="k">🚪</span> in a game goes back to a fresh home page (an unfinished board is not kept).</li>
-<li><b>Convention card</b>: choose the base system and switch conventions on and off right on the home page; tap a name for its description.</li>
-<li><b>Lobby chat</b>: a column on the right on a computer; on a phone (or a narrow window) the 💬 button opens it from the bottom of the screen (it shows unread messages) and it closes after Send or ✕. Tournaments, our convention card and the players in the lobby open with the buttons at the top too. Everyone who has the app open can talk. 🗑 clears the chat on this device for good (old messages do not come back). There is a chat while playing too: a column to the right of the table on a computer; on a phone the 💬 button in the top bar, next to ☰, opens it from the bottom (a red number shows new messages) and it stays open until ✕; at an online table it has <b>Table</b> and <b>Lobby</b> tabs.</li>
-<li>At an online table a guest who taps <span class="k">New Deal</span> during play sends the host a <b>request for a new deal</b>. The Online panel shows the <b>table score</b> (NS–EW); a guest can ask for it to be reset. The host decides both.</li>
+<li><b>If the internet goes</b> the score waits on the phone (“⏳ Waiting for the connection”) and is sent by itself when it comes back.</li>
+<li><b>With 2–3 tables</b> the same board is never played at two tables at once: a board open at another table shows 🔒 with its table number and the next free board is taken.</li>
+<li><span class="k">📣 Call TD</span> calls the TD to your table.</li>
 </ul>
-<h3>Tournaments, spectators, profiles and turn alerts</h3>
-<ul>
-<li><b>Tournament list</b>: tabs All, Registering, Running and Mine; each tournament shows its name and organiser, format, boards, ranking, players, status and the time left, with its buttons (Register, Play, Standings…). On a phone each tournament is a small card.</li>
-<li><b>Tournament</b>: 🏆 Tournaments → <span class="k">➕ New tournament</span>. On the set-up screen first choose a <b>type</b>: ⚡ Speedball (individual, 4 boards, MP, 3 hours), 🤖 Robot individual (8 boards, MP, a day), 🌙 Daylong (12 boards, IMP, a day), 👥 Pairs (MP) and 💼 IMP pairs (at tables), 🏅 Team match (two teams of four at two tables, the boards compared table against table in IMPs, with a running score) or ⚙ Custom. A type fills in the options; then: name, number of boards (4–24), <b>format</b>, ranking (MP % or IMP) and how long it is kept (3 hours, 1 day, 3 days). <b>Individual</b>: the invited players play the same deals at their own table with robots, sitting South. An individual tournament is open to everyone in the lobby: it shows in the Tournaments list and on the card of the table where it is being played, with “🏆 Join the tournament”; anyone can join and play the same boards while it is kept. <b>At tables</b> (the default, starting with 2 tables): pick the number of tables (1–6) and type each table's N, E, S and W players in advance (names from the lobby are suggested; robots play empty seats). <span class="k">Send the invitations</span> → answers ✓/✗ → <span class="k">Start the tournament</span> (even alone: robots play the empty seats, your table opens at once and is listed in the lobby, and anyone who comes later can ask for a robot's seat). Then the first player named at each table taps <span class="k">Open table N</span>; the others are invited and sit down in their own seats at once (or tap <span class="k">Join table N</span>). Every table plays the same boards; N–S and E–W pairs are ranked separately. Only the organiser can close a tournament: the ✕ next to it in the list is shown to them only. In an individual tournament you are asked where you sit (N, E, S or W) before the first board and keep that seat; N–S players are ranked with N–S, E–W with E–W. Every board is also played at 10 robot tables; the 🤖 IMP and 🤖 MP % columns in the standings are your score against them, and they rank the players while nobody else has played.</li>
-<li><b>Private message</b>: tap 💬 next to a name under 👥 Players in the lobby to write to that player only; an incoming message plays a sound and shows a red count.</li>
-<li><b>Spectator</b>: in the open tables list, tap <span class="k">👁 Watch</span> on an online table. When the host accepts, you see all four hands; you cannot bid or play, but you can write in the table chat.</li>
-<li><b>Player card</b>: tap a name in the lobby: name, where the player is, Country/Region, Skill level, Joined (the first day they played), Logins (how often they opened the app: 50+, 100+ … 5000+), Title (from the boards played: Newcomer, Player 100+, Strategist 500+, Master 2000+, Grandmaster 5000+), their convention card in one line (system, notrump range and the conventions switched on), the all-time total (boards, IMP per board, MP %) and the buttons Message, Play as partners and Add as friend. On your own card (the “Today: …” line) you can change your name, system, skill level and country, and open the convention card.</li>
-<li><b>Turn alert</b>: a short sound and a buzz when it is your turn to bid or play. Settings → “Sound and buzz when it is your turn”: at online tables (default), always, or off.</li>
-</ul>
-<ul>
-<li>Your device runs the table (rules, robots, scoring): keep the app open while you play. Each player only receives the cards they are allowed to see.</li>
-<li>Only the host deals a new board during play; after a board anyone can tap <span class="k">Next deal</span>.</li>
-<li><span class="k">Undo</span> takes back your own last call or card; at an online table the other side is asked first (Accept / Decline) when a person sits there, with robots it happens at once. <span class="k">Claim</span>: you choose how many of the remaining tricks you take; a player on the other side accepts or declines, robots check it double dummy and do not accept more than can be made. When the robots will surely take all the remaining tricks (the last 2–8), they claim and ask you; decline and play goes on. The table chat tells everybody what happened. When a claim is asked, the remaining cards of all four hands are shown face up on the table, with a small Accept / Decline box in the middle (no extra window). <b>While playing</b>: the name label of the player whose turn it is lights up yellow; the contract box shows both sides' tricks in large figures. <span class="k">📜 History</span> lists the boards you played today (contract, result, score, IMP, MP and the totals); tap one to see the hands, the auction and the play card by card, and ◀ ▶ to go to the previous or next board. The top bar keeps only the buttons used most; Online, the 🔔 sound, 📜 History, Results, Settings and Help are in the <span class="k">☰</span> menu. The host's app reminds a player who has not called or played for 45 seconds (again at 90), and tells the host. Under a tournament's standings, <b>Other tables</b> lets you pick a board and see everyone's contract, result and score on it. A message to someone who is not in the lobby (mail) is delivered when they come (⏳ waiting, ✓ delivered). <span class="k">☆ Add as friend</span> on a player's card: friends show first in the lobby with ★ and you hear when they arrive. The dummy opposite you is laid out one suit per column, as on a real table; a card played slides in from its player and a finished trick slides to the side that won it. On a player's card, <span class="k">🤝 Play as partners</span> opens a table listed in the lobby and invites that player to the seat opposite you; the other two seats are for opponents. <span class="k">👁 Watch a table</span> on the home page takes you to the busiest online table as a spectator; the table’s host (or the player with robots) accepts or declines a spectator; a tournament board can only be watched by someone who has already played that tournament or been at that table. In the standings of a tournament you have finished, <span class="k">🔁 Practice these boards</span> lets you play the same boards again as practice (nothing is recorded), and after each board your score is compared with everyone who played it in the tournament.</li>
-<li><span class="k">Chat</span> (top bar): write to the whole table or tap a quick message (Well played, Sorry partner, 👍…). The button shows how many messages you have not read.</li>
-<li>Every player gets the board in their own results and statistics.</li>
-<li>When a player's connection drops, a robot plays their seat at once; the seat is kept for them for 10 minutes and they get it back without asking when they return (the app reconnects by itself). A player who wants another seat asks with <span class="k">Sit here</span> in the waiting room (or from the Online panel after a board); the host accepts or declines. <span class="k">Close the table</span> ends the session; guests return to their own game.</li>
-<li>The connection is direct between the devices. On some mobile networks it cannot be made — Wi-Fi usually works.</li>
-</ul>
+<h3>End of a round</h3>
+<ol>
+<li>When the table has played all its boards the <b>movement guide</b> opens: your new table and direction (➜ Table 3 · East–West), the boards to take and your <b>⚔️ opponents</b>.</li>
+<li><span class="k">OK</span> → the phone goes back to the club card. Tap <span class="k">🪑 Table No</span>: “Your table 3 · Round 2”.</li>
+<li>If the other tables have not finished: “⏳ The round starts when the other tables have finished.” The screen updates by itself.</li>
+<li>When the round starts, tap the green <span class="k">👆 Open the BridgeScore of table 3</span>; the names are filled in. The first phone to open the table enters the scores.</li>
+</ol>
+<p>Players who do not enter scores also see their new table (when their BridgePlay name is in the pair's names). After the last round the tournament closes by itself and goes to Results.</p>
 
-<h2 id="new">Daily tournament, rating, sharing and analysis</h2>
+<h2 id="td">9. At the club as the TD (tournament director)</h2>
+<p>Club card → <span class="k">🧑‍⚖️ TD</span> → the club password (the club's owner gets in without it).</p>
+<h3>New tournament</h3>
 <ul>
-<li><b>🗓 Daily tournament</b> (home page): the same 8 boards for everyone each day, played with robots from South. The line shows how many boards you have played and your place; tap it for the next board or the ranking. The two previous days’ rankings are kept.</li>
-<li><b>Rating</b>: 1500 + your IMPs against the robot tables over your last 200 boards (cautious with few boards). It shows on the player card. <b>🏅 Leaderboard</b>: under 👥 Players in the lobby, the top 10 of the players seen this week.</li>
-<li><b>🔗 Share</b>: at the end of a board, or on a board in Results; the link goes through the phone’s share menu or is copied. Whoever opens it plays the same deal with robots. Tournament boards cannot be shared.</li>
-<li><b>🔍 Check my card play</b>: every card your side played is compared double dummy with the other cards; a card that lost tricks is shown with the better card and the tricks it would have gained.</li>
-<li>Settings: <b>Screen</b> (automatic / light / dark), <b>Card size</b> (normal / large), <b>Table sounds</b>, <b>Notifications</b> (while the app is open in the background; a closed app gets none).</li>
-<li>The robots’ bid explanations now come in your language.</li>
-<li><b>Name and PIN</b>: when you first open the app you choose your name and a 4-digit PIN; nobody else can take the name, and you use the same name and PIN on another device. Change your name with ✏️ on your card.</li>
-<li><b>Lobby chat</b>: the players are on the left — friends first, then those playing, those waiting in the lobby and last the ones offline; the counts of online / playing / offline are on top. Tap a name to write a <b>private message</b>: it shows in purple and only that player sees it (✕ goes back to the open chat). ⓘ opens the player card. During a game the chat is in the ☰ menu.</li>
-<li><b>Signing in</b>: "🆕 I'm new here" takes a free name and a PIN (if the name is taken, free names are offered); "🔑 I have a name" signs in with your name and PIN. Your results, rating and settings come to every device with the same name and PIN.</li>
-<li><b>Look</b> (Settings): Table (green, blue, wood, red, dark), Card back, Deck (2 colours or 4 colours: ♣ green, ♦ orange). The seat box is red when that side is vulnerable, green when not. Choose a <b>picture</b> on your card; it shows next to your name in the list.</li>
-<li><b>Keyboard</b> (computer): bidding "1" then "s" = 1♠ (c d h s n), p = pass, x = double, r = redouble; playing ← → picks a card, Enter plays it, or type "a" then "s" = A♠.</li>
-<li><b>🧩 Problem of the day</b> (home page): the same deal and one question for everyone each day — what do you open, partner opened what do you answer, what do you lead. Afterwards you see the robot's call and its meaning, or for a lead how many tricks each card gives the defence (double dummy). Right answers on days in a row are counted.</li>
-<li><b>Opponent robots</b> (Settings): Beginner, Medium or Expert. Only when you play alone with robots; your partner always plays its best, and tournaments and online tables use expert robots.</li>
-<li><b>Club</b>: write your club on your card. In the leaderboard the "🏛 your club" tab is the club ranking; when you set up a tournament, "Who can play" can limit it to your club's players.</li>
-<li><b>When the host leaves</b>: closing the table during a board, "Hand the table" gives the board to one player and the others move to their table; a robot plays your seat. If the host's app just closes, after a minute the players left go on at the first player's table with a new board.</li>
-<li><b>PBN / LIN files</b>: in Results, "Save as PBN file" saves every board; in a board's details 💾 PBN / 💾 LIN saves that board. In "Enter a deal", "Open a PBN or LIN file" plays the file's deals one after the other.</li>
+<li><b>Where:</b> 🏛 At the club, or 🌐 Online (from home; robots play the empty seats).</li>
+<li><b>Movement:</b> Howell (default), Mitchell, Barometer, Swiss, Social Bridge, Team match.</li>
+<li><b>Number of tables</b>; with an odd number of pairs, <b>½ Half table</b> (one pair sits out each round).</li>
+<li><b>Boards per round</b> and <b>Total boards</b>: under each choice it says how many rounds. A full Howell that is too long is shortened; in a shortened Howell no pair plays the same boards or the same opponents twice.</li>
+<li><span class="k">Create the tournament</span> → it starts at once and players can sit down.</li>
 </ul>
-
-<h2 id="install">8. Installing on phone and PC</h2>
+<h3>The Tables screen</h3>
 <ul>
-<li><b>Phone:</b> open the address in Chrome → ⋮ menu → <i>Add to Home screen</i>. It opens from its icon and works offline.</li>
-<li><b>PC:</b> the “Install” icon in the address bar of Chrome or Edge.</li>
-<li><b>Updates:</b> new versions install themselves the next time you open the app.</li>
+<li>Each table: the round, boards done (3/4), 📣 a TD call, ⚠️ a table with no score for a long time. Below: <b>📱 BridgeScore: name</b> (whose phone enters the scores) or “not opened yet”.</li>
+<li><span class="k">🚪 Free the BridgeScore</span>: the BridgeScore closes on that phone and the table becomes free; another phone can open it and enter the scores. Scores already entered stay. (For a broken phone or a player who took the wrong table.)</li>
+<li>Tap a table: its boards; <span class="k">✏️ Correct</span>, <span class="k">ADJ</span> (an adjusted score), <span class="k">Not played</span>, <span class="k">🗑</span>, <span class="k">👥 Players</span> (correct the names). Earlier rounds with ‹ ›.</li>
+<li><b>Next round:</b> starts by itself when every table has finished. If the club settings say otherwise, start it with <span class="k">⏭ Next round</span> at the bottom.</li>
+<li><span class="k">🏁 Finish the tournament</span>, <span class="k">🗑 Delete</span>. A forgotten tournament: after 30 minutes without a score whoever started it gets a message; after 60 minutes it finishes by itself and is saved.</li>
+<li><b>Menu → Records:</b> earlier tournaments and team matches; open one to correct scores, or delete it.</li>
+</ul>
+<h3>Club settings and club info</h3>
+<ul>
+<li><b>⚙️ Club settings:</b> 🃏 Opening lead (asked / not asked), 🏳️ Federation (NBF / TBF: member numbers and time zone), ⏭ Next round (by itself / the TD starts it).</li>
+<li><b>ℹ️ Club info:</b> address, contact person, phone, e-mail, logo, tournament days and times (with the kind of tournament). With “▶ Social Bridge starts by itself” on a tournament day, a Social Bridge is set up at that time and starts when the first table opens (Norwegian time). Tick boxes: show the <b>🤝 Social Bridge</b> and <b>🃏 Convention Dealer</b> buttons on the club card.</li>
+</ul>
+<div class="note">The club's owner and the TD need not be the same person: anyone who knows the club password can open the TD screen.</div>
+
+<h2 id="settings">10. Settings</h2>
+<ul>
+<li><b>📖 User guide:</b> this page; download it to read it offline.</li>
+<li><b>🌐 Language:</b> 10 languages (English, Türkçe, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>Practice a convention</b> and <b>Play a specific deal</b> (section 6).</li>
+<li><b>Table sounds:</b> sound and buzz when it is your turn (always / at online tables / off).</li>
+<li><b>Notifications:</b> join requests, messages, invitations; the administrator's messages come even when the app is closed.</li>
+<li><b>Delete score history:</b> your boards and rating start again.</li>
+<li><b>🔒 Privacy</b>, <b>🗑 Delete my account</b> (the administrator deletes it within 30 days), <b>Log out</b>.</li>
 </ul>
 </main>
 </body>

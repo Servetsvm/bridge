@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v812`, kulüpler `kulup-v266`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v813`, kulüpler `kulup-v266`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v812`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- **Kullanım kılavuzu baştan yazıldı, 10 dil** (kullanıcı: "hepsini yap"): metin `tools/guide/text/<dil>.html` (ilk iki satır `<!--title: …-->`, `<!--desc: …-->`), sayfalar `node tools/guide/make.js && node tools/guide/convtable.js` ile üretilir (guide*.html'i elle düzenleme). 10 bölüm: başlarken, ana sayfa, robotlarla, konvansiyon kartı, online + oyuncu kartı (⚔️ Rakip olarak otur), bulmaca/alıştırma, sonuçlar, **kulüpte oyuncu: BridgeScore** (masa alma, gri 📱 kare, skor, tur sonu), **TD** (yeni turnuva, Masalar, 🚪 BridgeScore'u boşalt, kulüp ayarları/bilgisi), ayarlar. Uygulama değişince ilgili cümleyi her dilde güncelle. v813.
 - Oyuncu kartında ⚔️ **Rakip olarak otur** (kullanıcı; 🤝 Partner olarak oyna'nın yanında): `Net.sitAgainst(name)` — oyuncunun açık masası `st.tables`'ta varsa ona `opp` ile katılır (Açık masalar'daki ⚔️ Rakip gibi), yoksa kendi masanı açar ve onu rakip koltuğuna (`(SET.seat+1)%4`) davet eder. P2P burada denenemedi. v812.
 - 57 oyuncu yazısı (el sonu koçu, Haftam, bildirimler, hesap silme, gizlilik, ders, geri alma, turnuva bitti mi?) DE/ES/FR/IT/PL/RU/ZH'ye çevrildi (scratchpad tr7.py → js/lang.js); kalan 48 eksik yalnız yönetici ekranları. Ekran → Masalar kartında "📱 ad" (skoru giren telefon, `screen-panel.js`). v811 / kulup-v266.
 - Genel kontrol (kullanıcı: kılavuzdan önce): sözdizimi, smoke test, bugünkü kulüp sahte testleri (mvok, mvok2, view, lk, tk, h6chk) geçti. Düzeltilen: `bgTakenTap` masayı alınca eski telefona `kicks` yazar (yoksa iki telefon aynı masada skor girebilirdi); "Show the auction" 9 dilde yoktu; kulüp TR "with the chosen conventions". Eksik kalan: app.js'te ~50 oyuncu yazısı (el sonu koçu ipuçları, Haftam, bildirimler, hesap silme, gizlilik) DE/ES/FR/IT/PL/RU/ZH'de İngilizce (TR/NO tam). v810 / kulup-v265.

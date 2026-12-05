@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — Anleitung</title>
-<meta name="description" content="Anleitung zu BridgePlay: online Bridge spielen, die Roboter, die Meisterschaft, dein Niveau messen, Konventionen üben und ein Blatt von einem Foto lesen.">
+<meta name="description" content="Anleitung für BridgePlay: Bridge gegen Roboter und online, die Konventionskarte, Rätsel, Clubergebnisse mit BridgeScore eingeben und die Bildschirme der Turnierleitung (TL).">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide-de.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -24,68 +24,97 @@
   main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
   h1{font-size:28px;margin:0 0 4px}
   h2{font-size:21px;margin:34px 0 8px;padding-top:12px;border-top:2px solid var(--felt)}
+  h3{font-size:17px;margin:20px 0 4px}
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
   .note{background:#fff8dc;border-left:4px solid var(--gold);padding:8px 12px;border-radius:4px;margin:10px 0}
+  nav{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:16px 0}
+  nav a{color:var(--felt);text-decoration:none}
+  nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
+  @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <a href="guide-en.html">English</a> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <a href="guide-fr.html">Français</a> <a href="guide-it.html">Italiano</a> <b>Deutsch</b> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — Anleitung</h1>
-<p class="lead">Was jede Taste und jede Option bewirkt. Die App findest du unter <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-en.html">English</a> · <a href="guide-pl.html">Polski</a> · <a href="guide-it.html">Italiano</a> · <a href="guide-fr.html">Français</a></p>
+<p class="lead">Adresse: <code>https://servetsvm.github.io/bridge/</code> · Kostenlos, in 10 Sprachen, auf Handy und Computer; installiert läuft es auch ohne Internet.</p>
 
-<h2>1. Startseite</h2>
-<p>Die App öffnet immer auf der Startseite: es wird nichts gegeben und kein Tisch geöffnet.</p>
+<nav><b>Inhalt</b>
+<ol>
+<li><a href="#start">Erste Schritte: Name, PIN, Installation</a></li>
+<li><a href="#home">Die Startseite</a></li>
+<li><a href="#play">Mit den Robotern spielen</a></li>
+<li><a href="#card">Die Konventionskarte</a></li>
+<li><a href="#online">Online spielen und andere Spieler</a></li>
+<li><a href="#puzzle">Rätsel, Übung und ein Board eingeben</a></li>
+<li><a href="#results">Ergebnisse, Rating und Meine Woche</a></li>
+<li><a href="#club">Im Club als Spieler: BridgeScore</a></li>
+<li><a href="#td">Im Club als Turnierleiter (TL)</a></li>
+<li><a href="#settings">Einstellungen</a></li>
+</ol></nav>
+
+<h2 id="start">1. Erste Schritte: Name, PIN, Installation</h2>
 <ul>
-<li>Oben: <b>🌐 Sprache</b>, <span class="k">⚙</span> Einstellungen und <span class="k">?</span> diese Anleitung.</li>
-<li><b>Dein Name</b> und <b>Dein System</b> (2/1, SAYC, Acol, SEF, Precision, Polish Club): das System steht in der Lobby neben deinem Namen, und dein Roboterpartner reizt es auch.</li>
-<li><span class="k">🤖 Mit Robotern spielen</span> (grün): du spielst mit Robotern (auch offline). Dein Tisch erscheint in der Lobby; fragt jemand an, entscheidest du.</li>
-<li><span class="k">🌐 Online-Tisch eröffnen</span> (blau): dein eigener Tisch, öffentlich oder privat.</li>
-<li><span class="k">Such mir einen Tisch</span> (gelb): findet einen Tisch, an dem ein Roboter spielt, und fragt an; nimmt der Gastgeber an, übernimmst du den Platz des Roboters.</li>
-<li><span class="k">🏆 Turniere</span> (lila), <span class="k">👁 Tisch zuschauen</span> (türkis), <span class="k">📋 Konventionen</span> (braun).</li>
-<li><span class="k">👥 Spieler in der Lobby</span> und <span class="k">💬 Lobby-Chat</span>. Tippe auf den Namen eines Spielers für sein System und seine Bilanz; tippe auf die Zeile „Heute: …“ für deine eigene.</li>
+<li><b>Anmelden:</b> beim ersten Mal als neuer Spieler einen Namen und eine 4-stellige PIN wählen. Auf einem anderen Handy oder Computer mit demselben Namen und derselben PIN anmelden („Ich habe ein Konto“): Rating, Ergebnisse und Karte kommen mit.</li>
+<li><b>Auf dem Handy installieren:</b> die App bietet es an („📲 Als App installieren?“). Sonst Chrome-Menü ⋮ → <i>Zum Startbildschirm hinzufügen</i>; auf dem iPhone Safari → Teilen → <i>Zum Home-Bildschirm</i>. Am Computer: das Symbol „Installieren“ in der Adressleiste.</li>
+<li><b>Ohne Internet:</b> installiert spielt man mit den Robotern offline (auch im Flugzeug). Online-Tische, Clubs und Lobby brauchen Internet.</li>
+<li><b>Updates:</b> eine neue Version lädt beim Öffnen von selbst („Wird aktualisiert…“).</li>
 </ul>
 
-<h2 id="practice">📚 Konventionen üben</h2>
-<p>Dafür ist die Seite da: Hände spielen, in denen die gewählten Konventionen vorkommen. Nutze das Feld <b>📚 Konventionen üben</b> oben auf der Startseite.</p>
-<ul>
-<li><b>Grundsystem ▾</b> — das System, das du und die Roboter spielen (2/1, SAYC, Acol, SEF, Precision, Polnisch Treff).</li>
-<li><b>Konvention üben ▾</b> — hake beliebig viele an (oben die <b>Grundlagen</b>: Transfer, starkes 2♣, schwache Zwei…). <b>Aus</b> führt zu normalen Verteilungen zurück.</li>
-<li><b>▶ Übung austeilen</b> — eine Hand, in der eine davon vorkommt; für seltene (Gambling 3SA, Gerber, Smolen…) werden die passenden Hände gebaut.</li>
-<li><b>⚠</b> — Warnung, wenn eine Konvention in deinem Grundsystem nie vorkommt (z. B. starkes 2♣ in Precision).</li>
-<li><b>📚 Zeig mir…</b> — eine gelbe Zeile über der Bietbox, wenn eine geübte Konvention passt (ohne das Gebot zu verraten).</li>
-</ul>
-<p><b>Am Ende des Boards</b> tippe auf das Ergebnis in der Mitte: <b>✓</b> richtiges Gebot, <b>✗</b> dein Gebot und das des Systems mit Begründung (<span class="k">🔁</span> dieselbe Hand noch einmal), <b>🤝</b> das Konventionsgebot des Partners erklärt. „Richtig“ = das System der Roboter (Grundsystem und Karte).</p>
-<p><b>Dein Fortschritt</b>: je Konvention gespielte Hände und Anteil richtiger Gebote; <span class="k">🎯 Meine Schwächen üben</span> wählt die drei schwächsten. Mit <b>➕ Konvention hinzufügen</b> wünschst du dir eine, die die Roboter noch nicht kennen.</p>
-
-<h2>2. Obere Leiste</h2>
+<h2 id="home">2. Die Startseite</h2>
 <table>
-<tr><th>Teil</th><th>Funktion</th></tr>
-<tr><td><span class="k">Boardnummer</span></td><td>Rote Ränder zeigen die gefährdete Seite, <b>D</b> den Geber.</td></tr>
-<tr><td><span class="k">Kontrakt</span></td><td>Kontrakt, Alleinspieler und Stiche beider Seiten („Wir / Sie“). Antippen zeigt die ganze Reizung mit Erklärungen.</td></tr>
-<tr><td><span class="k">⌂</span> / <span class="k">🚪</span></td><td>Zur Startseite / Tisch verlassen (die Frage erscheint auf der Seite).</td></tr>
-<tr><td><span class="k">Neu</span> / <span class="k">Zurück</span> / <span class="k">Tipp</span></td><td>Neues Board (mitten im Spiel fragt es „Sicher?“) / letztes Gebot oder letzte Karte zurücknehmen / was der Roboter an deiner Stelle täte.</td></tr>
-<tr><td><span class="k">Claim</span></td><td>Bei höchstens 8 restlichen Stichen: du wählst, wie viele du machst.</td></tr>
-<tr><td><span class="k">💬</span> / <span class="k">☰</span></td><td>Chat (eine rote Zahl zeigt neue Nachrichten) / Menü: Online, Ton 🔔 / 🔕, 📜 Verlauf, Ergebnisse, Einstellungen und Hilfe.</td></tr>
+<tr><th>Teil</th><th>Was er tut</th></tr>
+<tr><td><span class="k">💬 Lobby</span></td><td>Lobby-Chat und Spieler online. Tippe auf einen Spieler, um seine Spielerkarte zu öffnen.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Tag- / Nachtansicht.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Ergebnisse: deine Boards, Ranglisten, Meine Woche (Abschnitt 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Hilfe und diese Anleitung.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Einstellungen (Abschnitt 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Schickt die Adresse der App per WhatsApp an einen Freund.</td></tr>
+<tr><td><span class="k">Dein Streifen</span></td><td>Dein Buchstabe oder Bild, Kartenrang (♣2 … ♠A), Rating und gemessenes Niveau. Tippe auf deinen Buchstaben für deine eigene Spielerkarte: Name, System, Niveau, Land, Club, Bild.</td></tr>
+<tr><td><span class="k">Offline spielen → ▶ Start</span></td><td>Mit drei Robotern spielen (Abschnitt 3). Ein unfertiges Board zeigt „Weiter“.</td></tr>
+<tr><td><span class="k">📋 Meine Konventionskarte</span></td><td>System und Konventionen wählen; dein Roboter-Partner spielt deine Karte (Abschnitt 4).</td></tr>
+<tr><td><span class="k">🏛 Clubs</span></td><td>Die Clubs: in einem Turnier Platz nehmen, Wanderplan, Bildschirm, Ergebnisse, TL (Abschnitte 8–9).</td></tr>
+<tr><td><span class="k">🧩 Rätsel</span></td><td>Problem des Tages und Reizübung (Abschnitt 6).</td></tr>
+<tr><td><span class="k">🌐 Online-Systemkarte</span></td><td>Sofort mit dem System deiner Karte hinsetzen; Roboter besetzen die freien Plätze, und dein Tisch ist für andere offen (Abschnitt 5).</td></tr>
+<tr><td><span class="k">Offene Tische</span></td><td>Tische, die gerade spielen. Tippe auf den <b>Namen</b> eines Spielers für Spielerkarte und Konventionskarte; <span class="k">🪑 Hinsetzen</span>, um als Partner oder Gegner mitzuspielen.</td></tr>
+<tr><td><span class="k">🏛️ Gründe deinen eigenen Club</span></td><td>Name des Clubs und Verband schicken; der Administrator eröffnet den Club, ID und Passwort kommen per Nachricht. Kostenlos.</td></tr>
 </table>
-<p>Tippe auf ein Gebot für seine Bedeutung. Beim Spielen zeigt ein Tipp auf die Tischmitte den letzten Stich. Das Namensschild dessen, der dran ist, leuchtet gelb; der Dummy gegenüber liegt Farbe für Farbe in Spalten; die gespielte Karte gleitet vom Spieler herein und der fertige Stich zur Seite, die ihn gewonnen hat. Am Ende zeigt das gelbe Banner Ergebnis und IMP; antippen für Details (10 Robotertische, Normalkontrakt, Double-Dummy-Ergebnis).</p>
 
-<h2>3. Einstellungen</h2>
+<h2 id="play">3. Mit den Robotern spielen</h2>
+<p>Du bist Süd; Partner und Gegner sind Roboter. Jedes Board wird mit virtuellen Robotertischen verglichen, die dasselbe Board spielen (IMP oder MP); das Ergebnis bewegt dein Rating.</p>
+<table>
+<tr><th>Knopf</th><th>Was er tut</th></tr>
+<tr><td><span class="k">Board-Feld</span></td><td>Board-Nummer; ein roter Rand zeigt die Gefahrenlage, <b>D</b> den Geber.</td></tr>
+<tr><td><span class="k">Kontrakt-Feld</span></td><td>Kontrakt und Stiche. Antippen zeigt die ganze Reizung mit Erklärungen.</td></tr>
+<tr><td><span class="k">Zurück</span></td><td>Nimmt dein letztes Gebot oder deine letzte Karte zurück. Ein Board mit Rücknahme wird Übung, ohne Wertung.</td></tr>
+<tr><td><span class="k">Tipp 💡</span></td><td>Was der Roboter an deiner Stelle täte: das Gebot und seine Bedeutung, oder die Karte.</td></tr>
+<tr><td><span class="k">Claim</span></td><td>Alle (oder einige) restlichen Stiche beanspruchen; die Roboter nehmen an oder lehnen ab.</td></tr>
+<tr><td><span class="k">☰ Menü</span></td><td>Verlauf, Ergebnisse, Einstellungen, Chat, Ton, Tisch verlassen.</td></tr>
+</table>
 <ul>
-<li><b>Kartenstil</b>: klassisch oder Fächer. <b>Dein Platz</b>: Nord, Ost, Süd oder West (deine Hand ist immer unten).</li>
-<li><b>Wertung</b>: jedes Board wird auch an 10 Experten-Robotertischen gespielt. <b>IMP</b> (Teams) oder <b>Matchpoints %</b> (Paare).</li>
-<li><b>System der Gegner</b>: wie unseres oder Standard (SAYC). <b>Robotertempo</b>, <b>Erklärungen</b>, <b>erzwungene Karte automatisch</b>, <b>Ton bei deinem Zug</b>.</li>
-<li><b>Konvention üben</b>: jedes neue Board wird so gewählt, dass du (oder Partner) sie anwenden kannst. <b>Board eingeben</b>: eintippen (<code>AKQ2.K73.J5.T942</code>, PBN) oder aus einem Foto lesen (das Foto bleibt auf deinem Gerät und wird sofort vergessen).</li>
+<li><b>Erklärungen:</b> die Bedeutung jedes Gebots wird angezeigt; tippe ein Gebot in der Reizung an, um sie zu sehen.</li>
+<li><b>Ist dein Partner Alleinspieler</b>, spielt der Roboter das Board.</li>
+<li><b>Ende des Boards:</b> das Ergebnis, die Double-Dummy-Tabelle (Stiche in jedem Kontrakt) und der <b>Coach</b>: die im Spiel verlorenen Stiche und die richtige Karte. <span class="k">▶ Nächstes Board</span> in der Mitte geht weiter.</li>
+<li>Du bekommst nie zweimal dasselbe Board.</li>
 </ul>
 
-<h2>4. Unsere Konventionskarte</h2>
-<p>Wähle das <b>Grundsystem</b> (2/1, SAYC, Acol, SEF, Precision Club, Polish Club): seine Konventionen werden eingeschaltet, danach kannst du jede ändern. Dein Roboterpartner reizt dasselbe System. Tippe auf den Namen einer Konvention für die vollständige Beschreibung auf Deutsch.</p>
+<h2 id="card">4. Die Konventionskarte</h2>
+<p>Startseite → <span class="k">📋 Meine Konventionskarte</span>. Zuerst das <b>Grundsystem</b>: 2/1 Game Force, SAYC, Acol, SEF, Precision oder Polnisch Treff. Das System schaltet seine Konventionen ein; danach jede Konvention ein- oder ausschalten. Konventionen, die nicht zusammen spielbar sind (↔), können nicht beide gewählt werden.</p>
+<ul>
+<li>Dein Roboter-Partner reizt und erklärt mit <b>deiner Karte</b>. An einem Online-Tisch spielt der Roboter jeder Seite die Karte des Spielers auf dieser Seite.</li>
+<li>Deine Karte steht auf deiner Spielerkarte: andere tippen auf deinen Namen und sehen System und Konventionen; Antippen einer Konvention öffnet ihre Erklärung.</li>
+<li>Du kannst die Karte per WhatsApp oder SMS an deinen Partner schicken.</li>
+</ul>
+<h3>Alle Konventionen</h3>
 <!--convtable-->
 <p>Jede Konvention lässt sich in Unserer Konventionskarte ein- und ausschalten; das Grundsystem schaltet seine eigenen ein (Spalte „An in“). Mit ↔ markierte Paare schließen sich aus: schaltest du eine ein, geht die andere aus. Der Roboterpartner spielt und erklärt genau diese Bedeutungen.</p>
 <table>
@@ -149,55 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2>5. Online mit Freunden spielen</h2>
+<h2 id="online">5. Online spielen und andere Spieler</h2>
+<ul>
+<li><b>🌐 Online-Systemkarte:</b> du sitzt sofort mit dem System deiner Karte. Dein Tisch erscheint unter Offene Tische; wer kommt, setzt sich ohne Nachfrage auf einen freien Platz. Der Tischbesitzer kann einen Spieler mit dem roten <span class="k">✕</span> neben dem Namen entfernen.</li>
+<li><b>Offene Tische → 🪑 Hinsetzen:</b> wähle <span class="k">🤝 Partner</span> oder <span class="k">⚔️ Gegner</span>. Ein voller Tisch (vier Personen) hat nur <span class="k">👁 Zuschauen</span>. Solange du an einem Tisch sitzt, kannst du dich an keinen anderen setzen: verlasse zuerst deinen.</li>
+<li><b>Spielerkarte</b> (Namen antippen): Land, Kartenrang, Rating, Niveau, Club, Boards und Ergebnisse, und die <b>Konventionskarte</b>. Knöpfe: <span class="k">💬 Nachricht</span>, <span class="k">🤝 Als Partner spielen</span> (lädt an deinen Tisch als Partner ein), <span class="k">⚔️ Als Gegner setzen</span> (setzt dich an seinen offenen Tisch als Gegner, oder lädt ihn an deinen als Gegner ein), <span class="k">☆ Freund hinzufügen</span>.</li>
+<li><b>Lobby:</b> Chat für alle; die Spielerliste zeigt zuerst Freunde, dann Spielende, die in der Lobby und die Offline-Spieler. Auch die Roboter chatten.</li>
+<li><b>✉️ Nachricht an den Administrator:</b> Fragen, Ideen oder Fehler; die Antwort kommt im selben Gespräch (und als Benachrichtigung bei geschlossener App).</li>
+</ul>
+
+<h2 id="puzzle">6. Rätsel, Übung und ein Board eingeben</h2>
+<ul>
+<li><b>🧩 Problem des Tages:</b> dasselbe Board und eine Frage für alle (was eröffnest du, was antwortest du, was spielst du aus). Danach: die richtige Antwort und warum.</li>
+<li><b>🎯 Reizübung:</b> ein Board und eine Reizung; finde das richtige Gebot und sieh dir die Reizung der Roboter an.</li>
+<li><b>Eine Konvention üben</b> (Einstellungen): Boards, in denen die gewählte Konvention vorkommt (Stayman, RKCB, Michaels…). Sie wird in deiner Karte automatisch eingeschaltet.</li>
+<li><b>Ein bestimmtes Board spielen</b> (Einstellungen): eine PBN- oder LIN-Datei, ein Handzettel oder ein <b>Foto</b> (Screenshot der vier Hände oder eines Handzettels). Ein eingegebenes Board ist Übung, ohne Wertung.</li>
+<li><b>Lektion:</b> alle spielen die Boards einer PBN/LIN-Datei; in den Ergebnissen siehst du, wie jeder gespielt hat.</li>
+</ul>
+
+<h2 id="results">7. Ergebnisse, Rating und Meine Woche</h2>
+<ul>
+<li><b>Rating:</b> steigt oder fällt mit deinen IMPs gegen die Robotertische; die ersten Boards zählen mehr. Der <b>Kartenrang</b> beginnt bei ♣2 und steigt Richtung ♠A.</li>
+<li><b>🕘 Ergebnisse:</b> jedes gespielte Board (Kontrakt, Ergebnis, IMP/MP; antippen für Hände und Reizung), Ranglisten für Tag / Monat / alle Zeiten. Ein Board mit 🔗 teilen oder als PBN/LIN speichern.</li>
+<li><b>Meine Woche:</b> wie viele Stiche du diese Woche im Spiel verloren hast (als Alleinspieler / in der Verteidigung), dein häufigster Fehler, wie oft du den Kontrakt des Feldes erreicht hast, und ein Tipp.</li>
+</ul>
+
+<h2 id="club">8. Im Club als Spieler: BridgeScore</h2>
+<p>Im Club wird an echten Tischen mit echten Karten gespielt; an jedem Tisch gibt <b>ein Handy</b> die Ergebnisse ein: <b>BridgeScore</b>. Die anderen spielen nur.</p>
+<h3>Die Clubkarte</h3>
+<p>Startseite → <span class="k">🏛 Clubs</span> → deinen Club antippen. Während eines Turniers ist oben ein grüner Knopf <span class="k">🪑 Tisch-Nr.</span>. Darunter:</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ TL</span></td><td>Der Bildschirm der Turnierleitung (Abschnitt 9). Fragt nach dem Clubpasswort; der Clubbesitzer kommt ohne hinein.</td></tr>
+<tr><td><span class="k">🔀 Wanderplan</span></td><td>Der Plan: welches Paar in welcher Runde an welchem Tisch, mit welchen Boards; die laufende Runde gelb. Darunter die Namen.</td></tr>
+<tr><td><span class="k">📺 Bildschirm</span></td><td>Live-Rangliste und Tische (für einen Fernseher oder ein Tablet im Club). Jeder Tisch zeigt, welches Handy eingibt (📱 Name).</td></tr>
+<tr><td><span class="k">📄 Ergebnisse</span></td><td>Beendete Turniere: Rangliste, die Ergebnisse jedes Boards an allen Tischen, Double Dummy. Der grüne <span class="k">WhatsApp</span>-Knopf schickt die Rangliste als Bild.</td></tr>
+<tr><td><span class="k">🤝 Geselliges Bridge</span></td><td>(wenn die TL es eingeschaltet hat) richtet ohne Fragen einen schnellen Abend ein: die Spieler setzen sich; die Ergebnisse zeigen so viele Tische, wie gespielt wurden.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(wenn die TL es eingeschaltet hat) Boards für eine Duplimate-Maschine, in denen die gewählten Konventionen vorkommen: PBN-, DLM-, DUP-, BRI-Dateien.</td></tr>
+<tr><td><span class="k">ℹ️ Club-Info</span></td><td>Adresse (Route), Ansprechpartner (anrufen / SMS), E-Mail, Turniertage und -zeiten.</td></tr>
+</table>
+<h3>Platz nehmen</h3>
 <ol>
-<li>Alle öffnen dieselbe Adresse: https://servetsvm.github.io/bridge/.</li>
-<li><span class="k">🌐 Online-Tisch eröffnen</span>: ein <b>öffentlicher Tisch</b> steht in der Lobby und jeder kann anfragen; ein <b>privater Tisch</b> erscheint mit 🔒: Eingeladene setzen sich sofort, andere müssen fragen, keine Zuschauer. Einladen: <span class="k">An meinen Tisch einladen</span> neben einem Namen.</li>
-<li>Mitspielen: <span class="k">Platz anfragen</span>, Partner, Gegner oder beliebigen Platz wählen. Die Anfrage erreicht den Gastgeber mit einem Ton; <span class="k">✕ Schließen — später antworten</span> lässt sie warten.</li>
-<li>Der Gastgeber nimmt an oder lehnt ab und drückt <span class="k">Start</span>. Beim Spielen kann er auf den Namen eines Spielers tippen, um ihn zu entfernen (ein Roboter übernimmt), und den Tisch mit <span class="k">🚪</span> schließen.</li>
-<li>Wer die Verbindung verliert, erscheint als „weg · Roboter spielt“ und bekommt seinen Platz zurück, wenn er binnen 10 Minuten wiederkommt.</li>
+<li><span class="k">🪑 Tisch-Nr.</span> → die Tischnummern. Ein belegter Tisch ist ein graues Feld mit dem Namen dessen, der dort BridgeScore geöffnet hat (📱 Nora). Wurde dieses Handy geschlossen, tippt die Person auf <b>ihren eigenen Namen</b>, und BridgeScore öffnet sich wieder auf ihrem Handy; alle anderen sehen „Der BridgeScore dieses Tisches ist auf einem anderen Handy“ und spielen nur.</li>
+<li>Wähle deinen Tisch. Er wird sofort für dieses Handy belegt.</li>
+<li>Die vier Namen eingeben (Nord, Süd, Ost, West) → <span class="k">Weiter →</span>. Der Bildschirm sagt, welche Boards an den Tisch geholt werden.</li>
+</ol>
+<p>Ein Handy hält einen Tisch pro Runde. Falscher Tisch? Die TL korrigiert es mit dem Clubpasswort.</p>
+<h3>Ein Ergebnis eingeben</h3>
+<ol>
+<li>Board wählen (das nächste ist bereit).</li>
+<li>Der Kontrakt: Stufe, Farbe, X / XX, Alleinspieler, Stiche. Wenn der Club es will, das Ausspiel.</li>
+<li>Das Handy einem Gegner geben: <span class="k">Gegner ✓ Annehmen</span>. Ist es falsch, <span class="k">‹ Zurück</span>.</li>
+<li>Nach dem Annehmen siehst du die Ergebnisse desselben Boards an den anderen Tischen.</li>
 </ol>
 <ul>
-<li><span class="k">🤝 Als Partner spielen</span> auf der Karte eines Spielers: öffnet einen Tisch und lädt ihn auf den Platz gegenüber ein. <span class="k">👁 Zuschauen</span>: der Gastgeber (oder wer mit Robotern spielt) nimmt einen Zuschauer an oder lehnt ab; einem Turnierboard darf nur zusehen, wer das Turnier schon gespielt hat oder schon an diesem Tisch war.</li>
-<li><b>Private Nachrichten</b>: 💬 neben einem Namen; ist die Person nicht in der Lobby, kommt die Nachricht an, sobald sie da ist (⏳ / ✓). <b>Freunde</b>: ☆ auf der Karte eines Spielers.</li>
-<li><b>Zurück</b> und <b>Claim</b> an einem Online-Tisch: die Gegenseite stimmt zu oder lehnt ab; beim Claim liegen die restlichen Karten offen auf dem Tisch. Wer 45 Sekunden nicht spielt, bekommt eine Erinnerung.</li>
-<li>Die Verbindung läuft direkt zwischen den Geräten; in manchen Mobilnetzen klappt das nicht, im WLAN meist schon.</li>
+<li><b>Fällt das Internet aus</b>, wartet das Ergebnis auf dem Handy („⏳ Warte auf Verbindung“) und wird von selbst gesendet, wenn es zurück ist.</li>
+<li><b>Bei 2–3 Tischen</b> wird dasselbe Board nie gleichzeitig an zwei Tischen gespielt: ein an einem anderen Tisch offenes Board zeigt 🔒 mit der Tischnummer, und das nächste freie wird genommen.</li>
+<li><span class="k">📣 TL rufen</span> ruft die TL an deinen Tisch.</li>
 </ul>
+<h3>Ende einer Runde</h3>
+<ol>
+<li>Hat der Tisch alle Boards gespielt, öffnet sich der <b>Wanderplan-Führer</b>: neuer Tisch und Richtung (➜ Tisch 3 · Ost–West), die mitzunehmenden Boards und deine <b>⚔️ Gegner</b>.</li>
+<li><span class="k">OK</span> → das Handy geht zurück zur Clubkarte. Tippe <span class="k">🪑 Tisch-Nr.</span>: „Ihr Tisch 3 · Runde 2“.</li>
+<li>Sind die anderen Tische noch nicht fertig: „⏳ Die Runde beginnt, wenn die anderen Tische fertig sind.“ Der Bildschirm aktualisiert sich selbst.</li>
+<li>Beginnt die Runde, tippe den grünen Knopf <span class="k">👆 BridgeScore für Tisch 3 öffnen</span>; die Namen sind schon eingetragen. Das erste Handy, das den Tisch öffnet, gibt ein.</li>
+</ol>
+<p>Auch Spieler, die nicht eingeben, sehen ihren neuen Tisch (wenn ihr BridgePlay-Name unter den Namen des Paares steht). Nach der letzten Runde schließt das Turnier von selbst und erscheint unter Ergebnisse.</p>
 
-<h2>6. Turniere</h2>
+<h2 id="td">9. Im Club als Turnierleiter (TL)</h2>
+<p>Clubkarte → <span class="k">🧑‍⚖️ TL</span> → das Clubpasswort (der Clubbesitzer kommt ohne hinein).</p>
+<h3>Neues Turnier</h3>
 <ul>
-<li>🏆 Turniere → <span class="k">➕ Neues Turnier</span>: Name, Boards (4–24), Form, Wertung (MP % oder IMP), Dauer (3 Stunden, 1 Tag, 3 Tage).</li>
-<li><b>Einzel</b>: jeder spielt dieselben Boards an seinem eigenen Tisch mit Robotern; offen für die ganze Lobby; vor dem ersten Board wählst du deinen Platz (N, O, S, W) und behältst ihn.</li>
-<li><b>An Tischen</b>: die Spieler jedes Tisches werden vorab eingetragen; Roboter besetzen leere Plätze.</li>
-<li>Die Spalten 🤖 IMP und 🤖 MP % sind dein Ergebnis gegen 10 Robotertische. <b>Andere Tische</b> zeigt den Kontrakt aller auf jedem Board. <span class="k">🔁 Diese Boards üben</span> nach dem Ende. Nur der Veranstalter kann ein Turnier mit ✕ schließen.</li>
+<li><b>Wo:</b> 🏛 Im Club, oder 🌐 Online (von zu Hause; Roboter besetzen freie Plätze).</li>
+<li><b>Wanderplan:</b> Howell (Standard), Mitchell, Barometer, Schweizer System, Geselliges Bridge, Teamkampf.</li>
+<li><b>Anzahl Tische</b>; bei ungerader Paarzahl <b>½ halber Tisch</b> (ein Paar setzt jede Runde aus).</li>
+<li><b>Boards pro Runde</b> und <b>Boards insgesamt</b>: unter jeder Wahl steht die Rundenzahl. Ein zu langer voller Howell wird gekürzt; im gekürzten Howell spielt kein Paar zweimal dieselben Boards oder dieselben Gegner.</li>
+<li><span class="k">Turnier anlegen</span> → es beginnt sofort, und die Spieler können sich setzen.</li>
 </ul>
-
-<h2>Tagesturnier, Rating, Teilen und Analyse</h2>
+<h3>Der Tische-Bildschirm</h3>
 <ul>
-<li><b>🗓 Tagesturnier</b> (Startseite): jeden Tag dieselben 8 Boards für alle, mit Robotern als Süd gespielt. Die Zeile zeigt deine gespielten Boards und deinen Platz; tippe darauf für das nächste Board oder die Rangliste. Die Ranglisten der zwei Vortage bleiben sichtbar.</li>
-<li><b>Rating</b>: 1500 + deine IMPs gegen die Robotertische in deinen letzten 200 Boards (vorsichtig bei wenigen Boards). Es steht auf der Spielerkarte. <b>🏅 Bestenliste</b>: unter 👥 Spieler in der Lobby, die Top 10 der Woche.</li>
-<li><b>🔗 Teilen</b>: am Ende eines Boards oder bei einem Board in den Ergebnissen; der Link geht über das Teilen-Menü des Handys oder wird kopiert. Wer ihn öffnet, spielt dasselbe Board mit Robotern. Turnierboards lassen sich nicht teilen.</li>
-<li><b>🔍 Mein Kartenspiel prüfen</b>: jede Karte deiner Seite wird Double Dummy mit den anderen verglichen; eine Karte, die Stiche kostete, erscheint mit der besseren Karte und den Stichen, die sie gebracht hätte.</li>
-<li>Einstellungen: <b>Bildschirm</b> (automatisch / hell / dunkel), <b>Kartengröße</b> (normal / groß), <b>Tischgeräusche</b>, <b>Benachrichtigungen</b> (solange die App im Hintergrund offen ist; eine geschlossene App bekommt nichts).</li>
-<li>Die Reizerklärungen der Roboter erscheinen jetzt in deiner Sprache.</li>
-<li><b>Name und PIN</b>: beim ersten Öffnen wählst du deinen Namen und eine 4-stellige PIN; niemand sonst kann den Namen nehmen, und mit Name und PIN meldest du dich auf einem anderen Gerät an. Den Namen änderst du mit ✏️ auf deiner Karte.</li>
-<li><b>Lobby-Chat</b>: links die Spieler — zuerst Freunde, dann wer spielt, wer in der Lobby wartet und zuletzt wer offline ist; oben online / am Spielen / offline. Tippe auf einen Namen für eine <b>private Nachricht</b>: sie erscheint lila und nur dieser Spieler sieht sie (✕ zurück zum offenen Chat). ⓘ öffnet die Spielerkarte. Während des Spiels ist der Chat im ☰-Menü.</li>
-<li><b>Anmelden</b>: „🆕 Ich bin neu" nimmt einen freien Namen und eine PIN (ist der Name vergeben, werden freie Namen vorgeschlagen); „🔑 Ich habe einen Namen" meldet mit Name und PIN an. Ergebnisse, Rating und Einstellungen kommen mit Name und PIN auf jedes Gerät.</li>
-<li><b>Aussehen</b> (Einstellungen): Tisch (grün, blau, Holz, rot, dunkel), Kartenrücken, Kartenspiel (2 oder 4 Farben: ♣ grün, ♦ orange). Das Platzfeld ist rot, wenn die Seite in Gefahr ist, sonst grün. Wähle ein <b>Bild</b> auf deiner Karte; es steht neben deinem Namen.</li>
-<li><b>Tastatur</b> (PC): Reizung „1" dann „s" = 1♠ (c d h s n), p = Pass, x = Kontra, r = Rekontra; Spiel ← → wählt die Karte, Enter spielt sie, oder „a" dann „s" = A♠.</li>
-<li><b>🧩 Problem des Tages</b> (Startseite): jeden Tag dieselbe Verteilung und eine Frage für alle — was eröffnest du, Partner hat eröffnet was antwortest du, was spielst du aus. Danach siehst du das Gebot des Roboters und seine Bedeutung oder wie viele Stiche jedes Ausspiel der Verteidigung bringt (Double Dummy). Richtige Tage in Folge werden gezählt.</li>
-<li><b>Gegner-Roboter</b> (Einstellungen): Anfänger, Mittel oder Experte. Nur wenn du allein mit Robotern spielst; dein Partner spielt immer sein Bestes, Turniere und Online-Tische nutzen Experten-Roboter.</li>
-<li><b>Klub</b>: schreib deinen Klub auf deine Karte. In der Rangliste zeigt der Reiter „🏛 dein Klub" die Klubrangliste; beim Anlegen eines Turniers begrenzt „Wer spielen darf" es auf die Spieler deines Klubs.</li>
-<li><b>Wenn der Gastgeber geht</b>: schließt du den Tisch mitten im Board, gibt „Tisch übergeben" das Board an einen Spieler und die anderen wechseln dorthin; ein Roboter spielt deinen Platz. Schließt sich die App des Gastgebers, spielen die anderen nach einer Minute am Tisch des ersten Spielers mit einem neuen Board weiter.</li>
-<li><b>PBN- / LIN-Dateien</b>: in Ergebnisse speichert „Als PBN-Datei speichern" alle Boards; in den Details eines Boards speichert 💾 PBN / 💾 LIN dieses Board. In „Verteilung eingeben" spielt „PBN- oder LIN-Datei öffnen" die Verteilungen der Datei nacheinander.</li>
+<li>Jeder Tisch: die Runde, fertige Boards (3/4), 📣 TL-Ruf, ⚠️ Tisch lange ohne Ergebnis. Darunter: <b>📱 BridgeScore: Name</b> (welches Handy eingibt) oder „noch nicht geöffnet“.</li>
+<li><span class="k">🚪 BridgeScore freigeben</span>: BridgeScore schließt sich auf diesem Handy und der Tisch wird frei; ein anderes Handy kann ihn öffnen und eingeben. Bereits eingegebene Ergebnisse bleiben. (Für ein kaputtes Handy oder einen Spieler am falschen Tisch.)</li>
+<li>Einen Tisch antippen: seine Boards; <span class="k">✏️ Korrigieren</span>, <span class="k">ADJ</span> (berichtigtes Ergebnis), <span class="k">Nicht gespielt</span>, <span class="k">🗑</span>, <span class="k">👥 Spieler</span> (Namen korrigieren). Frühere Runden mit ‹ ›.</li>
+<li><b>Nächste Runde:</b> beginnt von selbst, wenn alle Tische fertig sind. Sagen die Clubeinstellungen etwas anderes, starte sie mit <span class="k">⏭ Nächste Runde</span> unten.</li>
+<li><span class="k">🏁 Turnier beenden</span>, <span class="k">🗑 Löschen</span>. Vergessenes Turnier: nach 30 Minuten ohne Ergebnis bekommt der Starter eine Nachricht; nach 60 Minuten endet es von selbst und wird archiviert.</li>
+<li><b>Menü → Archiv:</b> frühere Turniere und Teamkämpfe; öffnen zum Korrigieren oder löschen.</li>
 </ul>
-
-<h2>7. Synchronisieren und Installieren</h2>
-<p>Ergebnisse und Statistiken lassen sich über eine private Datei auf GitHub zwischen Handy und PC abgleichen: Einstellungen → Sync, mit einem <code>gist</code>-Token. <span class="note">Der Token ist wie ein Passwort: niemals weitergeben.</span></p>
+<h3>Clubeinstellungen und Club-Info</h3>
 <ul>
-<li><b>Handy:</b> Adresse in Chrome öffnen → Menü ⋮ → <i>Zum Startbildschirm hinzufügen</i>. Funktioniert auch offline.</li>
-<li><b>PC:</b> das Symbol „Installieren“ in der Adressleiste von Chrome oder Edge.</li>
-<li>Neue Versionen installieren sich beim nächsten Öffnen von selbst.</li>
+<li><b>⚙️ Clubeinstellungen:</b> 🃏 Ausspiel (wird gefragt / nicht), 🏳️ Verband (NBF / TBF: Mitgliedsnummern und Zeitzone), ⏭ Nächste Runde (von selbst / die TL startet sie).</li>
+<li><b>ℹ️ Club-Info:</b> Adresse, Ansprechpartner, Telefon, E-Mail, Logo, Turniertage und -zeiten (mit Turnierform). Mit „▶ Geselliges Bridge startet von selbst“ an einem Turniertag wird zu dieser Zeit ein geselliges Bridge eingerichtet, das beginnt, wenn der erste Tisch öffnet (norwegische Zeit). Kästchen: die Knöpfe <b>🤝 Geselliges Bridge</b> und <b>🃏 Convention Dealer</b> auf der Clubkarte zeigen.</li>
+</ul>
+<div class="note">Clubbesitzer und TL müssen nicht dieselbe Person sein: wer das Clubpasswort kennt, kann den TL-Bildschirm öffnen.</div>
+
+<h2 id="settings">10. Einstellungen</h2>
+<ul>
+<li><b>📖 Anleitung:</b> diese Seite; herunterladen, um sie offline zu lesen.</li>
+<li><b>🌐 Sprache:</b> 10 Sprachen (English, Türkçe, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>Eine Konvention üben</b> und <b>Ein bestimmtes Board spielen</b> (Abschnitt 6).</li>
+<li><b>Tischgeräusche:</b> Ton und Vibration, wenn du dran bist (immer / an Online-Tischen / aus).</li>
+<li><b>Benachrichtigungen:</b> Anfragen, Nachrichten, Einladungen; Nachrichten des Administrators kommen auch bei geschlossener App.</li>
+<li><b>Ergebnisverlauf löschen:</b> Boards und Rating beginnen neu.</li>
+<li><b>🔒 Datenschutz</b>, <b>🗑 Mein Konto löschen</b> (der Administrator löscht es innerhalb von 30 Tagen), <b>Abmelden</b>.</li>
 </ul>
 </main>
 </body>

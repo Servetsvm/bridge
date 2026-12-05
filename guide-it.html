@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BridgePlay — Guida</title>
-<meta name="description" content="Guida di BridgePlay: giocare a bridge online, i robot, il campionato, misurare il tuo livello, allenare le convenzioni e leggere una mano da una foto.">
+<meta name="description" content="Guida di BridgePlay: bridge contro i robot e online, la carta delle convenzioni, problemi, inserire i risultati del circolo con BridgeScore e le schermate dell’arbitro.">
 <link rel="canonical" href="https://servetsvm.github.io/bridge/guide-it.html">
 <link rel="alternate" hreflang="en" href="https://servetsvm.github.io/bridge/guide-en.html">
 <link rel="alternate" hreflang="tr" href="https://servetsvm.github.io/bridge/guide.html">
@@ -24,68 +24,97 @@
   main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
   h1{font-size:28px;margin:0 0 4px}
   h2{font-size:21px;margin:34px 0 8px;padding-top:12px;border-top:2px solid var(--felt)}
+  h3{font-size:17px;margin:20px 0 4px}
   p{margin:6px 0}
   .lead{color:var(--muted)}
   code,.k{font-family:Consolas,ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:14px}
-  .k{font-family:inherit;font-weight:600}
+  .k{font-family:inherit;font-weight:600;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
   th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
   th{background:var(--soft)}
   .note{background:#fff8dc;border-left:4px solid var(--gold);padding:8px 12px;border-radius:4px;margin:10px 0}
+  nav{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:16px 0}
+  nav a{color:var(--felt);text-decoration:none}
+  nav ol{margin:4px 0;padding-left:20px}
   ol li,ul li{margin:3px 0}
+  .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
+  .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
+  @media print{nav{display:none}}
 </style>
 </head>
 <body>
 <main>
+<p class="langs">🌐 <a href="guide-en.html">English</a> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <a href="guide-fr.html">Français</a> <b>Italiano</b> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <a href="guide-zh.html">中文</a></p>
 <h1>BridgePlay — Guida</h1>
-<p class="lead">Cosa fa ogni pulsante e ogni opzione. L’app si trova su <code>https://servetsvm.github.io/bridge/</code> &nbsp;·&nbsp; <a href="guide-en.html">English</a> · <a href="guide-de.html">Deutsch</a> · <a href="guide-fr.html">Français</a> · <a href="guide-es.html">Español</a></p>
+<p class="lead">Indirizzo: <code>https://servetsvm.github.io/bridge/</code> · Gratis, in 10 lingue, su telefono e computer; installata funziona anche senza internet.</p>
 
-<h2>1. Pagina iniziale</h2>
-<p>L’app si apre sempre sulla pagina iniziale: nessuna carta viene distribuita e nessun tavolo viene aperto.</p>
+<nav><b>Indice</b>
+<ol>
+<li><a href="#start">Per iniziare: nome, PIN, installazione</a></li>
+<li><a href="#home">La pagina iniziale</a></li>
+<li><a href="#play">Giocare con i robot</a></li>
+<li><a href="#card">La carta delle convenzioni</a></li>
+<li><a href="#online">Giocare online e gli altri giocatori</a></li>
+<li><a href="#puzzle">Problema, esercizio e inserire una smazzata</a></li>
+<li><a href="#results">Risultati, rating e La mia settimana</a></li>
+<li><a href="#club">Al circolo come giocatore: BridgeScore</a></li>
+<li><a href="#td">Al circolo come arbitro</a></li>
+<li><a href="#settings">Impostazioni</a></li>
+</ol></nav>
+
+<h2 id="start">1. Per iniziare: nome, PIN, installazione</h2>
 <ul>
-<li>In alto: <b>🌐 Lingua</b>, <span class="k">⚙</span> Impostazioni e <span class="k">?</span> questa guida.</li>
-<li><b>Il tuo nome</b> e <b>Il tuo sistema</b> (2/1, SAYC, Acol, SEF, Precision, Polish Club): il sistema compare accanto al tuo nome nella sala e anche il tuo compagno robot lo gioca.</li>
-<li><span class="k">🤖 Gioca con i robot</span> (verde): giochi con i robot (anche offline). Il tuo tavolo appare nella sala; se qualcuno chiede di unirsi, decidi tu.</li>
-<li><span class="k">🌐 Apri un tavolo online</span> (blu): apri il tuo tavolo, pubblico o privato.</li>
-<li><span class="k">Trovami un tavolo</span> (giallo): cerca un tavolo dove gioca un robot e chiede di unirsi; se l’host accetta, prendi il posto del robot.</li>
-<li><span class="k">🏆 Tornei</span> (viola), <span class="k">👁 Guarda un tavolo</span> (turchese), <span class="k">📋 Convenzioni</span> (marrone).</li>
-<li><span class="k">👥 Giocatori nella sala</span> e <span class="k">💬 Chat della sala</span>. Tocca il nome di un giocatore per vederne sistema e rendimento; tocca la riga «Oggi: …» per vedere il tuo.</li>
+<li><b>Accesso:</b> la prima volta scegli un nome e un PIN di 4 cifre come nuovo giocatore. Su un altro telefono o computer entra con lo stesso nome e PIN («Ho già un account»): rating, risultati e carta ti seguono.</li>
+<li><b>Installare sul telefono:</b> l’app lo propone («📲 Installare come app?»). Altrimenti menu ⋮ di Chrome → <i>Aggiungi a schermata Home</i>; su iPhone Safari → Condividi → <i>Aggiungi alla schermata Home</i>. Sul computer: l’icona «Installa» nella barra degli indirizzi.</li>
+<li><b>Senza internet:</b> installata, si gioca con i robot offline (anche in aereo). Tavoli online, club e sala richiedono internet.</li>
+<li><b>Aggiornamenti:</b> la nuova versione si carica da sola all’apertura («Aggiornamento…»).</li>
 </ul>
 
-<h2 id="practice">📚 Allenare le convenzioni</h2>
-<p>È lo scopo del sito: giocare mani in cui compaiono le convenzioni che scegli. Usa il riquadro <b>📚 Allenare le convenzioni</b> in cima alla pagina iniziale.</p>
-<ul>
-<li><b>Sistema base ▾</b> — il sistema che giocate tu e i robot (2/1, SAYC, Acol, SEF, Precision, Fiori polacco).</li>
-<li><b>Allena una convenzione ▾</b> — spunta quelle da allenare, quante vuoi (in cima le <b>Basi</b>: Transfer, 2♣ forte, Sottoapertura…). <b>Disattivato</b> torna alle mani normali.</li>
-<li><b>▶ Distribuisci</b> — una mano in cui ne compare una; per quelle rare (Gambling 3SA, Gerber, Smolen…) le mani vengono costruite apposta.</li>
-<li><b>⚠</b> — avviso se una convenzione non compare mai nel tuo sistema base (es. 2♣ forte in Precision).</li>
-<li><b>📚 Avvisami…</b> — una riga gialla sopra il box delle dichiarazioni quando puoi usare una convenzione allenata (senza dire quale dichiarazione).</li>
-</ul>
-<p><b>A fine mano</b> tocca il risultato al centro: <b>✓</b> dichiarazione giusta, <b>✗</b> la tua e quella del sistema con il motivo (<span class="k">🔁</span> rigioca la stessa mano), <b>🤝</b> la dichiarazione convenzionale del compagno spiegata. "Giusto" = il sistema dei robot (sistema base e carta).</p>
-<p><b>I tuoi progressi</b>: per ogni convenzione, mani giocate e percentuale di dichiarazioni giuste; <span class="k">🎯 Allena i miei punti deboli</span> sceglie le tre più deboli. <b>➕ Aggiungi una convenzione</b> per chiederne una che i robot non conoscono.</p>
-
-<h2>2. Barra in alto</h2>
+<h2 id="home">2. La pagina iniziale</h2>
 <table>
-<tr><th>Elemento</th><th>Cosa fa</th></tr>
-<tr><td><span class="k">Numero di smazzata</span></td><td>I bordi rossi indicano la linea in zona, <b>D</b> il mazziere.</td></tr>
-<tr><td><span class="k">Contratto</span></td><td>Contratto, dichiarante e prese di ogni linea («Noi / Loro»). Toccalo per vedere tutta la licita spiegata.</td></tr>
-<tr><td><span class="k">⌂</span> / <span class="k">🚪</span></td><td>Torna alla pagina iniziale / lascia il tavolo (la domanda compare nella pagina).</td></tr>
-<tr><td><span class="k">Nuova</span> / <span class="k">Indietro</span> / <span class="k">Aiuto</span></td><td>Nuova smazzata (a metà chiede «Sicuro?») / riprendi l’ultima dichiarazione o carta / cosa farebbe il robot al tuo posto.</td></tr>
-<tr><td><span class="k">Claim</span></td><td>Con 8 prese o meno rimaste: scegli quante prese fai.</td></tr>
-<tr><td><span class="k">💬</span> / <span class="k">☰</span></td><td>La chat (un numero rosso indica i nuovi messaggi) / menu: Online, suono di turno 🔔 / 🔕, 📜 Cronologia, Risultati, Impostazioni e Guida.</td></tr>
+<tr><th>Parte</th><th>Cosa fa</th></tr>
+<tr><td><span class="k">💬 Sala</span></td><td>Chat della sala e giocatori collegati. Tocca un giocatore per aprire la sua scheda.</td></tr>
+<tr><td><span class="k">🌙</span></td><td>Aspetto giorno / notte.</td></tr>
+<tr><td><span class="k">🕘</span></td><td>Risultati: le tue smazzate, classifiche, La mia settimana (capitolo 7).</td></tr>
+<tr><td><span class="k">?</span></td><td>Aiuto e questa guida.</td></tr>
+<tr><td><span class="k">⚙️</span></td><td>Impostazioni (capitolo 10).</td></tr>
+<tr><td><span class="k">WhatsApp</span></td><td>Invia l’indirizzo dell’app a un amico su WhatsApp.</td></tr>
+<tr><td><span class="k">La tua striscia</span></td><td>La tua lettera o foto, grado di carta (♣2 … ♠A), rating e livello misurato. Tocca la lettera per la tua scheda: nome, sistema, livello, paese, club, foto.</td></tr>
+<tr><td><span class="k">Gioca offline → ▶ Inizia</span></td><td>Gioca con tre robot (capitolo 3). Una smazzata non finita mostra «Continua».</td></tr>
+<tr><td><span class="k">📋 La mia carta delle convenzioni</span></td><td>Scegli sistema e convenzioni; il compagno robot gioca la tua carta (capitolo 4).</td></tr>
+<tr><td><span class="k">🏛 Club</span></td><td>I club: sedersi in un torneo, movimento, schermo, risultati, arbitro (capitoli 8–9).</td></tr>
+<tr><td><span class="k">🧩 Problema</span></td><td>Problema del giorno ed esercizio di licitazione (capitolo 6).</td></tr>
+<tr><td><span class="k">🌐 Carta di sistema online</span></td><td>Siediti subito con il sistema della tua carta; i robot occupano i posti liberi e il tuo tavolo è aperto agli altri (capitolo 5).</td></tr>
+<tr><td><span class="k">Tavoli aperti</span></td><td>Tavoli in gioco ora. Tocca il <b>nome</b> di un giocatore per scheda e carta; <span class="k">🪑 Siediti</span> per unirti come compagno o avversario.</td></tr>
+<tr><td><span class="k">🏛️ Crea il tuo club</span></td><td>Invia nome del club e federazione; l’amministratore apre il club e ti arrivano ID e password in un messaggio. Gratis.</td></tr>
 </table>
-<p>Tocca una dichiarazione per vederne il significato. Durante il gioco tocca il centro del tavolo per vedere l’ultima presa. L’etichetta di chi deve giocare si illumina di giallo; il morto di fronte è disposto un colore per colonna; la carta giocata scivola dal giocatore e la presa finita scivola verso chi l’ha vinta. A fine smazzata il riquadro giallo mostra risultato e IMP; toccalo per i dettagli (10 tavoli di robot, contratto normale, risultato a carte viste).</p>
 
-<h2>3. Impostazioni</h2>
+<h2 id="play">3. Giocare con i robot</h2>
+<p>Sei Sud; compagno e avversari sono robot. Ogni smazzata è confrontata con tavoli virtuali di robot che giocano la stessa smazzata (IMP o MP); quel risultato muove il tuo rating.</p>
+<table>
+<tr><th>Pulsante</th><th>Cosa fa</th></tr>
+<tr><td><span class="k">Riquadro smazzata</span></td><td>Numero; il bordo rosso indica la zona, <b>D</b> il mazziere.</td></tr>
+<tr><td><span class="k">Riquadro contratto</span></td><td>Il contratto e le prese. Toccalo per tutta la licitazione con spiegazioni.</td></tr>
+<tr><td><span class="k">Indietro</span></td><td>Annulla l’ultima dichiarazione o carta. Una smazzata con annullamento diventa esercizio, senza punteggio.</td></tr>
+<tr><td><span class="k">Aiuto 💡</span></td><td>Cosa farebbe il robot al tuo posto: la dichiarazione e il significato, o la carta.</td></tr>
+<tr><td><span class="k">Claim</span></td><td>Reclama tutte (o alcune) le prese rimaste; i robot accettano o rifiutano.</td></tr>
+<tr><td><span class="k">☰ Menu</span></td><td>Cronologia, risultati, impostazioni, chat, suono, lasciare il tavolo.</td></tr>
+</table>
 <ul>
-<li><b>Stile delle carte</b>: classico o ventaglio. <b>Il tuo posto</b>: Nord, Est, Sud o Ovest (la tua mano è sempre in basso).</li>
-<li><b>Punteggio</b>: ogni smazzata è giocata anche a 10 tavoli di robot esperti. <b>IMP</b> (squadre) o <b>Matchpoint %</b> (coppie).</li>
-<li><b>Sistema degli avversari</b>: come il nostro o standard (SAYC). <b>Velocità dei robot</b>, <b>spiegazioni</b>, <b>carta obbligata automatica</b>, <b>suono di turno</b>.</li>
-<li><b>Allenati su una convenzione</b>: ogni nuova smazzata viene scelta perché tu (o il compagno) possa usarla. <b>Inserisci una smazzata</b>: scrivila (<code>AKQ2.K73.J5.T942</code>, PBN) o leggila da una foto (la foto resta sul tuo dispositivo e viene dimenticata subito).</li>
+<li><b>Spiegazioni:</b> il significato di ogni dichiarazione è mostrato; tocca una dichiarazione per vederlo.</li>
+<li><b>Se il compagno è il giocante</b>, il robot gioca la mano.</li>
+<li><b>Fine smazzata:</b> il risultato, la tabella double dummy (prese in ogni contratto) e il <b>coach</b>: le prese perse nel gioco e la carta giusta. <span class="k">▶ Prossima smazzata</span> al centro per continuare.</li>
+<li>Non ricevi mai due volte la stessa smazzata.</li>
 </ul>
 
-<h2>4. La nostra carta delle convenzioni</h2>
-<p>Scegli il <b>sistema di base</b> (2/1, SAYC, Acol, SEF, Precision Club, Polish Club): si attivano le sue convenzioni, poi puoi cambiare ognuna. Il tuo compagno robot gioca lo stesso sistema. Tocca il nome di una convenzione per leggerne la descrizione completa, in italiano.</p>
+<h2 id="card">4. La carta delle convenzioni</h2>
+<p>Inizio → <span class="k">📋 La mia carta delle convenzioni</span>. Prima il <b>sistema di base</b>: 2/1 Game Force, SAYC, Acol, SEF, Precision o Fiori polacco. Il sistema attiva le sue convenzioni; poi attiva o disattiva ciascuna. Le convenzioni incompatibili (↔) non si possono scegliere insieme.</p>
+<ul>
+<li>Il compagno robot licita e spiega con <b>la tua carta</b>. A un tavolo online il robot di ogni linea gioca la carta del giocatore di quella linea.</li>
+<li>La tua carta appare nella tua scheda: gli altri toccano il tuo nome e vedono sistema e convenzioni; toccando una convenzione si apre la spiegazione.</li>
+<li>Puoi inviare la carta al compagno via WhatsApp o SMS.</li>
+</ul>
+<h3>Tutte le convenzioni</h3>
 <!--convtable-->
 <p>Ogni convenzione si attiva o disattiva nella Nostra carta delle convenzioni; il sistema base attiva le sue (colonna «Attiva in»). Le coppie segnate ↔ si escludono: attivarne una disattiva l’altra. Il robot compagno gioca e spiega esattamente questi significati.</p>
 <table>
@@ -149,55 +178,107 @@
 </table>
 <!--/convtable-->
 
-<h2>5. Giocare online con gli amici</h2>
+<h2 id="online">5. Giocare online e gli altri giocatori</h2>
+<ul>
+<li><b>🌐 Carta di sistema online:</b> ti siedi subito con il sistema della tua carta. Il tuo tavolo compare in Tavoli aperti; chi arriva si siede in un posto libero senza chiedere. Il padrone del tavolo può togliere un giocatore con la <span class="k">✕</span> rossa accanto al nome.</li>
+<li><b>Tavoli aperti → 🪑 Siediti:</b> scegli <span class="k">🤝 Compagno</span> o <span class="k">⚔️ Avversario</span>. Un tavolo pieno (quattro persone) ha solo <span class="k">👁 Guarda</span>. Mentre sei a un tavolo non puoi sederti a un altro: lascia prima il tuo.</li>
+<li><b>Scheda giocatore</b> (tocca un nome): paese, grado di carta, rating, livello, club, smazzate e risultati, e la <b>carta delle convenzioni</b>. Pulsanti: <span class="k">💬 Messaggio</span>, <span class="k">🤝 Gioca in coppia</span> (lo invita al tuo tavolo come compagno), <span class="k">⚔️ Siediti come avversario</span> (ti siede al suo tavolo aperto come avversario, o lo invita al tuo come avversario), <span class="k">☆ Aggiungi amico</span>.</li>
+<li><b>Sala:</b> chat per tutti; la lista mostra prima gli amici, poi chi gioca, chi è in sala e chi è offline. Anche i robot chiacchierano.</li>
+<li><b>✉️ Messaggio all’amministratore:</b> domande, idee o errori; la risposta arriva nella stessa conversazione (e come notifica ad app chiusa).</li>
+</ul>
+
+<h2 id="puzzle">6. Problema, esercizio e inserire una smazzata</h2>
+<ul>
+<li><b>🧩 Problema del giorno:</b> la stessa smazzata e una domanda per tutti (cosa apri, cosa rispondi, cosa attacchi). Poi: la risposta giusta e perché.</li>
+<li><b>🎯 Esercizio di licitazione:</b> una smazzata e una licitazione; trova la dichiarazione giusta e guarda la licitazione dei robot.</li>
+<li><b>Allenati su una convenzione</b> (Impostazioni): smazzate in cui esce la convenzione scelta (Stayman, RKCB, Michaels…). Si attiva da sola nella tua carta.</li>
+<li><b>Gioca una smazzata precisa</b> (Impostazioni): un file PBN o LIN, un foglio smazzate o una <b>foto</b> (schermata delle quattro mani o di un foglio). Una smazzata inserita è esercizio, senza punteggio.</li>
+<li><b>Lezione:</b> tutti giocano le smazzate di un file PBN/LIN; nei risultati vedi come ha giocato ciascuno.</li>
+</ul>
+
+<h2 id="results">7. Risultati, rating e La mia settimana</h2>
+<ul>
+<li><b>Rating:</b> sale o scende con i tuoi IMP contro i tavoli dei robot; le prime smazzate contano di più. Il <b>grado di carta</b> parte da ♣2 e sale verso ♠A.</li>
+<li><b>🕘 Risultati:</b> ogni smazzata giocata (contratto, risultato, IMP/MP; tocca per mani e licitazione), classifiche del giorno / del mese / di sempre. Condividi una smazzata con 🔗 o salvala in PBN/LIN.</li>
+<li><b>La mia settimana:</b> quante prese hai perso questa settimana nel gioco (da giocante / in difesa), l’errore più frequente, quante volte hai raggiunto il contratto della sala, e un consiglio.</li>
+</ul>
+
+<h2 id="club">8. Al circolo come giocatore: BridgeScore</h2>
+<p>Al circolo si gioca con carte vere a tavoli veri; a ogni tavolo <b>un solo telefono</b> inserisce i risultati: <b>BridgeScore</b>. Gli altri giocano soltanto.</p>
+<h3>La scheda del club</h3>
+<p>Inizio → <span class="k">🏛 Club</span> → tocca il tuo club. Durante un torneo in alto c’è il pulsante verde <span class="k">🪑 Tavolo n.</span>. Sotto:</p>
+<table>
+<tr><td><span class="k">🧑‍⚖️ Arbitro</span></td><td>La schermata dell’arbitro (capitolo 9). Chiede la password del club; il proprietario entra senza.</td></tr>
+<tr><td><span class="k">🔀 Movimento</span></td><td>Il piano: quale coppia a quale tavolo in ogni turno, con quali smazzate; il turno in corso in giallo. Sotto, i nomi.</td></tr>
+<tr><td><span class="k">📺 Schermo</span></td><td>Classifica e tavoli in diretta (per una TV o un tablet al circolo). Ogni tavolo mostra quale telefono inserisce (📱 nome).</td></tr>
+<tr><td><span class="k">📄 Risultati</span></td><td>Tornei finiti: classifica, risultati di ogni smazzata a tutti i tavoli, double dummy. Il pulsante verde <span class="k">WhatsApp</span> invia la classifica come immagine.</td></tr>
+<tr><td><span class="k">🤝 Bridge sociale</span></td><td>(se l’arbitro l’ha attivato) organizza una serata veloce senza domande: i giocatori si siedono; i risultati mostrano i tavoli giocati.</td></tr>
+<tr><td><span class="k">🃏 Convention Dealer</span></td><td>(se l’arbitro l’ha attivato) smazzate per la macchina distributrice in cui escono le convenzioni scelte: file PBN, DLM, DUP, BRI.</td></tr>
+<tr><td><span class="k">ℹ️ Info del club</span></td><td>Indirizzo (indicazioni), contatto (chiama / SMS), e-mail, giorni e orari dei tornei.</td></tr>
+</table>
+<h3>Sedersi</h3>
 <ol>
-<li>Tutti aprono lo stesso indirizzo: https://servetsvm.github.io/bridge/.</li>
-<li><span class="k">🌐 Apri un tavolo online</span>: un <b>tavolo pubblico</b> compare nella sala e chiunque può chiedere di unirsi; un <b>tavolo privato</b> compare con 🔒: gli invitati si siedono subito, gli altri devono chiedere, niente spettatori. Per invitare: <span class="k">Invita al mio tavolo</span> accanto a un nome.</li>
-<li>Per unirti: <span class="k">Chiedi di unirti</span>, scegli compagno, avversario o qualsiasi posto. La richiesta arriva all’host con un suono; <span class="k">✕ Chiudi — rispondi dopo</span> la lascia in attesa.</li>
-<li>L’host accetta o rifiuta e preme <span class="k">Inizia</span>. Durante il gioco può toccare il nome di un giocatore per rimuoverlo (un robot prende il posto) e chiudere il tavolo con <span class="k">🚪</span>.</li>
-<li>Chi perde la connessione appare come «assente · gioca un robot» e ritrova il suo posto se torna entro 10 minuti.</li>
+<li><span class="k">🪑 Tavolo n.</span> → i numeri dei tavoli. Un tavolo preso è un riquadro grigio con il nome di chi ha aperto il suo BridgeScore (📱 Nora). Se il suo telefono si è chiuso, quella persona tocca <b>il proprio nome</b> e il BridgeScore si riapre sul suo telefono; gli altri vedono «Il BridgeScore di questo tavolo è su un altro telefono» e giocano soltanto.</li>
+<li>Scegli il tuo tavolo. Viene preso subito per questo telefono.</li>
+<li>Scrivi i quattro nomi (Nord, Sud, Est, Ovest) → <span class="k">Continua →</span>. Lo schermo dice quali smazzate portare al tavolo.</li>
+</ol>
+<p>Un telefono tiene un tavolo per turno. Tavolo sbagliato? L’arbitro corregge con la password del club.</p>
+<h3>Inserire un risultato</h3>
+<ol>
+<li>Scegli la smazzata (la prossima è pronta).</li>
+<li>Il contratto: livello, seme, X / XX, giocante, prese. Se il club lo chiede, l’attacco.</li>
+<li>Passa il telefono a un avversario: <span class="k">Avversario ✓ Accetta</span>. Se è sbagliato, <span class="k">‹ Indietro</span>.</li>
+<li>Accettato, vedi i risultati della stessa smazzata agli altri tavoli.</li>
 </ol>
 <ul>
-<li><span class="k">🤝 Gioca in coppia</span> sulla scheda di un giocatore: apre un tavolo e lo invita di fronte a te. <span class="k">👁 Guarda</span>: l’host (o chi gioca con i robot) accetta o rifiuta lo spettatore; una smazzata di torneo può guardarla solo chi ha già giocato quel torneo o è già stato a quel tavolo.</li>
-<li><b>Messaggi privati</b>: 💬 accanto a un nome; se la persona non è nella sala il messaggio arriva quando entra (⏳ / ✓). <b>Amici</b>: ☆ sulla scheda di un giocatore.</li>
-<li><b>Indietro</b> e <b>Claim</b> a un tavolo online: l’altra linea accetta o rifiuta; durante un claim le carte rimaste sono scoperte sul tavolo. Un giocatore che non gioca da 45 secondi riceve un promemoria sonoro.</li>
-<li>La connessione è diretta tra i dispositivi; su alcune reti mobili non funziona, il Wi-Fi di solito sì.</li>
+<li><b>Se cade internet</b>, il risultato aspetta sul telefono («⏳ In attesa di connessione») e parte da solo al ritorno.</li>
+<li><b>Con 2–3 tavoli</b> la stessa smazzata non si gioca mai contemporaneamente a due tavoli: una smazzata aperta a un altro tavolo mostra 🔒 col numero del tavolo e si prende la successiva libera.</li>
+<li><span class="k">📣 Chiama l’arbitro</span> lo chiama al tuo tavolo.</li>
 </ul>
+<h3>Fine del turno</h3>
+<ol>
+<li>Quando il tavolo ha giocato tutte le smazzate si apre la <b>guida al movimento</b>: nuovo tavolo e linea (➜ Tavolo 3 · Est–Ovest), le smazzate da prendere e i tuoi <b>⚔️ avversari</b>.</li>
+<li><span class="k">OK</span> → il telefono torna alla scheda del club. Tocca <span class="k">🪑 Tavolo n.</span>: «Il vostro tavolo 3 · Turno 2».</li>
+<li>Se gli altri tavoli non hanno finito: «⏳ Il turno inizia quando gli altri tavoli hanno finito.» Lo schermo si aggiorna da solo.</li>
+<li>Quando il turno inizia, tocca il pulsante verde <span class="k">👆 Apri il BridgeScore del tavolo 3</span>; i nomi sono già inseriti. Il primo telefono che apre il tavolo inserisce i risultati.</li>
+</ol>
+<p>Anche chi non inserisce i risultati vede il nuovo tavolo (se il suo nome BridgePlay è tra quelli della coppia). Dopo l’ultimo turno il torneo si chiude da solo e va in Risultati.</p>
 
-<h2>6. Tornei</h2>
+<h2 id="td">9. Al circolo come arbitro</h2>
+<p>Scheda del club → <span class="k">🧑‍⚖️ Arbitro</span> → la password del club (il proprietario entra senza).</p>
+<h3>Nuovo torneo</h3>
 <ul>
-<li>🏆 Tornei → <span class="k">➕ Nuovo torneo</span>: nome, smazzate (4–24), formula, classifica (MP % o IMP), durata (3 ore, 1 giorno, 3 giorni).</li>
-<li><b>Individuale</b>: ognuno gioca le stesse smazzate al proprio tavolo con i robot; è aperto a tutta la sala; prima della prima smazzata scegli il posto (N, E, S, O) e lo mantieni.</li>
-<li><b>A tavoli</b>: scrivi in anticipo i giocatori di ogni tavolo; i robot occupano i posti vuoti.</li>
-<li>Le colonne 🤖 IMP e 🤖 MP % sono il tuo risultato contro 10 tavoli di robot. <b>Altri tavoli</b> mostra il contratto di tutti su ogni smazzata. <span class="k">🔁 Rigioca queste smazzate</span> dopo la fine. Solo l’organizzatore può chiudere un torneo con ✕.</li>
+<li><b>Dove:</b> 🏛 Al circolo, oppure 🌐 Online (da casa; i robot occupano i posti liberi).</li>
+<li><b>Movimento:</b> Howell (predefinito), Mitchell, Barometro, Svizzero, Bridge sociale, Partita a squadre.</li>
+<li><b>Numero di tavoli</b>; con coppie dispari, <b>½ mezzo tavolo</b> (una coppia riposa a ogni turno).</li>
+<li><b>Smazzate per turno</b> e <b>Smazzate totali</b>: sotto ogni scelta c’è il numero di turni. Un Howell completo troppo lungo viene accorciato; nell’Howell accorciato nessuna coppia gioca due volte le stesse smazzate o gli stessi avversari.</li>
+<li><span class="k">Crea il torneo</span> → inizia subito e i giocatori possono sedersi.</li>
 </ul>
-
-<h2>Torneo del giorno, rating, condivisione e analisi</h2>
+<h3>La schermata dei tavoli</h3>
 <ul>
-<li><b>🗓 Torneo del giorno</b> (pagina iniziale): le stesse 8 smazzate per tutti ogni giorno, giocate con i robot da Sud. La riga mostra quante ne hai giocate e il tuo posto; toccala per la smazzata seguente o la classifica. Restano le classifiche dei due giorni precedenti.</li>
-<li><b>Rating</b>: 1500 + i tuoi IMP contro i tavoli dei robot nelle ultime 200 smazzate (prudente con poche smazzate). Compare sulla scheda del giocatore. <b>🏅 Classifica</b>: in 👥 Giocatori nella sala, i primi 10 della settimana.</li>
-<li><b>🔗 Condividi</b>: a fine smazzata o su una smazzata dei Risultati; il link passa dal menu di condivisione del telefono o viene copiato. Chi lo apre gioca la stessa smazzata con i robot. Le smazzate di torneo non si condividono.</li>
-<li><b>🔍 Controlla il mio gioco</b>: ogni carta della tua linea è confrontata a doppio morto con le altre; una carta che ha perso prese compare con la carta migliore e le prese che avrebbe fatto.</li>
-<li>Impostazioni: <b>Schermo</b> (automatico / chiaro / scuro), <b>Dimensione carte</b> (normale / grandi), <b>Suoni del tavolo</b>, <b>Notifiche</b> (con l’app aperta in background; un’app chiusa non riceve nulla).</li>
-<li>Le spiegazioni delle dichiarazioni dei robot ora sono nella tua lingua.</li>
-<li><b>Nome e PIN</b>: alla prima apertura scegli il nome e un PIN di 4 cifre; nessun altro può prendere il nome e con lo stesso nome e PIN entri da un altro dispositivo. Cambia nome con ✏️ sulla tua scheda.</li>
-<li><b>Chat della sala</b>: i giocatori a sinistra — prima gli amici, poi chi gioca, chi aspetta e infine chi è offline; in alto online / in gioco / offline. Tocca un nome per un <b>messaggio privato</b>: appare in viola e lo vede solo quel giocatore (✕ torna alla chat aperta). ⓘ apre la scheda. Durante la partita la chat è nel menu ☰.</li>
-<li><b>Accesso</b>: «🆕 Sono nuovo» prende un nome libero e un PIN (se il nome è preso, vengono proposti nomi liberi); «🔑 Ho già un nome» accede con nome e PIN. Risultati, rating e impostazioni arrivano su ogni dispositivo con lo stesso nome e PIN.</li>
-<li><b>Aspetto</b> (Impostazioni): Tavolo (verde, blu, legno, rosso, scuro), Dorso, Mazzo (2 o 4 colori: ♣ verde, ♦ arancio). Il riquadro del posto è rosso se quella linea è in zona, verde se no. Scegli un'<b>immagine</b> sulla tua scheda; compare accanto al nome.</li>
-<li><b>Tastiera</b> (PC): licita «1» poi «s» = 1♠ (c d h s n), p = passo, x = contro, r = surcontro; gioco ← → sceglie la carta, Invio la gioca, oppure «a» poi «s» = A♠.</li>
-<li><b>🧩 Problema del giorno</b> (home): ogni giorno la stessa smazzata e una domanda per tutti — che cosa apri, il compagno ha aperto che cosa rispondi, che cosa attacchi. Dopo vedi la licita del robot e il suo significato, o quante prese dà alla difesa ogni attacco (doppio morto). Si contano i giorni di fila giusti.</li>
-<li><b>Robot avversari</b> (Impostazioni): Principiante, Medio o Esperto. Solo quando giochi da solo con i robot; il compagno gioca sempre al meglio, tornei e tavoli online usano robot esperti.</li>
-<li><b>Circolo</b>: scrivi il tuo circolo sulla scheda. Nella classifica la scheda "🏛 il tuo circolo" è la classifica del circolo; creando un torneo, "Chi può giocare" lo limita ai giocatori del circolo.</li>
-<li><b>Quando l'host esce</b>: chiudendo il tavolo durante una smazzata, "Passa il tavolo" dà la smazzata a un giocatore e gli altri lo raggiungono; un robot gioca al tuo posto. Se l'app dell'host si chiude, dopo un minuto gli altri continuano al tavolo del primo giocatore con una nuova smazzata.</li>
-<li><b>File PBN / LIN</b>: in Risultati "Salva come file PBN" salva tutte le smazzate; nel dettaglio di una smazzata 💾 PBN / 💾 LIN salva quella. In "Inserisci una smazzata", "Apri un file PBN o LIN" gioca le smazzate del file una dopo l'altra.</li>
+<li>Ogni tavolo: il turno, smazzate fatte (3/4), 📣 chiamata all’arbitro, ⚠️ tavolo senza risultato da tempo. Sotto: <b>📱 BridgeScore: nome</b> (quale telefono inserisce) o «non ancora aperto».</li>
+<li><span class="k">🚪 Libera il BridgeScore</span>: il BridgeScore si chiude su quel telefono e il tavolo si libera; un altro telefono può aprirlo e inserire. I risultati già inseriti restano. (Per un telefono guasto o un giocatore al tavolo sbagliato.)</li>
+<li>Tocca un tavolo: le sue smazzate; <span class="k">✏️ Correggi</span>, <span class="k">ADJ</span> (risultato aggiustato), <span class="k">Non giocato</span>, <span class="k">🗑</span>, <span class="k">👥 Giocatori</span> (correggere i nomi). Turni precedenti con ‹ ›.</li>
+<li><b>Turno successivo:</b> parte da solo quando tutti i tavoli hanno finito. Se le impostazioni del club dicono altro, avvialo con <span class="k">⏭ Turno successivo</span> in basso.</li>
+<li><span class="k">🏁 Chiudi il torneo</span>, <span class="k">🗑 Elimina</span>. Torneo dimenticato: dopo 30 minuti senza risultati chi l’ha avviato riceve un messaggio; dopo 60 minuti si chiude da solo e viene archiviato.</li>
+<li><b>Menu → Archivio:</b> tornei e partite precedenti; aprili per correggere o eliminali.</li>
 </ul>
-
-<h2>7. Sincronizzazione e installazione</h2>
-<p>Risultati e statistiche possono essere sincronizzati tra telefono e PC tramite un file privato su GitHub: Impostazioni → Sync, con un token <code>gist</code>. <span class="note">Il token è come una password: non condividerlo.</span></p>
+<h3>Impostazioni e info del club</h3>
 <ul>
-<li><b>Telefono:</b> apri l’indirizzo in Chrome → menu ⋮ → <i>Aggiungi a schermata Home</i>. Funziona anche offline.</li>
-<li><b>PC:</b> l’icona «Installa» nella barra degli indirizzi di Chrome o Edge.</li>
-<li>Le nuove versioni si installano da sole alla prossima apertura.</li>
+<li><b>⚙️ Impostazioni del club:</b> 🃏 Attacco (chiesto / no), 🏳️ Federazione (NBF / TBF: numeri di tessera e fuso orario), ⏭ Turno successivo (da solo / lo avvia l’arbitro).</li>
+<li><b>ℹ️ Info del club:</b> indirizzo, contatto, telefono, e-mail, logo, giorni e orari dei tornei (con il tipo di torneo). Con «▶ Il Bridge sociale parte da solo» in un giorno di torneo, a quell’ora si crea un Bridge sociale che inizia all’apertura del primo tavolo (ora norvegese). Caselle: mostrare i pulsanti <b>🤝 Bridge sociale</b> e <b>🃏 Convention Dealer</b> nella scheda del club.</li>
+</ul>
+<div class="note">Il proprietario del club e l’arbitro possono essere persone diverse: chiunque conosca la password del club può aprire la schermata dell’arbitro.</div>
+
+<h2 id="settings">10. Impostazioni</h2>
+<ul>
+<li><b>📖 Guida:</b> questa pagina; scaricala per leggerla offline.</li>
+<li><b>🌐 Lingua:</b> 10 lingue (English, Türkçe, Norsk, Español, Français, Italiano, Deutsch, Русский, Polski, 中文).</li>
+<li><b>Allenati su una convenzione</b> e <b>Gioca una smazzata precisa</b> (capitolo 6).</li>
+<li><b>Suoni del tavolo:</b> suono e vibrazione quando tocca a te (sempre / ai tavoli online / spento).</li>
+<li><b>Notifiche:</b> richieste, messaggi, inviti; i messaggi dell’amministratore arrivano anche ad app chiusa.</li>
+<li><b>Cancella lo storico:</b> smazzate e rating ripartono da zero.</li>
+<li><b>🔒 Privacy</b>, <b>🗑 Elimina il mio account</b> (l’amministratore lo elimina entro 30 giorni), <b>Esci</b>.</li>
 </ul>
 </main>
 </body>
