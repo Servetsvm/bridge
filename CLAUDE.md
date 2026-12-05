@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v250`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v251`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,10 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- **Kısaltılmış Howell = seçilen board kadar** (kullanıcı: herkes herkesle oynamak zorunda değil): tur < tam Howell ise `howellCut` (core.js): R tur için R board seti,
+  her turda masalar farklı set (masa > tur ise bir set en az sayıda masada; aynı set ikinci masada `off` ile farklı board'dan başlar), hiçbir çift aynı seti iki kez oynamaz, aynı rakiple iki kez oynamaz.
+  Önceden bulunmuş planlar `HOWELL_CUT` ('çift_tur', 60 durum, scratchpad pre.js), yoksa `howellCutSearch` (rastgele round-robin turları + geri izleme; masa başına sınır adım adım artar, ≤ ~1 sn).
+  Test: 3–10 masa, 3–16 tur, 65 durum, hepsi doğru, dağıtılan = tur × el. Ör. 4 masa 5 tur 15 board: setlerden biri iki masada (kopya). kulup-v251.
 - Hareket sayfasında (BridgePlay kulüp kartı → 🔀 Hareket, `ccMovementPage`) en üstte **Şema** (kullanıcı): tur × masa tablosu, her hücrede KG–DB çift no + 🂠 board'lar,
   süren tur sarı (`.msch`); altında eski tur tabloları (isimlerle). Sayfa 5 sn'de bir yenilenir (eskiden 15). Turnuva kurulunca hemen başladığı için şema hemen görünür. kulup-v250.
 - **Her masada tek BridgeScore** (kullanıcı): telefon kimliği `bg_dev` (localStorage, `BM_DEV`), masa kilidi `{lockedAt,tableNo,by,n}`; `bmLockOther(t,r)` başka telefonun taze kilidi
