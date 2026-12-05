@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v244`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v245`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Skor onay ekranı yeniden (kullanıcı): board kutusu üstte, altında kırmızı ‹ Geri (sol) + yeşil Rakip / ✓ Kabul et (sağ). kulup-v245.
 - Toplam board artık − + değil düğmeler (kullanıcı): masa sayısı ve tur başına elden çıkan seçenekler (`totOpts`: tur×el, ≥8, ≤32, en çok tam hareket; altında "n tur"). kulup-v244.
 - Skor onay ekranı (`renderApprovalWaiting`): büyük yeşil düğme en üstte, üst satırda "Rakip", altında "✓ Kabul et" (kullanıcı); "Rakipler: kontrol edip OK'e bassın" yazısı kalktı, ‹ Geri altta. "Accept" 9 dil. kulup-v243.
 - Masada oyuncu adı ekranı (`bgSeatEdit`): kırmızı ✕ İptal "Masa n" kutusunun solunda, ✓ Tamam sağında (kullanıcı; eskiden listenin altındaydı). kulup-v242.

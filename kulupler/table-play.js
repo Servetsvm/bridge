@@ -1070,10 +1070,9 @@ function renderApprovalWaiting(boardNo,boardData,key){
   const L=v=>window.i18nText?i18nText(v):v;
   document.getElementById('panelContent').innerHTML=`
     <div class="bm3 bm3w"><div class="bm3-screen">
-      <button class="bm3-ok" style="width:100%;margin:0 0 12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;min-height:84px" onclick="bmSelfApprove('${key}',${bmTableNo})"><small style="font-size:.85rem;font-weight:600;opacity:.9">${L('Opponents')}</small><span style="font-size:1.45rem">✓ ${L('Accept')}</span></button>
       <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${boardNo} · ${cleanData(boardData.contract||'PASS')}</div><div class="bm3-sub"><span>${L('Lead')}: ${cleanData(boardData.lead||'—')}</span></div><div class="bm3-score"><small>NS</small><b style="color:${scoreColor}">${scoreStr}</b></div></div>
       <div class="bm3-body"></div>
-      <div class="bm3-actions"><button class="bm3-cancel" style="width:100%" onclick="bmCancelApproval('${key}');renderTableDetail(${bmTableNo});">‹ ${L('Back')}</button></div>
+      <div class="bm3-actions"><button class="bm3-cancel" style="background:#c0392b;color:#fff;border-color:#c0392b;font-weight:700" onclick="bmCancelApproval('${key}');renderTableDetail(${bmTableNo});">‹ ${L('Back')}</button><button class="bm3-ok" style="margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;min-height:84px" onclick="bmSelfApprove('${key}',${bmTableNo})"><small style="font-size:.85rem;font-weight:600;opacity:.9">${L('Opponents')}</small><span style="font-size:1.45rem">✓ ${L('Accept')}</span></button></div>
     </div></div>`;
 
   // Poll for approval + refresh other tables info
