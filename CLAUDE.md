@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v246`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v247`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- **Masa seçen telefon eski masaya dönemez** (kullanıcı; TD dahil): `bg_seat` artık çiftin tarafını da tutar (`sd`; oturunca oyuncunun adı D/B'deyse ew, `bgMoveTo` yeni masadaki tarafı hesaplar).
+  `bgMine(s,mv)`: o turnuvada oturmuş telefon için çiftin bu turdaki masası (hareketten) → masa numaraları yerine yalnız büyük "Masanız: n · Kuzey–Güney" (dinlenen çift: "Bu turda dinleniyorsunuz");
+  kendi masası dolu sayılmaz; başka masa yalnız "🔑 TD: başka masa seç" (kulüp şifresi, `bmTdAuth` → `_bgFree`). TD'nin `tdcSit`/`tn` yolu ve tur sonu "başka telefon açık" listesi (`bgNewTableEntry`) de şifreye bağlı. Mock ile denendi. kulup-v247.
 - Masada "Yapanın aldığı löve" düğmeleri (4 sütun, 88px, `.trk`) ve "Bu eldeki diğer masalar" satırları (`.bm3-others`) büyük (kullanıcı). Hareket kontrolü: Howell 4+ masada ilk turda her masa
   farklı board (`howellPlan`); 2–3 masada eşleşme planı matematiksel olarak yok → bütün masalar aynı board'u (kopya) oynar (2 masa Howell'in olağan hali). Toplam board ile kısaltılan
   Howell'de board setleri ilk oynanış sırasına göre 1,2,3… numaralanır, state.totalBoards = dağıtılacak board (`generateHowell` totalBoards; eskiden kesilen setler toplamın dışına düşüyordu). kulup-v246.

@@ -56,7 +56,7 @@ const tdSaved=()=>null;
 // the table this phone sits at (its code, number, round): opened again it comes back there
 // this phone's seat: only for the player who sat there (another player signed in on the same phone chooses their own table)
 const bmSeatOf=club=>{ try{ const v=JSON.parse(localStorage.getItem('bg_seat:'+club)||'null'), u=me(); if(v&&v.u&&(!u||v.u!==u.key)) return null; if(v&&!v.u&&/^Q/.test(v.c||'')) return null; return v; }catch(e){ return null; } };
-window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,r:getState().currentRound,sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
+window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,sd:(typeof bmSide!=='undefined'&&bmSide==='ew')?'ew':'ns',r:getState().currentRound,sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
 window.bmSeatForget=()=>{ try{ localStorage.removeItem('bg_seat:'+CLUB_ID); }catch(e){} };
 // the TD's screen hears the tables' calls (once)
 window.tdCallsWatch=()=>{ if(window._tdWatch) return; window._tdWatch=true; DB.subscribe('tdcalls',v=>{ if(typeof tdCallsShow==='function') tdCallsShow(v); }); };
@@ -188,7 +188,7 @@ async function initClubGate(){
       if(roleParam==='screen') setTimeout(()=>doLogin(),50);
       // a player from BridgePlay's "Table No" (the club's table code prefix in the link): the players' names, then the table
       // a table number already chosen on the entry screen (&tn=3): straight to the players
-      const pp=params.get('p'), tn=+params.get('tn')||0; if(roleParam==='table'&&!tc&&/^\d{2}$/.test(pp||'')){ if(tn&&!(await bgTableTaken(tn))) bgPlayerNames(pp,tn); else { if(tn) toast('🔒 '+i18nText('This table is taken')); bgPlayerEntry(pp); } }
+      const pp=params.get('p'), tn=+params.get('tn')||0; if(roleParam==='table'&&!tc&&/^\d{2}$/.test(pp||'')){ const mine=await bgMineNow(); if(tn&&mine&&!window._bgFree) bgPlayerEntry(pp); else if(tn&&!(await bgTableTaken(tn))) bgPlayerNames(pp,tn); else { if(tn) toast('🔒 '+i18nText('This table is taken')); bgPlayerEntry(pp); } }
       if(roleParam==='table'&&tn&&bgTestOn()&&isSuper()){ window._bgTestTable=tn; setTimeout(()=>doLogin(),50); }
       return;
     }
