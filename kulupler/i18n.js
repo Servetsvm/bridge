@@ -397,6 +397,7 @@
     "Phone number":"Telefon numarası",
     "E-mail":"E-posta",
     "Federation":"Federasyon",
+    "Half table (one more pair, a sit-out each round)":"Yarım masa (bir çift daha; her turda bir çift dinlenir)",
     "Next round":"Sonraki tur",
     "When every table has finished a round:":"Bütün masalar bir turu bitirince:",
     "Go on — the next round starts by itself":"Devam et — sonraki tur kendiliğinden başlasın",

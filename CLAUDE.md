@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v805`, kulüpler `kulup-v233`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v805`, kulüpler `kulup-v234`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v805`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- TD "Yeni turnuva": bütün hareketlerde **masa sayısı** (kullanıcı; eskiden kulüpte Mitchell/Howell/Barometre/İsviçre oyuncu sayısı soruyordu): `tdcByTables` hep true,
+  kulüpte "½ Yarım masa" onay kutusu (`w.half` → players = masa×4+2, hayalet çift), özet "4½ masa". Online'da yarım masa yok. kulup-v234.
 - Kulüp ayarlarına ⏭ **Sonraki tur** (kullanıcı): Devam et (varsayılan, bütün masalar bitince `bgAutoNextRound` sonraki turu başlatır) /
   Devam etme (`bm/opt/nr:1` → otomatik geçiş yok, masalar bekleme ekranında, TD konsolunun altında ⏭ Sonraki tur (n) düğmesi → `tdcNext`; eskiden orada yalnız "kendiliğinden başlar" yazısı vardı). Son tur bitince kapanış değişmedi. kulup-v233.
 - TD → ⚙️ Kulüp ayarları'na iki seçenek (kullanıcı): 🃏 **İlk atak kartı** (Evet/Hayır; Hayır → masalar sonuçla ilk atak girmez, `bmNoLead()` = state._noLead || CLUB_INFO.nl)
