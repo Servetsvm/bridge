@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulüpler `kulup-v223`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v795`, kulüpler `kulup-v224`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -63,6 +63,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulü
   Sosyal Bridge (`quickSocialPick`) 10 masa / 24 board kurar (`SOC_T/SOC_B`, açıklama notu, 10 dil). Bitince (`adminFinish`, `bgQuickFinish`,
   `.github/stale/close.js` boşta kapanma) `socialTrim` (core.js; close.js'de kopyası): skoru olmayan masalar çıkar, kalanlar 1,2,3… diye
   yeniden numaralanır (boards/pairs/movements), son oynanan board'dan sonrası düşer; state tableCount/totalBoards gerçek sayı. 10'dan çok masa yok. kulup-v223.
+- Kulüp kartındaki 🤝 Sosyal Bridge artık hiçbir şey sormaz (kullanıcı): Kulüpte/Online seçimi ve Şimdi başlat ekranı yok → turnuva hemen kurulur,
+  doğrudan masa numaraları (`quick=social` → `quickSocialGo` → `quickEntry`); süren Sosyal Bridge varsa yalnız masa numaraları. Online Sosyal Bridge bu düğmeden kalktı. v795 / kulup-v224.
 - Unutulan turnuva (`close.js`) artık 1 saatte kapanır (kullanıcının isteği; eskiden 1,5 saat): 30 dk skor yoksa mesaj, 60 dk'da biter ve arşivlenir.
 
 ### 2026-12-03
