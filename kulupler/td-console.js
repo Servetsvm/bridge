@@ -194,7 +194,8 @@ function drawRun(){ TDC.arc=null;
   const body=`<div class="tdc-tiles">${tiles.join('')}</div>
     ${legend.size?`<div class="tdc-legend">${[['pend','⏳','Waiting for OK'],['slow','⚠️','Slow'],['call','📣','Calls the TD']].filter(x=>legend.has(x[0])).map(([c,i,n])=>`<span class="${c}">${i} ${L(n)}</span>`).join('')}</div>`:''}
     ${menuHtml()}`;
-  const next=last||social?`<button class="bm3-ok${all?'':' tdc-dim'}" onclick="tdcFinish()">🏁 ${L('Finish the tournament')}</button>`:`<span class="tdc-auto">${L('The next round starts by itself when every table has finished.')}</span>`;
+  const byTd=typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.nr&&!s.online;   // Club settings → Next round: the TD starts each round
+  const next=last||social?`<button class="bm3-ok${all?'':' tdc-dim'}" onclick="tdcFinish()">🏁 ${L('Finish the tournament')}</button>`:byTd&&!qtMember()?`<button class="bm3-ok${all?'':' tdc-dim'}" onclick="tdcNext()">⏭ ${L('Next round')} (${s.currentRound+1})</button>`:`<span class="tdc-auto">${L('The next round starts by itself when every table has finished.')}</span>`;
   frame(cleanData(s.name||'')+' · '+L((MOVS.find(m=>m[0]===s.movement)||[])[1]||s.movement||''),body,(qtMember()?'':`<button class="bm3-cancel tdc-red" onclick="tdcResetNow()" title="${L('Delete')}">🗑</button>`)+`<button class="bm3-cancel" onclick="tdcReload()">↻</button>`+next,sub);
 }
 window.tdcReload=async()=>{ try{ await Promise.all(['state','boards','approvals','movements','pairs','tdcalls','tableLocks'].map(k=>DB.get(k))); }catch(e){} tdcDraw(); };
@@ -217,6 +218,7 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🔑','Club password','tdcPw()'),
     b('🃏','Opening lead card','tdcOpt(\'nl\')'),
     b('🏳️','Federation','tdcOpt(\'fed\')'),
+    b('⏭','Next round','tdcOpt(\'nr\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
@@ -282,13 +284,15 @@ window.tdcOpt=async function(k){
   const big=(v,on,txt)=>`<button class="btn ${on?'btn-gold':'btn-ghost'}" style="width:100%;min-height:58px;font-size:1.05rem;margin-bottom:8px;" onclick="tdcOptSave('${k}','${v}')">${on?'✔ ':''}${txt}</button>`;
   if(k==='nl') openModal('🃏 '+L('Opening lead card'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Do the tables enter the opening lead card with each result?')}</div>
     ${big('ask',!x.nl,L('Yes — ask the opening lead'))}${big('no',!!x.nl,L('No — the opening lead is not asked'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+  else if(k==='nr') openModal('⏭ '+L('Next round'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('When every table has finished a round:')}</div>
+    ${big('auto',!x.nr,L('Go on — the next round starts by itself'))}${big('td',!!x.nr,L('Do not go on — the TD starts the next round'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   else { const f=x.fed||((typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed)==='tbf'?'tbf':'nbf');
     openModal('🏳️ '+L('Federation'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Players\' names come from this federation\'s member list; the club\'s clock is this country\'s.')}</div>
     ${big('nbf',f==='nbf','🇳🇴 NBF (Norge)')}${big('tbf',f==='tbf','🇹🇷 TBF (Türkiye)')}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); }
 };
 window.tdcOptSave=async function(k,v){
   const x=Object.assign({},window._tdcOptX||{});
-  if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else x.fed=v==='tbf'?'tbf':'nbf';
+  if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else x.fed=v==='tbf'?'tbf':'nbf';
   try{ const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); if(!r.ok) throw new Error(String(r.status)); }
   catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
   if(typeof CLUB_INFO!=='undefined'&&CLUB_INFO){ if(k==='nl'){ if(x.nl) CLUB_INFO.nl=1; else delete CLUB_INFO.nl; } else CLUB_INFO.fed=x.fed; }

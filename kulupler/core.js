@@ -622,6 +622,7 @@ async function bgAutoNextRound(){
   _bgAutoNexting=true;
   try{
     const s=await DB.get('state'); if(!s||s.status!=='running'||s.online||!(s.currentRound<s.roundCount)) return;
+    try{ const o=await DB.get('opt'); if(o&&o.nr) return; }catch(e){}   // the club's TD starts each round (Club settings → Next round)
     const boards=await DB.get('boards')||{}, movements=await DB.get('movements')||{}, pairs=await DB.get('pairs')||{};
     let total=0,done=0;
     for(let t=1;t<=s.tableCount;t++){
