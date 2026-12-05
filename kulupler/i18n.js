@@ -396,7 +396,7 @@
     "Contact person":"İrtibat kişisi",
     "Phone number":"Telefon numarası",
     "E-mail":"E-posta",
-    "Federation":"Federasyon","Total boards":"Toplam board",
+    "Federation":"Federasyon","Accept":"Kabul et","Total boards":"Toplam board",
     "Tournament form":"Turnuva şekli",
     "Convention Dealer button on BridgePlay (boards for a dealing machine, one convention each)":"BridgePlay'de Convention Dealer düğmesi (dağıtma makinesi için eller, her biri bir konvansiyon)",
     "Half table (one more pair, a sit-out each round)":"Yarım masa (bir çift daha; her turda bir çift dinlenir)",
