@@ -30,7 +30,7 @@ if(_tcs) window.tdCallsShow=function(v){ _tcs(v); tdcLive(); };
 function tdcLive(){ if(role!=='admin'||!tdcOn()||!document.querySelector('.tdc')) return; if(document.getElementById('modalBg')?.classList.contains('open')) return; { const ae=document.activeElement, t=document.querySelector('.tdc'); if(ae&&t&&t.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return; } if(['run','table','home','arc'].includes(TDC.v)) tdcDraw(); }
 
 const num=x=>(x||'').replace(/[^0-9]/g,'')||'?';
-const MOVS=[['mitchell','Mitchell','NS fixed, EW moves'],['howell','Howell','All pairs move'],['barometer','Barometer','Every table the same boards'],['swiss','Swiss','Pairings by the standings'],['social','Social Bridge','Pairs stay; any free board'],['team','Team match','Two teams, the same boards at two tables, IMP']];
+const MOVS=[['mitchell','Mitchell','NS fixed, EW moves'],['howell','Howell','All pairs move'],['barometer','Barometer','Every table the same boards'],['swiss','Swiss','Pairings by the standings'],['swisst','Swiss teams','Teams of four; pairings by the standings'],['social','Social Bridge','Pairs stay; any free board'],['team','Team match','Two teams, the same boards at two tables, IMP']];
 // a member running a quick team match (not the club's admin): the tables, the score and Finish only — no club settings,
 // no menu, no new tournament, no old tournaments
 const qtMember=()=>role==='admin'&&!window._tdPw&&!!getState()._quickTeam&&typeof isClubAdmin==='function'&&!isClubAdmin();
@@ -105,27 +105,31 @@ window.tdcStart=async function(){ await adminStart(); TDC.v='run'; tdcDraw(); };
 
 // ── the setup on one screen: the movement, the players, the boards (and the Swiss rounds), then Create ──
 window.tdcInitW=function(){ const s=getState(), teamLink=new URLSearchParams(location.search).get('setup')==='team'&&s.status!=='running';   // from BridgePlay's Team match button
-  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,tot:Math.min(32,+s._setupMaxBoards||24)}; TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
+  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,nt:+s._teams||8,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(32,+s._setupMaxBoards||24)}; TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
 window.tdcSetupStart=function(){ tdcInitW(); TDC.v='setup'; tdcDraw(); };
 function calc(w){
   if(w.mov==='team'){ const n=+w.tpp||2; return {tables:n,ph:false,pc:n*2,rounds:n,total:n*(+w.bpr||0)}; }   // two teams of n pairs: n tables (two a match), n rounds
+  if(w.mov==='swisst'){ const n=+w.nt||0, M=Math.floor(n/2); return {tables:2*M,ph:n%2===1,pc:n*2,rounds:+w.swr||0,total:(+w.swr||0)*M*(+w.bpr||0),teams:n}; }   // Swiss teams: two tables a match, each match its own boards
   const p=+w.players||0, t0=Math.floor(p/4), ph=p%4!==0, pc=t0*2+(ph?1:0), mT=t0+(ph?1:0);
   // Mitchell: an odd number of pairs adds a table (the phantom); an even number of tables plays one round fewer (skip)
   const tables=w.mov==='mitchell'?mT:t0;
   const rounds=w.mov==='social'?1:w.mov==='mitchell'?(mT%2?mT:mT-1):w.mov==='swiss'?(+w.swr||0):(pc%2?pc:pc-1);
   // the total boards (2026-12-05, at most 32): the movement stops after the rounds they fill
   let r=rounds; if(tdcTot(w)) r=Math.max(1,Math.min(rounds,Math.floor((+w.tot||24)/(+w.bpr||1))));
-  const total=w.mov==='social'?(+w.soc||0):r*w.bpr;
+  const total=w.mov==='social'?(+w.soc||0):r*w.bpr*(w.mov==='swiss'&&w.sh&&w.where!=='online'?Math.max(1,Math.floor(t0/2)):1);   // Swiss with one set: two tables a set
   return {tables,ph,pc,rounds:r,total};
 }
-const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,32]};
-const tdcTot=w=>!['social','team','swiss'].includes(w.mov);
+const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,32],nt:[4,40]};
+const tdcTot=w=>!['social','team','swiss','swisst'].includes(w.mov);
 // the total boards to choose from (the user, 2026-12-05: buttons, no − +): whole rounds of the boards per round, at most 32 and the full movement
 const totOpts=w=>{ const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, o=[]; for(let r=1;r<=full&&r*bpr<=32;r++) if(r*bpr>=8||r===full) o.push([r*bpr,r]); return o.length?o:[[bpr,1]]; };
 // online (from home): whole tables (robots fill the empty seats), so the number of tables is chosen; the players are four a table
-const tdcTbl=k=>{ const w=TDC.w; if(k==='tables'||k==='half') w.players=(+w.tables||2)*4+(w.half&&w.where!=='online'?2:0); if(k==='mov'&&w.mov==='social') socFix(w); };
+const tdcTbl=k=>{ const w=TDC.w; if(k==='tables'||k==='half') w.players=(+w.tables||2)*4+(w.half&&w.where!=='online'?2:0); if(k==='mov'&&w.mov==='social') socFix(w); if(k==='mov'&&w.mov==='swisst'&&+w.bpr<6) w.bpr=6; if(k==='mov'&&w.mov!=='swisst'&&+w.bpr>8) w.bpr=8; };
 // Social Bridge (2026-12-05): no tables or boards asked — set up for 10 tables and 24 boards, cut to those played when it ends
 const SOC_NOTE='The number of tables and boards is not fixed: everything is ready for up to 10 tables and 24 boards. When the tournament ends, tables nobody played at and boards nobody played are left out.';
+// Swiss with one set of boards (no dealing machine) and Swiss teams: what the TD is told
+const SWS_NOTE='No dealing machine: the tables share the boards two by two; the table that plays a board first shuffles and deals it.';
+const SWT_NOTE='Two tables a match, each match its own boards: the table that plays a board first shuffles and deals it, then it goes to the other table. IMPs become victory points (VP).';
 const SOC_T=10, SOC_B=24, socFix=w=>{ w.tables=SOC_T; w.players=SOC_T*4; w.soc=SOC_B; };
 const tdcByTables=w=>true;   // every tournament counts tables (the user, 2026-12-05); at the club a half table (one more pair) may be added
 window.tdcSet1=(k,v)=>{ TDC.w[k]=v; tdcTbl(k); drawSetup(); };
@@ -135,6 +139,7 @@ const stepper=(k,quick)=>`<div class="tdc-stepper"><button class="bm3-key" oncli
 window.drawSetupNow=()=>drawSetup();
 window.tdcSumNow=()=>{ const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); };
 function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
+  if(w.mov==='swisst') return !((+w.nt)>=4&&(+w.nt)<=40)?L('Teams')+': 4 – 40':!((+w.swr)>=3&&(+w.swr)<=(+w.nt)-1)?L('Number of rounds')+': 3 – '+Math.max(3,(+w.nt)-1):'';
   if(w.mov==='team') return (+w.tpp>=2&&+w.tpp<=12&&!(+w.tpp%2))?(String(w.ta||'').trim()&&String(w.tb||'').trim()?'':L('Teams')+'?'):L('Team Match: 2, 4, 6 … 12 pairs per team');
   if(p%2) return L('An even number of players: each pair is two players');
   if(w.mov==='social'&&p%4) return L('Social Bridge: full tables only (a half table: choose Howell)');
@@ -142,10 +147,11 @@ function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
   if(w.mov==='mitchell'&&c.tables<3) return L('Mitchell needs at least 3 tables: choose Howell');
   if(w.mov==='social'&&!((+w.soc||0)>=1&&(+w.soc)<=99)) return '1 – 99';
   if(w.mov==='swiss'&&!((+w.swr)>=3&&(+w.swr)<=c.pc-1)) return L('Number of rounds')+': 3 – '+Math.max(3,c.pc-1);
+  if(w.mov==='swiss'&&w.sh&&w.where!=='online'&&+w.bpr<(c.tables%2?3:2)) return L('Boards per round')+': '+(c.tables%2?3:2)+'+';
   return ''; }
 function sumHtml(){ const w=TDC.w, c=calc(w), e=setupErr();
   if(w.mov==='social'&&!e) return `<div id="tdcSum" class="tdc-sumline">${L('Up to')} <b>${SOC_T}</b> ${L('tables')} · <b>${SOC_B}</b> ${L('boards')}</div>`;
-  return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`${w.mov==='team'?`<b>${cleanData(w.ta)}</b> – <b>${cleanData(w.tb)}</b> · `:''}<b>${w.mov==='team'?c.tables:(+w.tables||0)+(w.half&&w.where!=='online'?'½':'')}</b> ${L('tables')} · <b>${c.rounds}</b> ${L('rounds')} · <b>${c.total}</b> ${L('boards')}`}</div>`; }
+  return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`${w.mov==='swisst'?`<b>${c.teams}</b> ${L('teams')} · `:''}${w.mov==='team'?`<b>${cleanData(w.ta)}</b> – <b>${cleanData(w.tb)}</b> · `:''}<b>${w.mov==='team'||w.mov==='swisst'?c.tables:(+w.tables||0)+(w.half&&w.where!=='online'?'½':'')}</b> ${L('tables')} · <b>${c.rounds}</b> ${L('rounds')} · ${(()=>{ const per=w.mov==='swisst'?Math.floor((+w.nt||0)/2)*(+w.bpr||0):w.mov==='swiss'&&w.sh&&w.where!=='online'?Math.max(1,Math.floor(c.tables/2))*(+w.bpr||0):0; return per?`<b>${per}</b> ${L('boards a round')}`:`<b>${c.total}</b> ${L('boards')}`; })()}`}</div>`; }
 function drawSetup(fin){
   if(!TDC.w) tdcInitW();
   const w=TDC.w, again=false, fs=getState().status==='finished';   // set up again looks the same as a new one: the menu and Exit, no Back
@@ -156,11 +162,13 @@ function drawSetup(fin){
     <div class="tdc-pick"><select class="tdc-sel" onchange="tdcSet1('mov',this.value)">${MOVS.filter(m=>(m[0]!=='team'||w.mov==='team')&&(w.where!=='online'||['mitchell','howell','barometer','swiss'].includes(m[0]))).map(([k,n,d])=>`<option value="${k}"${w.mov===k?' selected':''}>${L(n)} — ${L(d)}</option>`).join('')}</select></div>
     ${w.mov==='team'?`<div class="bm3-step">${L('Teams')}</div><div class="tdc-teams"><input class="tdc-in" maxlength="30" value="${cleanData(w.ta)}" oninput="TDC.w.ta=this.value;tdcSumNow()" placeholder="Team A"><input class="tdc-in" maxlength="30" value="${cleanData(w.tb)}" oninput="TDC.w.tb=this.value;tdcSumNow()" placeholder="Team B"></div>
       <div class="bm3-step">${L('Pairs per team')}</div><div class="bm3-keys k4">${[2,4,6,8].map(n=>`<button class="bm3-key${+w.tpp===n?' active':''}" onclick="tdcSet1('tpp',${n})">${n}</button>`).join('')}</div>`
+    :w.mov==='swisst'?`<div class="bm3-step">${L('Number of teams')}</div>${stepper('nt',[4,6,8,10,12])}<div class="bm3-note" style="padding:6px 2px 0">${L(SWT_NOTE)}</div>`
     :w.mov==='social'&&w.where!=='online'?`<div class="bm3-note tdc-socnote">${L(SOC_NOTE)}</div>`
     :`<div class="bm3-step">${L('Number of tables')}</div>${stepper('tables',[2,3,4,5,6,7,8])}${w.where!=='online'?`<label class="tdc-half" style="display:flex;gap:10px;align-items:center;margin:8px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.half?'checked':''} onchange="tdcSet1('half',this.checked)" style="width:22px;height:22px"> ½ ${L('Half table (one more pair, a sit-out each round)')}</label>`:''}`}
     ${w.mov==='social'?''
-      :`<div class="bm3-step">${L('Boards per round')}</div><div class="bm3-keys k4">${[1,2,3,4,5,6,7,8].map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
-    ${w.mov==='swiss'?`<div class="bm3-step">${L('Number of rounds')}</div>${stepper('swr',null)}`:''}
+      :`<div class="bm3-step">${L(w.mov==='swisst'?'Boards per match':'Boards per round')}</div><div class="bm3-keys k4">${(w.mov==='swisst'?[4,5,6,7,8,9,10,12]:[1,2,3,4,5,6,7,8]).map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
+    ${w.mov==='swiss'||w.mov==='swisst'?`<div class="bm3-step">${L('Number of rounds')}</div>${stepper('swr',null)}`:''}
+    ${w.mov==='swiss'&&w.where!=='online'?`<label style="display:flex;gap:10px;align-items:center;margin:10px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.sh?'':'checked'} onchange="tdcSet1('sh',!this.checked)" style="width:22px;height:22px"> 🃏 ${L('A dealing machine: a copy of the boards for every table')}</label>${w.sh?`<div class="bm3-note" style="padding:4px 2px 0">${L(SWS_NOTE)}</div>`:''}`:''}
     ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r])=>`<button class="bm3-key${calc(w).total===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="tdcSet1('tot',${n})">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
     ${sumHtml()}
     ${again?'':menuHtml()}`;
@@ -174,7 +182,7 @@ window.tdcCreate=async function(){
   if(w.where==='online'){ const c=calc(w); if(typeof otStartQuick==='function'&&await otStartQuick({np:+w.players||8,bpr:+w.bpr||3,b:c.total,mov:w.mov})){ window._tdcOnline=0; TDC.w=null; TDC.v='home'; } tdcDraw(); return; }
   if(TDC.tab){ TDC.tab=null; const c=document.getElementById('adminContent'); if(c) c.remove(); }
   const box=document.createElement('div'); box.style.display='none'; box.id='tdcForm';
-  box.innerHTML=`<input id="aName"><select id="aMovement"><option value="${w.mov}" selected>${w.mov}</option></select><input id="aBPR" value="${w.bpr}"><input id="aPlayers" value="${+w.players||0}"><input id="aSocBoards" value="${+w.soc||0}"><input id="aSwissRounds" value="${+w.swr||0}"><input id="aTeamA"><input id="aTeamB"><input id="aTeamPairs" value="${+w.tpp||2}"><input id="aMaxBoards" value="${tdcTot(w)?+w.tot||24:0}">`;
+  box.innerHTML=`<input id="aName"><select id="aMovement"><option value="${w.mov}" selected>${w.mov}</option></select><input id="aBPR" value="${w.bpr}"><input id="aPlayers" value="${+w.players||0}"><input id="aSocBoards" value="${+w.soc||0}"><input id="aSwissRounds" value="${+w.swr||0}"><input id="aTeamA"><input id="aTeamB"><input id="aTeamPairs" value="${+w.tpp||2}"><input id="aMaxBoards" value="${tdcTot(w)?+w.tot||24:0}"><input id="aTeams" value="${+w.nt||0}"><input id="aShare" value="${w.sh?1:0}">`;
   document.body.appendChild(box);
   box.querySelector('#aTeamA').value=String(w.ta||'Team A').trim().slice(0,30); box.querySelector('#aTeamB').value=String(w.tb||'Team B').trim().slice(0,30);
   try{ await adminSetup(); } finally{ box.remove(); }
@@ -249,8 +257,8 @@ window.tdcInfo=async function(){
 /* one tournament day: when (0 every day, 8 weekdays, 9 the weekend, 1 Monday … 7 Sunday), the time, the kind of tournament
    (chosen from a list, so every player reads it in their own language) and a short free note (shown as typed) */
 // the kind is the tournament's form (the movement), 2026-12-05; the old kinds (pairs, teams …) of saved rows are still read and kept
-const TDC_DAYS=[0,8,9,1,2,3,4,5,6,7], TDC_KINDS=['','howell','mitchell','barometer','swiss','social','team','online'], TDC_OLD=['pairs','teams','indiv','begin'];
-const TDC_KIND_TXT={howell:'Howell',mitchell:'Mitchell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match',online:'Online',pairs:'Pairs',teams:'Teams',indiv:'Individual',begin:'Beginners'};
+const TDC_DAYS=[0,8,9,1,2,3,4,5,6,7], TDC_KINDS=['','howell','mitchell','barometer','swiss','swisst','social','team','online'], TDC_OLD=['pairs','teams','indiv','begin'];
+const TDC_KIND_TXT={howell:'Howell',mitchell:'Mitchell',barometer:'Barometer',swiss:'Swiss',swisst:'Swiss teams',social:'Social Bridge',team:'Team match',online:'Online',pairs:'Pairs',teams:'Teams',indiv:'Individual',begin:'Beginners'};
 const tdcDay=d=>d===0?L('Every day'):d===8?L('Weekdays'):d===9?L('Weekend'):(()=>{ try{ return new Date(2024,0,d).toLocaleDateString(window.getLanguage?.()||undefined,{weekday:'long'}); }catch(e){ return String(d); } })();
 const tdcTr=()=>typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed==='tbf';   // a Turkish club: Turkey's clock, else Norway's
 window.tdcSchAdd=function(r){
