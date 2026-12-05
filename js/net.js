@@ -479,6 +479,7 @@ const Net = (() => {
   function onSlotData(conn, d) {
     if (!d || !d.t) return;
     conn._seen = Date.now();
+    if (d.t === 'hello') st.jin = { from: String(d.name || '').slice(0, 20), want: d.want || '', t: Date.now() };   // who reached this table last (report)
     if (onLobbyData(conn, d)) return;
     if (d.t === 'hello' && st.guest) { try { conn.send({ t: 'declined' }); } catch (e) {} return; }   // sitting at someone else's table
     onHostData(conn, d);
@@ -735,7 +736,7 @@ const Net = (() => {
         try { const kk = await Cloud.get('online/' + fbKey(name) + '/kick'); if (kk && kk > kickSeen()) { setKickSeen(kk); kickedOut(); return; } } catch (e) {}
         const pc = w === 'robots' && typeof pracList === 'function' && pracList().length ? 1 : 0;   // practising conventions
         const ti = w === 'robots' ? tableInfo() : null;
-        await Cloud.put('online/' + fbKey(name), { name, ts: Date.now(), at: w, p: prof(), pc, ...(ti ? { tbi: { k: ti.k || 0, ...(ti.k ? {} : { e: String(st.slotErr || (st.claiming ? 'claiming' : 'none')).slice(0, 24) }), pub: ti.pub ? 1 : 0, ph: ti.phase || '', b: ti.board || 0, ct: ti.ct || null, n: ti.names || {} } } : {}), ...(pc ? { pcl: pracList().join(',') } : {}), ...(w === 'table' ? { tb: { n: Object.values(st.names || {}).filter(Boolean).map(v => String(v).slice(0, 20)).sort().join(', ').slice(0, 90), pv: st.priv ? 1 : 0 } } : {}) });
+        await Cloud.put('online/' + fbKey(name), { name, ts: Date.now(), at: w, p: prof(), pc, ...(ti ? { tbi: { k: ti.k || 0, ...(ti.k ? {} : { e: String(st.slotErr || (st.claiming ? 'claiming' : 'none')).slice(0, 24) }), pub: ti.pub ? 1 : 0, ph: ti.phase || '', b: ti.board || 0, ct: ti.ct || null, n: ti.names || {} } } : {}), ...(pc ? { pcl: pracList().join(',') } : {}), ...(st.jlog && Date.now() - st.jlog.t < 864e5 ? { jl: st.jlog } : {}), ...(st.jin && Date.now() - st.jin.t < 864e5 ? { ji: st.jin } : {}), ...(w === 'table' ? { tb: { n: Object.values(st.names || {}).filter(Boolean).map(v => String(v).slice(0, 20)).sort().join(', ').slice(0, 90), pv: st.priv ? 1 : 0 } } : {}) });
         bs('ok');
         if (st.cloudFail) { st.cloudFail = 0; render(); }
         if (st.loggedDay !== today()) { await Cloud.put('logins/' + today() + '/' + fbKey(name), { name, ts: Date.now(), ...(await ipTag()), ...(SET.act && SET.act.d === today() ? { a: actOut() } : {}) }); st.loggedDay = today(); st.prSent = ''; }
@@ -1688,16 +1689,20 @@ const Net = (() => {
       const conn = peer.connect(PREFIX + code, { reliable: true });
       st.joinPeer = peer;
       let welcomed = false, failed = false, waiting = false;
-      const fail = msg => { if (welcomed || failed) return; failed = true; try { peer.destroy(); } catch (e) {} if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; if (quick) { flash(T(msg), 4500); return; } showJoin(code); };
+      const jlog = r => { if (!retry && !auto) st.jlog = { to: code, r: String(r).slice(0, 60), t: Date.now(), ice: st.jice || '' }; };
+      const fail = msg => { if (welcomed || failed) return; failed = true; jlog(msg); try { peer.destroy(); } catch (e) {} if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; if (quick) { openOv('net', `<h2>⚔️ ${T('Could not sit down')}</h2><p>${esc(T(msg))}</p><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); try { Cloud.beat(); } catch (e) {} return; } showJoin(code); };
       setTimeout(() => { if (!welcomed && !waiting) fail('The table could not be reached. Check the link, and that the host still has the app open. Some mobile networks block direct connections — try Wi-Fi.'); }, retry ? 8000 : 15000);
-      peer.on('error', e => { if (e.type === 'peer-unavailable') fail('That table is not open any more.'); });
+      peer.on('error', e => { st.jice = 'peer:' + (e && e.type || ''); if (e.type === 'peer-unavailable') fail('That table is not open any more.'); });
+      // how far the direct line got (for the report in the online record): new → checking → connected / failed
+      try { conn.on('iceStateChanged', x => { st.jice = 'ice:' + x; }); } catch (e) {}
+      conn.on('error', e => { st.jice = 'conn:' + (e && e.type || e && e.message || ''); });
       peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
       conn.on('open', () => conn.send({ t: 'hello', name, want, rq, sit: st.sitNow ? 1 : undefined, tok: devTok(), prof: prof(), seat: retry ? st.seat : undefined, k: st.slot ? st.slot.k : undefined }));
       conn.on('data', d => {
         if (!d) return;
         st.lastHost = Date.now();
         if (d.t === 'welcome') {
-          welcomed = true; clearTimeout(timer);
+          welcomed = true; clearTimeout(timer); jlog('ok');
           st.waiting = false; st.watching = !!d.watch;
           rememberTable({ code, name, want, watch: !!d.watch });
           Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : gHidden(G) ? null : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
@@ -1723,7 +1728,7 @@ const Net = (() => {
         else if (d.t === "hint" && G && d.id === G.id && G.phase === "play") { ui.hintCard = d.c; render(); }
       });
       conn.on('close', () => { if (st.guest && st.conn === conn) lost(); });
-    } catch (e) { if (retry) retry(false); else if (quick) { st.msg = e.message; flash(T(e.message), 4500); } else { st.msg = e.message; showJoin(code); } }
+    } catch (e) { if (!retry && !auto) st.jlog = { to: code, r: String(e.message).slice(0, 60), t: Date.now() }; if (retry) retry(false); else if (quick) { st.msg = e.message; openOv('net', `<h2>⚔️ ${T('Could not sit down')}</h2><p>${esc(T(e.message))}</p><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); try { Cloud.beat(); } catch (x) {} } else { st.msg = e.message; showJoin(code); } }
   }
   /* the table you sit at is remembered on the device: if the app is closed or the phone drops out, opening
      the app again takes you straight back to the same table and seat (the host knows you by your device id) */
