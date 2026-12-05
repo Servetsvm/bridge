@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v253`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v254`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Şemada süren turun satırı büyük (kullanıcı): çift no 1.7rem, isimler/board'lar 1rem kalın, altın çerçeve (`.msch tr.now`). kulup-v254.
 - Şemada isimler (kullanıcı): her hücrede çift no altında KG ve DB oyuncularının tam adları, her oyuncu ayrı satırda (kulup-v253; önce yalnız ilk ad), girildikçe, 5 sn yenileme.
   Masada kalan çiftin telefonu tur sonunda masayı sonraki tur için hemen kilitler (bgMoveTo t===from), yani önce gelen telefon tutar. İzleyen telefon (`bmViewer`)
   tur değişince çiftini kendiliğinden yeni masasına götürür (`bgMine` → o masanın BridgeScore'u ya da yine izleme). kulup-v252.
