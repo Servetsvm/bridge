@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v819`, kulüpler `kulup-v266`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v820`, kulüpler `kulup-v266`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v819`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Masa adresi olmayan oyuncu (kullanıcı: "neden oynuyor görüyorum?" → durum DB notundan, oturmak P2P'den): `statusOf` → `shut` (robots + `tbi.k` 0) ve "robotlarla oynuyor · masasına şu an oturulamıyor"; oyuncu kartında ⚔️ Rakip olarak otur gizli; Açık masalar satırı 🔒, Otur yok, aynı not. Mock ile denendi. v820.
 - Rakip olarak otur yine "Online-bord" açtı (kullanıcının ekranı): DB'de `online/hero` → `at:'robots'`, `tbi.k: 0` — Hero'nun telefonu PeerJS odası alamamış (adres yok), o masaya kimse oturamaz. Artık `sitAgainst` kaydı o an okur; robotlarla oynuyor ama adres yoksa pencere: "… telefonu online masa açamadı…" + 📨 Masamı aç ve davet et (`Net.inviteOpp`) / Kapat. Adressiz kayıtta `tbi.e` = neden (`st.slotErr`: lib / timeout / PeerJS hata türü / rooms / claiming / none) → Hero'nun telefonunun neden oda alamadığı DB'den okunabilir (sıradaki adım). v819.
 - Online masaya el ortasında oturan (kullanıcı: "oyun bitince beni yerime oturtsun"): `seatPlayer` deklarasyon/oyun sürerken yeni gelen için `st.later[s] = G.id` → `laterSeat(s)` o el boyunca `owner` = robot (eli robot bitirir), oyuncu yalnız kendi elini görür (`viewFor`), durum satırında "⏳ Sonraki elden itibaren sen oynarsın — bu eli robot bitiriyor" (`v.later`); yeni el başlayınca (G.id değişir) koltuk kendiliğinden onun. Geri dönen (back) ve turnuva/şampiyona masaları hariç. Mock ile denendi. v818.
 - ⚔️ Rakip olarak otur / 🤝 Partner olarak oyna (kullanıcının ekranı: Hero robotlarla oynuyordu, "Online masan" penceresi açıldı, Tamam'dan sonra boş bekleme masası): `sitAgainst` oyuncunun masasını lobide bulamazsa dakikalık `online/<ad>` kaydındaki `tbi.k`'dan da bulur → o masaya rakip olarak katılır. Masası yoksa kendi masan pencere açmadan kurulur (`host(priv, silent)`) ve davet gider. Mock ile denendi. v816. Kullanıcı: doğrudan otursun → `join(…, quick)`: katılma penceresi (`showJoin`) açılmaz, yalnız "Hero masasına bağlanılıyor…" yazısı; hata da yazıyla (ev sahibi onay isterse bekleme penceresi yine açılır). Açık masalar'daki 🪑 Otur → Ortak/Rakip de böyle. v817.

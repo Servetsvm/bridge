@@ -578,7 +578,7 @@ const Net = (() => {
       // a robot's seat free (not a private table, a championship or a tournament board): anyone sits down there
       const sit = t.k && !t.priv && !t.champ && !tp;
       const sysS = pf.sys && typeof RT_SHORT !== 'undefined' && typeof E !== 'undefined' ? (RT_SHORT[E.sysOf(pf.sys).k] || sysN) : sysN;   // the system the player's card bids (Servet · 2/1)
-      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b></div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
+      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b>${t.cl && !t.k ? `<small>🤖 ${T('playing with robots')} · ${T('nobody can sit at their table now')}</small>` : ''}</div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
     }).join('');
     // the players the online list has at a board with robots, whose table the direct lines have not found
     const seen = new Set((L || []).flatMap(t => [t.host, ...Object.values(t.names || {})]).filter(Boolean).map(nameKey));
@@ -1168,7 +1168,9 @@ const Net = (() => {
     const w = whereIs(n), c = cloudOn && cloudOn.find(x => nameKey(x.name) === nameKey(n)), prac = c && c.pc;
     if (c && c.at === 'champ') return { s: 'play', at: '🏆 ' + T('in the championship') };
     if (w && !w.lobby) return { s: 'play', at: w.online ? T("At {0}'s table", w.host) : prac ? T('practising conventions') : T('playing with robots') };
-    if (c && c.at !== 'lobby') return { s: 'play', at: c.at === 'table' ? T('at a table') : prac ? T('practising conventions') : T('playing with robots') };
+    // at the robots, but their phone has no table address (it could not reach the connection service): nobody can sit there
+    const shut = !!(c && c.at === 'robots' && c.tbi && !c.tbi.k);
+    if (c && c.at !== 'lobby') return { s: 'play', shut, at: (c.at === 'table' ? T('at a table') : prac ? T('practising conventions') : T('playing with robots')) + (shut ? ' · ' + T('nobody can sit at their table now') : '') };
     return { s: 'lobby', at: T('waiting in the lobby') };
   }
   // since when each player has been waiting in the lobby without playing (as this app has seen it): after a quarter of
