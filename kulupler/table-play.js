@@ -31,6 +31,8 @@ function isTableLocked(tableNo){
   return !!l&&(l.lockedAt||0)>=(Date.parse(getState()._startedAt||0)||0);   // a lock from the last tournament does not count
 }
 let bmTableNo=null;
+// a round's boards in the order this table plays them: from its first board (m.off: a 2–3 table Howell, each table starting elsewhere)
+function bmOrder(m,dEnd){ const a=[], b0=m.boardStart||1, b1=m.boardEnd||dEnd; for(let b=b0;b<=b1;b++) a.push(b); const o=(+m.off||0)%(a.length||1); return o?a.slice(o).concat(a.slice(0,o)):a; }
 let bmSide='ns'; // 'ns' or 'ew' — which side is this device
 let boardForm={level:null,suit:null,declarer:null,result:0,doubled:'',leadSuit:'',leadRank:'',isPass:false};
 let bmPollInterval=null;
@@ -261,7 +263,7 @@ function renderTableDetail(tableNo){
   const isPhantom=nsPair.isPhantom||ewPair.isPhantom;
 
   const boardList=[];
-  for(let b=m.boardStart||1;b<=(m.boardEnd||3);b++){
+  for(const b of bmOrder(m,3)){
     const key=tableNo+'_'+s.currentRound+'_'+b;
     boardList.push({boardNo:b,key,data:boards[key]||null});
   }
@@ -936,7 +938,7 @@ window.bmShowOthers = function (boardNo, back) {
 // the next board: its number asked (the boards of this round not yet played here); none left: the table's screen
 window.bmAskNext = function () {
   const L = v => window.i18nText ? i18nText(v) : v, s = getState(), m = getMovements()[s.currentRound + '_' + bmTableNo] || {}, B = getBoards(), left = [];
-  for (let b = m.boardStart || 1; b <= (m.boardEnd || 0); b++) if (!(B[bmTableNo + '_' + s.currentRound + '_' + b] || {}).status) left.push(b);
+  for (const b of bmOrder(m, 0)) if (!(B[bmTableNo + '_' + s.currentRound + '_' + b] || {}).status) left.push(b);
   if (!left.length) { renderTableDetail(bmTableNo); return; }
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">

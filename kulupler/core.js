@@ -483,6 +483,8 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
       const ns=flip?B:A, ew=flip?A:B; nsN[ns]=(nsN[ns]||0)+1;
       movements[(r+1)+'_'+table]={ns,ew,boardStart,boardEnd};
     }
+    // 2–3 tables (every table the same boards): each table starts on a different board of the set (the user, 2026-12-05)
+    if(!plan&&!same&&boardsPerRound>1) for(let t=2;t<=table;t++){ const o=Math.round((t-1)*boardsPerRound/table)%boardsPerRound; if(o) movements[(r+1)+'_'+t].off=o; }
   }
   return{movements,pairs,rounds,copies:!plan,totalBoards:nSets*boardsPerRound};
 }
