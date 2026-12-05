@@ -395,6 +395,7 @@
     "Address":"Adres",
     "Contact person":"İrtibat kişisi",
     "Phone number":"Telefon numarası",
+    "E-mail":"E-posta",
     "Fill in the new club from it, then create the club: its ID and password go to the player's messages.":"Yeni kulübü bu talepten doldur, sonra kulübü oluştur: ID'si ve şifresi oyuncunun mesajlarına gider.",
     "Fill in from the request":"Bu talepten doldur",
     "Club request":"Kulüp talebi",

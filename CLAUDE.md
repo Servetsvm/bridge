@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v799`, kulüpler `kulup-v229`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v800`, kulüpler `kulup-v230`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v799`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Kulüp bilgisine **e-posta** (kullanıcı; Norveç kulübü için stig@…): TD → Klubbinfo'da E-post alanı (`bm/info/em`, biçim kontrolü), BridgePlay
+  kulüp bilgisi sayfasında ✉️ satırı → `mailto:` (dokununca e-posta uygulaması açılır). Adresi TD kendisi girer (depoda/DB'de yazılmadı). v800 / kulup-v230.
 - **🃏 Øvingsspill / Alıştırma elleri** (kullanıcı): BridgePlay kulüp kartında (TD/Hareket/Ekran/Sonuçlar altında) düğme → `pracFileOpen` (app.js): konvansiyon
   (PRAC_BASICS + PRAC_GROUPS + diğer CONVS, 55 seçenek) + el sayısı (8–36) → `pracFileGo`: robotlar o konvansiyon açık kartla (`pfCard`: oyuncunun sistemi
   o konvansiyonu oynuyorsa o, yoksa oynayan sistem; dışlananlar kapalı) deklare eder, `m.cv === k` geçen eller (nadirler PRAC_GEN/genDeal) → PBN

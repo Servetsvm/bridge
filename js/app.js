@@ -4885,18 +4885,19 @@ function clubNext(x) {
 }
 function clubInfoHtml(x, opts) {
   if (!x) return '';
-  const adr = String(x.adr || '').trim(), kp = String(x.kp || '').trim(), tel = String(x.tel || '').trim(), num = tel.replace(/[^\d+]/g, '');
+  const adr = String(x.adr || '').trim(), kp = String(x.kp || '').trim(), tel = String(x.tel || '').trim(), num = tel.replace(/[^\d+]/g, ''), em = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(String(x.em || '').trim()) ? String(x.em).trim() : '';
   // the tournament days: the weekday in the reader's language, the time and a note
   // (0 every day, 8 weekdays, 9 the weekend, 1 Monday … 7 Sunday; the kind from a list, so it is in the reader's language too)
   const day = d => d === 0 ? T('Every day') : d === 8 ? T('Weekdays') : d === 9 ? T('Weekend') : (() => { try { return new Date(2024, 0, d).toLocaleDateString(SET.lang || undefined, { weekday: 'long' }); } catch (e) { return ''; } })();
   const KIND = { pairs: 'Pairs', teams: 'Teams', indiv: 'Individual', begin: 'Beginners', online: 'Online' };
   const sch = (Array.isArray(x.sch) ? x.sch : []).filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || ''));
-  if (!adr && !kp && !num && !sch.length) return '';
+  if (!adr && !kp && !num && !em && !sch.length) return '';
   const map = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(adr);
   return `<div class="clubinfo">${adr ? `<a class="cirow" href="${esc(map)}" target="_blank" rel="noopener"><span>📍</span><span><small>${T('Address')}</small>${esc(adr).replace(/\n/g, '<br>')}</span><em>🧭 ${T('Directions')}</em></a>` : ''}`
     + (sch.length ? `<div class="cirow cisch"><span>📅</span><span><small>${T('Tournament days')}</small>${sch.map(r => `<div class="cischr"><b>${esc((w => w.charAt(0).toLocaleUpperCase() + w.slice(1))(day(r.d)))}</b> <span>${esc(r.t)}</span>${KIND[r.k] ? ` <i>· ${T(KIND[r.k])}</i>` : ''}${r.n ? ` <i>· ${esc(r.n)}</i>` : ''}</div>`).join('')}</span>${opts && opts.name ? `<button class="btn cical" type="button" data-clubcal="1">📅 ${T('Add to calendar')}</button><div class="cicalbox" hidden>${sch.map((r, i) => `<a class="btn" href="${esc(clubCalGoogle(r, opts.name, adr, kp, tel))}" target="_blank" rel="noopener">Google ${T('Calendar')}: ${esc((w => w.charAt(0).toLocaleUpperCase() + w.slice(1))(day(r.d)))} ${esc(r.t)}</a>`).join('')}<button class="btn" type="button" data-clubics="1">📱 ${T('Phone calendar (.ics file)')}</button></div>` : ''}</div>` : '')
     + (kp ? `<div class="cirow"><span>👤</span><span><small>${T('Contact person')}</small>${esc(kp)}</span></div>` : '')
     + (num ? `<div class="cirow"><span>📞</span><span><small>${T('Phone')}</small>${esc(tel)}</span><span class="cibtns"><a class="btn gold mini-btn cicall" href="tel:${esc(num)}">📞 ${T('Call')}</a><a class="btn mini-btn cisms" href="sms:${esc(num)}">💬 SMS</a></span></div>` : '')
+    + (em ? `<a class="cirow" href="mailto:${esc(em)}"><span>✉️</span><span><small>${T('E-mail')}</small>${esc(em)}</span><em>✉️ ${T('Write')}</em></a>` : '')
     + `</div>`;
 }
 async function showClubs() {
