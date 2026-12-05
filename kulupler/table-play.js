@@ -148,10 +148,13 @@ window.bgPlayerEntry=async function(prefix){
   const lk=await DB.get('tableLocks')||{}, t0=Date.parse(s._startedAt||0)||0, taken=new Set(Object.keys(lk).filter(k=>k.startsWith(s.currentRound+'_')&&((lk[k]&&lk[k].lockedAt)||0)>=t0).map(k=>+k.split('_')[1]));
   { const sv=bmSeatOf(CLUB_ID); if(sv&&sv.sid&&sv.sid===s._startedAt) taken.delete(+sv.t); }   // this phone's own table (it was closed): offered again
   if(s.status!=='running'){ pe.innerHTML=`<div class="empty-state"><div class="empty-icon">⏳</div><div style="font-weight:600;margin-bottom:4px;">Tournament not started</div><div style="font-size:0.82rem;">Ask the director to start the tournament</div></div><button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`; return; }
-  { const mine=window._bgFree?null:bgMine(s,await DB.get('movements')||{}), L=window.i18nText?i18nText:x=>x;
-    if(mine){ if(mine.t) bmSide=mine.sd;
+  { let mine=window._bgFree?null:bgMine(s,await DB.get('movements')||{}); const L=window.i18nText?i18nText:x=>x;
+    // this phone already took a table this round (chose it, maybe gave no names; the user 2026-12-05: Nora's phone closed and
+    // reopened sat at another table): that table is its own, no other
+    if(!mine&&!window._bgFree){ const k=Object.keys(lk).find(k=>k.startsWith(s.currentRound+'_')&&lk[k]&&lk[k].by===BM_DEV&&(lk[k].lockedAt||0)>=t0); if(k) mine={t:+k.split('_')[1],sd:''}; }
+    if(mine){ if(mine.t&&mine.sd) bmSide=mine.sd;
       pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${s.currentRound}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${mine.t?L('Your table'):L('Your pair sits out this round')}</div></div>
-        ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small></button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
+        ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}${mine.sd?`<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small>`:''}</button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
         <div class="bm3-note" style="margin:14px 2px 8px;text-align:center">${L('A mix-up? The TD chooses the table with the club password.')}</div>
         <button class="btn" style="width:100%" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
       return; } }
@@ -175,6 +178,9 @@ window.bgClaim=async function(prefix,n){
   try{ await Promise.all([DB.get('state'),DB.get('tableLocks')]); }catch(e){}
   const e=window._bgEntry; if(!e||e.n!==n) return;
   const o=bmLockOther(n); if(o){ bgTakenHere(prefix,n,o); return; }
+  if(!window._bgFree){ const s=getState(), lk=getTableLocks(), t0=Date.parse(s._startedAt||0)||0;
+    const k=Object.keys(lk).find(k=>k.startsWith(s.currentRound+'_')&&+k.split('_')[1]!==+n&&lk[k]&&lk[k].by===BM_DEV&&(lk[k].lockedAt||0)>=t0);
+    if(k){ window._bgEntry=null; toast('🔒 '+(window.i18nText?i18nText('Your table'):'')+': '+k.split('_')[1]); bgPlayerEntry(prefix); return; } }
   lockTable(n);
 };
 window.bgTakenHere=function(prefix,n,l){
