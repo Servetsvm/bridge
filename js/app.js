@@ -4086,9 +4086,8 @@ document.addEventListener('click', ev_ => {
     // the turn sound on and off from the top bar
     case "bBell": { const on = (SET.alert || "online") !== "off"; if (on) { SET.alertOn = SET.alert || "online"; SET.alert = "off"; SET.sfxOn = SET.sfx; SET.sfx = false; } else { SET.alert = SET.alertOn || "online"; SET.sfx = SET.sfxOn !== false; beep(); } Store.saveSettings(SET); save(); render(); flash(on ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on"), 1400); break; }
     case "bSet": showSettings(); break;
-    case 'bShareApp': openOv('share', `<h2>📲 ${T('Send the app')}</h2><div class="muted">${T('Whoever opens the link can install BridgePlay as an app.')}</div>
-      <div class="row2"><button class="btn wa" id="shareWa">${ICON_WA} WhatsApp</button><button class="btn sms" id="shareSms">${ICON_SMS} SMS</button></div>
-      <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`); break;
+    // straight to WhatsApp with the link filled in (no choice window)
+    case 'bShareApp': window.open('https://wa.me/?text=' + encodeURIComponent(appInvite()), '_blank', 'noopener'); break;
     case 'shareWa': closeOv(); window.open('https://wa.me/?text=' + encodeURIComponent(appInvite()), '_blank', 'noopener'); break;
     // an SMS with the text filled in (iPhone and Android both read "sms:?&body=")
     case 'shareSms': closeOv(); location.href = 'sms:?&body=' + encodeURIComponent(appInvite()); break;
