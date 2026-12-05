@@ -11,7 +11,7 @@
 
   const TR={
     "the team's other pair":"takımın öbür çifti",
-    "Swiss teams":"İsviçre Takım",
+    "Swiss teams":"Takım Swiss",
     "Teams of four; pairings by the standings":"4 kişilik takımlar; eşleşme sıralamaya göre",
     "Number of teams":"Takım sayısı",
     "Boards per match":"Maç başına board",
