@@ -66,7 +66,8 @@ window.tdcDraw=function(){ tdcDraw(); tdcFill(false); };
 // ── no tournament (the setup, all on this one screen), one set up, or one finished ──
 function drawHome(){ TDC.arc=null;
   const s=getState(), set=s.status==='setup'&&s.roundCount>0, fin=s.status==='finished';
-  if(!set){ if(!TDC.w) tdcInitW(); return drawSetup(fin); }
+  // no "ready to start" screen (the user, 2026-12-05): a tournament set up but not started opens the New tournament setup (creating it again starts it)
+  if(!set||!bgTestOn()){ if(!TDC.w) tdcInitW(); return drawSetup(fin); }
   const mv=(MOVS.find(m=>m[0]===s.movement)||[])[1]||s.movement||'';
   const sum=`<div class="bm3-sum"><div><span>${L('Tournament')}</span><b>${cleanData(s.name||'')}</b></div><div><span>${L('Movement')}</span><b>${L(mv)}</b></div><div><span>${L('Tables')}</span><b>${s.tableCount||'—'}</b></div><div><span>${L('Rounds')}</span><b>${s.roundCount||'—'}</b></div><div><span>${L('Boards')}</span><b>${s.totalBoards||'—'}</b></div></div>`;
   const body=`<div class="bm3-step">⏳ ${L('Ready to start')}</div>${sum}
