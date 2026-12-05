@@ -3364,7 +3364,7 @@ function pracFileOpen() {
   const rest = E.CONVS.filter(c => bid(c.k) && !seen.has(c.k)).sort((a, b) => pracName(a.k).localeCompare(pracName(b.k)));
   if (rest.length) groups += `<div class="pdh">${esc(T('More'))}</div>${rest.map(c => conv(c.k)).join('')}`;
   const n = ui.pfN || 16;
-  openOv('pracfile', `<h2>🃏 ${T('Practice boards')}</h2>
+  openOv('pracfile', `<h2>🃏 Convention Dealer</h2>
     <p class="muted">${T('Choose conventions and systems: every board is one where one of the conventions comes up when the robots bid it. The files go to the dealing machine; the robots’ auction is in the PBN file.')}</p>
     <div class="pfh">1. ${T('Systems')}</div><div class="pfgrid">${E.SYSTEMS.map(x => box('data-pfs', x.k, esc(PF_SYS[x.k] || x.n), sy.includes(x.k))).join('')}</div>
     <div class="pfh">2. ${T('Conventions')}</div><div class="pflist">${groups}</div>
@@ -3440,7 +3440,7 @@ async function pracFileGo() {
   } finally { ui.pfBusy = false; }
   if (!out.length) { say(T('No board came up: try other conventions.')); return; }
   const d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  const ev = o => String('BridgePlay · ' + pracName(o.k) + ' · ' + (PF_SYS[o.sys] || o.sys)).replace(/"/g, "'"), base = `practice-${ks.length === 1 ? ks[0] : 'mix'}-${fileDay()}`;
+  const ev = o => String('BridgePlay · ' + pracName(o.k) + ' · ' + (PF_SYS[o.sys] || o.sys)).replace(/"/g, "'"), base = `convention-dealer-${ks.length === 1 ? ks[0] : 'mix'}-${fileDay()}`;
   fm.forEach((f, i) => setTimeout(() => saveFile(base + '.' + f, pfWrite[f](out, ev, day)), i * 700));   // one file after another: the browser allows several downloads
   say(out.length < n ? T('{0} of {1} boards made (the convention is rare); the file is saved.', out.length, n) : T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
 }
@@ -4921,7 +4921,7 @@ async function showClubs() {
         // a team match: only when the club's admin turned its button on (Club info → Team match button)
         + ''   // (no 🌐 Online button: the TD starts an online tournament from TD → New tournament, members from 🏆 Team match → Online)   // only when the TD turned it on (Club info → Online button); pressing it asks for the TD (the owner goes straight in)
         + (t.tb || !(((ui.clubInfo || {})[t.club] || {}).tm || ((ui.clubInfo || {})[t.club] || {}).sb) ? '' : `<button class="btn clubinfob clubteamb" data-clubtm="${esc(t.club)}">🤝 ${T('Social Bridge')}</button>`)   // one Team match: at the club (scores at the tables) or online (in BridgePlay)   // Social Bridge: the same way, when the club's admin turned it on
-        + `<button class="btn clubinfob" data-pracfile="1">🃏 ${T('Practice boards')}</button>`   // boards for a dealing machine, one convention (2026-12-05)
+        + `<button class="btn clubinfob" data-pracfile="1">🃏 Convention Dealer</button>`   // boards for a dealing machine, one convention (2026-12-05)
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')) + `</div>`).join('');
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);

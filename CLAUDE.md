@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v798`, kulüpler `kulup-v229`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v799`, kulüpler `kulup-v229`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -66,6 +66,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v798`, kulü
   Kullanıcı (v797): tam sayfa; birden çok sistem + konvansiyon (onay kutuları; el b → konvansiyon `ks[(b-1)%n]`, sistem sırayla, çıkmazsa
   onu oynayan sistem; Event'te konvansiyon · sistem); dosya türleri PBN / DLM (Dealer4) / DUP (Duplimate) / BRI (v798: LIN yerine BRI, kullanıcı) (`pfWrite`, birkaçı seçilirse
   ayrı ayrı iner). Test: 12 el × 4 tür, kulupler/dealfiles.js okuyucusuyla geri okununca aynı eller. Gerçek dağıtma makinesinde denenmedi.
+  v799: adı her dilde **Convention Dealer** (kullanıcı: "Alıştırma elleri" karışıyordu), dosya adı `convention-dealer-…`.
 - **Sosyal Bridge'de masa/board sayısı sorulmaz** (kullanıcının isteği; TD başta olmayabilir, ekleme düğmesi yok): TD "Yeni turnuva" ve hızlı
   Sosyal Bridge (`quickSocialPick`) 10 masa / 24 board kurar (`SOC_T/SOC_B`, açıklama notu, 10 dil). Bitince (`adminFinish`, `bgQuickFinish`,
   `.github/stale/close.js` boşta kapanma) `socialTrim` (core.js; close.js'de kopyası): skoru olmayan masalar çıkar, kalanlar 1,2,3… diye
