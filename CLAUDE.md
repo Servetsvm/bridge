@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v803`, kulüpler `kulup-v231`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v804`, kulüpler `kulup-v231`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v803`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Üst çubukta yeşil WhatsApp düğmesi (`#bShareApp`, "Uygulamayı gönder": WhatsApp / SMS) geri geldi (kullanıcının isteği); mesaj `BridgePlay https://servetsvm.github.io/bridge/`. v804.
 - Süren Sosyal Bridge / hızlı maçta masa numaralarının altındaki 🧑‍⚖️ TD artık şifre sorar (kullanıcı: şifresiz açılması hata): club-auth.js'te
   `role=admin` + süren `_quickTeam` → şifresiz giriş dalı silindi. Sosyal Bridge düğmesiyle kurmak (`quick=social`) hâlâ şifresiz. kulup-v231.
 - Kulüp bilgisi sayfasından 📅 Takvime ekle düğmesi kalktı (kullanıcı: karışıklık oluyor). `clubCalAdd`/`clubIcs` kodu duruyor, kullanılmıyor. v803.
