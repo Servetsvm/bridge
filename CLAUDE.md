@@ -63,6 +63,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v794`, kulü
   Sosyal Bridge (`quickSocialPick`) 10 masa / 24 board kurar (`SOC_T/SOC_B`, açıklama notu, 10 dil). Bitince (`adminFinish`, `bgQuickFinish`,
   `.github/stale/close.js` boşta kapanma) `socialTrim` (core.js; close.js'de kopyası): skoru olmayan masalar çıkar, kalanlar 1,2,3… diye
   yeniden numaralanır (boards/pairs/movements), son oynanan board'dan sonrası düşer; state tableCount/totalBoards gerçek sayı. 10'dan çok masa yok. kulup-v223.
+- Unutulan turnuva (`close.js`) artık 1 saatte kapanır (kullanıcının isteği; eskiden 1,5 saat): 30 dk skor yoksa mesaj, 60 dk'da biter ve arşivlenir.
 
 ### 2026-12-03
 - Gece modunda lobi (kullanıcı: bazı yazılar belli olmuyor): gri yazılar (.lph, .lpn small, .lpi, .cm small, çevrimdışı ad, placeholder) açık gri,

@@ -1,13 +1,13 @@
-/* A club tournament the TD forgot to finish (asked by the owner, 2026-11-25): one hour without a score → a message to
-   the player who started it (state._by; else the club's owner) in their messages with the administrator; thirty more
-   minutes without a score → the tournament is finished here and its results archived, as the TD's Finish does.
+/* A club tournament the TD forgot to finish (asked by the owner, 2026-11-25): half an hour without a score → a message to
+   the player who started it (state._by; else the club's owner) in their messages with the administrator; another half an hour
+   (an hour in all, 2026-12-05) without a score → the tournament is finished here and its results archived, as the TD's Finish does.
    Every club's tournament being played (gate/clubs/<id>/bm/state, status running; not an online evening, not a test):
    a quick team match / Social Bridge (_quickTeam) goes to bm/teamArch/q<start>, any other to bm/archives (newest first);
    the club leaves the list of tournaments being played (gate/live/<id>) and its tables are free again. A tournament with
    no board played is finished without an archive. DRY=1 only prints what it would do. Needs FIREBASE_DB_SECRET. */
 const DB = 'https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app';
 const SECRET = process.env.FIREBASE_DB_SECRET, DRY = !!process.env.DRY;
-const WARN = 60 * 60e3, CLOSE = 90 * 60e3;   // an hour: the message; half an hour after it: finished
+const WARN = 30 * 60e3, CLOSE = 60 * 60e3;   // half an hour: the message; an hour: finished
 if (!SECRET) { console.log('No FIREBASE_DB_SECRET'); process.exit(1); }
 const url = p => `${DB}/${p}.json?auth=${SECRET}`;
 const get = async p => { const r = await fetch(url(p)); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
@@ -16,9 +16,9 @@ const patch = async (p, v) => { if (DRY) return; const r = await fetch(url(p), {
 const del = async p => { if (DRY) return; await fetch(url(p), { method: 'DELETE' }); };
 const t = x => Date.parse(x || 0) || 0;
 const msgId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const warnText = club => `⏰ ${club}: 1 saattir skor girilmedi. Turnuva bittiyse TD → Turnuvayı bitir. 30 dakika içinde skor girilmezse turnuva otomatik bitirilecek.\n`
-  + `⏰ ${club}: ingen score på 1 time. Er turneringen ferdig, trykk TL → Avslutt turneringen. Uten score innen 30 minutter avsluttes den automatisk.\n`
-  + `⏰ ${club}: no score for an hour. If the tournament is over, TD → Finish the tournament. Without a score in 30 minutes it is finished automatically.`;
+const warnText = club => `⏰ ${club}: 30 dakikadır skor girilmedi. Turnuva bittiyse TD → Turnuvayı bitir. 30 dakika içinde skor girilmezse turnuva otomatik bitirilecek.\n`
+  + `⏰ ${club}: ingen score på 30 minutter. Er turneringen ferdig, trykk TL → Avslutt turneringen. Uten score innen 30 minutter avsluttes den automatisk.\n`
+  + `⏰ ${club}: no score for 30 minutes. If the tournament is over, TD → Finish the tournament. Without a score in 30 minutes it is finished automatically.`;
 (async () => {
   const list = await get('gate/clubList') || {};
   for (const id of Object.keys(list)) {
@@ -31,7 +31,7 @@ const warnText = club => `⏰ ${club}: 1 saattir skor girilmedi. Turnuva bittiys
     if (!last) continue;
     const idle = Date.now() - last, club = (list[id] && list[id].n) || id;
     console.log(id, '|', s.name, '| idle', Math.round(idle / 60e3), 'min | boards done', any, s._idleWarnAt ? '| warned' : '');
-    // an hour without a score: the message (once for this quiet spell)
+    // half an hour without a score: the message (once for this quiet spell)
     if (idle >= WARN && !(t(s._idleWarnAt) > last)) {
       let k = s._by;
       if (!k) { const info = await get('gate/clubs/' + id + '/info').catch(() => null); k = info && info.owner; }
