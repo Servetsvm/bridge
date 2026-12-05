@@ -164,22 +164,42 @@ const BG_SEATS={N:'North',S:'South',E:'East',W:'West'};
 window.bgTableTaken=async function(n){
   try{ const [st,lk]=await Promise.all([DB.get('state'),DB.get('tableLocks')]); const s=st||{}, l=(lk||{})[s.currentRound+'_'+n], t0=Date.parse(s._startedAt||0)||0;
     if(!l||((l.lockedAt)||0)<t0) return false;
+    if(l.by) return l.by!==BM_DEV;   // one BridgeScore a table: another phone's, whoever's pair this is
     if(!window._bgFree){ const mine=bgMine(s,await DB.get('movements')||{}); if(mine&&+mine.t===+n) return false; }   // the pair's table this round: theirs too
     const sv=bmSeatOf(CLUB_ID); return !(sv&&+sv.t===+n&&sv.sid&&sv.sid===s._startedAt);
   }catch(e){ return false; }
 };
+// the table chosen: this phone takes its BridgeScore at once (the user 2026-12-05: two phones sat at table 1, neither had
+// pressed Continue yet); another phone there already: this one is told so and only plays
+window.bgClaim=async function(prefix,n){
+  try{ await Promise.all([DB.get('state'),DB.get('tableLocks')]); }catch(e){}
+  const e=window._bgEntry; if(!e||e.n!==n) return;
+  const o=bmLockOther(n); if(o){ bgTakenHere(prefix,n,o); return; }
+  lockTable(n);
+};
+window.bgTakenHere=function(prefix,n,l){
+  window._bgEntry=null;
+  const pe=document.getElementById('playerEntry'); if(!pe) return;
+  const L=window.i18nText?i18nText:x=>x;
+  pe.innerHTML=`<div class="pe-tno">${L('Table')} ${n}</div>
+    <div class="bm3-note" style="margin:14px 4px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;"><button class="btn" style="margin:0" onclick="bgTakenTd('${prefix}',${n})">🔑 TD</button><button class="btn-primary" style="margin:0" onclick="bgPlayerNames('${prefix}',${n})">↻ ${L('Try again')}</button></div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="bgPlayerEntry('${prefix}')">‹ ${L('Back')}</button>`;
+};
+window.bgTakenTd=async function(prefix,n){ if(!await bmTdAuth()) return; window._bgFree=1; lockTable(n); window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; addLog('warn','TD: table taken over by this phone','T'+n); bgPlayerNames(prefix,n); };
 window.bgPlayerNames=function(prefix,n){
   document.body.classList.add('bg-device');
   let pe=document.getElementById('playerEntry');
   if(!pe){ const box=document.querySelector('#loginScreen .login-box'); if(!box) return; ['clubGate','loginForm'].forEach(id=>{const el=document.getElementById(id); if(el) el.style.display='none';}); pe=document.createElement('div'); pe.id='playerEntry'; box.appendChild(pe); }
-  if(!window._bgEntry||window._bgEntry.n!==n) window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}};
+  if(!window._bgEntry||window._bgEntry.n!==n){ window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; bgClaim(prefix,n); }
   const st=window._bgEntry.seats;
   const seat=k=>`<button class="pe-pos pe-${k}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(st[k]):'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), mv=getMovements()[s0.currentRound+'_'+n];
   if(!mv&&!window._bgMovLoad){ window._bgMovLoad=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
   const brd=mv?`<div class="pe-boards"><div><span>Boards</span> <b>${mv.boardStart}${mv.boardEnd!==mv.boardStart?' – '+mv.boardEnd:''}</b></div><small>Take these boards to the table</small></div>`:'';
-  pe.innerHTML=`${brd}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
+  const Lt=window.i18nText?i18nText:x=>x;
+  pe.innerHTML=`<div class="pe-tno">${Lt('Table')} ${n}<small>${Lt('Round')} ${s0.currentRound||1}</small></div>${brd}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;"><button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button><button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
 };
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
@@ -239,7 +259,7 @@ window.bgPlayerSit=async function(){
   const e=window._bgEntry; if(!e) return;
   { const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(), has=k=>nm&&String(e.seats[k]||'').trim().toLowerCase()===nm;
     if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns'; }   // which pair this phone goes with
-  if(await bgTableTaken(e.n)){ toast('🔒 '+i18nText('This table is taken')); window._bgEntry=null; bgPlayerEntry(e.prefix); return; }
+  if(await bgTableTaken(e.n)){ const l=(getTableLocks()||{})[getState().currentRound+'_'+e.n]; if(l&&l.by){ bgTakenHere(e.prefix,e.n,l); return; } toast('🔒 '+i18nText('This table is taken')); window._bgEntry=null; bgPlayerEntry(e.prefix); return; }
   try{ sessionStorage.setItem(BG_PENDING,JSON.stringify({t:e.n,...e.seats})); }catch(err){}
   window._bgEntry=null;
   document.getElementById('playerEntry')?.remove();
@@ -607,6 +627,7 @@ function bgStandingsHtml(){
 }
 // the names of a table not sat at yet: back to BridgePlay's Clubs (or this program's table numbers) to choose again
 window.bgLeaveEntry=function(prefix){
+  { const e=window._bgEntry; if(e&&e.n){ try{ unlockTable(e.n); }catch(err){} } }   // the table taken on choosing it: free again
   window._bgEntry=null;
   try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ const U=P.eval('ui'), id=CLUB_ID; P.closeClubs(); if(typeof P.showClubs==='function'){ U.clubOpen=id; U.clubLive=null; P.showClubs(); if(P.clubTaken) P.clubTaken(id).then(x=>{ (U.clubTaken=U.clubTaken||{})[id]=x.taken; P.showClubs(); }); } return; } }catch(e){}
   bgPlayerEntry(prefix);
