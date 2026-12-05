@@ -458,6 +458,43 @@ function howellPlan(m){
 }
 // Howell, or Barometer (same=true: every table plays the same boards each round, one copy of the boards per table).
 // Pair 1 is the circle's fixed point: it stays at table 1, North-South, every round (e.g. a player in a wheelchair).
+// the matches of a shortened Howell (the TD's total boards): R rounds, R board sets — each round's tables play different sets
+// (a Howell design H(R, pairs); more tables than rounds, or none exists: a set at two tables, from copies), no pair plays a set
+// twice or meets a pair twice. Worked out ahead for the usual sizes (HOWELL_CUT, scratchpad pre.js), else searched here.
+// rounds: [[A,B,set],…] per round, or null
+function howellCut(m,R,real,pid){
+  const P=real, key=P+'_'+R, T=Math.floor(P/2), id=i=>'p'+(i+1);
+  let rs=null, copies=false;
+  const pre=typeof HOWELL_CUT!=='undefined'&&HOWELL_CUT[key];
+  if(pre) rs=pre.split('.').map(r=>{ const a=[]; for(let i=0;i<r.length;i+=3) a.push([parseInt(r[i],36),parseInt(r[i+1],36),parseInt(r[i+2],36)]); return a; });
+  if(!rs){ const cap=Math.ceil(T/R); rs=howellCutSearch(P,R,cap,900)||howellCutSearch(P,R,cap+1,900); }
+  if(!rs) return null;
+  copies=rs.some(rd=>new Set(rd.map(x=>x[2])).size<rd.length);   // a set at two tables in a round: its boards dealt twice
+  // pair 1 at table 1
+  const out=rs.map(rd=>{ const x=rd.map(([a,b,s])=>[id(a),id(b),s]); x.sort((u,v)=>(v[0]==='p1'||v[1]==='p1')-(u[0]==='p1'||u[1]==='p1')); return x; });
+  out.copies=copies; return out;
+}
+function howellCutSearch(P,R,cap,budget){
+  let x=P*131+R*7+cap; const rnd=()=>((x=Math.imul(x^x>>>15,0x2c1b3c6d)+0x6d2b79f5|0)>>>0)/4294967296;
+  const N=P+(P%2), m=N-1, ph=P%2?N-1:-1, t0=Date.now();
+  for(let tryN=0;tryN<300&&Date.now()-t0<budget;tryN++){
+    const lab=[...Array(N).keys()].sort(()=>rnd()-.5), rr=[...Array(m).keys()].sort(()=>rnd()-.5).slice(0,R), E=[];
+    rr.forEach((r0,r)=>{ E.push([lab[m],lab[r0],r]); for(let i=0;i<(m-1)/2;i++) E.push([lab[(r0+i+1)%m],lab[(r0-i-1+m)%m],r]); });
+    const EE=E.filter(([a,b])=>a!==ph&&b!==ph), pu=Array.from({length:N},()=>new Array(R).fill(0)), rc=Array.from({length:R},()=>new Array(R).fill(0)), col=new Array(EE.length).fill(-1);
+    let steps=0;
+    const ok=(e,s)=>{ const [a,b,r]=EE[e]; return !pu[a][s]&&!pu[b][s]&&rc[r][s]<cap; };
+    const go=n=>{
+      if(n===EE.length) return true; if(++steps>30000) return false;
+      let be=-1,bc=1e9;
+      for(let e=0;e<EE.length;e++){ if(col[e]>=0) continue; let c=0; for(let s=0;s<R;s++) if(ok(e,s)) c++; if(c<bc){ bc=c; be=e; if(!c) return false; } }
+      const [a,b,r]=EE[be], ss=[...Array(R).keys()].filter(s=>ok(be,s)).sort(()=>rnd()-.5);
+      for(const s of ss){ col[be]=s; pu[a][s]=pu[b][s]=1; rc[r][s]++; if(go(n+1)) return true; col[be]=-1; pu[a][s]=pu[b][s]=0; rc[r][s]--; }
+      return false;
+    };
+    if(go(0)){ const out=Array.from({length:R},()=>[]); EE.forEach((e,i)=>out[e[2]].push([e[0],e[1],col[i]])); out.exact=cap===1; return out; }
+  }
+  return null;
+}
 function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, same){
   const movements={};const pairs={};
   const real=tableCount*2+(hasPhantom?1:0), n=real+(real%2), m=n-1, k=(m-1)/2;
@@ -467,6 +504,22 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
   // ∞ (always table 1) → pair 1, circle position v → pair v+2 (the last one is the phantom when the number of pairs is odd)
   const pid=v=>v===m?'p1':(v+2<=real?'p'+(v+2):null);
   const nsN={}, setNo={}; let nSets=0;   // how often each pair has sat North-South: the one with fewer sits North-South
+  // a Howell stopped early (the TD's total boards, the user 2026-12-05: not everyone need meet everyone): only as many
+  // board sets as rounds, so the boards dealt are the boards each pair plays; each round's tables still play different sets
+  // (more tables than rounds: a set at two tables, from copies), and no pair plays a set twice
+  const cut=!same&&m>=5&&rounds<m?howellCut(m,rounds,real,pid):null;
+  if(cut) for(let r=0;r<rounds;r++){
+    let table=0; const seen={};
+    for(const [A,B,set] of cut[r]){
+      table++;
+      const flip=A==='p1'?false:B==='p1'?true:(nsN[B]||0)<(nsN[A]||0);
+      const ns=flip?B:A, ew=flip?A:B; nsN[ns]=(nsN[ns]||0)+1;
+      const mv={ns,ew,boardStart:set*boardsPerRound+1,boardEnd:set*boardsPerRound+boardsPerRound};
+      const c=seen[set]=(seen[set]||0)+1; if(c>1&&boardsPerRound>1) mv.off=Math.round((c-1)*boardsPerRound/2)%boardsPerRound;   // a copy: starts elsewhere in the set
+      movements[(r+1)+'_'+table]=mv;
+    }
+  }
+  if(cut) return{movements,pairs,rounds,copies:cut.copies,totalBoards:rounds*boardsPerRound};
   for(let r=0;r<rounds;r++){
     const matches=plan?plan.map((c,i)=>c.y==null?[m,r,c.a,i]:[(c.x+r)%m,(c.y+r)%m,c.a,i])
       :[[m,r,0,0],...Array.from({length:k},(_,i)=>[(r+i+1)%m,(r-i-1+m)%m,0,i+1])];
