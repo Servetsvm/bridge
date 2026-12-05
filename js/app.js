@@ -3351,10 +3351,10 @@ function saveFile(name, text) {
 }
 const fileDay = () => new Date().toISOString().slice(0, 10);
 /* Practice boards (the owner, 2026-12-05): a club's TD chooses conventions and systems (any number of each) and gets the
-   files for the dealing machine — PBN, DLM (Dealer4), DUP (Duplimate), LIN (BBO): on every board the robots, bidding with
-   one of the conventions on, use it. The robots' auction goes with each board (PBN, LIN). A full page. */
+   files for the dealing machine — PBN, DLM (Dealer4), DUP (Duplimate), BRI: on every board the robots, bidding with
+   one of the conventions on, use it. The robots' auction goes with each board (PBN). A full page. */
 const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
-const PF_FMT = [['pbn', 'PBN', 'all programs'], ['dlm', 'DLM', 'Dealer4'], ['dup', 'DUP', 'Duplimate'], ['lin', 'LIN', 'BBO']];
+const PF_FMT = [['pbn', 'PBN', 'all programs'], ['dlm', 'DLM', 'Dealer4'], ['dup', 'DUP', 'Duplimate'], ['bri', 'BRI', '']];
 function pracFileOpen() {
   const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set(), ks = ui.pfKs || [], sy = ui.pfSys || [SET.sys || 'twoone'], fm = ui.pfFmt || ['pbn'];
   const box = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
@@ -3365,11 +3365,11 @@ function pracFileOpen() {
   if (rest.length) groups += `<div class="pdh">${esc(T('More'))}</div>${rest.map(c => conv(c.k)).join('')}`;
   const n = ui.pfN || 16;
   openOv('pracfile', `<h2>🃏 ${T('Practice boards')}</h2>
-    <p class="muted">${T('Choose conventions and systems: every board is one where one of the conventions comes up when the robots bid it. The files go to the dealing machine; the robots’ auction is in the PBN and LIN files.')}</p>
+    <p class="muted">${T('Choose conventions and systems: every board is one where one of the conventions comes up when the robots bid it. The files go to the dealing machine; the robots’ auction is in the PBN file.')}</p>
     <div class="pfh">1. ${T('Systems')}</div><div class="pfgrid">${E.SYSTEMS.map(x => box('data-pfs', x.k, esc(PF_SYS[x.k] || x.n), sy.includes(x.k))).join('')}</div>
     <div class="pfh">2. ${T('Conventions')}</div><div class="pflist">${groups}</div>
     <div class="pfh">3. ${T('Number of boards')}</div><select id="pfN" class="pfsel">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select>
-    <div class="pfh">4. ${T('File types')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => box('data-pff', k, `<b>${l}</b> <small>${esc(T(d))}</small>`, fm.includes(k))).join('')}</div>
+    <div class="pfh">4. ${T('File types')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => box('data-pff', k, `<b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}`, fm.includes(k))).join('')}</div>
     <div id="pfMsg" class="muted" style="min-height:1.4em"></div>
     <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button><button class="btn gold" id="pfGo">📥 ${T('Make the files')}</button></div>`);
 }
@@ -3396,6 +3396,7 @@ async function pfBoard(k, sys, dealer, keys, ms) {
 // the files: hands[seat 0 N…3 W][suit 0 ♠ … 3 ♣] as rank letters A…2
 const PF_RK = 'AKQJT98765432';
 const pfHands = deal => deal.map(h => [3, 2, 1, 0].map(s => h.filter(c => S(c) === s).sort((a, b) => R(b) - R(a)).map(c => RK[R(c)]).join('')));
+const pfBri = H => { let t = ''; for (let h = 0; h < 3; h++) for (let s = 0; s < 4; s++) for (const r of H[h][s]) t += String(s * 13 + PF_RK.indexOf(r) + 1).padStart(2, '0'); return t; };
 const pfWrite = {
   pbn: (out, ev, day) => '% PBN 2.1\n% EXPORT\n' + out.map(o => { const dl = dealerOf(o.b);
     let t = `[Event "${ev(o)}"]\n[Site "BridgePlay"]\n[Date "${day}"]\n[Board "${o.b}"]\n[Dealer "${'NESW'[dl]}"]\n[Vulnerable "${vulTag(o.b)}"]\n[Deal "N:${pfHands(o.deal).map(h => h.join('.')).join(' ')}"]\n[Auction "${'NESW'[dl]}"]\n`;
@@ -3409,15 +3410,13 @@ const pfWrite = {
       return 'Board ' + String(o.b).padStart(2, '0') + '=' + str + sum; })).join('\r\n') + '\r\n'; },
   // Duplimate: 156 characters a board = North, East, South as card numbers (BRI) + the four hands (DGE) + the first board and the count
   dup: out => out.map((o, i) => { const H = pfHands(o.deal);
-    let bri = ''; for (let h = 0; h < 3; h++) for (let s = 0; s < 4; s++) for (const r of H[h][s]) bri += String(s * 13 + PF_RK.indexOf(r) + 1).padStart(2, '0');
+    const bri = pfBri(H);
     let dge = ''; for (let h = 0; h < 4; h++) for (let s = 0; s < 4; s++) dge += '\x06\x03\x04\x05'[s] + H[h][s];
     dge = dge.padEnd(68, ' ').slice(0, 68);
     const tail = i ? ' '.repeat(10) : 'YN' + String(out[0].b).padStart(2, '0') + '   ' + String(out.length).padStart(2, '0') + ' ';
     return bri + dge + tail; }).join(''),
-  // BBO: md|<dealer 1 S 2 W 3 N 4 E><South>,<West>,<North>,<East>| and the auction
-  lin: out => out.map(o => { const H = pfHands(o.deal), hs = h => 'SHDC'.split('').map((x, s) => x + H[h][s]).join('');
-    return `qx|o${o.b}|md|${[3, 4, 1, 2][dealerOf(o.b)]}${[2, 3, 0, 1].map(hs).join(',')}|sv|${({ None: 'o', NS: 'n', EW: 'e', All: 'b' })[vulTag(o.b)]}|ah|Board ${o.b}|`
-      + o.auc.map(a => `mb|${a.call === 'P' ? 'p' : a.call === 'X' ? 'd' : a.call === 'XX' ? 'r' : LV(a.call) + (ST(a.call) === 4 ? 'N' : SL[ST(a.call)])}|`).join('') + 'pg||\n'; }).join(''),
+  // BRI: 128 characters a board = North, East, South as two-digit card numbers (1 ♠A … 52 ♣2), West has the rest
+  bri: out => out.map(o => pfBri(pfHands(o.deal)).padEnd(128, ' ')).join(''),
 };
 async function pracFileGo() {
   if (ui.pfBusy) return;
