@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v248`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v249`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,10 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- **Her masada tek BridgeScore** (kullanıcı): telefon kimliği `bg_dev` (localStorage, `BM_DEV`), masa kilidi `{lockedAt,tableNo,by,n}`; `bmLockOther(t,r)` başka telefonun taze kilidi
+  (eski `by`'sız kilit, oturma kaydı o masaysa benim sayılır). Masa başka telefondaysa onay yerine `bmViewer`: "Bu masanın BridgeScore'u başka bir telefonda: <ad>. Skorlar orada girilir",
+  ↻ Yeniden dene (kilit boşsa alır) / 🔑 TD (`bmTdAuth` → bu telefon alır). Hareket eden çift yeni masayı sonraki turun anahtarıyla kilitler (`lockTable(t,nextR)`), önce gelen telefon masayı tutar.
+  `unlockTable` başkasının kilidini silmez. Mock ile denendi. kulup-v249.
 - Howell 2–3 masa (her masa aynı board seti): her masa setin farklı board'undan başlar (kullanıcı): `generateHowell` hareket kaydına `off`
   (masa 2 → bpr/2…), table-play `bmOrder(m)` board listesini o board'dan döndürür (renderTableDetail sıradaki board, bmAskNext). Turda 1 el varsa fark olamaz. kulup-v248.
 - **Masa seçen telefon eski masaya dönemez** (kullanıcı; TD dahil): `bg_seat` artık çiftin tarafını da tutar (`sd`; oturunca oyuncunun adı D/B'deyse ew, `bgMoveTo` yeni masadaki tarafı hesaplar).
