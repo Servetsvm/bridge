@@ -453,7 +453,7 @@ window.adminSetup=async function(){
     else if(mov==='howell'||mov==='barometer')result=generateHowell(tables,bpr,totalBoards,phantom,mov==='barometer');
     else result=generateSwissRound1(pairCount,bpr,rounds);
   }
-  const totalBoards=mov==='social'?window._socialBoards:mov==='mitchell'&&result.totalBoards?result.totalBoards:rounds*bpr;
+  const totalBoards=mov==='social'?window._socialBoards:(mov==='mitchell'||mov==='howell'||mov==='barometer')&&result.totalBoards?result.totalBoards:rounds*bpr;   // the boards dealt (a Howell or Mitchell stopped early needs more than one pair plays)
   // the last tournament's hands and double-dummy analysis go with it (they are kept in its archive); a tournament set up
   // again before it starts keeps the hand file already loaded for it
   if(getState().status&&getState().status!=='setup'){ _cache['hands']=[]; DB.set('hands',[]); _cache['dd']={}; DB.set('dd',{}); }

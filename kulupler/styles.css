@@ -826,3 +826,10 @@ body.screen-role #topbarRole{color:#4caf7d;border-color:rgba(76,175,125,.4)}
 /* Close buttons are red (user's request) */
 .closeb,button.closeb,.btn.closeb,.ic.closeb,.bm3-cancel.closeb{color:#fff!important;background:#c0392b!important;border:1px solid #962d22!important;font-weight:800;border-radius:8px;cursor:pointer;padding:6px 12px;width:auto}
 .closeb:hover{filter:brightness(1.08)}
+/* 2026-12-05 (the user): the tricks taken and the other tables' results bigger, filling the phone screen */
+.bm3-keys.k7.trk{grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.bm3w .bm3-keys.trk .bm3-key{min-height:88px;font-size:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.bm3-keys.trk .bm3-key small{font-size:1.05rem;font-weight:700}
+.bm3-others .bm3-orow{padding:20px 16px;font-size:1.45rem;border-radius:12px;gap:14px}
+.bm3-others .bm3-orow b{font-size:1.6rem}
+.bm3-others{display:grid;gap:12px}

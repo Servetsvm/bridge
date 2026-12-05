@@ -466,7 +466,7 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
   const plan=same?null:howellPlan(m);   // null: Barometer, or 2–3 tables: every table plays the same boards
   // ∞ (always table 1) → pair 1, circle position v → pair v+2 (the last one is the phantom when the number of pairs is odd)
   const pid=v=>v===m?'p1':(v+2<=real?'p'+(v+2):null);
-  const nsN={};   // how often each pair has sat North-South: the one with fewer sits North-South
+  const nsN={}, setNo={}; let nSets=0;   // how often each pair has sat North-South: the one with fewer sits North-South
   for(let r=0;r<rounds;r++){
     const matches=plan?plan.map((c,i)=>c.y==null?[m,r,c.a,i]:[(c.x+r)%m,(c.y+r)%m,c.a,i])
       :[[m,r,0,0],...Array.from({length:k},(_,i)=>[(r+i+1)%m,(r-i-1+m)%m,0,i+1])];
@@ -475,15 +475,16 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
       const A=pid(a),B=pid(b);
       if(!A||!B)continue;   // against the phantom: sits out this round
       table++;
-      const set=plan?(add+r)%m:r;
+      // a Howell stopped early (the TD's total boards) uses only some of the board sets: they are numbered 1, 2, 3 … in the order first played
+      const set0=plan?(add+r)%m:r, set=setNo[set0]!=null?setNo[set0]:(setNo[set0]=nSets++);
       const boardStart=set*boardsPerRound+1;
-      const boardEnd=Math.min(boardStart+boardsPerRound-1,totalBoards);
+      const boardEnd=boardStart+boardsPerRound-1;
       const flip=A==='p1'?false:B==='p1'?true:(nsN[B]||0)<(nsN[A]||0);   // pair 1 always North-South
       const ns=flip?B:A, ew=flip?A:B; nsN[ns]=(nsN[ns]||0)+1;
       movements[(r+1)+'_'+table]={ns,ew,boardStart,boardEnd};
     }
   }
-  return{movements,pairs,rounds,copies:!plan};
+  return{movements,pairs,rounds,copies:!plan,totalBoards:nSets*boardsPerRound};
 }
 
 // ══════════════════════════════════════════════════════
