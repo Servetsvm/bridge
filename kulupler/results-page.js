@@ -161,7 +161,11 @@ function pageHtml(withBar){
     return `<div class="bd" id="b${esc(bn)}"><h3>${L('Board')} ${esc(bn)}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Results')}</h4>`:''}${res}</div>`;
   }).join('');
   // the ranking as a WhatsApp message (place, name, % or IMP), with the link to BridgePlay
-  window._ccShareTxt='🏆 '+(CLUB_NAME?CLUB_NAME+' — ':'')+(s.name||L('Tournament'))+' '+date+'\n\n'+ranking.map((p,i)=>`${i+1}. ${p.name||p.no}  ${sh.byImp?num(p.imp)+' IMP':num(p.pct)+' %'}`).join('\n')+'\n\nBridgePlay: https://servetsvm.github.io/bridge/';
+  // the ranking for WhatsApp: drawn as a picture like this table (ccShareImg), sent with the BridgePlay link under it
+  window._ccShare={club:CLUB_NAME||'',title:String(s.name||L('Tournament')).includes(date)?String(s.name||L('Tournament')):(s.name||L('Tournament'))+' '+date,
+    imp:!!sh.byImp,h:[L('Place'),L('Pair'),L('Name'),sh.byImp?'IMP':L('Points'),'%'],
+    rows:ranking.map((p,i)=>[String(i+1),String(p.no||''),String(p.name||''),sh.byImp?num(p.imp):num(p.pm),sh.byImp?'':num(p.pct)])};
+  window._ccShareTxt='🏆 '+(CLUB_NAME?CLUB_NAME+' — ':'')+window._ccShare.title+'\n\n'+ranking.map((p,i)=>`${i+1}. ${p.name||p.no}  ${sh.byImp?num(p.imp)+' IMP':num(p.pct)+' %'}`).join('\n');
   const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))} ${esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
@@ -186,7 +190,44 @@ function pager(){
   var w=per(); window.addEventListener('resize',function(){ if(per()!==w){ w=per(); show(cur); } });
   show(0);
 }
-window.ccResultsShare=function(){ const t=window._ccShareTxt; if(!t) return; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener'); };
+// the ranking as a picture (1080 px wide): the club and the tournament on green, the table as on the page (dark green head
+// with a gold line, light rows), long names on two lines
+function ccShareImg(d){
+  const W=1080, P=36, F='"Segoe UI",Roboto,Arial,sans-serif', c=document.createElement('canvas'), x=c.getContext('2d');
+  const cols=d.imp?[[P+16,90,'l'],[P+110,90,'l'],[P+210,630,'l'],[W-P-20,170,'r']]:[[P+16,90,'l'],[P+110,90,'l'],[P+210,520,'l'],[W-P-180,140,'r'],[W-P-20,140,'r']];
+  const wrap=(t,w)=>{ x.font='36px '+F; if(x.measureText(t).width<=w) return [t]; const ws=t.split(' '); let a='',lines=[]; for(const wd of ws){ const n=a?a+' '+wd:wd; if(x.measureText(n).width>w&&a){ lines.push(a); a=wd; } else a=n; } lines.push(a); return lines.slice(0,2); };
+  const rows=d.rows.map(r=>({r,l:wrap(r[2],cols[2][1])})), RH=r=>r.l.length>1?118:86, HH=300, TH=80;
+  c.width=W; c.height=HH+TH+rows.reduce((a,r)=>a+RH(r),0)+110;
+  x.fillStyle='#fff'; x.fillRect(0,0,W,c.height);
+  const rr=(X,Y,w,h,rad)=>{ x.beginPath(); x.moveTo(X+rad,Y); x.arcTo(X+w,Y,X+w,Y+h,rad); x.arcTo(X+w,Y+h,X,Y+h,rad); x.arcTo(X,Y+h,X,Y,rad); x.arcTo(X,Y,X+w,Y,rad); x.closePath(); };
+  let g=x.createLinearGradient(0,0,W,260); g.addColorStop(0,'#1d5534'); g.addColorStop(1,'#2f7a4a'); x.fillStyle=g; rr(P,P,W-2*P,230,34); x.fill();
+  x.fillStyle='#f3d27a'; x.font='bold 64px Georgia,serif'; x.fillText('🏆 '+(d.club||'BridgePlay'),P+40,P+100);
+  x.fillStyle='#fff'; x.font='40px '+F; x.fillText(d.title,P+40,P+175);
+  let y=HH; x.fillStyle='#1d5534'; rr(P,y,W-2*P,TH+20,24); x.fill(); x.fillRect(P,y+30,W-2*P,TH-30);
+  x.fillStyle='#d4a017'; x.fillRect(P,y+TH,W-2*P,8);
+  x.fillStyle='#fff'; x.font='bold 34px '+F; d.h.slice(0,cols.length).forEach((h,i)=>{ const [cx,,al]=cols[i]; x.textAlign=al==='r'?'right':i===2?'center':'left'; x.fillText(h,i===2?cx+cols[2][1]/2:cx,y+52); });
+  y+=TH+8;
+  rows.forEach((o,k)=>{ const h=RH(o); x.fillStyle=k%2?'#fff':'#f3f5f7'; x.fillRect(P,y,W-2*P,h); x.fillStyle='#e3e7eb'; x.fillRect(P,y+h-2,W-2*P,2);
+    const mid=y+h/2+13; x.fillStyle='#1b2a22';
+    x.textAlign='left'; x.font='bold 38px '+F; x.fillText(o.r[0],cols[0][0],mid); x.font='36px '+F; x.fillText(o.r[1],cols[1][0],mid);
+    o.l.forEach((t,i)=>x.fillText(t,cols[2][0],o.l.length>1?y+50+i*44:mid));
+    x.textAlign='right'; for(let i=3;i<cols.length;i++){ x.font=(i===cols.length-1?'bold ':'')+'36px '+F; x.fillText(o.r[i],cols[i][0],mid); }
+    y+=h; });
+  x.textAlign='center'; x.fillStyle='#2e7d32'; x.font='bold 34px '+F; x.fillText('♠♥♦♣ BridgePlay',W/2,y+70);
+  return c;
+}
+window.ccShareImg=ccShareImg;
+window.ccResultsShare=async function(){
+  const d=window._ccShare; if(!d) return;
+  const link='BridgePlay: https://servetsvm.github.io/bridge/';
+  try{
+    const blob=await new Promise(r=>ccShareImg(d).toBlob(r,'image/png'));
+    const file=new File([blob],'results-'+String(d.title).replace(/[^\w\-]+/g,'_').slice(0,40)+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text:link}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  }catch(e){}
+  // no picture sharing here (a computer): the ranking as text
+  window.open('https://wa.me/?text='+encodeURIComponent((window._ccShareTxt||'')+'\n\n'+link),'_blank','noopener');
+};
 window.ccResultsClose=function(){ if(window._ccResultsOnly){ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ P.closeClubs(); return; } }catch(e){} history.back(); return; } ccClose&&ccClose(); };
 // which tournament the page shows: null = the current one, a number = that archive (0 = the last one finished)
 let SRC=null;

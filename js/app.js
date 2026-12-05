@@ -5000,7 +5000,7 @@ function openClubs(q) {
   let v = $('clubView');
   if (!v) {
     v = document.createElement('div'); v.id = 'clubView';
-    v.innerHTML = `<div class="cvbar"><button class="btn" id="cvHome">⌂ ${T('Home')}</button><button class="cvclubs" id="cvClubs">🏛 ${T('Clubs')}</button></div><iframe id="cvFrame"></iframe>`;
+    v.innerHTML = `<div class="cvbar"><button class="btn" id="cvHome">⌂ ${T('Home')}</button><button class="cvclubs" id="cvClubs">🏛 ${T('Clubs')}</button></div><iframe id="cvFrame" allow="web-share; clipboard-write"></iframe>`;
     document.body.appendChild(v);
     v.querySelector('#cvHome').addEventListener('click', () => history.state && history.state.clubs ? history.back() : closeClubs());
     // the Clubs list again (the clubs program closes)
