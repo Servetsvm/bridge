@@ -397,6 +397,7 @@
     "Phone number":"Telefon numarası",
     "E-mail":"E-posta",
     "Federation":"Federasyon",
+    "Convention Dealer button on BridgePlay (boards for a dealing machine, one convention each)":"BridgePlay'de Convention Dealer düğmesi (dağıtma makinesi için eller, her biri bir konvansiyon)",
     "Half table (one more pair, a sit-out each round)":"Yarım masa (bir çift daha; her turda bir çift dinlenir)",
     "Next round":"Sonraki tur",
     "When every table has finished a round:":"Bütün masalar bir turu bitirince:",
