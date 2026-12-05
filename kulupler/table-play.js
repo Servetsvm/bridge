@@ -1376,3 +1376,13 @@ window.tdNamesSave=async function(){
   else { const P=getPairs(); nm(P); setPairs(P); } PlayerDB.save([st.N,st.S,st.E,st.W].filter(Boolean)); addLog('ok','TD: names',joinPairName(st.N,st.S)+' vs '+joinPairName(st.E,st.W)); toast('✅ '+BM_L('Saved')); tdNamesBack();
 };
 window.tdNamesBack=function(){ const b=_tdN&&_tdN.back; _tdN=null; if(b==='admin'){ adminTab='tables'; renderAdminPanel(); } else bmTdMenu(_tdR); };
+
+// the score screen fits the phone (the user 2026-12-05: Back / Next fell below the screen): the trick keys shrink until nothing scrolls
+function bmFitScreen(){
+  const keys=[...document.querySelectorAll('.bm3-keys.trk .bm3-key')]; if(!keys.length) return;
+  const over=()=>Math.max(document.documentElement.scrollHeight,document.body.scrollHeight)>window.innerHeight+1;
+  let h=88; keys.forEach(k=>{ k.style.minHeight=h+'px'; k.style.fontSize=''; });
+  while(over()&&h>46){ h-=4; keys.forEach(k=>{ k.style.minHeight=h+'px'; if(h<70) k.style.fontSize='1.6rem'; }); }
+}
+bm3Draw=(o=>function(){ const r=o.apply(this,arguments); try{ bmFitScreen(); }catch(e){} return r; })(bm3Draw);
+window.addEventListener('resize',()=>{ try{ bmFitScreen(); }catch(e){} });
