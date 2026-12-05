@@ -238,6 +238,7 @@ window.tdcInfo=async function(){
 const TDC_DAYS=[0,8,9,1,2,3,4,5,6,7], TDC_KINDS=['','pairs','teams','indiv','begin','online'];
 const TDC_KIND_TXT={pairs:'Pairs',teams:'Teams',indiv:'Individual',begin:'Beginners',online:'Online'};
 const tdcDay=d=>d===0?L('Every day'):d===8?L('Weekdays'):d===9?L('Weekend'):(()=>{ try{ return new Date(2024,0,d).toLocaleDateString(window.getLanguage?.()||undefined,{weekday:'long'}); }catch(e){ return String(d); } })();
+const tdcTr=()=>typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed==='tbf';   // a Turkish club: Turkey's clock, else Norway's
 window.tdcSchAdd=function(r){
   const box=document.getElementById('tdcSch'); if(!box||box.children.length>=7) return; r=r||{};
   const row=document.createElement('div'); row.className='tdc-sch'; row.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;';
@@ -245,7 +246,7 @@ window.tdcSchAdd=function(r){
     <input class="tdc-t" type="time" value="${/^\d\d:\d\d$/.test(r.t||'')?r.t:'18:00'}" style="flex:0 0 100px;padding:8px;border-radius:8px;">
     <select class="tdc-k" style="flex:1 1 110px;padding:8px;border-radius:8px;">${TDC_KINDS.map(k=>`<option value="${k}"${(r.k||'')===k?' selected':''}>${k?L(TDC_KIND_TXT[k]):'— '+L('Kind')+' —'}</option>`).join('')}</select>
     <input class="tdc-n" maxlength="40" placeholder="${L('Other note (shown as written)')}" value="${String(r.n||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="flex:2 1 140px;padding:8px;border-radius:8px;">
-    <label style="flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" class="tdc-a"${r.a?' checked':''} style="width:20px;height:20px"> ▶ ${L('Start a Social Bridge by itself (30 minutes before)')} <small style="opacity:.75">(🇳🇴 ${L('Norway time')})</small></label>
+    <label style="flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" class="tdc-a"${r.a?' checked':''} style="width:20px;height:20px"> ▶ ${L('Start a Social Bridge by itself (30 minutes before)')} <small style="opacity:.75">(${tdcTr()?'🇹🇷 '+L('Turkey time'):'🇳🇴 '+L('Norway time')})</small></label>
     <button type="button" class="btn btn-ghost btn-sm" onclick="this.parentNode.remove()" title="${L('Delete')}">✕</button>`;
   box.appendChild(row);
 };
@@ -257,7 +258,7 @@ window.tdcInfoSave=async function(){
     .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if(TDC_KINDS.includes(r.k)&&r.k) o.k=r.k; if(r.n) o.n=r.n; if(r.a) o.a=1; return o; })
     .sort((a,b)=>ord(a.d)-ord(b.d)||a.t.localeCompare(b.t)).slice(0,7);
   if(sch.length) x.sch=sch;
-  if(sch.some(r=>r.a)) x.tz='Europe/Oslo';   // the auto start's clock (.github/stale/autostart.js): always Norway's, wherever the TD is (the owner, 2026-12-05)
+  if(sch.some(r=>r.a)) x.tz=tdcTr()?'Europe/Istanbul':'Europe/Oslo';   // the auto start's clock (.github/stale/autostart.js): the club's country (its federation), wherever the TD is
   if(document.getElementById('tdcSb')?.checked) x.sb=1;
   // (the old 2-table Team match and the Online buttons are gone: one Team match button, at the club or online)   // the 🌐 Online button on BridgePlay's club card: only when the TD turns it on   // the Social Bridge button, the same way   // the Team match button on BridgePlay's club page: only when the admin turns it on
   if(x.tel&&!/^[+\d][\d\s\-()]{4,}$/.test(x.tel)){ toast('❌ '+L('Phone number')+'?'); return; }

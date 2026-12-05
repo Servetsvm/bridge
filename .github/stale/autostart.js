@@ -1,6 +1,6 @@
 /* A club's tournament days started by themselves (asked by the owner, 2026-12-05): a row of the club's info
    (gate/clubs/<id>/bm/info/sch: {d, t:'19:00', a:1}) ticked "start a Social Bridge by itself" → from 30 minutes before its
-   time (the club's clock: info.tz, else Norway's) to an hour after it, a club with no tournament being played gets a
+   time (the club's clock: Turkey's for a TBF club, else Norway's) to an hour after it, a club with no tournament being played gets a
    Social Bridge set up and started here, as BridgePlay's Social Bridge button does: 10 tables, 24 boards (cut to those played
    when it ends), the players choose their table. Once a day a row (state._autoKey). The tournament really starts when its first table is
    taken (_waitFirst → table-play.js lockTable sets _startedAt); until then the idle clock (close.js) counts from the row's time. Runs with close.js every quarter of an hour; DRY=1 only prints. Needs FIREBASE_DB_SECRET. */
@@ -31,7 +31,8 @@ const nameOf = tz => /Oslo/.test(tz) ? 'Sosial bridge' : /Istanbul/.test(tz) ? '
     let info; try { info = await get(base + '/info'); } catch (e) { continue; }
     const rows = (info && Array.isArray(info.sch) ? info.sch : []).filter(r => r && r.a && /^\d\d:\d\d$/.test(r.t || ''));
     if (!rows.length) continue;
-    const tz = info.tz || 'Europe/Oslo', c = clock(tz, now);
+    let fed = ''; try { fed = await get('gate/clubs/' + id + '/info/fed') || ''; } catch (e) {}
+    const tz = fed === 'tbf' ? 'Europe/Istanbul' : 'Europe/Oslo', c = clock(tz, now);   // the club's country (its federation)
     const row = rows.find(r => { const T = +r.t.slice(0, 2) * 60 + +r.t.slice(3); return dayOk(+r.d, c.wd) && c.min >= T - BEFORE && c.min < T + AFTER; });
     if (!row) continue;
     const key = c.date + '_' + row.t, club = (list[id] && list[id].n) || id;

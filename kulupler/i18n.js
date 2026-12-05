@@ -90,6 +90,7 @@
     "Up to":"En çok",
     "Start a Social Bridge by itself (30 minutes before)":"Sosyal Bridge kendiliğinden başlasın (30 dakika önce)",
     "Norway time":"Norveç saati",
+    "Turkey time":"Türkiye saati",
     "Pairs stay; any free board":"Çiftler yerinde; boştaki herhangi bir el",
     "Pairings by the standings":"Eşleşme sıralamaya göre",
     "Every table the same boards":"Her masa aynı elleri oynar",
