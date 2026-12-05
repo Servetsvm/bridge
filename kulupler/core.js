@@ -511,6 +511,22 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
   // board sets as rounds, so the boards dealt are the boards each pair plays; each round's tables still play different sets
   // (more tables than rounds: a set at two tables, from copies), and no pair plays a set twice
   const cut=!same&&m>=5&&rounds<m?howellCut(m,rounds,real,pid):null;
+  // 3 tables (or 2½), the whole Howell (the user, 2026-12-05: boards to spare, the tables need not play the same boards): a plan
+  // where 4 of the 5 rounds give each table its own set, the last round all play one set (no better plan exists: there is no
+  // Room square of side 5); every pair still plays every set once
+  const H6=[[[0,2,0],[1,4,1],[3,5,2]],[[0,3,1],[1,5,0],[2,4,3]],[[0,4,2],[1,3,3],[2,5,1]],[[0,5,3],[1,2,2],[3,4,0]],[[0,1,4],[2,3,4],[4,5,4]]];
+  if(!cut&&!same&&m===5&&rounds===5){
+    for(let r=0;r<5;r++){
+      const ms=H6[r].filter(([a,b])=>a<real&&b<real), cnt={}, seen={}; ms.forEach(x=>cnt[x[2]]=(cnt[x[2]]||0)+1);
+      ms.forEach(([a,b,set],i)=>{
+        const A='p'+(a+1), B='p'+(b+1), flip=A==='p1'?false:B==='p1'?true:(nsN[B]||0)<(nsN[A]||0), ns=flip?B:A, ew=flip?A:B; nsN[ns]=(nsN[ns]||0)+1;
+        const mv={ns,ew,boardStart:set*boardsPerRound+1,boardEnd:set*boardsPerRound+boardsPerRound};
+        const c=seen[set]=(seen[set]||0)+1; if(c>1&&boardsPerRound>1){ const o=Math.floor((c-1)*boardsPerRound/cnt[set])%boardsPerRound; if(o) mv.off=o; }
+        movements[(r+1)+'_'+(i+1)]=mv;
+      });
+    }
+    return{movements,pairs,rounds:5,copies:true,totalBoards:5*boardsPerRound};
+  }
   if(cut) for(let r=0;r<rounds;r++){
     let table=0; const seen={};
     for(const [A,B,set] of cut[r]){

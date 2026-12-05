@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v261`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v262`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- 3 masa (ya da 2½) tam Howell (5 tur): masalar artık farklı board setleri oynar (kullanıcı: boşta board var): `generateHowell` `H6` planı (K6 iki 1-faktörizasyon araması, scratchpad k6.js) — 1–4. turda her masa ayrı set, 5. turda üç masa aynı set (`off` + board kilidi); her çift her seti bir kez, herkes herkesle bir kez. Daha iyisi yok (5 kenarlı Room karesi yok); 2 masada (4 çift) hiç yok, orada board kilidi. 3/4 turluk kısaltılmış hali zaten ayrı setler (HOWELL_CUT). Kontrol: 3 ve 2½ masa, tekrar 0. kulup-v262.
 - 2–3 masalı turnuvada (her masa aynı board setini oynar) aynı board aynı anda iki masada oynanmaz (kullanıcı): `bmLockSet` (aynı turda başka masa aynı `boardStart`'ı oynuyorsa) Sosyal Bridge'in board kilidini (`boardLocks`) açar: bir masada açık board öbür masada 🔒 masa no, sıradaki boş board'a geçilir, kareden istenen boş board seçilebilir; 40 dk'lık/bitmiş kilit sayılmaz. Kısaltılmış Howell'de kopya setler için de geçerli. Mock: masa 2 board 1'de → masa 1 board 2 ▶. kulup-v261.
 - Kullanıcının ekranı: diğer masalar bitmişti ama "Masanız 1 · Tur 2" bekleme ekranında kalındı (tur ilerlemedi: son skoru giren telefon masadan çıkınca kimse `bgAutoNextRound` denemiyordu; eskiden bekleme ekranları 3 sn'de bir deniyordu). Artık bekleme ekranı 4 sn'de bir `bgAutoNextRound` dener; yeşil masa kutusu düğme "👆 BridgeScore'u aç: Masa n" (`bgWaitTap`: turu dener, başladıysa isim ekranı). Mock'ta tur 1→2 geçti. kulup-v260.
 - Skor girmeyen telefon da yeni masasını görür (kullanıcı): `bgMineByName` (oturma kaydı yoksa) BridgePlay adı çift adlarında (tam ya da tek çiftte baş kısmı: "Umut" ↔ "Umut Kaya") → çiftin masası; masa bütün board'larını bitirdiyse sonraki turun masası (wait). "Başka telefonda" ekranı 8 sn'de bir bakar, masa bitince kendiliğinden "Masanız n · Tur r" (board'lar + ⚔️ Rakip) ekranına geçer. Sanal telefonla denendi. kulup-v259.
