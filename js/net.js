@@ -42,10 +42,34 @@ const Net = (() => {
   /* who plays a seat: a human's id, or 'robot'. The declaring side's humans also play the dummy. */
   function owner(seat) {
     if (st.guest) return st.ctl ? st.ctl[seat] : 'robot';
+    if (st.force && st.force.seat === seat && st.force.key === turnKey()) return 'robot';
     // a player whose connection dropped keeps the seat, but a robot plays it until they are back
     const at = s => (st.seats[s] && !(st.away && st.away[s]) ? st.seats[s] : null);
     if (G && G.phase === 'play' && G.play) { const d = G.play.contract.decl, dm = G.play.dummy; if (seat === d || seat === dm) return at(d) || 'robot'; }   // declarer's player plays both hands; a robot declarer plays dummy too (the human dummy only watches)
     return at(seat) || 'robot';
+  }
+  /* the players (ids) whose phone has not been heard from for 20 s (pings come every 10 s): the app shows
+     "…'s phone is not answering" instead of "… is thinking" */
+  function quietIds() {
+    if (!st.host) return [];
+    const now = Date.now(), q = [];
+    for (const id of Object.values(st.seats || {})) { if (id === 'host') continue; const c = st.conns.get(id); if (!c || !c._seen || now - c._seen > 20000) q.push(id); }
+    return q;
+  }
+  function quiet(id) {
+    if (!id || id === 'robot' || id === st.me) return false;
+    if (st.host) return quietIds().includes(id);
+    if (!st.guest) return false;
+    if (id === 'host') return !!st.lastHost && Date.now() - st.lastHost > 20000;
+    return (st.quiet || []).includes(id);
+  }
+  /* the host lets a robot make this one call or card for a player who is taking long (the player keeps the seat) */
+  const turnKey = () => G ? G.id + ':' + G.auction.length + ':' + (G.play ? G.play.history.length * 4 + G.play.trick.length : 0) : '';
+  function forceRobot(seat, who) {
+    if (!st.host || !G) return;
+    st.force = { seat: +seat, key: turnKey() };
+    addChat(null, '🤖 ' + who + ': a robot made this ' + (G.phase === 'bid' ? 'call' : 'play'));
+    broadcast();
   }
   /* the state a player may see: hidden hands become face-down placeholders */
   function viewFor(id) {
@@ -1678,6 +1702,7 @@ const Net = (() => {
         else if (d.t === "askno") flash(T('The host said no'), 2500);
         else if (d.t === "ask") { st.askId = d.id; askLocal(d.a || {}, ok => { send({ t: 'askreply', id: d.id, ok }); askClose(); }); }
         else if (d.t === "askdone") { if (st.askId === d.id) askClose(); }
+        else if (d.t === 'ping') { st.quiet = Array.isArray(d.q) ? d.q.map(String) : []; }
         else if (d.t === "nudge") nudged(+d.s || 0);
         else if (d.t === "movedeclined") flash('The host did not agree to the move', 2500);
         else if (d.t === "wait") { waiting = true; st.waiting = true; st.msg = 'Waiting for the host to accept you…'; if (!auto) showJoin(code); }
@@ -1759,9 +1784,14 @@ const Net = (() => {
       if (st.guest && st.conn && st.lastHost && Date.now() - st.lastHost > 45000 && !st.reconnecting) { const c = st.conn; st.lastHost = 0; try { c.close(); } catch (e) {} if (st.conn === c) lost(); return; }
       if (st.guest) { if (st.conn && st.conn.open) { try { st.conn.send({ t: 'ping' }); } catch (e) {} } }
       // a player or spectator silent for 45 s has closed the app or lost the network: a robot takes over the seat
-      if (st.host) { const now = Date.now(); for (const c of [...st.conns.values(), ...[...(st.watch || new Map()).values()].map(w => w.conn)]) if (c._seen && now - c._seen > 45000) { c._seen = 0; try { c.close(); } catch (e) {} drop(c); } }
-      else if (st.host) { for (const c of st.conns.values()) if (c.open) { try { c.send({ t: 'ping' }); } catch (e) {} } for (const w of (st.watch || new Map()).values()) if (w.conn.open) { try { w.conn.send({ t: 'ping' }); } catch (e) {} } }
-      else clearInterval(pingT);
+      if (st.host) {
+        const now = Date.now(); for (const c of [...st.conns.values(), ...[...(st.watch || new Map()).values()].map(w => w.conn)]) if (c._seen && now - c._seen > 45000) { c._seen = 0; try { c.close(); } catch (e) {} drop(c); }
+        // the host pings too (it used to send nothing while a player thought, so after 45 s every guest dropped and reconnected);
+        // q = the seats whose phone has not answered for 20 s, shown to everyone at the table
+        const q = quietIds();
+        for (const c of st.conns.values()) if (c.open) { try { c.send({ t: 'ping', q }); } catch (e) {} } for (const w of (st.watch || new Map()).values()) if (w.conn.open) { try { w.conn.send({ t: 'ping', q }); } catch (e) {} }
+      }
+      else if (!st.guest) clearInterval(pingT);
     }, 10000);
   }
   // back from the lock screen or another app: reconnect at once if the line went dead meanwhile
@@ -2068,5 +2098,5 @@ const Net = (() => {
   }
   // tell the lobby at once what is played here (e.g. a tournament board started)
   const shareInfo = () => { if (st.slot) meshSend(tableInfo()); };
-  return { statusOf, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
+  return { statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
 })();

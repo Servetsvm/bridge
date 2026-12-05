@@ -1649,15 +1649,41 @@ document.addEventListener('mouseover', e => {
   const m = E.explainCall(G.auction, U(), c, G.cards) || {};
   h.innerHTML = `<div class="bpk"><b>${callHtml(c)}</b> ${symText(bidTxt(m.t || ''))}</div>`; h.hidden = false;
 });
+/* at an online table, while another person is to call or play: how long the table has waited, whether that phone
+   still answers (pings every 10 s; silent for 20 s → not answering), and for the host after 30 s a button that
+   lets a robot make this one call or card (the player keeps the seat) */
+function waitTxt(seat, nameOf) {
+  if (!online() || (G.phase !== 'bid' && G.phase !== 'play')) return '';
+  const o = Net.owner(seat); if (!o || o === 'robot' || o === Net.me) return '';
+  const g = G.play, key = G.id + ':' + G.auction.length + ':' + (g ? g.history.length * 4 + g.trick.length : 0);
+  if (!ui.turnW || ui.turnW.key !== key) ui.turnW = { key, t0: Date.now() };
+  const secs = Math.floor((Date.now() - ui.turnW.t0) / 1000), who = nameOf(seat);
+  const clock = secs >= 10 ? ` <span class="wclock">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span>` : '';
+  const txt = Net.quiet(o) ? '📶 ' + T("{0}'s phone is not answering", who) : (G.phase === 'bid' ? T('{0} is thinking…', who) : T('{0} is playing…', who));
+  const btn = !guest() && secs >= 30 ? ` <button class="btn mini-btn" id="wForce" data-s="${seat}">🤖 ${T('Robot plays this turn')}</button>` : '';
+  return txt + clock + btn;
+}
+// the waiting clock ticks once a second (only the status line is drawn again)
+setInterval(() => {
+  if (!G || !online() || (G.phase !== 'bid' && G.phase !== 'play') || !ui.turnW || !$('status') || ui.fixSeat != null) return;
+  if (G.phase === 'play' && G.play.trick.length === 4) return;
+  const o = Net.owner(G.phase === 'bid' ? bidTurn() : G.play.turn); if (o === 'robot' || o === Net.me) return;
+  try { renderStatus(); } catch (e) {}
+}, 1000);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#wForce'); if (!b || !G || guest()) return;
+  const s = +b.dataset.s, who = (Net.st.names || {})[Object.keys(Net.st.seats || {}).find(k => Net.st.seats[k] === Net.owner(s))] || SEAT[s];
+  Net.forceRobot(s, who); ui.turnW = null; render(); tick();
+});
 function renderStatus() {
   let s = "";
   // at an online table the player's name is shown when a friend (not a robot) is to act
   const nameOf = seat => { if (!online()) return SEAT[seat]; const o = Net.owner(seat), at = Object.keys(Net.st.names).find(k => (Net.guest ? Net.st.ctl[k] : (Net.st.seats[k] || "robot")) === o); return o !== "robot" && at != null ? Net.st.names[at] : SEAT[seat]; };
   if (G.rtv) { const b = G.rtv.b; s = '🔴 ' + rtSysName(b.sys) + ' · ' + rtConv(b) + ' · ' + T('Board {0} of {1}', b.k, b.of); }   // the end of a board: in the middle of the table (rtDoneHtml)
   else if (G.watch && (G.phase === 'bid' || G.phase === 'play')) s = '🤖 ' + T('The robots are playing this deal — watch');
-  else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') : T('{0} is thinking…', nameOf(bidTurn()));
+  else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') : waitTxt(bidTurn(), nameOf) || T('{0} is thinking…', nameOf(bidTurn()));
   else if (G.phase === "play" && ui.ask) s = T("Do you agree?");
-  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = T('{0} is playing…', nameOf(g.turn)); }
+  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
   else if (G.phase === "idle") s = T("Press Start to deal");
   else if (G.phase === "lobby") s = guest() ? T("Waiting for the host to start") : T("Waiting for players — press Start when everyone is seated");
   else s = T('Board finished');

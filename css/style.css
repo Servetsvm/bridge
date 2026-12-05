@@ -2667,3 +2667,7 @@ body.homev2 .h2tile.h2online small{display:none}
 .pcardfull details .muted{font-weight:400;margin-top:4px;font-size:13px}
 :root[data-theme="dark"] .pcardfull{background:#1f2a24;border-color:#3d4a40;color:#e8e8e8}
 :root[data-theme="dark"] .pcardfull .pedh{color:#f3e6b5}
+
+/* online table: how long the table has waited for a player (waitTxt) */
+.wclock{font-variant-numeric:tabular-nums;font-weight:700;opacity:.75;margin-left:4px}
+#wForce{margin-left:6px;vertical-align:middle}

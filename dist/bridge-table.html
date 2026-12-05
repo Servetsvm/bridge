@@ -2720,6 +2720,10 @@ body.homev2 .h2tile.h2online small{display:none}
 :root[data-theme="dark"] .pcardfull{background:#1f2a24;border-color:#3d4a40;color:#e8e8e8}
 :root[data-theme="dark"] .pcardfull .pedh{color:#f3e6b5}
 
+/* online table: how long the table has waited for a player (waitTxt) */
+.wclock{font-variant-numeric:tabular-nums;font-weight:700;opacity:.75;margin-left:4px}
+#wForce{margin-left:6px;vertical-align:middle}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -7017,7 +7021,7 @@ const I18N = {
     "At {0}'s table": "{0} masasında", "Country": "Ülke", "Level": "Seviye", "Not set": "Seçilmedi", "About me": "Hakkımda", "A few words about you (system, what you like…)": "Kendinden birkaç kelime (sistemin, sevdiklerin…)", "Beginner": "Başlangıç", "Intermediate": "Orta", "Advanced": "İleri", "Expert": "Uzman", "World class": "Dünya klasmanı",
     "Contract": "Kontrat", "Today": "Bugün", "last:": "son:", "New Deal": "Yeni El", "Sure?": "Emin misin?", "Undo": "Geri al", "Chat": "Sohbet", "Hint": "İpucu", "Claim": "Claim", "Online": "Online", "Help": "Yardım", "Settings": "Ayarlar", "Results": "Sonuçlar", "Home": "Ana sayfa",
     "Us": "Biz", "Them": "Onlar", "Pass": "Pas", "Double": "Kontr", "Redouble": "Sürkontr",
-    "Your call": "Teklif sırası sende", "{0} is thinking…": "{0} düşünüyor…", "Gathering the trick…": "Löve toplanıyor…", "Your turn: play a card": "Sıra sende: kart oyna", "Play from {0}'s hand": "{0} elinden oyna", "{0} is playing…": "{0} oynuyor…",
+    "Your call": "Teklif sırası sende", "{0} is thinking…": "{0} düşünüyor…", "Gathering the trick…": "Löve toplanıyor…", "Your turn: play a card": "Sıra sende: kart oyna", "Play from {0}'s hand": "{0} elinden oyna", "{0} is playing…": "{0} oynuyor…", "{0}'s phone is not answering": "{0}: telefon cevap vermiyor", "Robot plays this turn": "Bu sırayı robot oynasın",
     "Press Start to deal": "Dağıtmak için Başla'ya bas", "Waiting for the host to start": "Host'un başlatması bekleniyor", "Waiting for players — press Start when everyone is seated": "Oyuncular bekleniyor — herkes oturunca Başla'ya bas", "Board finished": "El bitti",
     "Tap a call to see what it means": "Anlamını görmek için bir teklife dokun", "Next deal": "Sonraki el", "Tap for details": "Ayrıntılar için dokun", "Tap here to see the last trick": "Son löveyi görmek için dokun",
     "BridgePlay": "BridgePlay", "Your name": "Adın", "Start": "Başla", "Continue": "Devam et", "Seat me at a table": "Beni uygun masaya al", "Open tables": "Açık masalar", "Lobby chat": "Lobi sohbeti", "Write a message…": "Mesaj yaz…", "Send": "Gönder",
@@ -7522,7 +7526,7 @@ const I18N = {
     "At {0}'s table": "Ved bordet til {0}", "Country": "Land", "Level": "Nivå", "Not set": "Ikke valgt", "About me": "Om meg", "A few words about you (system, what you like…)": "Noen ord om deg (system, hva du liker …)", "Beginner": "Nybegynner", "Intermediate": "Middels", "Advanced": "Viderekommen", "Expert": "Ekspert", "World class": "Verdensklasse",
     "Contract": "Kontrakt", "Today": "I dag", "last:": "siste:", "New Deal": "Nytt spill", "Sure?": "Sikker?", "Undo": "Angre", "Chat": "Chat", "Hint": "Tips", "Claim": "Claim", "Online": "Online", "Help": "Hjelp", "Settings": "Innstillinger", "Results": "Resultater", "Home": "Hjem",
     "Us": "Vi", "Them": "De", "Pass": "Pass", "Double": "Dobl", "Redouble": "Redobl",
-    "Your call": "Din melding", "{0} is thinking…": "{0} tenker…", "Gathering the trick…": "Stikket samles…", "Your turn: play a card": "Din tur: spill et kort", "Play from {0}'s hand": "Spill fra {0}", "{0} is playing…": "{0} spiller…",
+    "Your call": "Din melding", "{0} is thinking…": "{0} tenker…", "Gathering the trick…": "Stikket samles…", "Your turn: play a card": "Din tur: spill et kort", "Play from {0}'s hand": "Spill fra {0}", "{0} is playing…": "{0} spiller…", "{0}'s phone is not answering": "{0} sin telefon svarer ikke", "Robot plays this turn": "Robot tar denne turen",
     "Press Start to deal": "Trykk Start for å dele ut", "Waiting for the host to start": "Venter på at verten starter", "Waiting for players — press Start when everyone is seated": "Venter på spillere — trykk Start når alle sitter", "Board finished": "Spillet er ferdig",
     "Tap a call to see what it means": "Trykk på en melding for å se hva den betyr", "Next deal": "Neste spill", "Tap for details": "Trykk for detaljer", "Tap here to see the last trick": "Trykk her for å se siste stikk",
     "BridgePlay": "BridgePlay", "Your name": "Navnet ditt", "Start": "Start", "Continue": "Fortsett", "Seat me at a table": "Finn et bord til meg", "Open tables": "Åpne bord", "Lobby chat": "Lobbychat", "Write a message…": "Skriv en melding…", "Send": "Send",
@@ -8069,7 +8073,7 @@ const I18N = {
     "At {0}'s table": "En la mesa de {0}", "Country": "País", "Level": "Nivel", "Not set": "Sin elegir", "About me": "Sobre mí", "A few words about you (system, what you like…)": "Unas palabras sobre ti (sistema, lo que te gusta…)", "Beginner": "Principiante", "Intermediate": "Intermedio", "Advanced": "Avanzado", "Expert": "Experto", "World class": "Clase mundial",
     "Contract": "Contrato", "Today": "Hoy", "last:": "última:", "New Deal": "Repartir", "Sure?": "¿Seguro?", "Undo": "Atrás", "Chat": "Chat", "Hint": "Pista", "Claim": "Reclamar", "Online": "En línea", "Help": "Ayuda", "Settings": "Ajustes", "Results": "Resultados", "Home": "Inicio",
     "Us": "Nos.", "Them": "Ellos", "Pass": "Paso", "Double": "Doblo", "Redouble": "Redoblo",
-    "Your call": "Te toca declarar", "{0} is thinking…": "{0} está pensando…", "Gathering the trick…": "Recogiendo la baza…", "Your turn: play a card": "Tu turno: juega una carta", "Play from {0}'s hand": "Juega desde la mano de {0}", "{0} is playing…": "{0} está jugando…",
+    "Your call": "Te toca declarar", "{0} is thinking…": "{0} está pensando…", "Gathering the trick…": "Recogiendo la baza…", "Your turn: play a card": "Tu turno: juega una carta", "Play from {0}'s hand": "Juega desde la mano de {0}", "{0} is playing…": "{0} está jugando…", "{0}'s phone is not answering": "El móvil de {0} no responde", "Robot plays this turn": "Que un robot juegue este turno",
     "Press Start to deal": "Pulsa Empezar para repartir", "Waiting for the host to start": "Esperando a que el anfitrión empiece", "Waiting for players — press Start when everyone is seated": "Esperando jugadores — pulsa Empezar cuando todos estén sentados", "Board finished": "Mano terminada",
     "Tap a call to see what it means": "Toca una voz para ver qué significa", "Next deal": "Siguiente mano", "Tap for details": "Toca para ver detalles", "Tap here to see the last trick": "Toca aquí para ver la última baza",
     "BridgePlay": "BridgePlay", "Your name": "Tu nombre", "Start": "Empezar", "Continue": "Continuar", "Seat me at a table": "Siéntame en una mesa", "Open tables": "Mesas abiertas", "Lobby chat": "Chat del salón", "Write a message…": "Escribe un mensaje…", "Send": "Enviar",
@@ -8644,7 +8648,7 @@ const I18N = {
     "At {0}'s table": "À la table de {0}", "Country": "Pays", "Level": "Niveau", "Not set": "Non choisi", "About me": "À propos de moi", "A few words about you (system, what you like…)": "Quelques mots sur vous (système, ce que vous aimez…)", "Beginner": "Débutant", "Intermediate": "Intermédiaire", "Advanced": "Avancé", "Expert": "Expert", "World class": "Classe mondiale",
     "Contract": "Contrat", "Today": "Aujourd’hui", "last:": "dernière :", "New Deal": "Donner", "Sure?": "Sûr ?", "Undo": "Retour", "Chat": "Chat", "Hint": "Indice", "Claim": "Réclamer", "Online": "En ligne", "Help": "Aide", "Settings": "Réglages", "Results": "Résultats", "Home": "Accueil",
     "Us": "Nous", "Them": "Eux", "Pass": "Passe", "Double": "Contre", "Redouble": "Surcontre",
-    "Your call": "À vous d’annoncer", "{0} is thinking…": "{0} réfléchit…", "Gathering the trick…": "On ramasse la levée…", "Your turn: play a card": "À vous : jouez une carte", "Play from {0}'s hand": "Jouez de la main de {0}", "{0} is playing…": "{0} joue…",
+    "Your call": "À vous d’annoncer", "{0} is thinking…": "{0} réfléchit…", "Gathering the trick…": "On ramasse la levée…", "Your turn: play a card": "À vous : jouez une carte", "Play from {0}'s hand": "Jouez de la main de {0}", "{0} is playing…": "{0} joue…", "{0}'s phone is not answering": "Le téléphone de {0} ne répond pas", "Robot plays this turn": "Un robot joue ce tour",
     "Press Start to deal": "Appuyez sur Commencer pour distribuer", "Waiting for the host to start": "En attente que l’hôte commence", "Waiting for players — press Start when everyone is seated": "En attente des joueurs — appuyez sur Commencer quand tout le monde est assis", "Board finished": "Donne terminée",
     "Tap a call to see what it means": "Touchez une enchère pour voir sa signification", "Next deal": "Donne suivante", "Tap for details": "Touchez pour les détails", "Tap here to see the last trick": "Touchez ici pour voir la dernière levée",
     "BridgePlay": "BridgePlay", "Your name": "Votre nom", "Start": "Commencer", "Continue": "Continuer", "Seat me at a table": "Placez-moi à une table", "Open tables": "Tables ouvertes", "Lobby chat": "Chat du salon", "Write a message…": "Écrivez un message…", "Send": "Envoyer",
@@ -9219,7 +9223,7 @@ const I18N = {
     "At {0}'s table": "Al tavolo di {0}", "Country": "Paese", "Level": "Livello", "Not set": "Non scelto", "About me": "Su di me", "A few words about you (system, what you like…)": "Qualche parola su di te (sistema, cosa ti piace…)", "Beginner": "Principiante", "Intermediate": "Intermedio", "Advanced": "Avanzato", "Expert": "Esperto", "World class": "Classe mondiale",
     "Contract": "Contratto", "Today": "Oggi", "last:": "ultima:", "New Deal": "Nuova", "Sure?": "Sicuro?", "Undo": "Indietro", "Chat": "Chat", "Hint": "Aiuto", "Claim": "Claim", "Online": "Online", "Help": "Guida", "Settings": "Impostazioni", "Results": "Risultati", "Home": "Home",
     "Us": "Noi", "Them": "Loro", "Pass": "Passo", "Double": "Contro", "Redouble": "Surcontro",
-    "Your call": "Tocca a te dichiarare", "{0} is thinking…": "{0} sta pensando…", "Gathering the trick…": "Si raccoglie la presa…", "Your turn: play a card": "Tocca a te: gioca una carta", "Play from {0}'s hand": "Gioca dalla mano di {0}", "{0} is playing…": "{0} sta giocando…",
+    "Your call": "Tocca a te dichiarare", "{0} is thinking…": "{0} sta pensando…", "Gathering the trick…": "Si raccoglie la presa…", "Your turn: play a card": "Tocca a te: gioca una carta", "Play from {0}'s hand": "Gioca dalla mano di {0}", "{0} is playing…": "{0} sta giocando…", "{0}'s phone is not answering": "Il telefono di {0} non risponde", "Robot plays this turn": "Il robot gioca questo turno",
     "Press Start to deal": "Premi Inizia per distribuire", "Waiting for the host to start": "In attesa che l’host inizi", "Waiting for players — press Start when everyone is seated": "In attesa dei giocatori — premi Inizia quando tutti sono seduti", "Board finished": "Smazzata finita",
     "Tap a call to see what it means": "Tocca una dichiarazione per vederne il significato", "Next deal": "Prossima smazzata", "Tap for details": "Tocca per i dettagli", "Tap here to see the last trick": "Tocca qui per vedere l’ultima presa",
     "BridgePlay": "BridgePlay", "Your name": "Il tuo nome", "Start": "Inizia", "Continue": "Continua", "Seat me at a table": "Trovami un tavolo", "Open tables": "Tavoli aperti", "Lobby chat": "Chat della sala", "Write a message…": "Scrivi un messaggio…", "Send": "Invia",
@@ -9794,7 +9798,7 @@ const I18N = {
     "At {0}'s table": "Am Tisch von {0}", "Country": "Land", "Level": "Niveau", "Not set": "Nicht gewählt", "About me": "Über mich", "A few words about you (system, what you like…)": "Ein paar Worte über dich (System, was du magst …)", "Beginner": "Anfänger", "Intermediate": "Mittel", "Advanced": "Fortgeschritten", "Expert": "Experte", "World class": "Weltklasse",
     "Contract": "Kontrakt", "Today": "Heute", "last:": "letztes:", "New Deal": "Neu", "Sure?": "Sicher?", "Undo": "Zurück", "Chat": "Chat", "Hint": "Tipp", "Claim": "Claim", "Online": "Online", "Help": "Hilfe", "Settings": "Einstellungen", "Results": "Ergebnisse", "Home": "Start",
     "Us": "Wir", "Them": "Sie", "Pass": "Passe", "Double": "Kontra", "Redouble": "Rekontra",
-    "Your call": "Du bist mit Reizen dran", "{0} is thinking…": "{0} überlegt…", "Gathering the trick…": "Stich wird eingesammelt…", "Your turn: play a card": "Du bist dran: spiele eine Karte", "Play from {0}'s hand": "Spiele aus der Hand von {0}", "{0} is playing…": "{0} spielt…",
+    "Your call": "Du bist mit Reizen dran", "{0} is thinking…": "{0} überlegt…", "Gathering the trick…": "Stich wird eingesammelt…", "Your turn: play a card": "Du bist dran: spiele eine Karte", "Play from {0}'s hand": "Spiele aus der Hand von {0}", "{0} is playing…": "{0} spielt…", "{0}'s phone is not answering": "{0}s Handy antwortet nicht", "Robot plays this turn": "Roboter spielt diesen Zug",
     "Press Start to deal": "Drücke Start zum Geben", "Waiting for the host to start": "Warten, bis der Gastgeber startet", "Waiting for players — press Start when everyone is seated": "Warten auf Spieler — drücke Start, wenn alle sitzen", "Board finished": "Board beendet",
     "Tap a call to see what it means": "Tippe auf ein Gebot, um seine Bedeutung zu sehen", "Next deal": "Nächstes Board", "Tap for details": "Tippen für Details", "Tap here to see the last trick": "Hier tippen für den letzten Stich",
     "BridgePlay": "BridgePlay", "Your name": "Dein Name", "Start": "Start", "Continue": "Weiter", "Seat me at a table": "Such mir einen Tisch", "Open tables": "Offene Tische", "Lobby chat": "Lobby-Chat", "Write a message…": "Nachricht schreiben…", "Send": "Senden",
@@ -10369,7 +10373,7 @@ const I18N = {
     "At {0}'s table": "За столом {0}", "Country": "Страна", "Level": "Уровень", "Not set": "Не выбрано", "About me": "Обо мне", "A few words about you (system, what you like…)": "Пара слов о себе (система, что вам нравится…)", "Beginner": "Новичок", "Intermediate": "Средний", "Advanced": "Продвинутый", "Expert": "Эксперт", "World class": "Мировой класс",
     "Contract": "Контракт", "Today": "Сегодня", "last:": "последняя:", "New Deal": "Сдать", "Sure?": "Точно?", "Undo": "Отмена", "Chat": "Чат", "Hint": "Подсказка", "Claim": "Клейм", "Online": "Онлайн", "Help": "Справка", "Settings": "Настройки", "Results": "Результаты", "Home": "Главная",
     "Us": "Мы", "Them": "Они", "Pass": "Пас", "Double": "Контра", "Redouble": "Реконтра",
-    "Your call": "Ваша заявка", "{0} is thinking…": "{0} думает…", "Gathering the trick…": "Взятка собирается…", "Your turn: play a card": "Ваш ход: сыграйте карту", "Play from {0}'s hand": "Играйте из руки {0}", "{0} is playing…": "{0} играет…",
+    "Your call": "Ваша заявка", "{0} is thinking…": "{0} думает…", "Gathering the trick…": "Взятка собирается…", "Your turn: play a card": "Ваш ход: сыграйте карту", "Play from {0}'s hand": "Играйте из руки {0}", "{0} is playing…": "{0} играет…", "{0}'s phone is not answering": "Телефон {0} не отвечает", "Robot plays this turn": "Робот сыграет этот ход",
     "Press Start to deal": "Нажмите «Начать», чтобы сдать", "Waiting for the host to start": "Ждём, пока хозяин начнёт", "Waiting for players — press Start when everyone is seated": "Ждём игроков — нажмите «Начать», когда все сядут", "Board finished": "Сдача сыграна",
     "Tap a call to see what it means": "Нажмите на заявку, чтобы увидеть её значение", "Next deal": "Следующая сдача", "Tap for details": "Нажмите для подробностей", "Tap here to see the last trick": "Нажмите здесь, чтобы увидеть последнюю взятку",
     "BridgePlay": "BridgePlay", "Your name": "Ваше имя", "Start": "Начать", "Continue": "Продолжить", "Seat me at a table": "Найти мне стол", "Open tables": "Открытые столы", "Lobby chat": "Чат зала", "Write a message…": "Напишите сообщение…", "Send": "Отправить",
@@ -10944,7 +10948,7 @@ const I18N = {
     "At {0}'s table": "Przy stole {0}", "Country": "Kraj", "Level": "Poziom", "Not set": "Nie wybrano", "About me": "O mnie", "A few words about you (system, what you like…)": "Kilka słów o sobie (system, co lubisz…)", "Beginner": "Początkujący", "Intermediate": "Średniozaawansowany", "Advanced": "Zaawansowany", "Expert": "Ekspert", "World class": "Klasa światowa",
     "Contract": "Kontrakt", "Today": "Dziś", "last:": "ostatnie:", "New Deal": "Rozdaj", "Sure?": "Na pewno?", "Undo": "Cofnij", "Chat": "Czat", "Hint": "Podpowiedź", "Claim": "Claim", "Online": "Online", "Help": "Pomoc", "Settings": "Ustawienia", "Results": "Wyniki", "Home": "Start",
     "Us": "My", "Them": "Oni", "Pass": "Pas", "Double": "Kontra", "Redouble": "Rekontra",
-    "Your call": "Twoja odzywka", "{0} is thinking…": "{0} myśli…", "Gathering the trick…": "Zbieranie lewy…", "Your turn: play a card": "Twój ruch: zagraj kartę", "Play from {0}'s hand": "Zagraj z ręki {0}", "{0} is playing…": "{0} gra…",
+    "Your call": "Twoja odzywka", "{0} is thinking…": "{0} myśli…", "Gathering the trick…": "Zbieranie lewy…", "Your turn: play a card": "Twój ruch: zagraj kartę", "Play from {0}'s hand": "Zagraj z ręki {0}", "{0} is playing…": "{0} gra…", "{0}'s phone is not answering": "Telefon {0} nie odpowiada", "Robot plays this turn": "Robot zagra ten ruch",
     "Press Start to deal": "Naciśnij Start, aby rozdać", "Waiting for the host to start": "Czekamy, aż gospodarz zacznie", "Waiting for players — press Start when everyone is seated": "Czekamy na graczy — naciśnij Start, gdy wszyscy usiądą", "Board finished": "Rozdanie zakończone",
     "Tap a call to see what it means": "Dotknij odzywki, aby zobaczyć jej znaczenie", "Next deal": "Następne rozdanie", "Tap for details": "Dotknij, aby zobaczyć szczegóły", "Tap here to see the last trick": "Dotknij tutaj, aby zobaczyć ostatnią lewę",
     "BridgePlay": "BridgePlay", "Your name": "Twoje imię", "Start": "Start", "Continue": "Kontynuuj", "Seat me at a table": "Znajdź mi stół", "Open tables": "Otwarte stoły", "Lobby chat": "Czat sali", "Write a message…": "Napisz wiadomość…", "Send": "Wyślij",
@@ -11519,7 +11523,7 @@ const I18N = {
     "At {0}'s table": "在{0}的牌桌", "Country": "国家/地区", "Level": "水平", "Not set": "未选择", "About me": "关于我", "A few words about you (system, what you like…)": "介绍一下自己(体系、喜好…)", "Beginner": "初学", "Intermediate": "中级", "Advanced": "高级", "Expert": "专家", "World class": "世界级",
     "Contract": "定约", "Today": "今天", "last:": "上一副:", "New Deal": "新牌", "Sure?": "确定?", "Undo": "撤回", "Chat": "聊天", "Hint": "提示", "Claim": "摊牌", "Online": "在线", "Help": "帮助", "Settings": "设置", "Results": "成绩", "Home": "首页",
     "Us": "我方", "Them": "对方", "Pass": "不叫", "Double": "加倍", "Redouble": "再加倍",
-    "Your call": "轮到你叫牌", "{0} is thinking…": "{0} 正在思考…", "Gathering the trick…": "正在收墩…", "Your turn: play a card": "轮到你:出一张牌", "Play from {0}'s hand": "从{0}的手中出牌", "{0} is playing…": "{0} 正在出牌…",
+    "Your call": "轮到你叫牌", "{0} is thinking…": "{0} 正在思考…", "Gathering the trick…": "正在收墩…", "Your turn: play a card": "轮到你:出一张牌", "Play from {0}'s hand": "从{0}的手中出牌", "{0} is playing…": "{0} 正在出牌…", "{0}'s phone is not answering": "{0} 的手机没有响应", "Robot plays this turn": "由机器人走这一步",
     "Press Start to deal": "按“开始”发牌", "Waiting for the host to start": "等待桌主开始", "Waiting for players — press Start when everyone is seated": "等待玩家 — 大家坐好后按“开始”", "Board finished": "本副结束",
     "Tap a call to see what it means": "点击叫品查看含义", "Next deal": "下一副", "Tap for details": "点击查看详情", "Tap here to see the last trick": "点击这里查看上一墩",
     "BridgePlay": "BridgePlay", "Your name": "你的名字", "Start": "开始", "Continue": "继续", "Seat me at a table": "帮我找座位", "Open tables": "开放的牌桌", "Lobby chat": "大厅聊天", "Write a message…": "输入消息…", "Send": "发送",
@@ -14050,15 +14054,41 @@ document.addEventListener('mouseover', e => {
   const m = E.explainCall(G.auction, U(), c, G.cards) || {};
   h.innerHTML = `<div class="bpk"><b>${callHtml(c)}</b> ${symText(bidTxt(m.t || ''))}</div>`; h.hidden = false;
 });
+/* at an online table, while another person is to call or play: how long the table has waited, whether that phone
+   still answers (pings every 10 s; silent for 20 s → not answering), and for the host after 30 s a button that
+   lets a robot make this one call or card (the player keeps the seat) */
+function waitTxt(seat, nameOf) {
+  if (!online() || (G.phase !== 'bid' && G.phase !== 'play')) return '';
+  const o = Net.owner(seat); if (!o || o === 'robot' || o === Net.me) return '';
+  const g = G.play, key = G.id + ':' + G.auction.length + ':' + (g ? g.history.length * 4 + g.trick.length : 0);
+  if (!ui.turnW || ui.turnW.key !== key) ui.turnW = { key, t0: Date.now() };
+  const secs = Math.floor((Date.now() - ui.turnW.t0) / 1000), who = nameOf(seat);
+  const clock = secs >= 10 ? ` <span class="wclock">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span>` : '';
+  const txt = Net.quiet(o) ? '📶 ' + T("{0}'s phone is not answering", who) : (G.phase === 'bid' ? T('{0} is thinking…', who) : T('{0} is playing…', who));
+  const btn = !guest() && secs >= 30 ? ` <button class="btn mini-btn" id="wForce" data-s="${seat}">🤖 ${T('Robot plays this turn')}</button>` : '';
+  return txt + clock + btn;
+}
+// the waiting clock ticks once a second (only the status line is drawn again)
+setInterval(() => {
+  if (!G || !online() || (G.phase !== 'bid' && G.phase !== 'play') || !ui.turnW || !$('status') || ui.fixSeat != null) return;
+  if (G.phase === 'play' && G.play.trick.length === 4) return;
+  const o = Net.owner(G.phase === 'bid' ? bidTurn() : G.play.turn); if (o === 'robot' || o === Net.me) return;
+  try { renderStatus(); } catch (e) {}
+}, 1000);
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#wForce'); if (!b || !G || guest()) return;
+  const s = +b.dataset.s, who = (Net.st.names || {})[Object.keys(Net.st.seats || {}).find(k => Net.st.seats[k] === Net.owner(s))] || SEAT[s];
+  Net.forceRobot(s, who); ui.turnW = null; render(); tick();
+});
 function renderStatus() {
   let s = "";
   // at an online table the player's name is shown when a friend (not a robot) is to act
   const nameOf = seat => { if (!online()) return SEAT[seat]; const o = Net.owner(seat), at = Object.keys(Net.st.names).find(k => (Net.guest ? Net.st.ctl[k] : (Net.st.seats[k] || "robot")) === o); return o !== "robot" && at != null ? Net.st.names[at] : SEAT[seat]; };
   if (G.rtv) { const b = G.rtv.b; s = '🔴 ' + rtSysName(b.sys) + ' · ' + rtConv(b) + ' · ' + T('Board {0} of {1}', b.k, b.of); }   // the end of a board: in the middle of the table (rtDoneHtml)
   else if (G.watch && (G.phase === 'bid' || G.phase === 'play')) s = '🤖 ' + T('The robots are playing this deal — watch');
-  else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') : T('{0} is thinking…', nameOf(bidTurn()));
+  else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') : waitTxt(bidTurn(), nameOf) || T('{0} is thinking…', nameOf(bidTurn()));
   else if (G.phase === "play" && ui.ask) s = T("Do you agree?");
-  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = T('{0} is playing…', nameOf(g.turn)); }
+  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
   else if (G.phase === "idle") s = T("Press Start to deal");
   else if (G.phase === "lobby") s = guest() ? T("Waiting for the host to start") : T("Waiting for players — press Start when everyone is seated");
   else s = T('Board finished');
@@ -17788,10 +17818,34 @@ const Net = (() => {
   /* who plays a seat: a human's id, or 'robot'. The declaring side's humans also play the dummy. */
   function owner(seat) {
     if (st.guest) return st.ctl ? st.ctl[seat] : 'robot';
+    if (st.force && st.force.seat === seat && st.force.key === turnKey()) return 'robot';
     // a player whose connection dropped keeps the seat, but a robot plays it until they are back
     const at = s => (st.seats[s] && !(st.away && st.away[s]) ? st.seats[s] : null);
     if (G && G.phase === 'play' && G.play) { const d = G.play.contract.decl, dm = G.play.dummy; if (seat === d || seat === dm) return at(d) || 'robot'; }   // declarer's player plays both hands; a robot declarer plays dummy too (the human dummy only watches)
     return at(seat) || 'robot';
+  }
+  /* the players (ids) whose phone has not been heard from for 20 s (pings come every 10 s): the app shows
+     "…'s phone is not answering" instead of "… is thinking" */
+  function quietIds() {
+    if (!st.host) return [];
+    const now = Date.now(), q = [];
+    for (const id of Object.values(st.seats || {})) { if (id === 'host') continue; const c = st.conns.get(id); if (!c || !c._seen || now - c._seen > 20000) q.push(id); }
+    return q;
+  }
+  function quiet(id) {
+    if (!id || id === 'robot' || id === st.me) return false;
+    if (st.host) return quietIds().includes(id);
+    if (!st.guest) return false;
+    if (id === 'host') return !!st.lastHost && Date.now() - st.lastHost > 20000;
+    return (st.quiet || []).includes(id);
+  }
+  /* the host lets a robot make this one call or card for a player who is taking long (the player keeps the seat) */
+  const turnKey = () => G ? G.id + ':' + G.auction.length + ':' + (G.play ? G.play.history.length * 4 + G.play.trick.length : 0) : '';
+  function forceRobot(seat, who) {
+    if (!st.host || !G) return;
+    st.force = { seat: +seat, key: turnKey() };
+    addChat(null, '🤖 ' + who + ': a robot made this ' + (G.phase === 'bid' ? 'call' : 'play'));
+    broadcast();
   }
   /* the state a player may see: hidden hands become face-down placeholders */
   function viewFor(id) {
@@ -19424,6 +19478,7 @@ const Net = (() => {
         else if (d.t === "askno") flash(T('The host said no'), 2500);
         else if (d.t === "ask") { st.askId = d.id; askLocal(d.a || {}, ok => { send({ t: 'askreply', id: d.id, ok }); askClose(); }); }
         else if (d.t === "askdone") { if (st.askId === d.id) askClose(); }
+        else if (d.t === 'ping') { st.quiet = Array.isArray(d.q) ? d.q.map(String) : []; }
         else if (d.t === "nudge") nudged(+d.s || 0);
         else if (d.t === "movedeclined") flash('The host did not agree to the move', 2500);
         else if (d.t === "wait") { waiting = true; st.waiting = true; st.msg = 'Waiting for the host to accept you…'; if (!auto) showJoin(code); }
@@ -19505,9 +19560,14 @@ const Net = (() => {
       if (st.guest && st.conn && st.lastHost && Date.now() - st.lastHost > 45000 && !st.reconnecting) { const c = st.conn; st.lastHost = 0; try { c.close(); } catch (e) {} if (st.conn === c) lost(); return; }
       if (st.guest) { if (st.conn && st.conn.open) { try { st.conn.send({ t: 'ping' }); } catch (e) {} } }
       // a player or spectator silent for 45 s has closed the app or lost the network: a robot takes over the seat
-      if (st.host) { const now = Date.now(); for (const c of [...st.conns.values(), ...[...(st.watch || new Map()).values()].map(w => w.conn)]) if (c._seen && now - c._seen > 45000) { c._seen = 0; try { c.close(); } catch (e) {} drop(c); } }
-      else if (st.host) { for (const c of st.conns.values()) if (c.open) { try { c.send({ t: 'ping' }); } catch (e) {} } for (const w of (st.watch || new Map()).values()) if (w.conn.open) { try { w.conn.send({ t: 'ping' }); } catch (e) {} } }
-      else clearInterval(pingT);
+      if (st.host) {
+        const now = Date.now(); for (const c of [...st.conns.values(), ...[...(st.watch || new Map()).values()].map(w => w.conn)]) if (c._seen && now - c._seen > 45000) { c._seen = 0; try { c.close(); } catch (e) {} drop(c); }
+        // the host pings too (it used to send nothing while a player thought, so after 45 s every guest dropped and reconnected);
+        // q = the seats whose phone has not answered for 20 s, shown to everyone at the table
+        const q = quietIds();
+        for (const c of st.conns.values()) if (c.open) { try { c.send({ t: 'ping', q }); } catch (e) {} } for (const w of (st.watch || new Map()).values()) if (w.conn.open) { try { w.conn.send({ t: 'ping', q }); } catch (e) {} }
+      }
+      else if (!st.guest) clearInterval(pingT);
     }, 10000);
   }
   // back from the lock screen or another app: reconnect at once if the line went dead meanwhile
@@ -19814,7 +19874,7 @@ const Net = (() => {
   }
   // tell the lobby at once what is played here (e.g. a tournament board started)
   const shareInfo = () => { if (st.slot) meshSend(tableInfo()); };
-  return { statusOf, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
+  return { statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
 })();
 
 </script>
