@@ -152,6 +152,13 @@ function bgMineByName(s,mv){
   return {t:c.t,sd:c.sd};
 }
 window.bgMineNow=async function(){ try{ const [s,mv]=await Promise.all([DB.get('state'),DB.get('movements'),DB.get('pairs'),DB.get('boards')]); return s&&s.status==='running'?bgMine(s,mv||{}):null; }catch(e){ return null; } };
+// the waiting table tapped: the round started if every table has played, then that table's players and BridgeScore
+window.bgWaitTap=async function(prefix,t){
+  try{ await bgAutoNextRound(); }catch(e){}
+  const s=await DB.get('state')||{}, mine=bgMine(s,await DB.get('movements')||{});
+  if(mine&&!mine.wait&&mine.t){ bgPlayerNames(prefix,mine.t); return; }
+  toast('⏳ '+(window.i18nText?i18nText('The round starts when the other tables have finished.'):'')); bgPlayerEntry(prefix);
+};
 window.bgEntryTd=async function(prefix){ if(!await bmTdAuth()) return; window._bgFree=1; bgPlayerEntry(prefix); };
 // the tournament now running: its table numbers; a tap asks for the four players at that table
 window.bgPlayerEntry=async function(prefix){
@@ -172,9 +179,11 @@ window.bgPlayerEntry=async function(prefix){
     if(!mine&&!window._bgFree){ const k=Object.keys(lk).find(k=>k.startsWith(s.currentRound+'_')&&lk[k]&&lk[k].by===BM_DEV&&(lk[k].lockedAt||0)>=t0); if(k) mine={t:+k.split('_')[1],sd:''}; }
     if(mine){ if(mine.t&&mine.sd) bmSide=mine.sd;
       if(mine.wait){   // the next round has not started: the other tables are still playing (checked again every 5 seconds)
-        clearTimeout(window._bgWaitT); window._bgWaitT=setTimeout(()=>{ if(document.getElementById('bgWaitBox')) bgPlayerEntry(prefix); },5000);
+        // every phone waiting here also starts the next round once every table has played (the user, 2026-12-05: the other tables
+        // had finished and the round did not start — the table that entered the last score had left)
+        clearTimeout(window._bgWaitT); window._bgWaitT=setTimeout(async()=>{ if(!document.getElementById('bgWaitBox')) return; try{ await bgAutoNextRound(); }catch(e){} if(document.getElementById('bgWaitBox')) bgPlayerEntry(prefix); },4000);
         pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${mine.wait}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${L('Your table')}</div></div>
-          <div id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small></div>
+          <button id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgWaitTap('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small><small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>
           ${(()=>{ const m=(getMovements()||{})[mine.wait+'_'+mine.t]||{}, P=getPairs()||{}, op=P[mine.sd==='ew'?m.ns:m.ew], bd=m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?m.boardStart+'–'+m.boardEnd:m.boardStart):'';
             return `<div class="bm3-note" style="margin:12px 2px 0;text-align:center;font-size:1.15rem;line-height:1.5">${bd?`🂠 ${L('Boards')}: <b>${bd}</b>`:''}${op?`<br>⚔️ ${L('Opponents')}: <b>${op.isPhantom?'—':cleanData(op.name||'')}</b>`:''}</div>`; })()}
           <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('The round starts when the other tables have finished.')}</div>
@@ -182,7 +191,7 @@ window.bgPlayerEntry=async function(prefix){
           <button class="btn" style="width:100%;margin-top:10px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
         return; }
       pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${s.currentRound}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${mine.t?L('Your table'):L('Your pair sits out this round')}</div></div>
-        ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}${mine.sd?`<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small>`:''}</button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
+        ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}${mine.sd?`<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small>`:''}<small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
         <div class="bm3-note" style="margin:14px 2px 8px;text-align:center">${L('A mix-up? The TD chooses the table with the club password.')}</div>
         <button class="btn" style="width:100%" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
       return; } }
