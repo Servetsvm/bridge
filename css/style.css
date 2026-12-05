@@ -2620,3 +2620,5 @@ body.homev2 .h2tile.h2online small{display:none}
 :root[data-theme="dark"] .cm.bot{background:rgba(217,178,92,.22);color:#f3ead2}
 :root[data-theme="dark"] .lmsgs .muted,:root[data-theme="dark"] .lplayers .muted{color:#c3c9bf}
 :root[data-theme="dark"] .pchat input::placeholder,:root[data-theme="dark"] #dock input::placeholder{color:#a9b0a5}
+/* Practice boards (pracFileOpen): the convention and the number of boards */
+.pfl{display:block;font-weight:700;margin:10px 0 4px}.pfsel{display:block;width:100%;margin-top:4px;padding:10px;font-size:1rem;border-radius:8px;background:#fff;color:#1b1b1b;border:1px solid #bbb}

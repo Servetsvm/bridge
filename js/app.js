@@ -3350,6 +3350,62 @@ function saveFile(name, text) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 const fileDay = () => new Date().toISOString().slice(0, 10);
+/* Practice boards (the owner, 2026-12-05): a club's TD chooses any convention of the system and gets a PBN file for the
+   dealing machine (Duplimate, Dealer4 …): every board is one where the robots, bidding with that convention on, use it.
+   The robots' auction goes with each board in the file. */
+const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
+function pracFileOpen() {
+  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set(), opt = k => { seen.add(k); return `<option value="${esc(k)}"${ui.pfK === k ? ' selected' : ''}>${esc(pracName(k))}</option>`; };
+  let groups = `<optgroup label="${esc(T('Basics (every system)'))}">${PRAC_BASICS.map(opt).join('')}</optgroup>`;
+  for (const [g, ks] of PRAC_GROUPS) { const l = ks.filter(k => bid(k) && !seen.has(k)); if (l.length) groups += `<optgroup label="${esc(T(g))}">${l.map(opt).join('')}</optgroup>`; }
+  const rest = E.CONVS.filter(c => bid(c.k) && !seen.has(c.k)).sort((a, b) => pracName(a.k).localeCompare(pracName(b.k)));
+  if (rest.length) groups += `<optgroup label="${esc(T('More'))}">${rest.map(c => opt(c.k)).join('')}</optgroup>`;
+  const n = ui.pfN || 16;
+  openOv('pracfile', `<h2>🃏 ${T('Practice boards')}</h2>
+    <p class="muted">${T('Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.')}</p>
+    <label class="pfl">${T('Convention')}<select id="pfK" class="pfsel">${groups}</select></label>
+    <label class="pfl">${T('Number of boards')}<select id="pfN" class="pfsel">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+    <div id="pfMsg" class="muted" style="min-height:1.4em;margin:8px 0"></div>
+    <div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button><button class="btn gold" id="pfGo">📥 ${T('Make the file (PBN)')}</button></div>`);
+}
+// the system the robots bid: the player's, if it plays the convention; else one that does; the convention switched on
+function pfCard(k) {
+  const has = s => !!E.sysOf(s).conv[k], sys = has(SET.sys || 'twoone') ? (SET.sys || 'twoone') : (E.SYSTEMS.find(x => has(x.k)) || { k: SET.sys || 'twoone' }).k;
+  const conv = { ...E.sysOf(sys).conv };
+  if (E.CONVS.some(c => c.k === k)) { conv[k] = true; for (const o of E.convOff(k)) conv[o] = false; for (const c of E.CONVS) if (E.convOff(c.k).includes(k)) conv[c.k] = false; }
+  const card = { conv, agg: 0, sys }; return { sys, cards: [card, { conv: { ...conv }, agg: 0, sys }] };
+}
+async function pracFileGo() {
+  if (ui.pfBusy) return;
+  const k = ($('pfK') || {}).value, n = +($('pfN') || {}).value || 16, msg = $('pfMsg'); if (!k) return;
+  ui.pfK = k; ui.pfN = n; ui.pfBusy = true;
+  const { sys, cards } = pfCard(k), out = [], keys = new Set(), say = v => { if (msg) msg.textContent = v; };
+  try {
+    for (let b = 1; b <= n; b++) {
+      say(T('Making the boards… {0}/{1}', b, n));
+      const dealer = dealerOf(b), t0 = performance.now(); let got = null;
+      for (let i = 0; !got && performance.now() - t0 < 6000; i++) {
+        if (i % 40 === 39) await new Promise(r => setTimeout(r, 0));   // the screen keeps answering
+        let deal = PRAC_GEN[k] && i % 2 === 0 ? genDeal(k, dealer) : null;
+        if (!deal) { const d = E.shuffle([...Array(52).keys()]); deal = [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); }
+        const key = E.dealKey(deal); if (keys.has(key)) continue;
+        const auc = [];
+        while (!auctionOver(auc) && auc.length < 60) { const t = (dealer + auc.length) % 4, r = E.aiBid(auc, t, deal[t], cards); auc.push({ seat: t, call: r.call, m: r.m }); }
+        if (auc.some(e => e.m && e.m.cv === k)) { keys.add(key); got = { deal: deal.map(h => h.slice()), auc }; }
+      }
+      if (got) out.push({ b: out.length + 1, ...got });
+    }
+  } finally { ui.pfBusy = false; }
+  if (!out.length) { say(T('No board with {0} came up: try another convention.', pracName(k))); return; }
+  const q = v => String(v).replace(/"/g, "'"), d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  const txt = '% PBN 2.1\n% EXPORT\n' + out.map(o => {
+    const dl = dealerOf(o.b); let t = `[Event "${q('BridgePlay · ' + pracName(k) + ' · ' + (PF_SYS[sys] || sys))}"]\n[Site "BridgePlay"]\n[Date "${day}"]\n[Board "${o.b}"]\n[Dealer "${'NESW'[dl]}"]\n[Vulnerable "${vulTag(o.b)}"]\n[Deal "N:${[0, 1, 2, 3].map(s => handStr(o.deal[s])).join(' ')}"]\n[Auction "${'NESW'[dl]}"]\n`;
+    for (let i = 0; i < o.auc.length; i += 4) t += o.auc.slice(i, i + 4).map(a => pbnCall(a.call)).join(' ') + '\n';
+    return t;
+  }).join('\n');
+  saveFile(`practice-${k}-${fileDay()}.pbn`, txt);
+  say(out.length < n ? T('{0} of {1} boards made (the convention is rare); the file is saved.', out.length, n) : T('{0} boards: the file is saved.', out.length));
+}
 function exportPBN(list) {
   const L = list.filter(e => e.deal); if (!L.length) { flash(T('No boards to save yet'), 2000); return; }
   saveFile(`bridge-${fileDay()}.pbn`, '% PBN 2.1\n% EXPORT\n' + L.map(e => pbnOf(e)).join('\n'));
@@ -3860,6 +3916,8 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.clubplay) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubplay)); return; }
   if (t.dataset.clubres) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubres) + '&results=1'); return; }   // inside the app, as the screen
   if (t.dataset.clubteam) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubteam) + '&role=admin&setup=team&quick=team'); return; }
+  if (t.dataset.pracfile) { pracFileOpen(); return; }
+  if (t.id === 'pfGo') { pracFileGo(); return; }
   if (t.dataset.clubtm) { openClubs('?club=' + encodeURIComponent(t.dataset.clubtm) + '&role=admin&quick=social'); return; }   // Social Bridge: at the club, started at once (2026-12-05)
   if (t.dataset.clubtmon) { if (typeof ctQuickPick === 'function') ctQuickPick(t.dataset.clubtmon); return; }
   if (t.dataset.clubsocial) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubsocial) + '&role=admin&quick=social'); return; }
@@ -4825,6 +4883,7 @@ async function showClubs() {
         // a team match: only when the club's admin turned its button on (Club info → Team match button)
         + ''   // (no 🌐 Online button: the TD starts an online tournament from TD → New tournament, members from 🏆 Team match → Online)   // only when the TD turned it on (Club info → Online button); pressing it asks for the TD (the owner goes straight in)
         + (t.tb || !(((ui.clubInfo || {})[t.club] || {}).tm || ((ui.clubInfo || {})[t.club] || {}).sb) ? '' : `<button class="btn clubinfob clubteamb" data-clubtm="${esc(t.club)}">🤝 ${T('Social Bridge')}</button>`)   // one Team match: at the club (scores at the tables) or online (in BridgePlay)   // Social Bridge: the same way, when the club's admin turned it on
+        + `<button class="btn clubinfob" data-pracfile="1">🃏 ${T('Practice boards')}</button>`   // boards for a dealing machine, one convention (2026-12-05)
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')) + `</div>`).join('');
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
