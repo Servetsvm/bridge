@@ -1,6 +1,6 @@
 # A club tournament the TD forgot to finish (.github/stale/close.js): an hour without a score → a message to the player
 # who started it; half an hour later, still none → finished and its results archived. Every quarter of an hour; by hand
-# with dry = 1 it only prints what it would do.
+# with dry = 1 it only prints what it would do. Then autostart.js: the tournament days ticked "start by itself" get a Social Bridge.
 name: Close forgotten tournaments
 on:
   schedule:
@@ -28,3 +28,8 @@ jobs:
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry == '1' && '1' || '' }}
         run: node .github/stale/close.js
+      - name: Start the clubs' Social Bridge on their tournament days (ticked in the club's info)
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry == '1' && '1' || '' }}
+        run: node .github/stale/autostart.js

@@ -245,6 +245,7 @@ window.tdcSchAdd=function(r){
     <input class="tdc-t" type="time" value="${/^\d\d:\d\d$/.test(r.t||'')?r.t:'19:00'}" style="flex:0 0 100px;padding:8px;border-radius:8px;">
     <select class="tdc-k" style="flex:1 1 110px;padding:8px;border-radius:8px;">${TDC_KINDS.map(k=>`<option value="${k}"${(r.k||'')===k?' selected':''}>${k?L(TDC_KIND_TXT[k]):'— '+L('Kind')+' —'}</option>`).join('')}</select>
     <input class="tdc-n" maxlength="40" placeholder="${L('Other note (shown as written)')}" value="${String(r.n||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="flex:2 1 140px;padding:8px;border-radius:8px;">
+    <label style="flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" class="tdc-a"${r.a?' checked':''} style="width:20px;height:20px"> ▶ ${L('Start a Social Bridge by itself (30 minutes before)')}</label>
     <button type="button" class="btn btn-ghost btn-sm" onclick="this.parentNode.remove()" title="${L('Delete')}">✕</button>`;
   box.appendChild(row);
 };
@@ -252,10 +253,11 @@ window.tdcInfoSave=async function(){
   const g=id=>(document.getElementById(id)?.value||'').trim();
   const x={adr:g('tdcAdr').slice(0,150),kp:g('tdcKp').slice(0,60),tel:g('tdcTel').slice(0,25)};
   const ord=d=>TDC_DAYS.indexOf(d);
-  const sch=[...document.querySelectorAll('#tdcSch .tdc-sch')].map(r=>({d:+r.querySelector('.tdc-d').value,t:r.querySelector('.tdc-t').value||'',k:r.querySelector('.tdc-k').value||'',n:r.querySelector('.tdc-n').value.trim().slice(0,40)}))
-    .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if(TDC_KINDS.includes(r.k)&&r.k) o.k=r.k; if(r.n) o.n=r.n; return o; })
+  const sch=[...document.querySelectorAll('#tdcSch .tdc-sch')].map(r=>({d:+r.querySelector('.tdc-d').value,t:r.querySelector('.tdc-t').value||'',k:r.querySelector('.tdc-k').value||'',n:r.querySelector('.tdc-n').value.trim().slice(0,40),a:!!r.querySelector('.tdc-a')?.checked}))
+    .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if(TDC_KINDS.includes(r.k)&&r.k) o.k=r.k; if(r.n) o.n=r.n; if(r.a) o.a=1; return o; })
     .sort((a,b)=>ord(a.d)-ord(b.d)||a.t.localeCompare(b.t)).slice(0,7);
   if(sch.length) x.sch=sch;
+  if(sch.some(r=>r.a)) x.tz=(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Oslo'; }catch(e){ return 'Europe/Oslo'; } })();   // the auto start's clock (.github/stale/autostart.js)
   if(document.getElementById('tdcSb')?.checked) x.sb=1;
   // (the old 2-table Team match and the Online buttons are gone: one Team match button, at the club or online)   // the 🌐 Online button on BridgePlay's club card: only when the TD turns it on   // the Social Bridge button, the same way   // the Team match button on BridgePlay's club page: only when the admin turns it on
   if(x.tel&&!/^[+\d][\d\s\-()]{4,}$/.test(x.tel)){ toast('❌ '+L('Phone number')+'?'); return; }
