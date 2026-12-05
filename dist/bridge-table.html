@@ -19121,17 +19121,17 @@ const Net = (() => {
 
   /* ---- host ---- */
   // the table owner opens an empty waiting room on purpose (with the host code)
-  async function host(priv) {
+  async function host(priv, silent) {
     st.priv = !!priv; st.invited = [];
-    st.msg = 'Opening the table…'; panel();
+    st.msg = 'Opening the table…'; if (silent) flash(T('Opening the table…'), 2000); else panel();
     try {
       for (let i = 0; i < 3 && !st.slot; i++) { await claimSlot(); if (!st.slot && i < 2) await new Promise(r => setTimeout(r, 1500)); }
       if (!st.slot) throw new Error('Could not reach the connection service. Try again in a moment.');
       becomeHost();
       // the table starts as an empty waiting room: no cards until everyone is seated and the host presses Start
       clearTimeout(timer); G = lobbyG(); save();
-    } catch (e) { st.msg = e.message; }
-    panel(); render(); tick();
+    } catch (e) { st.msg = e.message; if (silent) flash(T(e.message), 3500); }
+    if (!silent) panel(); render(); tick();
   }
   // the host removes a player: a robot takes the seat and that player cannot come back to this table
   function kick(s) {
@@ -19862,14 +19862,17 @@ const Net = (() => {
   // else they are invited to yours, at an opponent's seat
   async function sitAgainst(name) {
     if (st.guest || (typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch)) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; }
-    const tb = (st.tables || []).find(x => x.host && nameKey(x.host) === nameKey(name) && x.k);
+    // their table: found in the lobby, or (mobile networks often hide it) from their minute record online/<name>
+    let tb = (st.tables || []).find(x => x.host && nameKey(x.host) === nameKey(name) && x.k);
+    if (!tb) { const c = (st.cloud && st.cloud.on || []).find(x => x.name && nameKey(x.name) === nameKey(name) && x.tbi && x.tbi.k); if (c) tb = { k: c.tbi.k, host: c.name, names: c.tbi.n || {}, pub: !!c.tbi.pub, solo: 1, cl: 1 }; }
     if (tb && !st.host) { st.offer = tb; st.msg = ''; st.want = 'opp'; st.sitNow = true; showJoin('room-' + tb.k); join('room-' + tb.k, myName() || 'Guest', 'opp'); return; }
-    if (!st.host) { await host(false); if (!st.host) return; }
+    // no table of theirs: open yours without the table window and invite them as an opponent
+    if (!st.host) { await host(false, true); if (!st.host) return; }
     inviteToTable(name, (SET.seat + 1) % 4);
   }
   async function playWith(name) {
     if (st.guest) { flash(T('Leave the table you are at first'), 2000); return; }
-    if (!st.host) { await host(false); if (!st.host) return; }
+    if (!st.host) { await host(false, true); if (!st.host) return; }
     inviteToTable(name, (SET.seat + 2) % 4);
   }
   // tell the lobby at once what is played here (e.g. a tournament board started)
