@@ -40,7 +40,18 @@ function bmLockOther(tableNo,round){
 window.bmViewer=function(t,nextR,l){
   if(bmPollInterval){ clearInterval(bmPollInterval); bmPollInterval=null; }
   bmTableNo=null; window.bmCodeTable=null;
-  const L=window.i18nText?i18nText:x=>x, s=getState();
+  const L=window.i18nText?i18nText:x=>x, s=getState(), VR=nextR||s.currentRound;
+  if(!nextR) bmSeatSave(t);   // the pair is at this table this round: the phone knows where the pair goes next
+  // the round over: this phone follows its pair to the next table by itself (its BridgeScore there, or this screen again)
+  clearInterval(window._bmViewT); window._bmViewT=setInterval(async()=>{
+    if(!document.querySelector('.bm3-viewer')){ clearInterval(window._bmViewT); return; }
+    try{ await Promise.all(['state','movements','tableLocks'].map(k=>DB.get(k))); }catch(e){ return; }
+    const s2=getState(); if(s2.status!=='running'||s2.currentRound<=VR) return;
+    const mine=bgMine(s2,getMovements()); if(!mine||!mine.t) return;
+    clearInterval(window._bmViewT); bmSide=mine.sd;
+    const o=bmLockOther(mine.t); if(o){ bmViewer(mine.t,0,o); return; }
+    lockTable(mine.t); bmTableNo=mine.t; window.bmCodeTable=mine.t; renderTableDetail(mine.t);
+  },5000);
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w bm3-viewer"><div class="bm3-screen">
     <div class="bm3-display" style="text-align:center"><div class="bm3-contract" style="font-size:2.6rem">${L('Table')} ${t}</div><div class="bm3-sub" style="justify-content:center"><span>${L('Round')} ${nextR||s.currentRound}</span></div></div>
     <div class="bm3-note" style="margin:14px 12px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>
@@ -631,6 +642,8 @@ window.bgMoveTo=function(t,nextR,from){
   // Whoever signs out leaves the table free: another player picks its number and goes on.
   { const mv=getMovements(), pid=(mv[(nextR-1)+'_'+from]||{})[bmSide==='ew'?'ew':'ns'], nm=mv[nextR+'_'+t]||{}; if(pid) bmSide=nm.ew===pid?'ew':'ns'; }   // the side at the new table
   if(t!==from){ try{ unlockTable(from); }catch(e){} bmTableNo=null; window.bmCodeTable=null; bgAutoSit(t,nextR,from); return; }
+  // the pair stays: this phone keeps the table for the next round too (unless the arriving pair's phone took it first)
+  { const o=bmLockOther(t,nextR); if(o){ bmViewer(t,nextR,o); return; } lockTable(t,nextR); }
   bmShowWaiting(t,nextR);
 };
 // the new table taken by this device; if another phone already has it open there, the player chooses: this phone
