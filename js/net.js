@@ -692,6 +692,8 @@ const Net = (() => {
     if (!r.ok) throw new Error('db ' + r.status);
     return r.json();
   }
+  // where this player is now (the online list): at an online table, at the robots (watching them is not playing; a finished board on the screen is still at the table), or in the lobby
+  const whereNow = () => st.on ? 'table' : G && !G.watch && (G.phase === 'bid' || G.phase === 'play' || G.phase === 'done') ? (G.champ ? 'champ' : 'robots') : 'lobby';
   const Cloud = {
     get on() { return !!DB_URL && navigator.onLine; },
     get: path => dbReq(path),
@@ -722,7 +724,7 @@ const Net = (() => {
     async beat() {
       const name = myName(), bs = v => { st.beatSt = { at: Date.now(), s: v }; };   // how the last try went (shown small under Open tables)
       if (st.out || !Cloud.on || !name || !SET.pinH) { bs(st.out ? 'out' : !Cloud.on ? 'offline' : !name ? 'noname' : 'nopin'); return; }
-      const w = st.on ? 'table' : G && !G.watch && (G.phase === 'bid' || G.phase === 'play' || G.phase === 'done') ? (G.champ ? 'champ' : 'robots') : 'lobby';   // watching the robots is not playing; a finished board on the screen is still at the table
+      const w = whereNow(); st.beatW = w; st.beatAt = Date.now();
       try {
         // a name no longer in the database was removed by the administrator: this device signs out (it used to take
         // the name again, for names chosen before the database existed; they are all in it now)
@@ -1098,6 +1100,26 @@ const Net = (() => {
     return out;
   }
   setInterval(() => Cloud.beat(), 60e3); setTimeout(() => Cloud.beat(), 3000);
+  /* the online list follows the player at once: a change of place (sat down, left the table, a new board) is written
+     within a few seconds, not at the next minute; and while the home page or the lobby is on the screen the list of the
+     others is read again every 15 seconds (it used to be once a minute, so a player who had left still showed at a table) */
+  setInterval(() => {
+    if (document.hidden || st.out || st.beating) return;
+    if (st.beatAt && whereNow() !== st.beatW) { st.beating = true; Promise.resolve(Cloud.beat()).finally(() => { st.beating = false; }); return; }
+    if (st.cloud && Cloud.on && (document.body.classList.contains('athome') || (typeof lobbyOpen === 'function' && lobbyOpen())) && Date.now() - (st.onAt || 0) > 15e3) {
+      st.onAt = Date.now();
+      Cloud.get('online').then(on => { if (!st.cloud) return; st.cloud.on = Object.values(on || {}).filter(x => x && Date.now() - x.ts < 3 * 60e3); renderL(); }).catch(() => {});
+    }
+  }, 3000);
+  /* the app goes to the background (another app, the screen locked): off the online list at once (it is written again
+     as soon as the app is back); a player hosting an online table stays, the guests are still at that table */
+  document.addEventListener('visibilitychange', () => {
+    const name = myName(); if (!name || st.out) return;
+    if (document.visibilityState === 'visible') { if (st.gone) { st.gone = false; Cloud.beat(); } return; }
+    if (st.on || (G && G.ct) || !Cloud.on || !SET.pinH || !st.claimed) return;
+    st.gone = true; st.beatW = null;
+    try { fetch(DB_URL + '/online/' + fbKey(name) + '.json' + (Auth.tok ? '?auth=' + Auth.tok : ''), { method: 'DELETE', keepalive: true }); } catch (e) {}
+  });
   // the app is closed (or reloaded): tell the lobby at once and take this player off the online list
   window.addEventListener('pagehide', () => {
     const name = myName(); if (!name) return;

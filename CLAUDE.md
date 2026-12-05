@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v825`, kulüpler `kulup-v269`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v826`, kulüpler `kulup-v269`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v825`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Online listesi geç güncelleniyordu (kullanıcı: Zeynep masadan kalktı, hâlâ masada görünüyordu): `online/<ad>` dakikada bir yazılıyor, başkalarının listesi dakikada bir okunuyordu. Artık yer değişince (masaya oturma/kalkma, `whereNow()` ≠ `st.beatW`) 3 sn içinde `Cloud.beat()`; ana sayfa/lobi açıkken `online` 15 sn'de bir okunur; uygulama arka plana gidince (online masa sahibi ve kulüp akşamı hariç) kayıt silinir, dönünce hemen yazılır. v826.
 - **İsviçre Takım (Takım Swiss) ve dealer makinesiz İsviçre tamamen silindi** (kullanıcı: çok karışık oldu): v823/v824 commit'leri geri alındı (4333273, db9479d; kod git geçmişinde). İsviçre eski haline döndü. v825 / kulup-v269.
 - Online masada oturan oyuncunun adının yanındaki kırmızı ✕ kalktı (kullanıcı: robot adı gibi görünsün); ad koltukta ve deklarasyon tablosunda düz yazı. Masa sahibi yine çıkarabilir: üstteki Masa skoru → Yerler → Kaldır (`Net.panel`). Kılavuz 10 dil. v822.
 - Hero'nun masası adres aldı (k=3) ama kullanıcı yine oturamadı; neden bilinmiyor (P2P burada denenemez). Teşhis: oturma denemesinin sonucu `online/<oturan>` kaydında `jl {to, r: ok/hata, ice: PeerJS/ICE son durumu}`, masaya gelen son istek ev sahibinin kaydında `ji {from, want}` (24 saat). Doğrudan oturma başarısızsa artık pencere "Oturulamadı" + nedeni (eskiden kısa yazı). Sıradaki: kullanıcı yeniden deneyince DB'den `online/nora/jl` ve `online/hero/ji` oku. v821.
