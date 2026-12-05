@@ -12,6 +12,8 @@ function lockTable(tableNo){
   const locks=getTableLocks();
   locks[tableLockKey(tableNo)]={lockedAt:Date.now(),tableNo};
   setTableLocks(locks);
+  // a Social Bridge opened by the club's calendar (.github/stale/autostart.js) starts when its first table is taken
+  const s=getState(); if(s._waitFirst&&s.status==='running'){ const now=new Date().toISOString(); s._startedAt=now; s._roundStartedAt=now; delete s._waitFirst; setState(s); }
 }
 function unlockTable(tableNo){
   const locks=getTableLocks();

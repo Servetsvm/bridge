@@ -2,8 +2,8 @@
    (gate/clubs/<id>/bm/info/sch: {d, t:'19:00', a:1}) ticked "start a Social Bridge by itself" → from 30 minutes before its
    time (the club's clock: info.tz, else Norway's) to an hour after it, a club with no tournament being played gets a
    Social Bridge set up and started here, as BridgePlay's Social Bridge button does: 10 tables, 24 boards (cut to those played
-   when it ends), the players choose their table. Once a day a row (state._autoKey). The idle clock (close.js) counts from the
-   row's time, not from the start. Runs with close.js every quarter of an hour; DRY=1 only prints. Needs FIREBASE_DB_SECRET. */
+   when it ends), the players choose their table. Once a day a row (state._autoKey). The tournament really starts when its first table is
+   taken (_waitFirst → table-play.js lockTable sets _startedAt); until then the idle clock (close.js) counts from the row's time. Runs with close.js every quarter of an hour; DRY=1 only prints. Needs FIREBASE_DB_SECRET. */
 const DB = 'https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app';
 const SECRET = process.env.FIREBASE_DB_SECRET, DRY = !!process.env.DRY;
 if (!SECRET) { console.log('No FIREBASE_DB_SECRET'); process.exit(1); }
@@ -48,7 +48,7 @@ const nameOf = tz => /Oslo/.test(tz) ? 'Sosial bridge' : /Istanbul/.test(tz) ? '
     }
     const st = { ...s, name: nameOf(tz), tableCount: TABLES, boardsPerRound: BOARDS, totalBoards: BOARDS, roundCount: 1, currentRound: 1,
       phantom: false, status: 'running', movement: 'social', scoring: 'BOTH', _setupPlayers: TABLES * 4,
-      _quickTeam: true, _quickKind: 'social', _noLead: true, _by: '', _autoKey: key, _autoStart: 1,
+      _quickTeam: true, _quickKind: 'social', _noLead: true, _by: '', _autoKey: key, _autoStart: 1, _waitFirst: 1,
       _startedAt: now.toISOString(), _roundStartedAt: (at > now ? at : now).toISOString() };
     for (const k of ['teams', '_teamPairs', '_teamAName', '_teamBName', '_teamScoring', 'online', '_finishedAt', '_autoFinished', '_idleWarnAt']) delete st[k];
     console.log(id, '|', club, '| start', st.name, 'for', row.t, tz, DRY ? '(dry)' : '');
