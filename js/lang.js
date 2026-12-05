@@ -3,6 +3,7 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Show the auction": "Deklarasyonu göster",
     "More": "Diğer",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Bir konvansiyon seçin: her elde, robotlar deklare edince o konvansiyon çıkar. PBN dosyası dağıtma makinesine (Duplimate, Dealer4 …) gider; robotların deklarasyonu da dosyada.",
     "Convention": "Konvansiyon",
@@ -509,6 +510,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Show the auction": "Vis meldingene",
     "More": "Flere",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Velg en konvensjon: i hvert spill dukker den opp når robotene melder. PBN-filen går til givemaskinen (Duplimate, Dealer4 …); robotenes meldingsforløp er også med i filen.",
     "Convention": "Konvensjon",
@@ -1012,6 +1014,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Show the auction": "Mostrar la subasta",
     "More": "Más",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Elija una convención: en cada mano aparece cuando los robots la declaran. El archivo PBN va a la máquina de repartir (Duplimate, Dealer4 …); la subasta de los robots también va en el archivo.",
     "Convention": "Convención",
@@ -1528,6 +1531,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Show the auction": "Afficher les enchères",
     "More": "Plus",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Choisissez une convention : dans chaque donne, elle apparaît quand les robots enchérissent. Le fichier PBN va à la machine à distribuer (Duplimate, Dealer4 …) ; les enchères des robots sont aussi dans le fichier.",
     "Convention": "Convention",
@@ -2044,6 +2048,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Show the auction": "Mostra la licitazione",
     "More": "Altre",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Scegli una convenzione: in ogni smazzata compare quando licitano i robot. Il file PBN va alla macchina distributrice (Duplimate, Dealer4 …); nel file c’è anche la licita dei robot.",
     "Convention": "Convenzione",
@@ -2560,6 +2565,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Show the auction": "Reizung zeigen",
     "More": "Weitere",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Wähle eine Konvention: in jedem Board kommt sie vor, wenn die Roboter reizen. Die PBN-Datei geht an die Mischmaschine (Duplimate, Dealer4 …); die Reizung der Roboter steht auch in der Datei.",
     "Convention": "Konvention",
@@ -3076,6 +3082,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Show the auction": "Показать торговлю",
     "More": "Другие",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Выберите конвенцию: в каждой сдаче она встречается, когда торгуются роботы. Файл PBN идёт в раздаточную машину (Duplimate, Dealer4 …); торговля роботов тоже в файле.",
     "Convention": "Конвенция",
@@ -3592,6 +3599,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Show the auction": "Pokaż licytację",
     "More": "Więcej",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "Wybierz konwencję: w każdym rozdaniu pojawia się, gdy licytują roboty. Plik PBN trafia do maszyny do rozdawania (Duplimate, Dealer4 …); licytacja robotów też jest w pliku.",
     "Convention": "Konwencja",
@@ -4108,6 +4116,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Show the auction": "显示叫牌过程",
     "More": "更多",
     "Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.": "选择一个约定：每副牌在机器人叫牌时都会用到它。PBN 文件可用于发牌机（Duplimate、Dealer4 …）；文件中也包含机器人的叫牌过程。",
     "Convention": "约定",

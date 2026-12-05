@@ -219,6 +219,9 @@ window.bgTakenTap=async function(prefix,n){
     // this phone's other tables this round are freed: one table a phone
     Object.keys(lk).forEach(x=>{ if(x!==k&&x.startsWith(s.currentRound+'_')&&lk[x]&&lk[x].by===BM_DEV) delete lk[x]; });
     lk[k]={...l,lockedAt:Date.now(),by:BM_DEV}; _cache['tableLocks']=lk; await DB.set('tableLocks',lk);
+    // the old phone (if it is still open) leaves the table, as when the TD frees it: one BridgeScore a table
+    try{ const kk=(await DB.get('kicks'))||{}; kk[k]=Date.now(); await DB.set('kicks',kk); }catch(e){}
+    window._bgSatAt=Date.now()+1;
     bgPlayerNames(prefix,n); return; }
   bgTakenHere(prefix,n,l);
 };
