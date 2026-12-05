@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v824`, kulüpler `kulup-v268`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v825`, kulüpler `kulup-v269`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,8 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v824`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
-- İsviçre Takım'ın Türkçe adı **Takım Swiss** (kullanıcı): TD Hareket listesi, kulüp bilgisi turnuva şekli, BridgePlay kulüp bilgisi, kılavuz. v824 / kulup-v268.
-- **Dealer makinesi olmadan İsviçre** (kullanıcı: kulüpte makine yok, aynı board'lar başka masada oynatılamıyor): TD "Yeni turnuva" → İsviçre → "🃏 Dealer makinesi var" kutusu (varsayılan boş = `state._shareB`): masalar ikişer ikişer (tek sayıda masada son üçü) tek takım board paylaşır (`swShareBoards`, ikinci masa `off` ile ortadan başlar, board kilidi), her board her turda 2 masada → MP sıralaması her tur anlamlı. **İsviçre Takım** (`swisst`, yeni hareket): 4 kişilik takımlar (takım i = p2i−1, p2i), maç = iki masa + kendi board'ları (`swtRoundMovements`, `teamMatch/swt/ta/tb/mirrorTable`), IMP → WBF 20'lik VP (`wbfVP`), sıralama/eşleşme `calcSwissTeams`/`generateSwissTeamsRound`, tek sayıda takımda bay 12 VP; isim ekranında "Kuzey–Güney: Takım n — takımın öbür çifti: Masa m Doğu–Batı". İki modda da her turun board numaraları 16'nın katından yeniden başlar (`state._pb`), masada kutudaki numara gösterilir (`bName`, zon aynı), board'u ilk oynayan masaya "🃏 kartları karıştırıp dağıtın", oynanmışsa "dağıtmayın" (`bmDealNote`). `pairSwissMatches` artık geri izlemeli (tekrar eşleşme yok; 20000 adımdan sonra eski açgözlü yol). Sahte kulüpte: 7 takım 5 tur (bay dönüşümlü, VP toplamı doğru, tekrar yok), 11 çift 5 masa 4 tur (board'lar yalnız grubunda). Kılavuz 10 dil. v823 / kulup-v267.
+- **İsviçre Takım (Takım Swiss) ve dealer makinesiz İsviçre tamamen silindi** (kullanıcı: çok karışık oldu): v823/v824 commit'leri geri alındı (4333273, db9479d; kod git geçmişinde). İsviçre eski haline döndü. v825 / kulup-v269.
 - Online masada oturan oyuncunun adının yanındaki kırmızı ✕ kalktı (kullanıcı: robot adı gibi görünsün); ad koltukta ve deklarasyon tablosunda düz yazı. Masa sahibi yine çıkarabilir: üstteki Masa skoru → Yerler → Kaldır (`Net.panel`). Kılavuz 10 dil. v822.
 - Hero'nun masası adres aldı (k=3) ama kullanıcı yine oturamadı; neden bilinmiyor (P2P burada denenemez). Teşhis: oturma denemesinin sonucu `online/<oturan>` kaydında `jl {to, r: ok/hata, ice: PeerJS/ICE son durumu}`, masaya gelen son istek ev sahibinin kaydında `ji {from, want}` (24 saat). Doğrudan oturma başarısızsa artık pencere "Oturulamadı" + nedeni (eskiden kısa yazı). Sıradaki: kullanıcı yeniden deneyince DB'den `online/nora/jl` ve `online/hero/ji` oku. v821.
 - Masa adresi olmayan oyuncu (kullanıcı: "neden oynuyor görüyorum?" → durum DB notundan, oturmak P2P'den): `statusOf` → `shut` (robots + `tbi.k` 0) ve "robotlarla oynuyor · masasına şu an oturulamıyor"; oyuncu kartında ⚔️ Rakip olarak otur gizli; Açık masalar satırı 🔒, Otur yok, aynı not. Mock ile denendi. v820.

@@ -10,19 +10,6 @@
   const SUPPORTED=LANGS.map(l=>l[0]);
 
   const TR={
-    "the team's other pair":"takımın öbür çifti",
-    "Swiss teams":"Takım Swiss",
-    "Teams of four; pairings by the standings":"4 kişilik takımlar; eşleşme sıralamaya göre",
-    "Number of teams":"Takım sayısı",
-    "Boards per match":"Maç başına board",
-    "teams":"takım",
-    "boards a round":"board her turda",
-    "Team":"Takım",
-    "A dealing machine: a copy of the boards for every table":"Dealer makinesi var: her masaya board kopyası",
-    "No dealing machine: the tables share the boards two by two; the table that plays a board first shuffles and deals it.":"Dealer makinesi yok: masalar board'ları ikişer ikişer paylaşır; bir board'u ilk oynayan masa kartları karıştırıp dağıtır.",
-    "Two tables a match, each match its own boards: the table that plays a board first shuffles and deals it, then it goes to the other table. IMPs become victory points (VP).":"Her maç iki masada ve kendi board'larıyla oynanır: bir board'u ilk oynayan masa kartları karıştırıp dağıtır, sonra board öbür masaya geçer. IMP'ler zafer puanına (VP) çevrilir.",
-    "You play this board first: shuffle and deal the cards":"Bu board'u ilk siz oynuyorsunuz: kartları karıştırıp dağıtın",
-    "This board has been played at another table: do not deal, play the cards as they are":"Bu board başka masada oynandı: kartları dağıtmayın, olduğu gibi oynayın",
     "Online button on BridgePlay (the TD starts an online tournament at once, robots in the empty seats)":"BridgePlay'de Online düğmesi (TD online turnuvayı hemen başlatır, boş koltuklarda robotlar)",
     "Could not read the club info — check the connection and try again":"Kulüp bilgisi okunamadı — bağlantıyı kontrol edip tekrar deneyin","Could not read the club logo — check the connection and try again":"Kulüp logosu okunamadı — bağlantıyı kontrol edip tekrar deneyin","Delete all the club info?":"Kulüp bilgisinin tamamı silinsin mi?",
     "Start now — empty seats are played by robots":"Hemen başlat — boş koltuklarda robotlar oynar","No registration: the players sit down in BridgePlay (Clubs → this club → 🌐 Online); a player who comes later takes a robot's seat.":"Kayıt yok: oyuncular BridgePlay'de oturur (Kulüpler → bu kulüp → 🌐 Online); sonradan gelen oyuncu robotun koltuğuna oturur.",

@@ -340,8 +340,8 @@ function scoreToIMP(diff){
 // ══════════════════════════════════════════════════════
 // every tournament is scored in MP and IMP together (a team match only in IMP)
 // every tournament is scored in both MP and IMP; a team match in IMPs
-const scoringShows=()=>{ const mv=getState().movement, team=mv==='team'||mv==='swisst'; return { mp: !team, imp: true, byImp: team }; };
-const scoringName=s=>s&&(s.movement==='team'||s.movement==='swisst')?'IMP':'IMP - MP';
+const scoringShows=()=>{ const team=getState().movement==='team'; return { mp: !team, imp: true, byImp: team }; };
+const scoringName=s=>s&&s.movement==='team'?'IMP':'IMP - MP';
 const fmtImp=v=>{ const x=Math.round((v||0)*10)/10; return (x>0?'+':'')+x.toFixed(1); };
 // the TD's adjusted scores: average plus (60%), average (50%), average minus (40%), nothing
 const ADJ_PCT={'A+':0.6,'A':0.5,'A-':0.4,'0':0};
@@ -567,7 +567,7 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
 
 // Round 1: random seed pairing (only called once, by the admin who starts
 // setup — no concurrency concern, so Math.random() here is safe).
-function generateSwissRound1(pairCount, boardsPerRound, roundCount, share){
+function generateSwissRound1(pairCount, boardsPerRound, roundCount){
   const pairs={};
   const ids=[];
   for(let i=1;i<=pairCount;i++){ pairs['p'+i]={id:'p'+i,name:'Pair '+i,dir:'',startTable:0,isPhantom:false}; ids.push('p'+i); }
@@ -575,102 +575,13 @@ function generateSwissRound1(pairCount, boardsPerRound, roundCount, share){
   ids.splice(ids.indexOf('p1'),1); ids.unshift('p1');   // pair 1 stays at table 1, North-South
   const movements={};
   // a half table (an odd number of pairs): the last pair drawn sits out this round; its boards do not count for it
-  const T=Math.floor(pairCount/2), sh=share?swShareBoards(1,T,boardsPerRound):null;
-  for(let m=0;m<T;m++){
+  for(let m=0;m<Math.floor(pairCount/2);m++){
     const table=m+1;
     const a=ids[m*2], b=ids[m*2+1];
     const ns=a, ew=b; // round 1: arbitrary — first of the shuffled pair sits NS
-    movements['1_'+table]=sh?{ns,ew,...sh.out[table]}:{ns,ew,boardStart:1,boardEnd:boardsPerRound};
+    movements['1_'+table]={ns,ew,boardStart:1,boardEnd:boardsPerRound};
   }
-  return{movements,pairs,rounds:roundCount,P:sh?sh.P:0,sets:sh?sh.G:1};
-}
-/* Swiss with one set of boards, dealt by hand (no dealing machine; the user, 2026-12-05): the tables share boards two by two
-   (tables 1–2, 3–4 …; with an odd number of tables the last three) — each two play their own boards, the second table
-   starting half way through them, and a board is open at one of them at a time (the board lock). Every board is played
-   twice a round, so the standings mean something after each round. Each round has new board numbers: round r starts on a
-   multiple of 16 after round r−1 (P), so board n is the club's board n−(r−1)P, with the same dealer and vulnerability */
-const swPeriod=per=>Math.ceil(per/16)*16;
-function swShareBoards(r,T,bpr){
-  const G=Math.max(1,Math.floor(T/2)), P=swPeriod(G*bpr), out={};
-  for(let t=1;t<=T;t++){
-    const g=Math.min(G-1,Math.floor((t-1)/2)), first=2*g+1, size=g===G-1?T-2*g:2, i=t-first, bs=(r-1)*P+g*bpr+1;
-    out[t]={boardStart:bs,boardEnd:bs+bpr-1}; const o=Math.round(i*bpr/size)%bpr; if(o) out[t].off=o;
-  }
-  return {out,P,G};
-}
-const isSwiss=s=>!!s&&(s.movement==='swiss'||s.movement==='swisst');
-// a board's number as on the club's own boards (the Swiss rounds each start on a new number: see swShareBoards)
-function bName(n,s){ const P=+((s||getState()||{})._pb||0); return P&&+n>0?((+n-1)%P)+1:n; }
-function bRound(n,s){ const P=+((s||getState()||{})._pb||0); return P&&+n>0?Math.floor((+n-1)/P)+1:0; }
-
-/* Swiss teams (the user, 2026-12-05; a club with no dealing machine): teams of four (two pairs: team i = pairs p2i−1 and p2i).
-   Each round the teams are paired by their victory points; a match takes two tables — team A's first pair North-South at
-   the first, its second pair East-West at the second — and its own boards, played at those two tables only (dealt by hand
-   at the table that plays a board first, the board lock keeps it at one table at a time). The two tables' scores give the
-   IMPs, the IMPs give victory points (WBF 20-point scale). An odd number of teams: one team sits out a round (12 VP) */
-function swtRoundMovements(r,matches,bpr){
-  const P=swPeriod(Math.max(1,matches.length)*bpr), mv={};
-  matches.forEach(([a,b],i)=>{
-    const t1=2*i+1, t2=t1+1, bs=(r-1)*P+i*bpr+1, be=bs+bpr-1, a1='p'+(2*a-1), a2='p'+(2*a), b1='p'+(2*b-1), b2='p'+(2*b);
-    const c={boardStart:bs,boardEnd:be,teamMatch:true,swt:1,matchId:'M'+(i+1),ta:a,tb:b};
-    mv[r+'_'+t1]={...c,ns:a1,ew:b1,teamA:a1,teamB:b1,mirrorTable:t2};   // team A North-South
-    mv[r+'_'+t2]={...c,ns:b2,ew:a2,teamA:a2,teamB:b2,mirrorTable:t1};   // team A East-West
-  });
-  return {mv,P};
-}
-function generateSwissTeams1(nTeams,bpr,rounds){
-  const pairs={};
-  for(let i=1;i<=nTeams;i++) for(const k of [1,2]){ const id='p'+(2*i-2+k); pairs[id]={id,name:'Pair '+(2*i-2+k),dir:'',startTable:0,isPhantom:false,teamNo:i,teamPair:k}; }
-  const ids=[...Array(nTeams).keys()].map(i=>i+1);
-  for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
-  const M=Math.floor(nTeams/2), matches=[]; for(let m=0;m<M;m++) matches.push([ids[2*m],ids[2*m+1]]);   // an odd number: the last drawn sits out
-  const {mv,P}=swtRoundMovements(1,matches,bpr);
-  return {movements:mv,pairs,rounds,tableCount:2*M,P,sets:M};
-}
-// the WBF continuous 20-point scale: IMPs of a match of n boards → the winner's victory points (the loser has 20 − that)
-function wbfVP(imp,n){ const B=15*Math.sqrt(Math.max(1,n)), t=(Math.sqrt(5)-1)/2, m=Math.min(Math.abs(imp),B), w=Math.round((10+10*(1-Math.pow(t,3*m/B))/(1-Math.pow(t,3)))*100)/100; return imp>=0?w:Math.round((20-w)*100)/100; }
-const SWT_BYE_VP=12;
-// the teams' standings: VP, IMPs (for − against), matches; and each match of each round
-function calcSwissTeams(S,B,M,P){
-  S=S||getState(); B=B||getBoards(); M=M||getMovements(); P=P||getPairs();
-  if(!S||S.movement!=='swisst') return null;
-  const N=+S._teams||0, T={}, rows=[];
-  for(let i=1;i<=N;i++) T[i]={no:i,vp:0,impF:0,impA:0,played:0,bye:0};
-  for(let r=1;r<=(+S.currentRound||0);r++){
-    const seen=new Set(); let any=false;
-    for(let t=1;t<=(+S.tableCount||0);t+=2){
-      const m1=M[r+'_'+t], m2=M[r+'_'+(t+1)]; if(!m1||!m2||!m1.swt) continue; any=true; seen.add(+m1.ta); seen.add(+m1.tb);
-      let imp=0,n=0; const total=(m1.boardEnd-m1.boardStart+1)||1;
-      for(let b=m1.boardStart;b<=m1.boardEnd;b++){
-        const d1=B[t+'_'+r+'_'+b], d2=B[(t+1)+'_'+r+'_'+b];
-        if(!(d1&&d2&&d1.status==='done'&&d2.status==='done')) continue; n++;
-        if(d1.notPlayed||d2.notPlayed) continue;
-        const v1=typeof d1.nsScore==='number'?d1.nsScore:null, v2=typeof d2.nsScore==='number'?d2.nsScore:null;
-        if(v1!=null&&v2!=null) imp+=scoreToIMP(v1-v2);
-        else imp+=(v1==null&&d1.adjusted?(ADJ_IMP[d1.nsScore]||0):0)-(v2==null&&d2.adjusted?(ADJ_IMP[d2.nsScore]||0):0);   // the TD's adjusted score at a table
-      }
-      const done=n>=total, vA=n?wbfVP(imp,total):0, vB=n?Math.round((20-vA)*100)/100:0;
-      rows.push({r,t,a:+m1.ta,b:+m1.tb,imp,vpA:vA,vpB:vB,n,total,done});
-      const A=T[+m1.ta], Bt=T[+m1.tb];
-      if(A&&Bt&&n){ A.vp+=vA; Bt.vp+=vB; if(imp>0){ A.impF+=imp; Bt.impA+=imp; } else { Bt.impF-=imp; A.impA-=imp; } if(done){ A.played++; Bt.played++; } }
-    }
-    if(any) for(let i=1;i<=N;i++) if(!seen.has(i)){ T[i].vp+=SWT_BYE_VP; T[i].bye++; rows.push({r,bye:i}); }
-  }
-  const nm=i=>[P['p'+(2*i-1)],P['p'+(2*i)]].map(p=>p&&p.name&&!/^Pair \d+$/.test(p.name)?p.name:'').filter(Boolean).join(' · ');
-  const teams=Object.values(T).map(x=>({...x,vp:Math.round(x.vp*100)/100,name:(S._teamNames&&S._teamNames[x.no])||'',players:nm(x.no)}));
-  teams.sort((a,b)=>b.vp-a.vp||(b.impF-b.impA)-(a.impF-a.impA)||a.no-b.no);
-  return {teams,rows};
-}
-// the next round of Swiss teams: down the standings, no rematch where it can be helped; an odd number: the lowest-placed team
-// that has not sat out yet sits out (deterministic: two phones making it at once make the same)
-function generateSwissTeamsRound(r,bpr){
-  const st=calcSwissTeams(), M=getMovements(), hist=new Set(), had=new Set(), N=+getState()._teams||0;
-  const inR={}; for(const [k,m] of Object.entries(M)){ if(!m||!m.swt) continue; hist.add([String(m.ta),String(m.tb)].sort().join('|')); const rr=k.split('_')[0]; (inR[rr]=inR[rr]||new Set()).add(+m.ta).add(+m.tb); }
-  for(const set of Object.values(inR)) for(let i=1;i<=N;i++) if(!set.has(i)) had.add(i);
-  let ids=st.teams.map(x=>x.no);
-  if(ids.length%2){ let bi=-1; for(let i=ids.length-1;i>=0;i--) if(!had.has(ids[i])){ bi=i; break; } if(bi<0) bi=ids.length-1; ids=ids.filter((_,i)=>i!==bi); }
-  const matches=pairSwissMatches(ids.map(x=>({id:String(x)})),hist).map(([a,b])=>[+a,+b]);
-  return swtRoundMovements(r,matches,bpr).mv;
+  return{movements,pairs,rounds:roundCount};
 }
 
 // Current standings, best first. Reuses calcMP() — safe because Swiss board
@@ -701,20 +612,11 @@ function getSwissPairingHistory(movements){
 // Deterministic given the same standings+history — safe if two clients both
 // trigger generation at the same time, since they'll compute the same result.
 function pairSwissMatches(standings, history){
-  // down the standings, the nearest opponent not met yet; when that leaves no way on without a rematch, back up and try the
-  // next (a search with a step limit; past it, the old greedy way with forced rematches)
-  const ids=standings.map(s=>s.id), met=(a,b)=>history.has([a,b].sort().join('|'));
-  let steps=0;
-  const go=rem=>{ if(!rem.length) return []; if(++steps>20000) return null;
-    const a=rem[0];
-    for(let i=1;i<rem.length;i++){ const b=rem[i]; if(met(a,b)) continue; const rest=go(rem.filter((_,k)=>k!==0&&k!==i)); if(rest) return [[a,b],...rest]; if(steps>20000) return null; }
-    return null; };
-  const bt=go(ids); if(bt) return bt;
-  const remaining=ids.slice();
+  const remaining=standings.map(s=>s.id);
   const matches=[];
   while(remaining.length>0){
     const a=remaining.shift();
-    let idx=remaining.findIndex(b=>!met(a,b));
+    let idx=remaining.findIndex(b=>!history.has([a,b].sort().join('|')));
     if(idx===-1)idx=0; // everyone remaining already played `a` — forced rematch
     const b=remaining.splice(idx,1)[0];
     matches.push([a,b]);
@@ -745,14 +647,13 @@ function generateSwissRoundMovements(roundNum, boardsPerRound){
   const movements={};
   const boardStart=(roundNum-1)*boardsPerRound+1;
   const boardEnd=boardStart+boardsPerRound-1;
-  const sh=getState()._shareB?swShareBoards(roundNum,matches.length,boardsPerRound):null;   // one set of boards: two tables share
   matches.forEach((pair,idx)=>{
     const table=idx+1;
     const[a,b]=pair;
     // Alternate direction by round parity for rough NS/EW balance over the session.
     const ns=a==='p1'?a:b==='p1'?b:roundNum%2===1?a:b;
     const ew=ns===a?b:a;
-    movements[roundNum+'_'+table]=sh?{ns,ew,...sh.out[table]}:{ns,ew,boardStart,boardEnd};
+    movements[roundNum+'_'+table]={ns,ew,boardStart,boardEnd};
   });
   return movements;
 }
@@ -764,7 +665,7 @@ function generateSwissRoundMovements(roundNum, boardsPerRound){
 let _swissGenerating=false;
 async function maybeAdvanceSwissRound(){
   const s=getState();
-  if(!isSwiss(s)||s.status!=='running'||s.online||_swissGenerating)return;   // online: BridgePlay makes the Swiss rounds
+  if(s.movement!=='swiss'||s.status!=='running'||s.online||_swissGenerating)return;   // online: BridgePlay makes the Swiss rounds
   const boards=getBoards();const movements=getMovements();
   let total=0,done=0;
   for(let t=1;t<=s.tableCount;t++){
@@ -780,7 +681,7 @@ async function maybeAdvanceSwissRound(){
   if(movements[nextR+'_1'])return; // already generated by someone else
   _swissGenerating=true;
   try{
-    const nextMovements=s.movement==='swisst'?generateSwissTeamsRound(nextR,s.boardsPerRound):generateSwissRoundMovements(nextR,s.boardsPerRound);
+    const nextMovements=generateSwissRoundMovements(nextR,s.boardsPerRound);
     await setMovements({...movements,...nextMovements});
     addLog('ok','Swiss pairing generated','Round '+nextR);
   }catch(e){ console.error('Swiss pairing generation failed',e); }
@@ -806,7 +707,7 @@ async function bgAutoNextRound(){
     }
     if(!total||done<total) return;
     const nextR=s.currentRound+1;
-    if(isSwiss(s)&&!movements[nextR+'_1']){ await maybeAdvanceSwissRound(); if(!((await DB.get('movements'))||{})[nextR+'_1']) return; }
+    if(s.movement==='swiss'&&!movements[nextR+'_1']){ await maybeAdvanceSwissRound(); if(!((await DB.get('movements'))||{})[nextR+'_1']) return; }
     const f=await DB.get('state'); if(!f||f.status!=='running'||f.currentRound!==s.currentRound) return;
     f.currentRound=nextR; f._roundStartedAt=new Date().toISOString(); await setState(f);
     addLog('ok','Round '+nextR+' started','');

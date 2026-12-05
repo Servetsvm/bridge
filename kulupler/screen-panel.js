@@ -54,7 +54,7 @@ window.screenPrintPDF=function(){
     rows+=`<tr style="background:${rowBg}">
       <td style="font-weight:700;color:#1565c0;">Table ${t}</td>
       <td>Round ${r}</td>
-      <td style="font-weight:700;">Board ${bName(b)}</td>
+      <td style="font-weight:700;">Board ${b}</td>
       <td style="color:#1565c0;">${ns.name}</td>
       <td style="color:#e65100;">${ew.name}</td>
       <td style="font-family:monospace;">${d.adjusted?'[ADJ] ':''}${d.contract||'PASS'}</td>

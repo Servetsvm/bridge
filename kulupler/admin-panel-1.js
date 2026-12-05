@@ -145,7 +145,7 @@ async function bgTestTick(){
       const ready=(await DB.get('ready'))||{}, seated=[...human].filter(t=>mov[s.currentRound+'_'+t]);
       if(seated.some(t=>!ready[s.currentRound+'_'+t])){ _bgTestBusy=false; return; }
       if(s.currentRound<s.roundCount){
-        if(isSwiss(s)&&!mov[(s.currentRound+1)+'_1']){ try{ await maybeAdvanceSwissRound(); }catch(e){} }
+        if(s.movement==='swiss'&&!mov[(s.currentRound+1)+'_1']){ try{ await maybeAdvanceSwissRound(); }catch(e){} }
         else { s.currentRound++; s._roundStartedAt=new Date().toISOString(); setState(s); addLog('ok','Round '+s.currentRound+' started','test'); toast('▶ '+(window.i18nText?i18nText('Round'):'Round')+' '+s.currentRound); refreshTopbar(); if(document.getElementById('adminContent')) renderAdminTab(); }
       }   // the last round played: the director finishes the tournament, as in a real one
     }
@@ -239,22 +239,10 @@ function renderTeamMatchCard(){
 
 // the two teams' score for the results page and the screen: each team's IMPs, the team ahead lit
 function teamScoreHtml(){
-  const s=getState(); if(s.movement==='swisst') return swtStandingsHtml();
-  if(s.movement!=='team'||!s.teams) return '';
+  const s=getState(); if(s.movement!=='team'||!s.teams) return '';
   const tm=calcTeamMatchIMP()||{impA:0,impB:0}, a=tm.impA||0, b=tm.impB||0;
   const box=(n,v,lead)=>`<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:12px;background:${lead?'#1f5d36':'#f3f4f2'};color:${lead?'#fff':'#1b1b1b'};border:1px solid ${lead?'#174a2b':'#d9dee3'};text-align:center;"><div style="font-size:.85rem;font-weight:700;opacity:.85;">${cleanData(n)}</div><div style="font-size:1.8rem;font-weight:800;">${v} IMP</div></div>`;
   return `<div class="team-score" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">${box(s.teams.A.name,a,a>b)}${box(s.teams.B.name,b,b>a)}</div>`;
-}
-// Swiss teams: the teams' standings (place, team, its players, VP, IMPs for − against) and this round's matches
-function swtStandingsHtml(){
-  const L=v=>window.i18nText?i18nText(v):v, st=calcSwissTeams(); if(!st) return '';
-  const s=getState(), tn=t=>(s._teamNames&&s._teamNames[t])||L('Team')+' '+t, f2=v=>(Math.round(v*100)/100).toFixed(2);
-  const cur=st.rows.filter(x=>x.r===+s.currentRound&&!x.bye);
-  const th='padding:8px 6px;background:#1d5534;color:#fff;text-align:left', td='padding:8px 6px;border-bottom:1px solid #e3e7ec';
-  return `<div class="swt" style="margin:10px 0"><table style="width:100%;border-collapse:collapse;font-size:1rem;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)">
-    <tr><th style="${th}">${L('Place')}</th><th style="${th}">${L('Team')}</th><th style="${th};text-align:right">VP</th><th style="${th};text-align:right">IMP</th></tr>
-    ${st.teams.map((x,i)=>`<tr><td style="${td};font-weight:700">${i+1}</td><td style="${td}"><b>${cleanData(tn(x.no))}</b>${x.players?`<div style="font-size:.82rem;color:#55625a">${cleanData(x.players)}</div>`:''}</td><td style="${td};text-align:right;font-weight:800">${f2(x.vp)}</td><td style="${td};text-align:right;white-space:nowrap">${x.impF} – ${x.impA}</td></tr>`).join('')}</table>
-    ${cur.length?`<div style="margin-top:8px;font-size:.9rem;color:#33413a"><b>${L('Round')} ${s.currentRound}</b> · ${cur.map(x=>`${L('Table')} ${x.t}–${x.t+1}: ${cleanData(tn(x.a))} ${x.n?`<b>${f2(x.vpA)}–${f2(x.vpB)}</b>`:'–'} ${cleanData(tn(x.b))}${x.n&&!x.done?' ⏳':''}`).join(' · ')}</div>`:''}</div>`;
 }
 /* the quick team match (BridgePlay's Team match button, the club's admin): two teams of two pairs, two tables, boards
    1–8 in one round — each table plays them in any order (a board the other table has open is shown busy) — set up and
@@ -435,7 +423,7 @@ window.adminSetup=async function(){
   const bpr=parseInt(document.getElementById('aBPR').value);
   let players=parseInt(document.getElementById('aPlayers').value),tables,phantom=false,pairCount,rounds,swissRounds;
   let result,teams=null;
-  if(mov!=='social'&&(isNaN(bpr)||bpr<1||bpr>(mov==='swisst'?12:8))){toast('❌ Boards/round: 1-'+(mov==='swisst'?12:8));return;}
+  if(mov!=='social'&&(isNaN(bpr)||bpr<1||bpr>8)){toast('❌ Boards/round: 1-8');return;}
   if(mov==='social'){
     const nb=parseInt(document.getElementById('aSocBoards')?.value);
     if(isNaN(nb)||nb<1||nb>99){toast('❌ Boards: 1-99');return;}
@@ -451,13 +439,6 @@ window.adminSetup=async function(){
     result=generateTeamMatch(tm.pairsPerTeam,bpr,tm.teamA,tm.teamB,window._teamOneRound?1:null); rounds=result.rounds;
     tables=result.tableCount;
     teams={A:{id:'A',name:tm.teamA,pairs:Object.keys(result.pairs).filter(id=>result.pairs[id].team==='A')},B:{id:'B',name:tm.teamB,pairs:Object.keys(result.pairs).filter(id=>result.pairs[id].team==='B')}};
-  }else if(mov==='swisst'){   // Swiss teams: teams of four, two tables a match
-    const nt=parseInt(document.getElementById('aTeams')?.value);
-    swissRounds=parseInt(document.getElementById('aSwissRounds')?.value);
-    if(isNaN(nt)||nt<4||nt>40){toast('❌ Swiss teams: 4 – 40 teams');return;}
-    if(isNaN(swissRounds)||swissRounds<3||swissRounds>nt-1){toast(`❌ Swiss: max ${nt-1} rounds for ${nt} teams`);return;}
-    result=generateSwissTeams1(nt,bpr,swissRounds); tables=result.tableCount; pairCount=nt*2; players=nt*4; rounds=swissRounds;
-    window._swtTeams=nt;
   }else{
     if(isNaN(players)||players<4){toast('❌ Min 4 players');return;}
     tables=Math.floor(players/4);phantom=players%4!==0;
@@ -470,9 +451,9 @@ window.adminSetup=async function(){
     const totalBoards=rounds*bpr;
     if(mov==='mitchell'){ result=generateMitchell(tables,bpr,phantom,totalBoards,rounds); tables=result.tableCount; rounds=result.rounds; }
     else if(mov==='howell'||mov==='barometer')result=generateHowell(tables,bpr,totalBoards,phantom,mov==='barometer');
-    else{ const sh=document.getElementById('aShare')?.value==='1'; if(sh&&(bpr<2||(tables%2&&bpr<3))){ toast('❌ '+(tables%2?'3':'2')+'+ boards a round'); return; } result=generateSwissRound1(pairCount,bpr,rounds,sh); window._swShare=sh; }
+    else result=generateSwissRound1(pairCount,bpr,rounds);
   }
-  const totalBoards=mov==='social'?window._socialBoards:(mov==='mitchell'||mov==='howell'||mov==='barometer')&&result.totalBoards?result.totalBoards:rounds*bpr*(result.sets||1);   // the boards dealt (a Howell or Mitchell stopped early needs more than one pair plays)
+  const totalBoards=mov==='social'?window._socialBoards:(mov==='mitchell'||mov==='howell'||mov==='barometer')&&result.totalBoards?result.totalBoards:rounds*bpr;   // the boards dealt (a Howell or Mitchell stopped early needs more than one pair plays)
   // the last tournament's hands and double-dummy analysis go with it (they are kept in its archive); a tournament set up
   // again before it starts keeps the hand file already loaded for it
   if(getState().status&&getState().status!=='setup'){ _cache['hands']=[]; DB.set('hands',[]); _cache['dd']={}; DB.set('dd',{}); }
@@ -481,13 +462,7 @@ window.adminSetup=async function(){
   setLive(false);   // a new tournament is listed when it starts
   const s=getState();
   s.name=name;s.tableCount=tables;s.boardsPerRound=mov==='social'?totalBoards:bpr;s.totalBoards=totalBoards;s.roundCount=rounds;s.phantom=phantom;s.status='setup';s.currentRound=0;
-  // Swiss with one set of boards / Swiss teams: each round's boards start on a new number (P); the teams' count
-  delete s._pb; delete s._shareB; delete s._teams; delete s._teamNames;
-  if(result.P) s._pb=result.P;
-  if(mov==='swiss'&&window._swShare) s._shareB=1;
-  if(mov==='swisst') s._teams=window._swtTeams;
-  window._swShare=0;
-  s.movement=mov;s.scoring=mov==='team'||mov==='swisst'?'IMP':'BOTH';s._setupPlayers=players;s._setupSwissRounds=swissRounds||s._setupSwissRounds; if(window._setupMax){ s._setupMaxBoards=window._setupMax; window._setupMax=0; }
+  s.movement=mov;s.scoring=mov==='team'?'IMP':'BOTH';s._setupPlayers=players;s._setupSwissRounds=swissRounds||s._setupSwissRounds; if(window._setupMax){ s._setupMaxBoards=window._setupMax; window._setupMax=0; }
   if(mov==='team'){
     const tm=teamMatchSettingsFromUI();s.teams=teams;s._teamPairs=tm.pairsPerTeam;s._teamAName=tm.teamA;s._teamBName=tm.teamB;s._teamScoring='IMP';
   }else{delete s.teams;delete s._teamPairs;delete s._teamAName;delete s._teamBName;}
@@ -586,7 +561,7 @@ window.saveTableCodes=async function(){
 window.adminNextRound=function(){
   const s=getState();
   if(s.currentRound>=s.roundCount){toast('Last round!');return;}
-  if(isSwiss(s)){
+  if(s.movement==='swiss'){
     const nextR=s.currentRound+1;
     if(!getMovements()[nextR+'_1']){
       toast('⏳ Swiss pairing for the next round isn\'t ready yet — waiting for all tables to finish.');
@@ -713,7 +688,7 @@ function checkRoundComplete(){
     }
   }
   const allDone = total>0 && done>=total;
-  if(allDone && isSwiss(s)){
+  if(allDone && s.movement==='swiss'){
     maybeAdvanceSwissRound(); // idempotent — safe to call repeatedly
   }
   // the round played everywhere: the next one starts by itself; the director is asked only to finish the last
