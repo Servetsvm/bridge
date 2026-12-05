@@ -128,15 +128,30 @@ const BG_PENDING='bg-pending-names';
 /* a phone that has sat at a table in this tournament (anyone, the TD too; the user, 2026-12-05): its pair's table this round,
    from the movement — never the table numbers again (no going back to the old table); a mix-up: the TD's password opens them */
 function bgMine(s,mv){
-  const sv=bmSeatOf(CLUB_ID); if(!(sv&&sv.sid&&s&&sv.sid===s._startedAt&&+sv.t>0&&+sv.r>0)) return null;
-  const m0=(mv||{})[sv.r+'_'+sv.t]; if(!m0) return null;
-  const pid=m0[sv.sd==='ew'?'ew':'ns']; if(!pid) return null;
+  const sv=bmSeatOf(CLUB_ID); if(!(sv&&sv.sid&&s&&sv.sid===s._startedAt&&+sv.t>0&&+sv.r>0)) return bgMineByName(s,mv);
+  const m0=(mv||{})[sv.r+'_'+sv.t]; if(!m0) return bgMineByName(s,mv);
+  const pid=m0[sv.sd==='ew'?'ew':'ns']; if(!pid) return bgMineByName(s,mv);
   // OK pressed at the end of a round (the user, 2026-12-05): the seat is the next round's table, which may wait for the other tables
   if(+sv.r>(+s.currentRound||0)) return {t:+sv.t,sd:sv.sd==='ew'?'ew':'ns',wait:+sv.r};
   for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[s.currentRound+'_'+t]; if(!m) continue; if(m.ns===pid) return {t,sd:'ns'}; if(m.ew===pid) return {t,sd:'ew'}; }
   return {t:0};   // the pair sits out this round
 }
-window.bgMineNow=async function(){ try{ const [s,mv]=await Promise.all([DB.get('state'),DB.get('movements')]); return s&&s.status==='running'?bgMine(s,mv||{}):null; }catch(e){ return null; } };
+/* a phone that never entered scores (the table's BridgeScore was on another phone; the user, 2026-12-05): its player's pair
+   found by the signed-in name among the pairs' names; once its table has played all its boards, the next round's table */
+function bgMineByName(s,mv){
+  const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(); if(!nm||!s||!mv) return null;
+  // the same name, or (one pair only) a name that begins with it: "Umut" signed in, "Umut Kaya" at the table
+  const P=getPairs()||{}, ids=Object.keys(P).filter(id=>P[id]&&!P[id].isPhantom), hs=id=>splitPairName(P[id].name||'').map(x=>String(x).trim().toLowerCase()).filter(Boolean);
+  let pid=ids.find(id=>hs(id).includes(nm));
+  if(!pid){ const L=ids.filter(id=>hs(id).some(x=>x.startsWith(nm+' ')||nm.startsWith(x+' '))); if(L.length===1) pid=L[0]; }
+  if(!pid) return null;
+  const at=R=>{ for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[R+'_'+t]; if(!m) continue; if(m.ns===pid) return {t,sd:'ns',m}; if(m.ew===pid) return {t,sd:'ew',m}; } return null; };
+  const R=+s.currentRound||1, c=at(R); if(!c) return {t:0};
+  const B=getBoards()||{}, done=bmOrder(c.m,c.m.boardEnd||c.m.boardStart).every(b=>{ const x=B[c.t+'_'+R+'_'+b]; return x&&x.status==='done'; });
+  if(done){ const n=at(R+1); if(n) return {t:n.t,sd:n.sd,wait:R+1}; }
+  return {t:c.t,sd:c.sd};
+}
+window.bgMineNow=async function(){ try{ const [s,mv]=await Promise.all([DB.get('state'),DB.get('movements'),DB.get('pairs'),DB.get('boards')]); return s&&s.status==='running'?bgMine(s,mv||{}):null; }catch(e){ return null; } };
 window.bgEntryTd=async function(prefix){ if(!await bmTdAuth()) return; window._bgFree=1; bgPlayerEntry(prefix); };
 // the tournament now running: its table numbers; a tap asks for the four players at that table
 window.bgPlayerEntry=async function(prefix){
@@ -150,6 +165,7 @@ window.bgPlayerEntry=async function(prefix){
   const lk=await DB.get('tableLocks')||{}, t0=Date.parse(s._startedAt||0)||0, taken=new Set(Object.keys(lk).filter(k=>k.startsWith(s.currentRound+'_')&&((lk[k]&&lk[k].lockedAt)||0)>=t0).map(k=>+k.split('_')[1]));
   { const sv=bmSeatOf(CLUB_ID); if(sv&&sv.sid&&sv.sid===s._startedAt) taken.delete(+sv.t); }   // this phone's own table (it was closed): offered again
   if(s.status!=='running'){ pe.innerHTML=`<div class="empty-state"><div class="empty-icon">⏳</div><div style="font-weight:600;margin-bottom:4px;">Tournament not started</div><div style="font-size:0.82rem;">Ask the director to start the tournament</div></div><button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`; return; }
+  try{ await Promise.all([DB.get('pairs'),DB.get('boards')]); }catch(e){}
   { let mine=window._bgFree?null:bgMine(s,await DB.get('movements')||{}); const L=window.i18nText?i18nText:x=>x;
     // this phone already took a table this round (chose it, maybe gave no names; the user 2026-12-05: Nora's phone closed and
     // reopened sat at another table): that table is its own, no other
@@ -159,6 +175,8 @@ window.bgPlayerEntry=async function(prefix){
         clearTimeout(window._bgWaitT); window._bgWaitT=setTimeout(()=>{ if(document.getElementById('bgWaitBox')) bgPlayerEntry(prefix); },5000);
         pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${mine.wait}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${L('Your table')}</div></div>
           <div id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small></div>
+          ${(()=>{ const m=(getMovements()||{})[mine.wait+'_'+mine.t]||{}, P=getPairs()||{}, op=P[mine.sd==='ew'?m.ns:m.ew], bd=m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?m.boardStart+'–'+m.boardEnd:m.boardStart):'';
+            return `<div class="bm3-note" style="margin:12px 2px 0;text-align:center;font-size:1.15rem;line-height:1.5">${bd?`🂠 ${L('Boards')}: <b>${bd}</b>`:''}${op?`<br>⚔️ ${L('Opponents')}: <b>${op.isPhantom?'—':cleanData(op.name||'')}</b>`:''}</div>`; })()}
           <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('The round starts when the other tables have finished.')}</div>
           <button class="btn-primary" style="width:100%" onclick="bgPlayerEntry('${prefix}')">↻ ${L('Try again')}</button>
           <button class="btn" style="width:100%;margin-top:10px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
@@ -200,7 +218,13 @@ window.bgTakenHere=function(prefix,n,l){
   pe.innerHTML=`<div class="pe-tno">${L('Table')} ${n}</div>
     <div class="bm3-note" style="margin:14px 4px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;"><button class="btn" style="margin:0" onclick="bgTakenTd('${prefix}',${n})">🔑 TD</button><button class="btn-primary" style="margin:0" onclick="bgPlayerNames('${prefix}',${n})">↻ ${L('Try again')}</button></div>
-    <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="bgPlayerEntry('${prefix}')">‹ ${L('Back')}</button>`;
+    <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="bgPlayerEntry('${prefix}')">‹ ${L('Back')}</button><span id="bgTakenMark" hidden></span>`;
+  // this phone only plays: when its table has played all its boards it shows the pair's next table (the user, 2026-12-05)
+  clearInterval(window._bgTakenT); window._bgTakenT=setInterval(async()=>{
+    if(!document.getElementById('bgTakenMark')){ clearInterval(window._bgTakenT); return; }
+    try{ const [s,mv]=await Promise.all([DB.get('state'),DB.get('movements'),DB.get('pairs'),DB.get('boards')]); const x=s&&s.status==='running'?bgMineByName(s,mv||{}):null;
+      if(x&&(x.wait||(x.t&&x.t!==+n))){ clearInterval(window._bgTakenT); bgPlayerEntry(prefix); } }catch(e){}
+  },8000);
 };
 window.bgTakenTd=async function(prefix,n){ if(!await bmTdAuth()) return; window._bgFree=1; lockTable(n); window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; addLog('warn','TD: table taken over by this phone','T'+n); bgPlayerNames(prefix,n); };
 window.bgPlayerNames=function(prefix,n){
