@@ -44,7 +44,8 @@ const Net = (() => {
     if (st.guest) return st.ctl ? st.ctl[seat] : 'robot';
     if (st.force && st.force.seat === seat && st.force.key === turnKey()) return 'robot';
     // a player whose connection dropped keeps the seat, but a robot plays it until they are back
-    const at = s => (st.seats[s] && !(st.away && st.away[s]) ? st.seats[s] : null);
+    // a player who sat down during a board takes the seat when that board ends: the robot finishes it (laterSeat)
+    const at = s => (st.seats[s] && !(st.away && st.away[s]) && !laterSeat(s) ? st.seats[s] : null);
     if (G && G.phase === 'play' && G.play) { const d = G.play.contract.decl, dm = G.play.dummy; if (seat === d || seat === dm) return at(d) || 'robot'; }   // declarer's player plays both hands; a robot declarer plays dummy too (the human dummy only watches)
     return at(seat) || 'robot';
   }
@@ -71,17 +72,18 @@ const Net = (() => {
     addChat(null, '🤖 ' + who + ': a robot made this ' + (G.phase === 'bid' ? 'call' : 'play'));
     broadcast();
   }
+  const laterSeat = s => !!(st.later && st.later[s] && G && st.later[s] === G.id && (G.phase === 'bid' || G.phase === 'play'));
   /* the state a player may see: hidden hands become face-down placeholders */
   function viewFor(id) {
     const v = JSON.parse(JSON.stringify(G));
     for (let s = 0; s < 4; s++) {
-      const show = G.phase === 'done' || id === '*watch' || owner(s) === id || (G.play && G.play.dummyShown && s === G.play.dummy);
+      const show = G.phase === 'done' || id === '*watch' || owner(s) === id || (laterSeat(s) && st.seats[s] === id) || (G.play && G.play.dummyShown && s === G.play.dummy);
       if (show) continue;
       v.deal[s] = v.deal[s].map(() => -1);
       if (v.play) v.play.hands[s] = v.play.hands[s].map(() => -1);
     }
     v.ctl = [0, 1, 2, 3].map(owner); v.names = st.names; v.bots = st.botNames || {}; v.away = Object.keys(st.away || {}).map(Number); v.score = st.score; v.profs = st.profs || {};
-    v.watchers = [...(st.watch || new Map()).values()].map(w => w.name);
+    v.watchers = [...(st.watch || new Map()).values()].map(w => w.name); v.later = [0, 1, 2, 3].filter(laterSeat);
     // where each player's own table opens: if the host disappears, the players left move to the first of them
     v.ks = Object.fromEntries([0, 1, 2, 3].map(s => [s, st.seats[s] === 'host' ? (st.slot ? st.slot.k : 0) : (st.ks || {})[(st.toks || {})[s]] || 0]));
     return v;
@@ -1398,8 +1400,11 @@ const Net = (() => {
     (st.psys || (st.psys = {}))[s] = d.prof && typeof d.prof.sys === 'string' ? { sys: d.prof.sys.slice(0, 12), conv: d.prof.conv && typeof d.prof.conv === 'object' ? Object.fromEntries(E.CONVS.map(c => [c.k, !!d.prof.conv[c.k]])) : null } : null;
     // the newcomer's side bids their own card from now on (their robot partner too): at once if the board is still being bid
     if (G && (G.phase === 'bid' || G.phase === 'lobby') && typeof sideCards === 'function') G.cards = sideCards();
+    // a new player arriving in the middle of a board: the robot finishes this board, they play from the next one
+    const mid = back == null && G && (G.phase === 'bid' || G.phase === 'play') && !G.tour && !G.champ && !st.tour;
+    if (mid) (st.later || (st.later = {}))[s] = G.id; else if (st.later) delete st.later[s];
     conn.send({ t: 'welcome', seat: s, id: conn.peer, code: st.code, chat: st.chat.slice(-50) });
-    addChat(null, st.names[s] + (back != null ? ' is back' : ' joined as ' + SEAT[s]));
+    addChat(null, st.names[s] + (back != null ? ' is back' : ' joined as ' + SEAT[s] + (mid ? ' — a robot finishes this board, they play from the next one' : '')));
     ping();
     broadcast(); panelRefresh(); render(); tick();
   }
@@ -1804,7 +1809,7 @@ const Net = (() => {
   function applyState(v) {
     clearTimeout(timer);
     if (v.phase !== "done") HIST = HIST.filter(h => !(h.id === v.id && h.online)); // a finished board was taken back
-    st.ctl = v.ctl; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
+    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
     touchTable();
     G = v;
     if (G.phase === 'done' && G.result) {

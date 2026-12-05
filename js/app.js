@@ -1689,6 +1689,9 @@ function renderStatus() {
   else s = T('Board finished');
   // a robot's card taken back: the strip stays until you play its card (or cancel, and the robot plays its own again)
   const fix = ui.fixSeat != null && G.phase === 'play' ? `<div class="fixbar">🤖 ${T("Choose {0}'s card", SEAT[ui.fixSeat])}<button class="btn mini-btn" id="fixCancel">${T('Cancel')}</button></div>` : '';
+  // sat down in the middle of a board: the robot finishes it, you play from the next one
+  const lat = online() && G && (G.phase === 'bid' || G.phase === 'play') && meSeat() >= 0 && (guest() ? (Net.st.later || []).includes(meSeat()) : false);
+  if (lat) s = '⏳ ' + T('You play from the next board — a robot finishes this one') + '<br>' + s;
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
