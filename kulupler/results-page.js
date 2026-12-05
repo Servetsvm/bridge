@@ -322,7 +322,11 @@ function movementHtml(){
     const rows=rounds.map(r=>{ const t=Object.keys(mv).find(k=>+k.split('_')[0]===r&&(mv[k].ns===MOVP||mv[k].ew===MOVP)); if(!t) return `<tr><td>${r}</td><td colspan="4">—</td></tr>`; const m=mv[t], ns=m.ns===MOVP; return `<tr class="${r===s.currentRound?'now':''}"><td>${r}</td><td><b>${t.split('_')[1]}</b></td><td>${ns?L('North–South'):L('East–West')}</td><td class="nmc">${nm(ns?m.ew:m.ns)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td></tr>`; }).join('');
     body=`<h2 class="tt">${esc(pairNo(MOVP))} · ${esc(P[MOVP]&&P[MOVP].name||'')}</h2><div class="resw"><table class="res mv"><tr><th>${L('Round')}</th><th>${L('Table')}</th><th>${L('Seat')}</th><th>${L('Opponents')}</th><th>${L('Boards')}</th></tr>${rows}</table></div>`;
   } else {
-    body=rounds.map(r=>{ const ts=Object.keys(mv).filter(k=>+k.split('_')[0]===r).map(k=>+k.split('_')[1]).sort((a,b)=>a-b);
+    // the schema (the user): every round × every table on one screen, pairs N/S–E/W and the boards; the current round lit
+    const bd=m=>m.boardStart+(m.boardEnd!==m.boardStart?'–'+m.boardEnd:'');
+    const cell=m=>m?`<b>${m.ns&&P[m.ns]&&!P[m.ns].isPhantom?esc(pairNo(m.ns)):'👻'}–${m.ew&&P[m.ew]&&!P[m.ew].isPhantom?esc(pairNo(m.ew)):'👻'}</b><small>🂠 ${bd(m)}</small>`:'';
+    const sch=`<h2 class="tt">${L('Schema')}</h2><div class="resw"><table class="res msch"><tr><th>${L('Round')}</th>${tables.map(t=>`<th>${L('Table')} ${t}</th>`).join('')}</tr>${rounds.map(r=>`<tr class="${r===s.currentRound?'now':''}"><td><b>${r}</b></td>${tables.map(t=>`<td>${cell(mv[r+'_'+t])}</td>`).join('')}</tr>`).join('')}</table></div><div class="mschn">${L('Pairs: North–South – East–West')} · 🂠 ${L('Boards')}</div>`;
+    body=sch+rounds.map(r=>{ const ts=Object.keys(mv).filter(k=>+k.split('_')[0]===r).map(k=>+k.split('_')[1]).sort((a,b)=>a-b);
       return `<h2 class="tt${r===s.currentRound?' now':''}">${L('Round')} ${r}</h2><div class="resw"><table class="res mv"><tr><th>${L('Table')}</th><th>${L('Pair N/S')}</th><th>${L('Pair E/W')}</th><th>${L('Boards')}</th></tr>${ts.map(t=>{ const m=mv[r+'_'+t]; return `<tr><td><b>${t}</b></td><td class="nmc">${nm(m.ns)}</td><td class="nmc">${nm(m.ew)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td></tr>`; }).join('')}</table></div>`; }).join('');
   }
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))}</h2>${pick}${body}</div>`;
@@ -331,14 +335,16 @@ const MOV_CSS=`.ccr .mpick{display:flex;flex-wrap:wrap;align-items:center;gap:6p
 .ccr .mpick a{min-width:36px;height:36px;line-height:36px;text-align:center;padding:0 8px;border-radius:18px;border:1px solid #c9d8cd;color:#1d5534;font-weight:700;cursor:pointer;background:#fff}
 .ccr .mpick a.on{background:#1d5534;color:#fff;border-color:#1d5534}
 .ccr .mv td{text-align:center}.ccr .mv th,.ccr .mv td{border-left:1px solid #d6e2da}.ccr .mv th:first-child,.ccr .mv td:first-child{border-left:0}.ccr .mv th{border-left-color:rgba(255,255,255,.35)}.ccr .mv td.nmc b{display:inline-block;min-width:26px;font-size:1.1rem;color:#1d5534}.ccr .mv td.nmc{text-align:left;white-space:normal}.ccr .mv td.nmc small{color:#5b6b61}
-.ccr .mv tr.now td{background:#fff6d6!important}.ccr .tt.now{color:#b8860b}.ccr .inone{color:#777;padding:20px 0}`;
+.ccr .mv tr.now td,.ccr .msch tr.now td{background:#fff6d6!important}
+.ccr .msch th,.ccr .msch td{text-align:center;border-left:1px solid #d6e2da;padding:6px 4px;white-space:nowrap}.ccr .msch th:first-child,.ccr .msch td:first-child{border-left:0}.ccr .msch td b{display:block;font-size:1.15rem;color:#1d5534}.ccr .msch td small{display:block;color:#5b6b61;font-size:.8rem}
+.ccr .mschn{color:#5b6b61;font-size:.85rem;margin:6px 0 14px}.ccr .tt.now{color:#b8860b}.ccr .inone{color:#777;padding:20px 0}`;
 window.ccMoveTable=function(t){ MOVT=MOVT===t?null:t; MOVP=null; const el=layerEl(); el.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; };
 window.ccMovePair=function(id){ MOVP=id; MOVT=null; const el=layerEl(); el.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; };
 window.ccMovementPage=async function(){
   try{ await Promise.all(['state','movements','pairs'].map(k=>DB.get(k))); }catch(e){}
   const el=layerEl(); el.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; el.scrollTop=0;
   // the page follows the tournament (a new round, a Swiss pairing)
-  clearInterval(window._ccMovT); window._ccMovT=setInterval(async()=>{ const L=document.getElementById('ccLayer'); if(!L||L.hidden||!L.querySelector('.mpick,.inone')){ clearInterval(window._ccMovT); return; } try{ await Promise.all(['state','movements','pairs'].map(k=>DB.get(k))); }catch(e){} const top=L.scrollTop; L.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; L.scrollTop=top; },15000);
+  clearInterval(window._ccMovT); window._ccMovT=setInterval(async()=>{ const L=document.getElementById('ccLayer'); if(!L||L.hidden||!L.querySelector('.mpick,.inone')){ clearInterval(window._ccMovT); return; } try{ await Promise.all(['state','movements','pairs'].map(k=>DB.get(k))); }catch(e){} const top=L.scrollTop; L.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; L.scrollTop=top; },5000);
 };
 
 // ══════════════════════════════════════════════════════

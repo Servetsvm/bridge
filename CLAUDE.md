@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v249`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v250`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Hareket sayfasında (BridgePlay kulüp kartı → 🔀 Hareket, `ccMovementPage`) en üstte **Şema** (kullanıcı): tur × masa tablosu, her hücrede KG–DB çift no + 🂠 board'lar,
+  süren tur sarı (`.msch`); altında eski tur tabloları (isimlerle). Sayfa 5 sn'de bir yenilenir (eskiden 15). Turnuva kurulunca hemen başladığı için şema hemen görünür. kulup-v250.
 - **Her masada tek BridgeScore** (kullanıcı): telefon kimliği `bg_dev` (localStorage, `BM_DEV`), masa kilidi `{lockedAt,tableNo,by,n}`; `bmLockOther(t,r)` başka telefonun taze kilidi
   (eski `by`'sız kilit, oturma kaydı o masaysa benim sayılır). Masa başka telefondaysa onay yerine `bmViewer`: "Bu masanın BridgeScore'u başka bir telefonda: <ad>. Skorlar orada girilir",
   ↻ Yeniden dene (kilit boşsa alır) / 🔑 TD (`bmTdAuth` → bu telefon alır). Hareket eden çift yeni masayı sonraki turun anahtarıyla kilitler (`lockTable(t,nextR)`), önce gelen telefon masayı tutar.

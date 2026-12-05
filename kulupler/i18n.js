@@ -396,7 +396,7 @@
     "Contact person":"İrtibat kişisi",
     "Phone number":"Telefon numarası",
     "E-mail":"E-posta",
-    "Federation":"Federasyon","This table's BridgeScore is on another phone":"Bu masanın BridgeScore'u başka bir telefonda","The scores are entered there: you only play.":"Skorlar orada girilir: siz yalnız oynayın.","Try again":"Yeniden dene","Your table":"Masanız","Your pair sits out this round":"Bu turda dinleniyorsunuz","A mix-up? The TD chooses the table with the club password.":"Karışıklık mı oldu? TD kulüp şifresiyle masayı seçer.","TD: choose another table":"TD: başka masa seç","Accept":"Kabul et","Total boards":"Toplam board",
+    "Federation":"Federasyon","Schema":"Şema","Pairs: North–South – East–West":"Çiftler: Kuzey–Güney – Doğu–Batı","This table's BridgeScore is on another phone":"Bu masanın BridgeScore'u başka bir telefonda","The scores are entered there: you only play.":"Skorlar orada girilir: siz yalnız oynayın.","Try again":"Yeniden dene","Your table":"Masanız","Your pair sits out this round":"Bu turda dinleniyorsunuz","A mix-up? The TD chooses the table with the club password.":"Karışıklık mı oldu? TD kulüp şifresiyle masayı seçer.","TD: choose another table":"TD: başka masa seç","Accept":"Kabul et","Total boards":"Toplam board",
     "Tournament form":"Turnuva şekli",
     "Convention Dealer button on BridgePlay (boards for a dealing machine, one convention each)":"BridgePlay'de Convention Dealer düğmesi (dağıtma makinesi için eller, her biri bir konvansiyon)",
     "Half table (one more pair, a sit-out each round)":"Yarım masa (bir çift daha; her turda bir çift dinlenir)",
