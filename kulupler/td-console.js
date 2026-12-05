@@ -215,6 +215,8 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🎴','Club logo','clubLogoPick()'),
     b('ℹ️','Club info','tdcInfo()'),
     b('🔑','Club password','tdcPw()'),
+    b('🃏','Opening lead card','tdcOpt(\'nl\')'),
+    b('🏳️','Federation','tdcOpt(\'fed\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
@@ -270,6 +272,26 @@ window.tdcInfoSave=async function(){
     const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/info.json'),!empty?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}:{method:'DELETE'});
     if(!r.ok) throw new Error(String(r.status));
   }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
+  closeModal(); toast('✅ '+L('Saved'));
+};
+// the club's own settings (gate/clubs/<id>/bm/opt): whether the tables are asked the opening lead (nl:1 = not asked)
+// and the federation (member numbers from its list, the auto start's clock). Read first, one choice per window
+window.tdcOpt=async function(k){
+  let x={}; try{ const r=await fetchT(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); x=(await r.json())||{}; }catch(e){ toast('❌ '+L('Could not read the club info — check the connection and try again'),6000); return; }
+  window._tdcOptX=x;
+  const big=(v,on,txt)=>`<button class="btn ${on?'btn-gold':'btn-ghost'}" style="width:100%;min-height:58px;font-size:1.05rem;margin-bottom:8px;" onclick="tdcOptSave('${k}','${v}')">${on?'✔ ':''}${txt}</button>`;
+  if(k==='nl') openModal('🃏 '+L('Opening lead card'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Do the tables enter the opening lead card with each result?')}</div>
+    ${big('ask',!x.nl,L('Yes — ask the opening lead'))}${big('no',!!x.nl,L('No — the opening lead is not asked'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+  else { const f=x.fed||((typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed)==='tbf'?'tbf':'nbf');
+    openModal('🏳️ '+L('Federation'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Players\' names come from this federation\'s member list; the club\'s clock is this country\'s.')}</div>
+    ${big('nbf',f==='nbf','🇳🇴 NBF (Norge)')}${big('tbf',f==='tbf','🇹🇷 TBF (Türkiye)')}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); }
+};
+window.tdcOptSave=async function(k,v){
+  const x=Object.assign({},window._tdcOptX||{});
+  if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else x.fed=v==='tbf'?'tbf':'nbf';
+  try{ const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); if(!r.ok) throw new Error(String(r.status)); }
+  catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
+  if(typeof CLUB_INFO!=='undefined'&&CLUB_INFO){ if(k==='nl'){ if(x.nl) CLUB_INFO.nl=1; else delete CLUB_INFO.nl; } else CLUB_INFO.fed=x.fed; }
   closeModal(); toast('✅ '+L('Saved'));
 };
 // the club's password (the one the club's admins sign in with): the TD changes it; whoever signed in with the old one goes on

@@ -1,3 +1,5 @@
+// no opening lead asked: a team match / Social Bridge, or the club's TD turned it off (Club settings → Opening lead)
+function bmNoLead(){ return !!(getState()._noLead || (typeof CLUB_INFO!=='undefined' && CLUB_INFO && CLUB_INFO.nl)); }
 //  TABLE LOCK SYSTEM — Soft warning only
 //  tableLocks: { "round_tableNo": { lockedAt } }
 // ══════════════════════════════════════════════════════
@@ -874,7 +876,7 @@ const BM_STEPS = ['contract', 'decl', 'lead', 'tricks', 'confirm'];
 window.bmGo = function (d) {
   const f = boardForm; let i = BM_STEPS.indexOf(bmStepNo) + d;
   if (f.isPass || f.notPlayed) i = d > 0 ? BM_STEPS.length - 1 : 0;   // passed out: from the contract straight to the result
-  if (getState()._noLead && BM_STEPS[i] === 'lead') i += d > 0 ? 1 : -1;   // a team match: no opening lead asked
+  if (bmNoLead() && BM_STEPS[i] === 'lead') i += d > 0 ? 1 : -1;   // a team match: no opening lead asked
   bmStepNo = BM_STEPS[Math.max(0, Math.min(BM_STEPS.length - 1, i))]; bm3Draw();
 };
 // a key: the step's choice; a step with one choice goes on by itself
@@ -949,7 +951,7 @@ function setLeadRank(r){ boardForm.leadRank=r; bm3Mark('lr','lr'+r); updateLCD()
 // the scoring part of the BridgeScore screen, once the opening lead is complete (or PASS)
 function bm3ShowScore(){
   const f=boardForm, show=(id,on)=>{ const el=document.getElementById(id); if(!el) return; const was=el.style.display!=='none'; el.style.display=on?'':'none'; if(on&&!was) el.scrollIntoView({behavior:'smooth',block:'start'}); };
-  const nl=getState()._noLead, contract=!f.isPass&&f.level&&f.suit&&f.declarer, lead=contract&&(nl||f.leadSuit&&f.leadRank);
+  const nl=bmNoLead(), contract=!f.isPass&&f.level&&f.suit&&f.declarer, lead=contract&&(nl||f.leadSuit&&f.leadRank);
   show('bm3Lead',contract&&!nl); show('bm3Res',lead);
 }
 window.setRes=function(n){ boardForm.result=n; renderResTiles(); updateLCD(); updateScore(); };
@@ -1005,7 +1007,7 @@ window.saveBoardAndSendApproval=function(boardNo){
     boardData={contract:'PASS',nsScore:0,ewScore:0,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',vuln:boardForm.vuln,adjusted:false};
   } else {
     if(!boardForm.level||!boardForm.suit||!boardForm.declarer){toast('❌ Select level, suit and declarer');return;}
-    if(!getState()._noLead&&(!boardForm.leadSuit||!boardForm.leadRank)){toast('❌ Choose the opening lead');return;}   // every result is entered with its opening lead
+    if(!bmNoLead()&&(!boardForm.leadSuit||!boardForm.leadRank)){toast('❌ Choose the opening lead');return;}   // every result is entered with its opening lead
     const nsScore=calcScore(boardForm.level,boardForm.suit,boardForm.declarer,boardForm.result,boardForm.vuln,boardForm.doubled);
     const contract=boardForm.level+boardForm.suit+(boardForm.doubled||'')+' '+boardForm.declarer+(boardForm.result>0?' +'+boardForm.result:boardForm.result===0?' =':' '+boardForm.result);
     const lead=boardForm.leadSuit&&boardForm.leadRank?boardForm.leadSuit+boardForm.leadRank:'';

@@ -31,7 +31,7 @@ const nameOf = tz => /Oslo/.test(tz) ? 'Sosial bridge' : /Istanbul/.test(tz) ? '
     let info; try { info = await get(base + '/info'); } catch (e) { continue; }
     const rows = (info && Array.isArray(info.sch) ? info.sch : []).filter(r => r && r.a && /^\d\d:\d\d$/.test(r.t || ''));
     if (!rows.length) continue;
-    let fed = ''; try { fed = await get('gate/clubs/' + id + '/info/fed') || ''; } catch (e) {}
+    let fed = ''; try { fed = await get(base + '/opt/fed') || await get('gate/clubs/' + id + '/info/fed') || ''; } catch (e) {}
     const tz = fed === 'tbf' ? 'Europe/Istanbul' : 'Europe/Oslo', c = clock(tz, now);   // the club's country (its federation)
     const row = rows.find(r => { const T = +r.t.slice(0, 2) * 60 + +r.t.slice(3); return dayOk(+r.d, c.wd) && c.min >= T - BEFORE && c.min < T + AFTER; });
     if (!row) continue;

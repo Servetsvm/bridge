@@ -16,7 +16,11 @@ async function checkClubExists(id){
     const r = await fetch(url,{cache:'no-store'});
     if(!r.ok) return null;
     const v = await r.json();
-    return (v && v.name) ? cleanData(v) : null;
+    if(!(v && v.name)) return null;
+    // the club's own settings (TD → Club settings): the federation and whether the opening lead is asked
+    try{ const o=await fetch(await fbRootUrl('/clubs/'+encodeURIComponent(id)+'/bm/opt.json'),{cache:'no-store'}); const x=o.ok?await o.json():null;
+      if(x){ if(x.fed==='tbf'||x.fed==='nbf') v.fed=x.fed; if(x.nl) v.nl=1; } }catch(e){}
+    return cleanData(v);
   }catch(e){ return null; }
 }
 let CLUB_INFO=null;   // the resolved club's info (name, owner)
