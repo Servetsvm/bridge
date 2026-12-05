@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v807`, kulüpler `kulup-v237`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v807`, kulüpler `kulup-v238`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v807`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Kulüp sonuç sayfasında (Kapat'ın altında) yeşil **WhatsApp** düğmesi (kullanıcı): `ccResultsShare` → wa.me, metin = kulüp, turnuva, tarih, sıralama (sıra. ad  % / IMP) + BridgePlay linki (`_ccShareTxt`, pageHtml). kulup-v238.
 - Kulüp bilgisi turnuva günü satırında "Çiftler/Takımlar/Bireysel…" yerine **turnuva şekli** (kullanıcı): Howell, Mitchell, Barometre, İsviçre, Sosyal Bridge, Takım maçı, Online
   (`TDC_KINDS`; eski kayıtlı türler `TDC_OLD` okunur/korunur; app.js `CLUB_KIND`/`KIND` ikisini de çevirir; js/lang.js Swiss/Barometer 9 dil). v807 / kulup-v237.
 - 🃏 Convention Dealer düğmesi kulüp kartında artık yalnız TD açarsa (kullanıcı): TD → Kulüp bilgisi → onay kutusu (`bm/info/cd:1`), app.js `ui.clubInfo[club].cd`. v806 / kulup-v236.

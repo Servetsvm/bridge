@@ -108,6 +108,7 @@ const CSS=`.ccr{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 .ccr .dg .h div{font-size:1.1rem;letter-spacing:.5px}.ccr .dg .sy{display:inline-block;width:20px}
 @media (max-width:640px){.ccr .rt{font-size:1.9rem}.ccr .tt{font-size:1.3rem}.ccr .meta{font-size:.95rem}.ccr .rank{font-size:.9rem}.ccr .rank td{padding:7px 4px}.ccr .dg .h div{font-size:1rem}.ccr .bhead{justify-content:center}}
 /* BridgePlay's own look */
+.ccr .wab{background:#25d366;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-size:1rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}.ccr .wab .ico{width:20px;height:20px}.ccr .rtools .closeb.ic{width:auto;height:auto;border-radius:999px;padding:9px 16px;font-size:1rem;font-weight:700}.ccr .rtools{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .ccr .rhead{background:linear-gradient(135deg,#1d5534,#2f7a4a);border-radius:14px;padding:16px 18px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .ccr .rt{color:#f3d36b;font-family:Georgia,"Times New Roman",serif;letter-spacing:.5px}
 .ccr .back{background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:4px 14px;font-size:1rem;margin-top:10px}.ccr .back::before{content:"← "}
@@ -159,7 +160,9 @@ function pageHtml(withBar){
     }).join('')}</table></div>`:'';
     return `<div class="bd" id="b${esc(bn)}"><h3>${L('Board')} ${esc(bn)}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Results')}</h4>`:''}${res}</div>`;
   }).join('');
-  const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
+  // the ranking as a WhatsApp message (place, name, % or IMP), with the link to BridgePlay
+  window._ccShareTxt='🏆 '+(CLUB_NAME?CLUB_NAME+' — ':'')+(s.name||L('Tournament'))+' '+date+'\n\n'+ranking.map((p,i)=>`${i+1}. ${p.name||p.no}  ${sh.byImp?num(p.imp)+' IMP':num(p.pct)+' %'}`).join('\n')+'\n\nBridgePlay: https://servetsvm.github.io/bridge/';
+  const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))} ${esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
     ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
@@ -183,6 +186,7 @@ function pager(){
   var w=per(); window.addEventListener('resize',function(){ if(per()!==w){ w=per(); show(cur); } });
   show(0);
 }
+window.ccResultsShare=function(){ const t=window._ccShareTxt; if(!t) return; window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener'); };
 window.ccResultsClose=function(){ if(window._ccResultsOnly){ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ P.closeClubs(); return; } }catch(e){} history.back(); return; } ccClose&&ccClose(); };
 // which tournament the page shows: null = the current one, a number = that archive (0 = the last one finished)
 let SRC=null;
