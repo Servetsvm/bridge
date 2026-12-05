@@ -66,6 +66,13 @@ function isTableLocked(tableNo){
 }
 let bmTableNo=null;
 // a round's boards in the order this table plays them: from its first board (m.off: a 2–3 table Howell, each table starting elsewhere)
+/* boards shared with another table this round (Howell for 2–3 tables, or a copied set; the user 2026-12-05: two tables need not
+   play the same board at the same time): like Social Bridge, a board open at one table is busy at the other, which plays another */
+function bmLockSet(m,tableNo,round,mv){
+  if(!m) return false; if(m.social||m.teamMatch) return true; if(!m.boardStart) return false; mv=mv||getMovements();
+  for(const k in mv){ if(!k.startsWith(round+'_')||+k.split('_')[1]===+tableNo) continue; const o=mv[k]; if(o&&o.boardStart===m.boardStart) return true; }
+  return false;
+}
 function bmOrder(m,dEnd){ const a=[], b0=m.boardStart||1, b1=m.boardEnd||dEnd; for(let b=b0;b<=b1;b++) a.push(b); const o=(+m.off||0)%(a.length||1); return o?a.slice(o).concat(a.slice(0,o)):a; }
 let bmSide='ns'; // 'ns' or 'ew' — which side is this device
 let boardForm={level:null,suit:null,declarer:null,result:0,doubled:'',leadSuit:'',leadRank:'',isPass:false};
@@ -385,7 +392,7 @@ function renderTableDetail(tableNo){
   // Social Bridge: a board another table is playing now (taken in the last 40 minutes and not finished there) is busy
   // A team match: the two tables of a match play the same boards — a board the other table has open is busy there too
   // (its own key: match + board), and the second table starts half way through the boards, so the two do not meet
-  const social=!!m.social, team=!!m.teamMatch, lk=b=>team?(m.matchId||'M')+'_'+b:b, locks=social||team?(_cache['boardLocks']||{}):{}, busyAt=b=>{ const l=locks[lk(b)]; if(!l||+l.t===+tableNo||Date.now()-(l.at||0)>40*60e3) return 0; return boards[l.t+'_'+s.currentRound+'_'+b]?.status==='done'?0:+l.t; };
+  const social=!!m.social, team=!!m.teamMatch, lk=b=>team?(m.matchId||'M')+'_'+b:b, locks=bmLockSet(m,tableNo,s.currentRound,movements)?(_cache['boardLocks']||{}):{}, busyAt=b=>{ const l=locks[lk(b)]; if(!l||+l.t===+tableNo||Date.now()-(l.at||0)>40*60e3) return 0; return boards[l.t+'_'+s.currentRound+'_'+b]?.status==='done'?0:+l.t; };
   const order=team&&m.mirrorTable&&+m.mirrorTable<+tableNo?(()=>{ const h=Math.floor(boardList.length/2); return [...boardList.slice(h),...boardList.slice(0,h)]; })():boardList;
   const nextBoard=order.find(bl=>!(bl.data&&bl.data.status==='done')&&!busyAt(bl.boardNo))||order.find(bl=>!(bl.data&&bl.data.status==='done'));
   const approvalPending=boardList.find(bl=>{
@@ -524,7 +531,7 @@ function renderTableDetail(tableNo){
 function bmPollApprovals(tableNo){
   const s=getState();
   const m=getMovements()[s.currentRound+'_'+tableNo]||{};
-  if((m.social||m.teamMatch)&&Date.now()-(window._bgLockT||0)>5000){ window._bgLockT=Date.now(); const was=JSON.stringify(_cache['boardLocks']||{}); Promise.all([DB.get('boardLocks'),DB.get('boards')]).then(()=>{ if(JSON.stringify(_cache['boardLocks']||{})!==was&&document.querySelector('.sbgrid')&&!document.getElementById('modalBg')?.classList.contains('open')) renderTableDetail(tableNo); }).catch(()=>{}); }
+  if(bmLockSet(m,tableNo,s.currentRound)&&Date.now()-(window._bgLockT||0)>5000){ window._bgLockT=Date.now(); const was=JSON.stringify(_cache['boardLocks']||{}); Promise.all([DB.get('boardLocks'),DB.get('boards')]).then(()=>{ if(JSON.stringify(_cache['boardLocks']||{})!==was&&document.querySelector('.sbgrid')&&!document.getElementById('modalBg')?.classList.contains('open')) renderTableDetail(tableNo); }).catch(()=>{}); }
   const approvals=getApprovals();
   const boards=getBoards();
   let needRefresh=false;
@@ -930,7 +937,7 @@ window.savePairNames=function(nsId,ewId,tableNo){
 // ── Board Entry Form ──
 window.bmEnterBoard=function(boardNo){
   const m0=bmXM()[bmRound()+'_'+bmTableNo]||{};
-  if((m0.social||m0.teamMatch)&&bmTableNo&&!window._tdEdit){ const key=m0.teamMatch?(m0.matchId||'M')+'_'+boardNo:String(boardNo); (async()=>{ try{ const L=(await DB.get('boardLocks'))||{}, put=async(b,v)=>fetch(await fbUrl('/boardLocks/'+b+'.json'),{method:'PUT',body:JSON.stringify(v)});
+  if(bmLockSet(m0,bmTableNo,bmRound(),bmXM())&&bmTableNo&&!window._tdEdit){ const key=m0.teamMatch?(m0.matchId||'M')+'_'+boardNo:String(boardNo); (async()=>{ try{ const L=(await DB.get('boardLocks'))||{}, put=async(b,v)=>fetch(await fbUrl('/boardLocks/'+b+'.json'),{method:'PUT',body:JSON.stringify(v)});
     for(const [b,l] of Object.entries(L)) if(l&&+l.t===+bmTableNo&&b!==key) await put(b,null);
     await put(key,{t:bmTableNo,at:Date.now()}); const N={}; for(const [b,l] of Object.entries(L)) if(!(l&&+l.t===+bmTableNo)) N[b]=l; N[key]={t:bmTableNo,at:Date.now()}; _cache['boardLocks']=N; }catch(e){} })(); }
   const vuln=getVuln(boardNo);
