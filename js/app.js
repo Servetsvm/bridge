@@ -3350,61 +3350,100 @@ function saveFile(name, text) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 const fileDay = () => new Date().toISOString().slice(0, 10);
-/* Practice boards (the owner, 2026-12-05): a club's TD chooses any convention of the system and gets a PBN file for the
-   dealing machine (Duplimate, Dealer4 …): every board is one where the robots, bidding with that convention on, use it.
-   The robots' auction goes with each board in the file. */
+/* Practice boards (the owner, 2026-12-05): a club's TD chooses conventions and systems (any number of each) and gets the
+   files for the dealing machine — PBN, DLM (Dealer4), DUP (Duplimate), LIN (BBO): on every board the robots, bidding with
+   one of the conventions on, use it. The robots' auction goes with each board (PBN, LIN). A full page. */
 const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
+const PF_FMT = [['pbn', 'PBN', 'all programs'], ['dlm', 'DLM', 'Dealer4'], ['dup', 'DUP', 'Duplimate'], ['lin', 'LIN', 'BBO']];
 function pracFileOpen() {
-  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set(), opt = k => { seen.add(k); return `<option value="${esc(k)}"${ui.pfK === k ? ' selected' : ''}>${esc(pracName(k))}</option>`; };
-  let groups = `<optgroup label="${esc(T('Basics (every system)'))}">${PRAC_BASICS.map(opt).join('')}</optgroup>`;
-  for (const [g, ks] of PRAC_GROUPS) { const l = ks.filter(k => bid(k) && !seen.has(k)); if (l.length) groups += `<optgroup label="${esc(T(g))}">${l.map(opt).join('')}</optgroup>`; }
+  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set(), ks = ui.pfKs || [], sy = ui.pfSys || [SET.sys || 'twoone'], fm = ui.pfFmt || ['pbn'];
+  const box = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+  const conv = k => { seen.add(k); return box('data-pfk', k, esc(pracName(k)), ks.includes(k)); };
+  let groups = `<div class="pdh">${esc(T('Basics (every system)'))}</div>${PRAC_BASICS.map(conv).join('')}`;
+  for (const [g, l0] of PRAC_GROUPS) { const l = l0.filter(k => bid(k) && !seen.has(k)); if (l.length) groups += `<div class="pdh">${esc(T(g))}</div>${l.map(conv).join('')}`; }
   const rest = E.CONVS.filter(c => bid(c.k) && !seen.has(c.k)).sort((a, b) => pracName(a.k).localeCompare(pracName(b.k)));
-  if (rest.length) groups += `<optgroup label="${esc(T('More'))}">${rest.map(c => opt(c.k)).join('')}</optgroup>`;
+  if (rest.length) groups += `<div class="pdh">${esc(T('More'))}</div>${rest.map(c => conv(c.k)).join('')}`;
   const n = ui.pfN || 16;
   openOv('pracfile', `<h2>🃏 ${T('Practice boards')}</h2>
-    <p class="muted">${T('Choose a convention: every board is one where it comes up when the robots bid it. The PBN file goes to the dealing machine (Duplimate, Dealer4 …); the robots’ auction is in the file too.')}</p>
-    <label class="pfl">${T('Convention')}<select id="pfK" class="pfsel">${groups}</select></label>
-    <label class="pfl">${T('Number of boards')}<select id="pfN" class="pfsel">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-    <div id="pfMsg" class="muted" style="min-height:1.4em;margin:8px 0"></div>
-    <div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button><button class="btn gold" id="pfGo">📥 ${T('Make the file (PBN)')}</button></div>`);
+    <p class="muted">${T('Choose conventions and systems: every board is one where one of the conventions comes up when the robots bid it. The files go to the dealing machine; the robots’ auction is in the PBN and LIN files.')}</p>
+    <div class="pfh">1. ${T('Systems')}</div><div class="pfgrid">${E.SYSTEMS.map(x => box('data-pfs', x.k, esc(PF_SYS[x.k] || x.n), sy.includes(x.k))).join('')}</div>
+    <div class="pfh">2. ${T('Conventions')}</div><div class="pflist">${groups}</div>
+    <div class="pfh">3. ${T('Number of boards')}</div><select id="pfN" class="pfsel">${[8, 12, 16, 20, 24, 28, 32, 36].map(v => `<option${v === n ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <div class="pfh">4. ${T('File types')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => box('data-pff', k, `<b>${l}</b> <small>${esc(T(d))}</small>`, fm.includes(k))).join('')}</div>
+    <div id="pfMsg" class="muted" style="min-height:1.4em"></div>
+    <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button><button class="btn gold" id="pfGo">📥 ${T('Make the files')}</button></div>`);
 }
-// the system the robots bid: the player's, if it plays the convention; else one that does; the convention switched on
-function pfCard(k) {
-  const has = s => !!E.sysOf(s).conv[k], sys = has(SET.sys || 'twoone') ? (SET.sys || 'twoone') : (E.SYSTEMS.find(x => has(x.k)) || { k: SET.sys || 'twoone' }).k;
+// a robot card for this system with the convention switched on (and what cannot be played with it switched off)
+function pfCard(k, sys) {
   const conv = { ...E.sysOf(sys).conv };
   if (E.CONVS.some(c => c.k === k)) { conv[k] = true; for (const o of E.convOff(k)) conv[o] = false; for (const c of E.CONVS) if (E.convOff(c.k).includes(k)) conv[c.k] = false; }
-  const card = { conv, agg: 0, sys }; return { sys, cards: [card, { conv: { ...conv }, agg: 0, sys }] };
+  return [{ conv, agg: 0, sys }, { conv: { ...conv }, agg: 0, sys }];
 }
+// one board where convention k comes up, the robots bidding system sys (null when none came up in time)
+async function pfBoard(k, sys, dealer, keys, ms) {
+  const cards = pfCard(k, sys), t0 = performance.now();
+  for (let i = 0; performance.now() - t0 < ms; i++) {
+    if (i % 40 === 39) await new Promise(r => setTimeout(r, 0));   // the screen keeps answering
+    let deal = PRAC_GEN[k] && i % 2 === 0 ? genDeal(k, dealer) : null;
+    if (!deal) { const d = E.shuffle([...Array(52).keys()]); deal = [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); }
+    const key = E.dealKey(deal); if (keys.has(key)) continue;
+    const auc = [];
+    while (!auctionOver(auc) && auc.length < 60) { const t = (dealer + auc.length) % 4, r = E.aiBid(auc, t, deal[t], cards); auc.push({ seat: t, call: r.call, m: r.m }); }
+    if (auc.some(e => e.m && e.m.cv === k)) { keys.add(key); return { deal: deal.map(h => h.slice()), auc, k, sys }; }
+  }
+  return null;
+}
+// the files: hands[seat 0 N…3 W][suit 0 ♠ … 3 ♣] as rank letters A…2
+const PF_RK = 'AKQJT98765432';
+const pfHands = deal => deal.map(h => [3, 2, 1, 0].map(s => h.filter(c => S(c) === s).sort((a, b) => R(b) - R(a)).map(c => RK[R(c)]).join('')));
+const pfWrite = {
+  pbn: (out, ev, day) => '% PBN 2.1\n% EXPORT\n' + out.map(o => { const dl = dealerOf(o.b);
+    let t = `[Event "${ev(o)}"]\n[Site "BridgePlay"]\n[Date "${day}"]\n[Board "${o.b}"]\n[Dealer "${'NESW'[dl]}"]\n[Vulnerable "${vulTag(o.b)}"]\n[Deal "N:${pfHands(o.deal).map(h => h.join('.')).join(' ')}"]\n[Auction "${'NESW'[dl]}"]\n`;
+    for (let i = 0; i < o.auc.length; i += 4) t += o.auc.slice(i, i + 4).map(a => pbnCall(a.call)).join(' ') + '\n';
+    return t; }).join('\n'),
+  // Dealer4 / Dealmaster: each letter holds the owners of two cards (♠A…♣2), then the board's check number
+  dlm: out => { const b0 = out[0].b, b1 = out[out.length - 1].b;
+    return ['[Document]', 'Headline=BridgePlay', 'Status=Show', 'Duplicates=1', 'Comment=', 'Version=3', 'From board=' + b0, 'To board=' + b1].concat(out.map(o => {
+      const H = pfHands(o.deal), own = []; for (let s = 0; s < 4; s++) for (const r of PF_RK) own.push(H.findIndex(h => h[s].includes(r)));
+      let str = '', sum = o.b; for (let i = 0; i < 52; i += 2) { const ch = String.fromCharCode(97 + own[i] * 4 + own[i + 1]); str += ch; sum ^= ch.charCodeAt(0); }
+      return 'Board ' + String(o.b).padStart(2, '0') + '=' + str + sum; })).join('\r\n') + '\r\n'; },
+  // Duplimate: 156 characters a board = North, East, South as card numbers (BRI) + the four hands (DGE) + the first board and the count
+  dup: out => out.map((o, i) => { const H = pfHands(o.deal);
+    let bri = ''; for (let h = 0; h < 3; h++) for (let s = 0; s < 4; s++) for (const r of H[h][s]) bri += String(s * 13 + PF_RK.indexOf(r) + 1).padStart(2, '0');
+    let dge = ''; for (let h = 0; h < 4; h++) for (let s = 0; s < 4; s++) dge += '\x06\x03\x04\x05'[s] + H[h][s];
+    dge = dge.padEnd(68, ' ').slice(0, 68);
+    const tail = i ? ' '.repeat(10) : 'YN' + String(out[0].b).padStart(2, '0') + '   ' + String(out.length).padStart(2, '0') + ' ';
+    return bri + dge + tail; }).join(''),
+  // BBO: md|<dealer 1 S 2 W 3 N 4 E><South>,<West>,<North>,<East>| and the auction
+  lin: out => out.map(o => { const H = pfHands(o.deal), hs = h => 'SHDC'.split('').map((x, s) => x + H[h][s]).join('');
+    return `qx|o${o.b}|md|${[3, 4, 1, 2][dealerOf(o.b)]}${[2, 3, 0, 1].map(hs).join(',')}|sv|${({ None: 'o', NS: 'n', EW: 'e', All: 'b' })[vulTag(o.b)]}|ah|Board ${o.b}|`
+      + o.auc.map(a => `mb|${a.call === 'P' ? 'p' : a.call === 'X' ? 'd' : a.call === 'XX' ? 'r' : LV(a.call) + (ST(a.call) === 4 ? 'N' : SL[ST(a.call)])}|`).join('') + 'pg||\n'; }).join(''),
+};
 async function pracFileGo() {
   if (ui.pfBusy) return;
-  const k = ($('pfK') || {}).value, n = +($('pfN') || {}).value || 16, msg = $('pfMsg'); if (!k) return;
-  ui.pfK = k; ui.pfN = n; ui.pfBusy = true;
-  const { sys, cards } = pfCard(k), out = [], keys = new Set(), say = v => { if (msg) msg.textContent = v; };
+  const vals = a => [...document.querySelectorAll(`[${a}]:checked`)].map(x => x.getAttribute(a));
+  const ks = vals('data-pfk'), sy = vals('data-pfs'), fm = vals('data-pff'), n = +($('pfN') || {}).value || 16, msg = $('pfMsg'), say = v => { if (msg) msg.textContent = v; };
+  ui.pfKs = ks; ui.pfSys = sy; ui.pfFmt = fm; ui.pfN = n;
+  if (!ks.length) { say('⚠️ ' + T('Choose at least one convention.')); return; }
+  if (!sy.length) { say('⚠️ ' + T('Choose at least one system.')); return; }
+  if (!fm.length) { say('⚠️ ' + T('Choose at least one file type.')); return; }
+  ui.pfBusy = true; const out = [], keys = new Set(), plays = (k, x) => !!E.sysOf(x).conv[k];
   try {
     for (let b = 1; b <= n; b++) {
       say(T('Making the boards… {0}/{1}', b, n));
-      const dealer = dealerOf(b), t0 = performance.now(); let got = null;
-      for (let i = 0; !got && performance.now() - t0 < 6000; i++) {
-        if (i % 40 === 39) await new Promise(r => setTimeout(r, 0));   // the screen keeps answering
-        let deal = PRAC_GEN[k] && i % 2 === 0 ? genDeal(k, dealer) : null;
-        if (!deal) { const d = E.shuffle([...Array(52).keys()]); deal = [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); }
-        const key = E.dealKey(deal); if (keys.has(key)) continue;
-        const auc = [];
-        while (!auctionOver(auc) && auc.length < 60) { const t = (dealer + auc.length) % 4, r = E.aiBid(auc, t, deal[t], cards); auc.push({ seat: t, call: r.call, m: r.m }); }
-        if (auc.some(e => e.m && e.m.cv === k)) { keys.add(key); got = { deal: deal.map(h => h.slice()), auc }; }
-      }
+      const k = ks[(b - 1) % ks.length], sys = sy[Math.floor((b - 1) / ks.length) % sy.length], dealer = dealerOf(out.length + 1);
+      // the chosen system first; if the convention does not come up there, a chosen system that plays it, then any that does
+      let got = await pfBoard(k, sys, dealer, keys, 3500);
+      const alt = [...sy, ...E.SYSTEMS.map(x => x.k)].find(x => x !== sys && plays(k, x));
+      if (!got && alt) got = await pfBoard(k, alt, dealer, keys, 3000);
       if (got) out.push({ b: out.length + 1, ...got });
     }
   } finally { ui.pfBusy = false; }
-  if (!out.length) { say(T('No board with {0} came up: try another convention.', pracName(k))); return; }
-  const q = v => String(v).replace(/"/g, "'"), d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  const txt = '% PBN 2.1\n% EXPORT\n' + out.map(o => {
-    const dl = dealerOf(o.b); let t = `[Event "${q('BridgePlay · ' + pracName(k) + ' · ' + (PF_SYS[sys] || sys))}"]\n[Site "BridgePlay"]\n[Date "${day}"]\n[Board "${o.b}"]\n[Dealer "${'NESW'[dl]}"]\n[Vulnerable "${vulTag(o.b)}"]\n[Deal "N:${[0, 1, 2, 3].map(s => handStr(o.deal[s])).join(' ')}"]\n[Auction "${'NESW'[dl]}"]\n`;
-    for (let i = 0; i < o.auc.length; i += 4) t += o.auc.slice(i, i + 4).map(a => pbnCall(a.call)).join(' ') + '\n';
-    return t;
-  }).join('\n');
-  saveFile(`practice-${k}-${fileDay()}.pbn`, txt);
-  say(out.length < n ? T('{0} of {1} boards made (the convention is rare); the file is saved.', out.length, n) : T('{0} boards: the file is saved.', out.length));
+  if (!out.length) { say(T('No board came up: try other conventions.')); return; }
+  const d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  const ev = o => String('BridgePlay · ' + pracName(o.k) + ' · ' + (PF_SYS[o.sys] || o.sys)).replace(/"/g, "'"), base = `practice-${ks.length === 1 ? ks[0] : 'mix'}-${fileDay()}`;
+  fm.forEach((f, i) => setTimeout(() => saveFile(base + '.' + f, pfWrite[f](out, ev, day)), i * 700));   // one file after another: the browser allows several downloads
+  say(out.length < n ? T('{0} of {1} boards made (the convention is rare); the file is saved.', out.length, n) : T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
 }
 function exportPBN(list) {
   const L = list.filter(e => e.deal); if (!L.length) { flash(T('No boards to save yet'), 2000); return; }

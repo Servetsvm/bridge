@@ -2621,4 +2621,19 @@ body.homev2 .h2tile.h2online small{display:none}
 :root[data-theme="dark"] .lmsgs .muted,:root[data-theme="dark"] .lplayers .muted{color:#c3c9bf}
 :root[data-theme="dark"] .pchat input::placeholder,:root[data-theme="dark"] #dock input::placeholder{color:#a9b0a5}
 /* Practice boards (pracFileOpen): the convention and the number of boards */
+#ov:has(.sheet[data-ov="pracfile"]){padding:0}
+.sheet[data-ov="pracfile"]{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box;padding:20px max(16px,calc((100% - 760px)/2)) 0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sheet[data-ov="pracfile"] h2{margin:0}.sheet[data-ov="pracfile"] p{margin:0}
+.pfh{font-weight:800;font-size:1.05rem;margin-top:8px}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
+.pflist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 6px;border:1px solid #ccc;border-radius:10px;padding:6px;max-height:46vh;overflow:auto}
+.pflist .pdh{grid-column:1/-1}
+.sheet[data-ov="pracfile"] .pdi{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
+.sheet[data-ov="pracfile"] .pdi:has(input:checked){background:#e6f4ea;color:#1f6440}
+.sheet[data-ov="pracfile"] .pdi input{width:20px;height:20px;accent-color:#2f8a58;flex:0 0 auto;margin:0}
+.sheet[data-ov="pracfile"] .pdi small{font-weight:400;opacity:.75}
+.sheet[data-ov="pracfile"] .pdh{font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#8a6d22;margin:8px 9px 2px}
+:root[data-theme="dark"] .sheet[data-ov="pracfile"] .pdi:has(input:checked){background:#1f3a2a;color:#9fe0b4}
+:root[data-theme="dark"] .sheet[data-ov="pracfile"] .pdh{color:#f2c94c}
+.pfbar{position:sticky;bottom:0;background:inherit;padding:10px 0 16px;margin-top:auto}
 .pfl{display:block;font-weight:700;margin:10px 0 4px}.pfsel{display:block;width:100%;margin-top:4px;padding:10px;font-size:1rem;border-radius:8px;background:#fff;color:#1b1b1b;border:1px solid #bbb}
