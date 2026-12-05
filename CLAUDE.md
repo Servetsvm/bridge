@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v805`, kulüpler `kulup-v234`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v805`, kulüpler `kulup-v235`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v805`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Yeni turnuva kurulumunda hareket hep **Howell** ile açılır (kullanıcı; eskiden son turnuvanın hareketi, yoksa Mitchell). kulup-v235.
 - TD "Yeni turnuva": bütün hareketlerde **masa sayısı** (kullanıcı; eskiden kulüpte Mitchell/Howell/Barometre/İsviçre oyuncu sayısı soruyordu): `tdcByTables` hep true,
   kulüpte "½ Yarım masa" onay kutusu (`w.half` → players = masa×4+2, hayalet çift), özet "4½ masa". Online'da yarım masa yok. kulup-v234.
 - Kulüp ayarlarına ⏭ **Sonraki tur** (kullanıcı): Devam et (varsayılan, bütün masalar bitince `bgAutoNextRound` sonraki turu başlatır) /
