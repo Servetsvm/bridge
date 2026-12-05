@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v257`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v258`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- **Tur sonu kullanıcının düzeni**: hareket rehberinde ⚔️ Rakip (yeni masadaki karşı çiftin adları); OK → telefon masadan çıkar, BridgePlay kulüp kartına döner (`bgToClubs`), `bg_seat` = yeni masa/tur, kod boş (eski masaya otomatik dönüş yok). 🪑 Masa No → `bgMine` tur başlamadıysa "Masanız n · Tur r — diğer masalar bitirince başlar" (5 sn'de bir yeniler), başladıysa masa düğmesi → isim ekranı çiftlerin adlarıyla dolu gelir; masayı ilk alan telefon skor girer (diğerine "başka telefonda"). Sanal telefonla denendi. kulup-v258.
 - Skor ekranı ekrana sığar (kullanıcının ekranı: Geri/Sonraki ekranın altına düşüyordu): `bmFitScreen` (bm3Draw sarmalı + resize) löve tuşlarını kaydırma kalmayana dek 88→46px küçültür. 640px yükseklikte denendi. kulup-v257.
 - Kullanıcı: Nora'nın telefonu Masa 1'i seçip (isim/sonuç yok) kapanıp açılınca Masa 2'ye oturabildi (oturma kaydı `bg_seat` yalnız Devam'dan sonra yazılıyor).
   Artık bu turda bu telefonun kilidi (`by===BM_DEV`) varsa `bgPlayerEntry` "Masanız: n" gösterir (bgMine yoksa), `bgClaim` başka masayı almaz (yalnız TD, `_bgFree`). Sanal telefonla denendi. kulup-v256.

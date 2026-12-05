@@ -131,6 +131,8 @@ function bgMine(s,mv){
   const sv=bmSeatOf(CLUB_ID); if(!(sv&&sv.sid&&s&&sv.sid===s._startedAt&&+sv.t>0&&+sv.r>0)) return null;
   const m0=(mv||{})[sv.r+'_'+sv.t]; if(!m0) return null;
   const pid=m0[sv.sd==='ew'?'ew':'ns']; if(!pid) return null;
+  // OK pressed at the end of a round (the user, 2026-12-05): the seat is the next round's table, which may wait for the other tables
+  if(+sv.r>(+s.currentRound||0)) return {t:+sv.t,sd:sv.sd==='ew'?'ew':'ns',wait:+sv.r};
   for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[s.currentRound+'_'+t]; if(!m) continue; if(m.ns===pid) return {t,sd:'ns'}; if(m.ew===pid) return {t,sd:'ew'}; }
   return {t:0};   // the pair sits out this round
 }
@@ -153,6 +155,14 @@ window.bgPlayerEntry=async function(prefix){
     // reopened sat at another table): that table is its own, no other
     if(!mine&&!window._bgFree){ const k=Object.keys(lk).find(k=>k.startsWith(s.currentRound+'_')&&lk[k]&&lk[k].by===BM_DEV&&(lk[k].lockedAt||0)>=t0); if(k) mine={t:+k.split('_')[1],sd:''}; }
     if(mine){ if(mine.t&&mine.sd) bmSide=mine.sd;
+      if(mine.wait){   // the next round has not started: the other tables are still playing (checked again every 5 seconds)
+        clearTimeout(window._bgWaitT); window._bgWaitT=setTimeout(()=>{ if(document.getElementById('bgWaitBox')) bgPlayerEntry(prefix); },5000);
+        pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${mine.wait}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${L('Your table')}</div></div>
+          <div id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small></div>
+          <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('The round starts when the other tables have finished.')}</div>
+          <button class="btn-primary" style="width:100%" onclick="bgPlayerEntry('${prefix}')">↻ ${L('Try again')}</button>
+          <button class="btn" style="width:100%;margin-top:10px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
+        return; }
       pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${s.currentRound}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${mine.t?L('Your table'):L('Your pair sits out this round')}</div></div>
         ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}${mine.sd?`<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small>`:''}</button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
         <div class="bm3-note" style="margin:14px 2px 8px;text-align:center">${L('A mix-up? The TD chooses the table with the club password.')}</div>
@@ -199,6 +209,10 @@ window.bgPlayerNames=function(prefix,n){
   if(!pe){ const box=document.querySelector('#loginScreen .login-box'); if(!box) return; ['clubGate','loginForm'].forEach(id=>{const el=document.getElementById(id); if(el) el.style.display='none';}); pe=document.createElement('div'); pe.id='playerEntry'; box.appendChild(pe); }
   if(!window._bgEntry||window._bgEntry.n!==n){ window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; bgClaim(prefix,n); }
   const st=window._bgEntry.seats;
+  // the pairs' names known from an earlier round: already in their seats (the players only check them)
+  if(!window._bgEntry.pre){ const s1=getState(), m1=getMovements()[s1.currentRound+'_'+n], P=getPairs();
+    if(m1&&P&&Object.keys(P).length){ window._bgEntry.pre=1; if(!st.N&&!st.S&&!st.E&&!st.W){ const [a,b]=splitPairName((P[m1.ns]||{}).name||''), [c,d]=splitPairName((P[m1.ew]||{}).name||''); st.N=a; st.S=b; st.E=c; st.W=d; } }
+    else if(!window._bgPairLoad){ window._bgPairLoad=1; Promise.all([DB.get('pairs'),DB.get('movements'),DB.get('state')]).then(()=>{ window._bgPairLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&!window._bgEntry.pre){ window._bgEntry.pre=1; bgPlayerNames(prefix,n); } }).catch(()=>{ window._bgPairLoad=0; }); } }
   const seat=k=>`<button class="pe-pos pe-${k}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(st[k]):'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), mv=getMovements()[s0.currentRound+'_'+n];
@@ -616,11 +630,13 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   // this table's boards: the table that plays them next round
   let bTo=null; if(curM.boardStart) for(const k in mv){ if(!k.startsWith(nextR+'_')) continue; const m=mv[k]; if(m.boardStart===curM.boardStart){ bTo=+k.split('_')[1]; break; } }
   const cur=curM.boardStart?(curM.boardEnd&&curM.boardEnd!==curM.boardStart?curM.boardStart+'–'+curM.boardEnd:String(curM.boardStart)):'';
+  const op=getPairs()[dir==='ns'?nm.ew:nm.ns], opp=op&&!op.isPhantom?cleanData(op.name||''):op&&op.isPhantom?'—':'';
   const seat=d=>`<div class="mg-seat"><span class="${d==='ns'?'on':''}">N</span><span class="${d==='ew'?'on':''}">W</span><i></i><span class="${d==='ew'?'on':''}">E</span><span class="${d==='ns'?'on':''}">S</span></div>`;
   return `<div class="mg">
     <div class="mg-to">${stay?`<div class="mg-arrow stay">⟲</div><div><small>${L('Stay at this table')}</small><b>${L('Table')} ${to}</b></div>`:`<div class="mg-arrow">➜</div><div><small>${L('Go to')}</small><b>${L('Table')} ${to}</b></div>`}</div>
     <div class="mg-row">${seat(dir)}<div><small>${L('Sit')}</small><b>${dir==='ns'?L('North–South'):L('East–West')}</b></div></div>
     <div class="mg-row"><div class="mg-bd">🂠</div><div><small>${L('Boards')}</small><b>${bds}</b></div></div>
+    ${opp?`<div class="mg-row"><div class="mg-bd">⚔️</div><div><small>${L('Opponents')}</small><b>${opp}</b></div></div>`:''}
     ${bTo&&cur&&bTo!==tableNo?`<div class="mg-pass">📦 ${L('Boards')} ${cur} → ${L('Table')} ${bTo}</div>`:''}
   </div>`;
 }
@@ -668,6 +684,16 @@ window.bgMoveTo=function(t,nextR,from){
   // to the new table (no number to type); there the new players confirm who sits where and the boards follow.
   // Whoever signs out leaves the table free: another player picks its number and goes on.
   { const mv=getMovements(), pid=(mv[(nextR-1)+'_'+from]||{})[bmSide==='ew'?'ew':'ns'], nm=mv[nextR+'_'+t]||{}; if(pid) bmSide=nm.ew===pid?'ew':'ns'; }   // the side at the new table
+  // the user's way (2026-12-05): OK takes the player back to the club's card; there "Table No" shows the pair's new table
+  // (once the round has started), and the first phone to take it there enters its scores
+  if(role==='table'&&CLUB_ID&&!(typeof bgTestOn==='function'&&bgTestOn())){
+    // no code kept (c ''): BridgePlay does not take the phone back to the old table; the table is chosen on the club's card
+    try{ const sv=bmSeatOf(CLUB_ID)||{u:(me()||{}).key||'',c:window._bgCode||'',p:window.bmCodePrefix||'',sid:getState()._startedAt||''}; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({...sv,c:'',t,r:nextR,sd:bmSide==='ew'?'ew':'ns',at:Date.now()})); }catch(e){}
+    if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
+    bmTableNo=null; window.bmCodeTable=null;
+    Promise.resolve().then(()=>endSession()).catch(()=>{}).then(()=>{ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ bgToClubs(); return; } }catch(e){} location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID)); });
+    return;
+  }
   if(t!==from){ try{ unlockTable(from); }catch(e){} bmTableNo=null; window.bmCodeTable=null; bgAutoSit(t,nextR,from); return; }
   // the pair stays: this phone keeps the table for the next round too (unless the arriving pair's phone took it first)
   { const o=bmLockOther(t,nextR); if(o){ bmViewer(t,nextR,o); return; } lockTable(t,nextR); }
