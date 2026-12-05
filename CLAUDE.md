@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v801`, kulüpler `kulup-v230`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v802`, kulüpler `kulup-v230`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v801`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Takvime ekle (kullanıcı: "gerçekten takvim ekleme gelsin"; Google/telefon takvimi seçenekleri silindi): `clubCalAdd` — Android'de
+  `intent://com.android.calendar/events` INSERT (başlık, saat, haftalık rrule, yer, not; uygulama yoksa Google Takvim sayfası `browser_fallback_url`),
+  diğerlerinde (iPhone/PC) tek günlük .ics. Birden çok gün varsa önce gün düğmeleri. Gerçek Android'de denenmedi. v802.
 - Kulüp bilgisi sayfası (kullanıcının ekranı: e-posta ekranın altına düşüyordu) sıkı: her kutunun düğmesi sağında (Yol tarifi, Takvime ekle,
   Ara/SMS alt alta, Yaz), yazı 19px; 412×830 telefonda hepsi tek ekranda (css `.ciPage` sonundaki 'compact' bloğu). v801.
 - Kulüp bilgisine **e-posta** (kullanıcı; Norveç kulübü için stig@…): TD → Klubbinfo'da E-post alanı (`bm/info/em`, biçim kontrolü), BridgePlay

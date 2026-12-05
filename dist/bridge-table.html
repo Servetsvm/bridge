@@ -15917,8 +15917,8 @@ document.addEventListener('click', ev_ => {
     return;
   }
   if (t.dataset.clubback) { showClubs(); return; }
-  if (t.dataset.clubcal) { const bx = t.parentNode.querySelector('.cicalbox'); if (bx) bx.hidden = !bx.hidden; return; }
-  if (t.dataset.clubics) { const x = (ui.clubInfo || {})[ui.clubInfoId]; if (x) clubIcs(x, ui.clubInfoName); return; }
+  if (t.dataset.clubcal === 'pick') { const bx = t.parentNode.querySelector('.cicalbox'); if (bx) bx.hidden = !bx.hidden; return; }
+  if (t.dataset.clubcal) { const x = (ui.clubInfo || {})[ui.clubInfoId]; if (x) clubCalAdd(x, ui.clubInfoName, +t.dataset.clubcal); return; }
   if (t.dataset.clubopen != null) { ui.clubOpen = ui.clubOpen === t.dataset.clubopen ? null : t.dataset.clubopen; showClubs(); return; }
   if (t.dataset.clubmov) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubmov) + '&movement=1'); return; }
   if (t.dataset.clubscr) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubscr) + '&role=screen'); return; }
@@ -16824,6 +16824,22 @@ function clubCalGoogle(r, name, adr, kp, tel) {
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(clubCalTitle(r, name)) + '&dates=' + icsTime(a) + '/' + icsTime(b)
     + '&recur=' + encodeURIComponent('RRULE:' + clubCalRule(r)) + (adr ? '&location=' + encodeURIComponent(adr.replace(/\n/g, ', ')) : '') + '&details=' + encodeURIComponent(clubCalNote(r, kp, tel));
 }
+/* Add to calendar (the owner: the phone's own "new event" screen, no choices): on Android the calendar app opens with the
+   tournament day filled in (repeating; Google Calendar's page if no app takes it), elsewhere (iPhone, PC) the .ics file
+   (the iPhone shows "Add to calendar" for it) */
+function clubCalAdd(x, name, i) {
+  const sch = (x.sch || []).filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || '')), r = sch[i] || sch[0]; if (!r) return;
+  const adr = String(x.adr || '').trim(), kp = String(x.kp || '').trim(), tel = String(x.tel || '').trim();
+  if (/Android/i.test(navigator.userAgent)) {
+    const a = clubCalStart(r), e = encodeURIComponent;
+    location.href = 'intent://com.android.calendar/events#Intent;scheme=content;action=android.intent.action.INSERT;'
+      + 'S.title=' + e(clubCalTitle(r, name)) + ';l.beginTime=' + a.getTime() + ';l.endTime=' + (a.getTime() + 3 * 3600e3) + ';S.rrule=' + e(clubCalRule(r))
+      + (adr ? ';S.eventLocation=' + e(adr.replace(/\n/g, ', ')) : '') + ';S.description=' + e(clubCalNote(r, kp, tel))
+      + ';S.browser_fallback_url=' + e(clubCalGoogle(r, name, adr, kp, tel)) + ';end';
+    return;
+  }
+  clubIcs({ ...x, sch: [r] }, name);
+}
 // every tournament day in one .ics file (the phone's calendar app opens it)
 function clubIcs(x, name) {
   const esc2 = v => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
@@ -16866,7 +16882,7 @@ function clubInfoHtml(x, opts) {
   if (!adr && !kp && !num && !em && !sch.length) return '';
   const map = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(adr);
   return `<div class="clubinfo">${adr ? `<a class="cirow" href="${esc(map)}" target="_blank" rel="noopener"><span>📍</span><span><small>${T('Address')}</small>${esc(adr).replace(/\n/g, '<br>')}</span><em>🧭 ${T('Directions')}</em></a>` : ''}`
-    + (sch.length ? `<div class="cirow cisch"><span>📅</span><span><small>${T('Tournament days')}</small>${sch.map(r => `<div class="cischr"><b>${esc((w => w.charAt(0).toLocaleUpperCase() + w.slice(1))(day(r.d)))}</b> <span>${esc(r.t)}</span>${KIND[r.k] ? ` <i>· ${T(KIND[r.k])}</i>` : ''}${r.n ? ` <i>· ${esc(r.n)}</i>` : ''}</div>`).join('')}</span>${opts && opts.name ? `<button class="btn cical" type="button" data-clubcal="1">📅 ${T('Add to calendar')}</button><div class="cicalbox" hidden>${sch.map((r, i) => `<a class="btn" href="${esc(clubCalGoogle(r, opts.name, adr, kp, tel))}" target="_blank" rel="noopener">Google ${T('Calendar')}: ${esc((w => w.charAt(0).toLocaleUpperCase() + w.slice(1))(day(r.d)))} ${esc(r.t)}</a>`).join('')}<button class="btn" type="button" data-clubics="1">📱 ${T('Phone calendar (.ics file)')}</button></div>` : ''}</div>` : '')
+    + (sch.length ? `<div class="cirow cisch"><span>📅</span><span><small>${T('Tournament days')}</small>${sch.map(r => `<div class="cischr"><b>${esc((w => w.charAt(0).toLocaleUpperCase() + w.slice(1))(day(r.d)))}</b> <span>${esc(r.t)}</span>${KIND[r.k] ? ` <i>· ${T(KIND[r.k])}</i>` : ''}${r.n ? ` <i>· ${esc(r.n)}</i>` : ''}</div>`).join('')}</span>${opts && opts.name ? `<button class="btn cical" type="button" data-clubcal="${sch.length > 1 ? 'pick' : 0}">📅 ${T('Add to calendar')}</button>${sch.length > 1 ? `<div class="cicalbox" hidden>${sch.map((r, i) => `<button class="btn" type="button" data-clubcal="${i}">📅 ${esc((w => w.charAt(0).toLocaleUpperCase() + w.slice(1))(day(r.d)))} ${esc(r.t)}</button>`).join('')}</div>` : ''}` : ''}</div>` : '')
     + (kp ? `<div class="cirow"><span>👤</span><span><small>${T('Contact person')}</small>${esc(kp)}</span></div>` : '')
     + (num ? `<div class="cirow"><span>📞</span><span><small>${T('Phone')}</small>${esc(tel)}</span><span class="cibtns"><a class="btn gold mini-btn cicall" href="tel:${esc(num)}">📞 ${T('Call')}</a><a class="btn mini-btn cisms" href="sms:${esc(num)}">💬 SMS</a></span></div>` : '')
     + (em ? `<a class="cirow" href="mailto:${esc(em)}"><span>✉️</span><span><small>${T('E-mail')}</small>${esc(em)}</span><em>✉️ ${T('Write')}</em></a>` : '')
