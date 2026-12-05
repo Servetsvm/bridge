@@ -172,9 +172,7 @@ async function initClubGate(){
       // BridgePlay's Team match button (quick=team): any signed-in member needs no password — the match is set up at once
       // (the rules let a member write the tournament only while no other one is running)
       if(roleParam==='admin'&&(params.get('quick')==='team'||params.get('quick')==='social')&&me()){ window._quickTeam=true; window._quickKind=params.get('quick'); setTimeout(()=>doLogin(),50); }
-      // a member's TD button of a quick team match being played: no password either (the rules let members run it)
-      else if(roleParam==='admin'&&me()){ let st=null; try{ const r=await fetch(await fbRootUrl('/clubs/'+id+'/bm/state.json'),{cache:'no-store'}); st=r.ok?await r.json():null; }catch(e){}
-        if(st&&st.status==='running'&&st._quickTeam){ window._quickTeam=true; window._quickMade=true; setTimeout(()=>doLogin(),50); } }
+      // the TD button of a quick game being played asks for the club's password like any TD (the owner, 2026-12-05: opening without it was a bug)
       // a table's own link carries its code (&t=0003): it signs in at once
       const tc=params.get('t'); if(roleParam==='table'&&/^\d{4}$/.test(tc||'')){ document.getElementById('pwInput').value=tc; setTimeout(async()=>{ await doLogin();
         // back at a table that is no longer this phone's (a new tournament, new codes): the table is chosen again, no code asked
