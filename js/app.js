@@ -4880,7 +4880,7 @@ function clubIcs(x, name) {
 }
 /* a club's tournament days (bm/info sch: d 0 every day, 8 weekdays, 9 the weekend, 1 Monday … 7 Sunday; t "19:00";
    k the kind): the next one from now, as "Today 19:00", "Tomorrow 18:30" or "Thursday 18:30", with its kind */
-const CLUB_KIND = { pairs: 'Pairs', teams: 'Teams', indiv: 'Individual', begin: 'Beginners', online: 'Online' };
+const CLUB_KIND = { howell: 'Howell', mitchell: 'Mitchell', barometer: 'Barometer', swiss: 'Swiss', social: 'Social Bridge', team: 'Team match', pairs: 'Pairs', teams: 'Teams', indiv: 'Individual', begin: 'Beginners', online: 'Online' };
 function clubNext(x) {
   const sch = x && Array.isArray(x.sch) ? x.sch.filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || '')) : [];
   if (!sch.length) return '';
@@ -4904,7 +4904,7 @@ function clubInfoHtml(x, opts) {
   // the tournament days: the weekday in the reader's language, the time and a note
   // (0 every day, 8 weekdays, 9 the weekend, 1 Monday … 7 Sunday; the kind from a list, so it is in the reader's language too)
   const day = d => d === 0 ? T('Every day') : d === 8 ? T('Weekdays') : d === 9 ? T('Weekend') : (() => { try { return new Date(2024, 0, d).toLocaleDateString(SET.lang || undefined, { weekday: 'long' }); } catch (e) { return ''; } })();
-  const KIND = { pairs: 'Pairs', teams: 'Teams', indiv: 'Individual', begin: 'Beginners', online: 'Online' };
+  const KIND = { howell: 'Howell', mitchell: 'Mitchell', barometer: 'Barometer', swiss: 'Swiss', social: 'Social Bridge', team: 'Team match', pairs: 'Pairs', teams: 'Teams', indiv: 'Individual', begin: 'Beginners', online: 'Online' };
   const sch = (Array.isArray(x.sch) ? x.sch : []).filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || ''));
   if (!adr && !kp && !num && !em && !sch.length) return '';
   const map = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(adr);

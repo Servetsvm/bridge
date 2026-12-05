@@ -240,8 +240,9 @@ window.tdcInfo=async function(){
 };
 /* one tournament day: when (0 every day, 8 weekdays, 9 the weekend, 1 Monday … 7 Sunday), the time, the kind of tournament
    (chosen from a list, so every player reads it in their own language) and a short free note (shown as typed) */
-const TDC_DAYS=[0,8,9,1,2,3,4,5,6,7], TDC_KINDS=['','pairs','teams','indiv','begin','online'];
-const TDC_KIND_TXT={pairs:'Pairs',teams:'Teams',indiv:'Individual',begin:'Beginners',online:'Online'};
+// the kind is the tournament's form (the movement), 2026-12-05; the old kinds (pairs, teams …) of saved rows are still read and kept
+const TDC_DAYS=[0,8,9,1,2,3,4,5,6,7], TDC_KINDS=['','howell','mitchell','barometer','swiss','social','team','online'], TDC_OLD=['pairs','teams','indiv','begin'];
+const TDC_KIND_TXT={howell:'Howell',mitchell:'Mitchell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match',online:'Online',pairs:'Pairs',teams:'Teams',indiv:'Individual',begin:'Beginners'};
 const tdcDay=d=>d===0?L('Every day'):d===8?L('Weekdays'):d===9?L('Weekend'):(()=>{ try{ return new Date(2024,0,d).toLocaleDateString(window.getLanguage?.()||undefined,{weekday:'long'}); }catch(e){ return String(d); } })();
 const tdcTr=()=>typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed==='tbf';   // a Turkish club: Turkey's clock, else Norway's
 window.tdcSchAdd=function(r){
@@ -249,7 +250,7 @@ window.tdcSchAdd=function(r){
   const row=document.createElement('div'); row.className='tdc-sch'; row.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;';
   row.innerHTML=`<select class="tdc-d" style="flex:1 1 110px;padding:8px;border-radius:8px;">${TDC_DAYS.map(d=>`<option value="${d}"${(r.d==null?0:+r.d)===d?' selected':''}>${tdcDay(d)}</option>`).join('')}</select>
     <input class="tdc-t" type="time" value="${/^\d\d:\d\d$/.test(r.t||'')?r.t:'18:00'}" style="flex:0 0 100px;padding:8px;border-radius:8px;">
-    <select class="tdc-k" style="flex:1 1 110px;padding:8px;border-radius:8px;">${TDC_KINDS.map(k=>`<option value="${k}"${(r.k||'')===k?' selected':''}>${k?L(TDC_KIND_TXT[k]):'— '+L('Kind')+' —'}</option>`).join('')}</select>
+    <select class="tdc-k" style="flex:1 1 110px;padding:8px;border-radius:8px;">${TDC_KINDS.concat(TDC_OLD.includes(r.k)?[r.k]:[]).map(k=>`<option value="${k}"${(r.k||'')===k?' selected':''}>${k?L(TDC_KIND_TXT[k]):'— '+L('Tournament form')+' —'}</option>`).join('')}</select>
     <input class="tdc-n" maxlength="40" placeholder="${L('Other note (shown as written)')}" value="${String(r.n||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="flex:2 1 140px;padding:8px;border-radius:8px;">
     <label style="flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" class="tdc-a"${r.a?' checked':''} style="width:20px;height:20px"> ▶ ${L('Start a Social Bridge by itself (30 minutes before)')} <small style="opacity:.75">(${tdcTr()?'🇹🇷 '+L('Turkey time'):'🇳🇴 '+L('Norway time')})</small></label>
     <button type="button" class="btn btn-ghost btn-sm" onclick="this.parentNode.remove()" title="${L('Delete')}">✕</button>`;
@@ -260,7 +261,7 @@ window.tdcInfoSave=async function(){
   const x={adr:g('tdcAdr').slice(0,150),kp:g('tdcKp').slice(0,60),tel:g('tdcTel').slice(0,25)}; { const em=g('tdcEm').slice(0,80); if(em) x.em=em; }
   const ord=d=>TDC_DAYS.indexOf(d);
   const sch=[...document.querySelectorAll('#tdcSch .tdc-sch')].map(r=>({d:+r.querySelector('.tdc-d').value,t:r.querySelector('.tdc-t').value||'',k:r.querySelector('.tdc-k').value||'',n:r.querySelector('.tdc-n').value.trim().slice(0,40),a:!!r.querySelector('.tdc-a')?.checked}))
-    .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if(TDC_KINDS.includes(r.k)&&r.k) o.k=r.k; if(r.n) o.n=r.n; if(r.a) o.a=1; return o; })
+    .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if((TDC_KINDS.includes(r.k)||TDC_OLD.includes(r.k))&&r.k) o.k=r.k; if(r.n) o.n=r.n; if(r.a) o.a=1; return o; })
     .sort((a,b)=>ord(a.d)-ord(b.d)||a.t.localeCompare(b.t)).slice(0,7);
   if(sch.length) x.sch=sch;
   if(sch.some(r=>r.a)) x.tz=tdcTr()?'Europe/Istanbul':'Europe/Oslo';   // the auto start's clock (.github/stale/autostart.js): the club's country (its federation), wherever the TD is
