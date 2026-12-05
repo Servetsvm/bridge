@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v239`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v240`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,8 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- TD "Yeni turnuva" (kullanıcı: 10 masa Howell 76 board çok): **Toplam board** seçimi (4–32, hızlı 12…32, varsayılan 24; Mitchell/Howell/Barometre; `w.tot`, `tdcTot`):
+  tur = min(tam hareket, toplam/tur başına el) (`aMaxBoards` → adminSetup, generateMitchell `maxRounds`; `s._setupMaxBoards`). "Başlamaya hazır" ekranı yok: Turnuvayı oluştur → hemen `adminStart`, TD masalar ekranı. Mock ile denendi. kulup-v240.
 - Sonuçlar WhatsApp'a artık **resim** olarak (kullanıcı: yazı hali ve üstteki link önizlemesi güzel olmadı): `ccShareImg` (results-page.js) sıralamayı sayfadaki
   tablo gibi 1080 px PNG çizer, `navigator.share({files, text:'BridgePlay: <link>'})` (resim altı yazıda önizleme çıkmaz); paylaşım yoksa (PC) eski yazı + link.
   Kulüpler iframe'ine `allow="web-share; clipboard-write"` (app.js). Gerçek telefonda denenmedi. v808 / kulup-v239.

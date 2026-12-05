@@ -390,7 +390,7 @@ function calcMP(B,M){
 // ══════════════════════════════════════════════════════
 //  MOVEMENT GENERATORS
 // ══════════════════════════════════════════════════════
-function generateMitchell(tableCount, boardsPerRound, hasPhantom, totalBoards){
+function generateMitchell(tableCount, boardsPerRound, hasPhantom, totalBoards, maxRounds){
   // an odd number of pairs: one table more, its last East-West pair the phantom (who meets it sits out that round)
   const T=tableCount+(hasPhantom?1:0), movements={}, pairs={};
   for(let i=1;i<=T;i++) pairs['ns_'+i]={id:'ns_'+i,name:'NS '+i,dir:'NS',startTable:i,isPhantom:false};
@@ -398,7 +398,7 @@ function generateMitchell(tableCount, boardsPerRound, hasPhantom, totalBoards){
   if(hasPhantom) pairs['ew_'+T]={id:'ew_'+T,name:'Phantom',dir:'EW',startTable:T,isPhantom:true};
   // North-South stay, East-West move up a table, the boards down a table. With an even number of tables East-West would
   // meet boards they have played: after half the rounds they skip a table, and one round fewer is played (skip Mitchell)
-  const even=T%2===0, rounds=even?T-1:T;
+  const even=T%2===0, rounds=Math.min(even?T-1:T, maxRounds||T);   // the TD may stop it early (the total boards)
   for(let r=1;r<=rounds;r++){
     const skip=even&&r>T/2?1:0;
     for(let t=1;t<=T;t++){

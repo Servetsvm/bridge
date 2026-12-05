@@ -447,8 +447,9 @@ window.adminSetup=async function(){
     if(mov==='mitchell'){ const T=tables+(phantom?1:0); rounds=T%2?T:T-1; }   // an even number of tables: skip Mitchell, one round fewer
     else if(mov==='howell'||mov==='barometer')rounds=pairCount%2?pairCount:pairCount-1;
     else{swissRounds=parseInt(document.getElementById('aSwissRounds').value);if(isNaN(swissRounds)||swissRounds<3){toast('❌ Swiss: choose at least 3 rounds');return;}if(swissRounds>pairCount-1){toast(`❌ Swiss: max ${pairCount-1} rounds for ${pairCount} pairs`);return;}rounds=swissRounds;}
+    { const mx=parseInt(document.getElementById('aMaxBoards')?.value)||0; if(mx>0&&mov!=='swiss'){ rounds=Math.max(1,Math.min(rounds,Math.floor(mx/bpr))); window._setupMax=mx; } }   // the TD's total boards
     const totalBoards=rounds*bpr;
-    if(mov==='mitchell'){ result=generateMitchell(tables,bpr,phantom,totalBoards); tables=result.tableCount; rounds=result.rounds; }
+    if(mov==='mitchell'){ result=generateMitchell(tables,bpr,phantom,totalBoards,rounds); tables=result.tableCount; rounds=result.rounds; }
     else if(mov==='howell'||mov==='barometer')result=generateHowell(tables,bpr,totalBoards,phantom,mov==='barometer');
     else result=generateSwissRound1(pairCount,bpr,rounds);
   }
@@ -461,7 +462,7 @@ window.adminSetup=async function(){
   setLive(false);   // a new tournament is listed when it starts
   const s=getState();
   s.name=name;s.tableCount=tables;s.boardsPerRound=mov==='social'?totalBoards:bpr;s.totalBoards=totalBoards;s.roundCount=rounds;s.phantom=phantom;s.status='setup';s.currentRound=0;
-  s.movement=mov;s.scoring=mov==='team'?'IMP':'BOTH';s._setupPlayers=players;s._setupSwissRounds=swissRounds||s._setupSwissRounds;
+  s.movement=mov;s.scoring=mov==='team'?'IMP':'BOTH';s._setupPlayers=players;s._setupSwissRounds=swissRounds||s._setupSwissRounds; if(window._setupMax){ s._setupMaxBoards=window._setupMax; window._setupMax=0; }
   if(mov==='team'){
     const tm=teamMatchSettingsFromUI();s.teams=teams;s._teamPairs=tm.pairsPerTeam;s._teamAName=tm.teamA;s._teamBName=tm.teamB;s._teamScoring='IMP';
   }else{delete s.teams;delete s._teamPairs;delete s._teamAName;delete s._teamBName;}

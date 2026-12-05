@@ -104,7 +104,7 @@ window.tdcStart=async function(){ await adminStart(); TDC.v='run'; tdcDraw(); };
 
 // ── the setup on one screen: the movement, the players, the boards (and the Swiss rounds), then Create ──
 window.tdcInitW=function(){ const s=getState(), teamLink=new URLSearchParams(location.search).get('setup')==='team'&&s.status!=='running';   // from BridgePlay's Team match button
-  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7}; TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
+  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,tot:Math.min(32,+s._setupMaxBoards||24)}; TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
 window.tdcSetupStart=function(){ tdcInitW(); TDC.v='setup'; tdcDraw(); };
 function calc(w){
   if(w.mov==='team'){ const n=+w.tpp||2; return {tables:n,ph:false,pc:n*2,rounds:n,total:n*(+w.bpr||0)}; }   // two teams of n pairs: n tables (two a match), n rounds
@@ -112,10 +112,13 @@ function calc(w){
   // Mitchell: an odd number of pairs adds a table (the phantom); an even number of tables plays one round fewer (skip)
   const tables=w.mov==='mitchell'?mT:t0;
   const rounds=w.mov==='social'?1:w.mov==='mitchell'?(mT%2?mT:mT-1):w.mov==='swiss'?(+w.swr||0):(pc%2?pc:pc-1);
-  const total=w.mov==='social'?(+w.soc||0):w.mov==='mitchell'?mT*w.bpr:rounds*w.bpr;
-  return {tables,ph,pc,rounds,total};
+  // the total boards (2026-12-05, at most 32): the movement stops after the rounds they fill
+  let r=rounds; if(tdcTot(w)) r=Math.max(1,Math.min(rounds,Math.floor((+w.tot||24)/(+w.bpr||1))));
+  const total=w.mov==='social'?(+w.soc||0):r*w.bpr;
+  return {tables,ph,pc,rounds:r,total};
 }
-const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20]};
+const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,32]};
+const tdcTot=w=>!['social','team','swiss'].includes(w.mov);
 // online (from home): whole tables (robots fill the empty seats), so the number of tables is chosen; the players are four a table
 const tdcTbl=k=>{ const w=TDC.w; if(k==='tables'||k==='half') w.players=(+w.tables||2)*4+(w.half&&w.where!=='online'?2:0); if(k==='mov'&&w.mov==='social') socFix(w); };
 // Social Bridge (2026-12-05): no tables or boards asked — set up for 10 tables and 24 boards, cut to those played when it ends
@@ -155,6 +158,7 @@ function drawSetup(fin){
     ${w.mov==='social'?''
       :`<div class="bm3-step">${L('Boards per round')}</div><div class="bm3-keys k4">${[1,2,3,4,5,6,7,8].map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
     ${w.mov==='swiss'?`<div class="bm3-step">${L('Number of rounds')}</div>${stepper('swr',null)}`:''}
+    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div>${stepper('tot',[12,16,20,24,28,32])}`:''}
     ${sumHtml()}
     ${again?'':menuHtml()}`;
   frame(again?L('Set up again'):L('New tournament'),body,(again?`<button class="bm3-cancel" onclick="TDC.v='home';TDC.w=null;tdcDraw()">‹ ${L('Back')}</button>`:'<span></span>')+`<button class="bm3-ok" id="tdcCreateBtn" onclick="tdcCreate()"${setupErr()?' disabled':''}>🚀 ${L('Create the tournament')}</button>`);
@@ -167,11 +171,12 @@ window.tdcCreate=async function(){
   if(w.where==='online'){ const c=calc(w); if(typeof otStartQuick==='function'&&await otStartQuick({np:+w.players||8,bpr:+w.bpr||3,b:c.total,mov:w.mov})){ window._tdcOnline=0; TDC.w=null; TDC.v='home'; } tdcDraw(); return; }
   if(TDC.tab){ TDC.tab=null; const c=document.getElementById('adminContent'); if(c) c.remove(); }
   const box=document.createElement('div'); box.style.display='none'; box.id='tdcForm';
-  box.innerHTML=`<input id="aName"><select id="aMovement"><option value="${w.mov}" selected>${w.mov}</option></select><input id="aBPR" value="${w.bpr}"><input id="aPlayers" value="${+w.players||0}"><input id="aSocBoards" value="${+w.soc||0}"><input id="aSwissRounds" value="${+w.swr||0}"><input id="aTeamA"><input id="aTeamB"><input id="aTeamPairs" value="${+w.tpp||2}">`;
+  box.innerHTML=`<input id="aName"><select id="aMovement"><option value="${w.mov}" selected>${w.mov}</option></select><input id="aBPR" value="${w.bpr}"><input id="aPlayers" value="${+w.players||0}"><input id="aSocBoards" value="${+w.soc||0}"><input id="aSwissRounds" value="${+w.swr||0}"><input id="aTeamA"><input id="aTeamB"><input id="aTeamPairs" value="${+w.tpp||2}"><input id="aMaxBoards" value="${tdcTot(w)?+w.tot||24:0}">`;
   document.body.appendChild(box);
   box.querySelector('#aTeamA').value=String(w.ta||'Team A').trim().slice(0,30); box.querySelector('#aTeamB').value=String(w.tb||'Team B').trim().slice(0,30);
   try{ await adminSetup(); } finally{ box.remove(); }
-  if(getState().status==='setup'&&getState().roundCount>0){ TDC.w=null; TDC.v='home'; }
+  // no "ready to start" screen (the user, 2026-12-05): the tournament starts as soon as it is created
+  if(getState().status==='setup'&&getState().roundCount>0){ TDC.w=null; await adminStart(); TDC.v='run'; }
   tdcDraw();
 };
 
