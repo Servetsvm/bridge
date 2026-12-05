@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulüpler `kulup-v264`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v809`, kulüpler `kulup-v264`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v808`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-05
+- Açık masalar'da oyuncunun adına basınca artık oyuncu kartı açılır (eskiden özel mesaj; kartta 💬 Mesaj var) (kullanıcı): `showPlayer`'da başka oyuncunun tam konvansiyon kartı (`.pcardfull`: temel sistem + açıklaması, açık konvansiyonlar; dokununca açıklama), tek satır özet yalnız oyuncu kendisi yazdıysa. v809.
 - Masa numarası ekranında alınmış masalar artık gizlenmiyor (kullanıcı: Nora Masa 1'i almıştı, hiç görünmüyordu): gri kare + "📱 ad" (kilidin `n`'si). Basınca `bgTakenTap`: BridgePlay adı kilitteki adla aynıysa (telefonu kapanmış / başka cihaz) kilit bu telefona geçer (bu telefonun bu turdaki diğer kilidi silinir) → isim ekranı; başkasıysa "başka telefonda" ekranı. Mock ile denendi. kulup-v264.
 - TD Masalar ekranında BridgeScore'u hangi telefonun aldığı (kullanıcı): kartlarda "📱 BridgeScore: <ad>" ya da "henüz açılmadı" (kilidin `n`'si), TD konsolunda kare masada 📱 ad, masa ekranında satır. "Masadan çıkar" → "BridgeScore'u boşalt" (yalnız kilit varsa; onay metni: o telefonda kapanır, başka telefon açar, skorlar kalır). kulup-v263.
 - 3 masa (ya da 2½) tam Howell (5 tur): masalar artık farklı board setleri oynar (kullanıcı: boşta board var): `generateHowell` `H6` planı (K6 iki 1-faktörizasyon araması, scratchpad k6.js) — 1–4. turda her masa ayrı set, 5. turda üç masa aynı set (`off` + board kilidi); her çift her seti bir kez, herkes herkesle bir kez. Daha iyisi yok (5 kenarlı Room karesi yok); 2 masada (4 çift) hiç yok, orada board kilidi. 3/4 turluk kısaltılmış hali zaten ayrı setler (HOWELL_CUT). Kontrol: 3 ve 2½ masa, tekrar 0. kulup-v262.

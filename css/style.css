@@ -2655,3 +2655,15 @@ body.homev2 .h2tile.h2online small{display:none}
 :root[data-theme="dark"] .sheet[data-ov="pracfile"] .pdh{color:#f2c94c}
 .pfbar{position:sticky;bottom:0;background:inherit;padding:10px 0 16px;margin-top:auto}
 .pfl{display:block;font-weight:700;margin:10px 0 4px}.pfsel{display:block;width:100%;margin-top:4px;padding:10px;font-size:1rem;border-radius:8px;background:#fff;color:#1b1b1b;border:1px solid #bbb}
+/* another player's convention card on the player card (2026-12-05) */
+.pcardfull{margin:10px 0;padding:10px 12px;border:1px solid #d9cfa8;border-radius:12px;background:#fffdf5;font-size:15px;line-height:1.4}
+.pcardfull .pedh{font-weight:800;color:#1b2a4e;font-size:15px;margin-bottom:6px}
+.pcardfull .convs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pcardfull details.cvchip{cursor:pointer;max-width:100%;display:block;border-radius:14px}
+:root[data-theme="dark"] .pcardfull .cvchip.on{background:#2b3d31;color:#e8ece4}
+.pcardfull details.cvchip summary{list-style:none;font-weight:700}
+.pcardfull details.cvchip summary::-webkit-details-marker{display:none}
+.pcardfull details[open].cvchip{flex-basis:100%}
+.pcardfull details .muted{font-weight:400;margin-top:4px;font-size:13px}
+:root[data-theme="dark"] .pcardfull{background:#1f2a24;border-color:#3d4a40;color:#e8e8e8}
+:root[data-theme="dark"] .pcardfull .pedh{color:#f3e6b5}

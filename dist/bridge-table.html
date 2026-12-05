@@ -2707,6 +2707,18 @@ body.homev2 .h2tile.h2online small{display:none}
 :root[data-theme="dark"] .sheet[data-ov="pracfile"] .pdh{color:#f2c94c}
 .pfbar{position:sticky;bottom:0;background:inherit;padding:10px 0 16px;margin-top:auto}
 .pfl{display:block;font-weight:700;margin:10px 0 4px}.pfsel{display:block;width:100%;margin-top:4px;padding:10px;font-size:1rem;border-radius:8px;background:#fff;color:#1b1b1b;border:1px solid #bbb}
+/* another player's convention card on the player card (2026-12-05) */
+.pcardfull{margin:10px 0;padding:10px 12px;border:1px solid #d9cfa8;border-radius:12px;background:#fffdf5;font-size:15px;line-height:1.4}
+.pcardfull .pedh{font-weight:800;color:#1b2a4e;font-size:15px;margin-bottom:6px}
+.pcardfull .convs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pcardfull details.cvchip{cursor:pointer;max-width:100%;display:block;border-radius:14px}
+:root[data-theme="dark"] .pcardfull .cvchip.on{background:#2b3d31;color:#e8ece4}
+.pcardfull details.cvchip summary{list-style:none;font-weight:700}
+.pcardfull details.cvchip summary::-webkit-details-marker{display:none}
+.pcardfull details[open].cvchip{flex-basis:100%}
+.pcardfull details .muted{font-weight:400;margin-top:4px;font-size:13px}
+:root[data-theme="dark"] .pcardfull{background:#1f2a24;border-color:#3d4a40;color:#e8e8e8}
+:root[data-theme="dark"] .pcardfull .pedh{color:#f3e6b5}
 
 </style>
 
@@ -14335,6 +14347,10 @@ function showPlayer(name) {
     [T('Title'), `<b>${T(titleOf(boards))}</b>`],
   ];
   const conv = p ? convLine(p) : '';
+  // another player's convention card in full (the user, 2026-12-05): the base system and every convention switched on, a tap shows what it means
+  const cardFull = !me && p && (p.sys || p.conv) ? (() => { const y = p.sys && p.sys !== 'none' ? E.sysOf(p.sys) : null, on = p.conv ? E.CONVS.filter(c => p.conv[c.k]) : [];
+    return `<div class="pcardfull"><div class="pedh">📋 ${T('Convention card')}</div>${y ? `<div><b>${T('Base system')}:</b> ${esc(y.n.replace(/ \(.*\)/, ''))}</div><div class="muted">${symText(y.d)}</div>` : ''}
+      ${on.length ? `<div class="convs">${on.map(c => `<details class="cvchip on"><summary>${esc(c.n)}</summary><div class="muted">${symText(c.d)}</div></details>`).join('')}</div>` : ''}</div>`; })() : '';
   // your own card: change what the others see (name, system, level, country; the conventions on the card itself)
   const edit = me ? `<div class="pedit"><div class="pedh">✏️ ${T('Edit my card')}</div>
       <label><span>${T('Name')}</span><button id="pRename" class="tok prename">${esc(myNm())} ✏️</button></label>
@@ -14351,7 +14367,8 @@ function showPlayer(name) {
         <div class="psub">${where ? `<span class="pwhere">● ${esc(where)}</span>` : ''}</div></div></div>
     <table class="pfields">${fields.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     ${trophyHtml(shown)}
-    ${me ? `<textarea id="pCline" class="tok pconv pclin" maxlength="300" rows="3" placeholder="${T('Your conventions, e.g. 2/1, 5-card majors, 1NT 15-17, RKCB 1430, Stayman…')}">${esc(SET.cline || (p ? convLine({ ...p, cline: '' }) : ''))}</textarea>` : conv ? `<div class="pconv">${conv}</div>` : ''}
+    ${me ? `<textarea id="pCline" class="tok pconv pclin" maxlength="300" rows="3" placeholder="${T('Your conventions, e.g. 2/1, 5-card majors, 1NT 15-17, RKCB 1430, Stayman…')}">${esc(SET.cline || (p ? convLine({ ...p, cline: '' }) : ''))}</textarea>` : conv && (!cardFull || (p.cline || '').trim()) ? `<div class="pconv">${conv}</div>` : ''}
+    ${cardFull}
     ${edit}
     ${tot ? `<table class="res ptot"><thead><tr><th></th><th class="n">${T('boards')}</th><th class="n">${T('IMP / board')}</th><th class="n">MP %</th></tr></thead><tbody><tr><td>${T('Total')}</td><td class="n">${boards}</td><td class="n">${tot[1] == null ? '—' : fmtSigned(tot[1])}</td><td class="n">${tot[2] == null ? '—' : tot[2] + '%'}</td></tr></tbody></table>`
       : `<div class="muted">${T('No rating yet — it shows once this player has played (with the new version).')}</div>`}
@@ -17835,7 +17852,7 @@ const Net = (() => {
       if (C.length) L = [...(L || []), ...C]; }
     // each table is one line: open (🔓, an online table anyone may ask to join, or a player at the robots who chose
     // "open to others") or closed (🔒), whose table it is and what is played there, the players, and the buttons
-    const pn = n => nameKey(n) === nameKey(myName()) ? `<b class="pname" data-who="${esc(n)}">${esc(n)}</b>` : `<b class="pname" data-pm="${esc(n)}" title="${T('Private message')}">${esc(n)}</b>`;
+    const pn = n => nameKey(n) === nameKey(myName()) ? `<b class="pname" data-who="${esc(n)}">${esc(n)}</b>` : `<b class="pname" data-who="${esc(n)}" title="${T('Player card')}">${esc(n)}</b>`;   // the player's card: info + convention card (the user, 2026-12-05; it has 💬 Message too)
     const line = (open, title, state, people, extra, btns) => `<div class="otour otbl ${open ? 'op' : 'cl'}"><div><b>${open ? '🔓' : '🔒'} ${title}</b>`
       + `<small><span class="ostat">${open ? T('Open table') : T('Closed table')}</span> · ${state}</small>${extra}${people ? `<small>👥 ${people}</small>` : ''}</div><div class="otb">${btns}</div></div>`;
     let rows = !L ? '' : L.map(t => {

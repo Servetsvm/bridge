@@ -524,7 +524,7 @@ const Net = (() => {
       if (C.length) L = [...(L || []), ...C]; }
     // each table is one line: open (🔓, an online table anyone may ask to join, or a player at the robots who chose
     // "open to others") or closed (🔒), whose table it is and what is played there, the players, and the buttons
-    const pn = n => nameKey(n) === nameKey(myName()) ? `<b class="pname" data-who="${esc(n)}">${esc(n)}</b>` : `<b class="pname" data-pm="${esc(n)}" title="${T('Private message')}">${esc(n)}</b>`;
+    const pn = n => nameKey(n) === nameKey(myName()) ? `<b class="pname" data-who="${esc(n)}">${esc(n)}</b>` : `<b class="pname" data-who="${esc(n)}" title="${T('Player card')}">${esc(n)}</b>`;   // the player's card: info + convention card (the user, 2026-12-05; it has 💬 Message too)
     const line = (open, title, state, people, extra, btns) => `<div class="otour otbl ${open ? 'op' : 'cl'}"><div><b>${open ? '🔓' : '🔒'} ${title}</b>`
       + `<small><span class="ostat">${open ? T('Open table') : T('Closed table')}</span> · ${state}</small>${extra}${people ? `<small>👥 ${people}</small>` : ''}</div><div class="otb">${btns}</div></div>`;
     let rows = !L ? '' : L.map(t => {

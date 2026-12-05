@@ -2363,6 +2363,10 @@ function showPlayer(name) {
     [T('Title'), `<b>${T(titleOf(boards))}</b>`],
   ];
   const conv = p ? convLine(p) : '';
+  // another player's convention card in full (the user, 2026-12-05): the base system and every convention switched on, a tap shows what it means
+  const cardFull = !me && p && (p.sys || p.conv) ? (() => { const y = p.sys && p.sys !== 'none' ? E.sysOf(p.sys) : null, on = p.conv ? E.CONVS.filter(c => p.conv[c.k]) : [];
+    return `<div class="pcardfull"><div class="pedh">📋 ${T('Convention card')}</div>${y ? `<div><b>${T('Base system')}:</b> ${esc(y.n.replace(/ \(.*\)/, ''))}</div><div class="muted">${symText(y.d)}</div>` : ''}
+      ${on.length ? `<div class="convs">${on.map(c => `<details class="cvchip on"><summary>${esc(c.n)}</summary><div class="muted">${symText(c.d)}</div></details>`).join('')}</div>` : ''}</div>`; })() : '';
   // your own card: change what the others see (name, system, level, country; the conventions on the card itself)
   const edit = me ? `<div class="pedit"><div class="pedh">✏️ ${T('Edit my card')}</div>
       <label><span>${T('Name')}</span><button id="pRename" class="tok prename">${esc(myNm())} ✏️</button></label>
@@ -2379,7 +2383,8 @@ function showPlayer(name) {
         <div class="psub">${where ? `<span class="pwhere">● ${esc(where)}</span>` : ''}</div></div></div>
     <table class="pfields">${fields.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>
     ${trophyHtml(shown)}
-    ${me ? `<textarea id="pCline" class="tok pconv pclin" maxlength="300" rows="3" placeholder="${T('Your conventions, e.g. 2/1, 5-card majors, 1NT 15-17, RKCB 1430, Stayman…')}">${esc(SET.cline || (p ? convLine({ ...p, cline: '' }) : ''))}</textarea>` : conv ? `<div class="pconv">${conv}</div>` : ''}
+    ${me ? `<textarea id="pCline" class="tok pconv pclin" maxlength="300" rows="3" placeholder="${T('Your conventions, e.g. 2/1, 5-card majors, 1NT 15-17, RKCB 1430, Stayman…')}">${esc(SET.cline || (p ? convLine({ ...p, cline: '' }) : ''))}</textarea>` : conv && (!cardFull || (p.cline || '').trim()) ? `<div class="pconv">${conv}</div>` : ''}
+    ${cardFull}
     ${edit}
     ${tot ? `<table class="res ptot"><thead><tr><th></th><th class="n">${T('boards')}</th><th class="n">${T('IMP / board')}</th><th class="n">MP %</th></tr></thead><tbody><tr><td>${T('Total')}</td><td class="n">${boards}</td><td class="n">${tot[1] == null ? '—' : fmtSigned(tot[1])}</td><td class="n">${tot[2] == null ? '—' : tot[2] + '%'}</td></tr></tbody></table>`
       : `<div class="muted">${T('No rating yet — it shows once this player has played (with the new version).')}</div>`}
