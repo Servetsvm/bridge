@@ -2813,3 +2813,11 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcvt .dcvheard{font-size:20px}
 .sheet[data-ov="dealer"] .dcvt .btn{min-height:48px}
 :root[data-theme="dark"] .sheet[data-ov="dealer"] .dcvt{background:#1e2a24;color:#eee}
+/* a club's tournament today (home page, the clubs this player plays at) */
+.home .hcard.hclubday,.hcard.hclubday{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin:0 0 10px;background:#eaf7ee;color:#173d24;border:2px solid #4caf6a}
+.hcdi{font-size:30px}
+.hcdt{flex:1 1 200px;min-width:0}
+.hcdt b{display:block;font-size:18px}
+.hcdt small{font-size:14px;opacity:.85}
+.hclubday .btn.new{padding:10px 16px;font-size:16px}
+:root[data-theme="dark"] .home .hcard.hclubday{background:#15301f;color:#d6f0de;border-color:#3d8a55}

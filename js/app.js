@@ -1964,7 +1964,7 @@ function homeShell2() {
   return `<div class="home v2">
   <header class="h2head"><div class="brand"><span class="suits">♠<i>♥</i><i>♦</i>♣</span>${T('BridgePlay')}</div><button class="h2lobby" data-hsec="chat" title="${T('Lobby chat')}">💬 ${T('Lobby')} <b class="h2unr" id="hChatN"></b></button></header>
   <div class="hgrid">
-    <section class="hmain"><div class="h2cola"><div id="hPend"></div>
+    <section class="hmain"><div class="h2cola"><div id="hPend"></div><div id="hClubDay"></div>
       <div class="h2me"><button id="hNameBtn" class="h2name" title="${T('Edit my card')}"></button><div class="h2mid"><div class="h2chips" id="hMe"></div><span id="hAdm"></span></div><button class="hstats" id="hStats" title="${T('Your rating')}"></button></div>
       <div class="h2pr"><div class="h2play">
         <button class="h2fan h2fango" id="bGoFan" aria-hidden="true" tabindex="-1">${fan}</button>
@@ -2022,6 +2022,7 @@ function renderHome() {
   set('hPrac', ui.pracOpen ? pracHtml() : '');   // practise a convention: opened with 📚 Practise conventions
   set('hRobot', rtCardHtml());   // the robots' table, live
   set('hInst', instHtml());
+  set('hClubDay', clubDayHtml());   // a club's tournament today (the clubs this player plays at)
   { const b = $('hNameBtn'), v2 = b && b.classList.contains('h2name'), nm = myNm(), p = typeof Net !== 'undefined' ? Net.prof() : null;
     const h = v2 ? `<span class="h2av">${p && p.av ? p.av : esc(((nm || '?').trim()[0] || '?').toUpperCase())}</span>` : (nm ? esc(nm) : `<i>${T('Name')}</i>`) + ' ✏️';
     if (b && b.innerHTML !== h) b.innerHTML = h; }   // your name (the new page: your picture or initial), after a change on your card
@@ -4371,6 +4372,8 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'supSend') { sendSup(); return; }
   if (t.id === 'pushTest') { pushTest(); return; }
   if (t.id === 'hClubAsk' || t.closest && t.closest('#hClubAsk')) { showClubAsk(); return; }
+  if (t.dataset.clubdaygo) { ui.clubOpen = t.dataset.clubdaygo; showClubs(); return; }
+  if (t.dataset.clubdayx) { try { localStorage.setItem('bp-clubday-x', dayKey() + ':' + t.dataset.clubdayx); } catch (e) {} ui.clubDay = (ui.clubDay || []).filter(c => c.id !== t.dataset.clubdayx); renderHome(); return; }
   if (t.id === 'clubAskSend') { sendClubAsk(); return; }
   if (t.dataset.kldel) {   // the administrator deletes a club request (with its automatic thank-you)
     const [k, id] = t.dataset.kldel.split('|');
@@ -5409,6 +5412,57 @@ function clubNext(x) {
   const when = best.a === 0 ? T('Today') : best.a === 1 ? T('Tomorrow') : cap(best.at.toLocaleDateString(SET.lang || undefined, { weekday: 'long' }));
   return `${when} ${best.r.t}${CLUB_KIND[best.r.k] ? ' · ' + T(CLUB_KIND[best.r.k]) : ''}`;
 }
+/* the clubs this player plays at (a table taken there: bg_seat:<club>, or the club opened in BridgePlay: bp-myclubs {id: time}):
+   on such a club's tournament day the home page says "Bridge tonight at 18:00 – <club>" (the time from the TD's Club info),
+   and two hours before the start a notification (when allowed), once a day; "Not today" hides it until tomorrow */
+function myClubIds() {
+  const m = {}; try { Object.assign(m, JSON.parse(localStorage.getItem('bp-myclubs') || '{}') || {}); } catch (e) {}
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || '', r = /^bg_seat:(.+)$/.exec(k); if (r) { let at = 0; try { at = (JSON.parse(localStorage.getItem(k)) || {}).at || 1; } catch (e) {} m[r[1]] = Math.max(m[r[1]] || 0, at || 1); } } } catch (e) {}
+  return Object.entries(m).filter(([id]) => /^[\w-]{1,40}$/.test(id)).sort((a, b) => b[1] - a[1]).slice(0, 6).map(e => e[0]);
+}
+function myClubsAdd(id) {
+  if (!/^[\w-]{1,40}$/.test(id || '')) return;
+  try { const m = JSON.parse(localStorage.getItem('bp-myclubs') || '{}') || {}; m[id] = Date.now(); localStorage.setItem('bp-myclubs', JSON.stringify(m)); } catch (e) {}
+}
+// today's tournament of a club's schedule that has not ended yet (3 hours after its start): { r, at }
+function clubToday(x) {
+  const sch = x && Array.isArray(x.sch) ? x.sch.filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || '')) : [];
+  const now = new Date(), iso = now.getDay() || 7; let best = null;
+  for (const r of sch) {
+    if (!(r.d === 0 || (r.d === 8 && iso <= 5) || (r.d === 9 && iso >= 6) || r.d === iso)) continue;
+    const [h, m] = r.t.split(':').map(Number), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+    if (now - at < 3 * 3600e3 && (!best || at < best.at)) best = { r, at };
+  }
+  return best;
+}
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function clubDayText(c) { return T(c.at.getHours() >= 17 ? 'Bridge tonight at {0}' : 'Bridge today at {0}', c.r.t) + ' – ' + c.name; }
+async function clubDayCheck() {
+  if (typeof Net === 'undefined' || !Net.Cloud) return;
+  const ids = myClubIds(); if (!ids.length) { ui.clubDay = null; return; }
+  let x = null; try { x = localStorage.getItem('bp-clubday-x'); } catch (e) {}
+  const [inf, cl] = await Promise.all([Promise.all(ids.map(id => Net.Cloud.get('gate/clubs/' + id + '/bm/info').catch(() => null))), Net.Cloud.get('gate/clubList').catch(() => null)]);
+  const out = [];
+  ids.forEach((id, i) => { const c = clubToday(inf[i]); if (c && !(cl && cl[id] && cl[id].a === false)) out.push({ id, ...c, name: (cl && cl[id] && cl[id].n) || id, adr: String((inf[i] || {}).adr || '').split('\n')[0].trim() }); });
+  out.sort((a, b) => a.at - b.at);
+  ui.clubDay = out.filter(c => x !== dayKey() + ':' + c.id);
+  if (!ui.overlay && typeof renderHome === 'function') renderHome();
+  // the notification: from two hours before the start until it begins, once a day for each club
+  for (const c of out) {
+    const lead = c.at - Date.now(); if (lead > 2 * 3600e3 || lead < -15 * 60e3) continue;
+    const k = 'bp-clubday-n:' + dayKey() + ':' + c.id; let done = null; try { done = localStorage.getItem(k); } catch (e) {}
+    if (done || SET.notify === false || !('Notification' in window) || Notification.permission !== 'granted') continue;
+    try { localStorage.setItem(k, '1'); } catch (e) {}
+    const o = { body: clubDayText(c) + (c.adr ? ' · ' + c.adr : ''), icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bridge-clubday-' + c.id };
+    try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(T('BridgePlay'), o) : new Notification(T('BridgePlay'), o)).catch(() => {}); else new Notification(T('BridgePlay'), o); } catch (e) {}
+  }
+}
+function clubDayHtml() {
+  return (ui.clubDay || []).slice(0, 2).map(c => `<div class="hcard hclubday"><span class="hcdi">🏛</span><div class="hcdt"><b>${esc(clubDayText(c))}</b>${c.adr ? `<small>📍 ${esc(c.adr)}</small>` : ''}</div>`
+    + `<button class="btn new" data-clubdaygo="${esc(c.id)}">${T('Go to the club')}</button><button class="hinstx" data-clubdayx="${esc(c.id)}">${T('Not today')}</button></div>`).join('');
+}
+setTimeout(() => clubDayCheck(), 7000); setInterval(() => clubDayCheck(), 10 * 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => clubDayCheck(), 2500); });
 function clubInfoHtml(x, opts) {
   if (!x) return '';
   const adr = String(x.adr || '').trim(), kp = String(x.kp || '').trim(), tel = String(x.tel || '').trim(), num = tel.replace(/[^\d+]/g, ''), em = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(String(x.em || '').trim()) ? String(x.em).trim() : '';
@@ -5509,6 +5563,7 @@ window.addEventListener('message', e => { if (e.source !== ($('cvFrame') || {}).
   const bar = document.querySelector('#clubView .cvbar'); if (!bar) return; let b = $('cvLive'); if (!b) { b = document.createElement('span'); b.id = 'cvLive'; bar.appendChild(b); }
   b.innerHTML = `<i></i>${esc(e.data.bpLive.slice(0, 20))}`; });
 function openClubs(q) {
+  { const id = new URLSearchParams(String(q || '').replace(/^\?/, '')).get('club'); if (id) myClubsAdd(id); }   // the clubs this player goes to: their tournament days on the home page
   let v = $('clubView');
   if (!v) {
     v = document.createElement('div'); v.id = 'clubView';
