@@ -2714,6 +2714,20 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .pdi{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
 .sheet[data-ov="dealer"] .pdi input{width:20px;height:20px;accent-color:#2f8a58;margin:0}
 .sheet[data-ov="dealer"] .pdi small{font-weight:400;opacity:.75}
+.sheet[data-ov="dealer"]>*{flex-shrink:0}
+.sheet[data-ov="dealer"] .dlrsys{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.sheet[data-ov="dealer"] .dlrconv{border:1px solid #ccc;border-radius:10px;padding:8px}
+.sheet[data-ov="dealer"] .dlrconv summary{font-weight:800;cursor:pointer;font-size:16px}
+.sheet[data-ov="dealer"] .dlrconv summary small{display:block;font-weight:400;opacity:.7;font-size:13px}
+.sheet[data-ov="dealer"] .dlrconv .pflist{border:0;padding:4px 0 0;max-height:42vh;grid-template-columns:1fr}
+.sheet[data-ov="dealer"] .dlrconv .pdh{font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#8a6d22;margin:8px 9px 2px}
+.sheet[data-ov="dealer"] .pdi:has(input:checked){background:#e6f4ea;color:#1f6440}
+:root[data-theme="dark"] .sheet[data-ov="dealer"] .pdi:has(input:checked){background:#1f3a2a;color:#9fe0b4}
+.sheet[data-ov="dealer"] .dlrsets{display:flex;flex-direction:column;gap:6px}
+.sheet[data-ov="dealer"] .dlrset{display:flex;gap:6px}
+.sheet[data-ov="dealer"] .dlrset [data-dlrset]{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:54px}
+.sheet[data-ov="dealer"] .dlrset [data-dlrset] small{font-weight:400;opacity:.7}
+.sheet[data-ov="dealer"] .dlrset [data-dlrdel]{flex:0 0 54px}
 .dlrrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dlrrow label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 .dlrrow select{font-size:18px;padding:8px;border-radius:8px}
 .btn.dlrbig{min-height:58px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}

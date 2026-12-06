@@ -3388,14 +3388,20 @@ const fileDay = () => new Date().toISOString().slice(0, 10);
    one of the conventions on, use it. The robots' auction goes with each board (PBN). A full page. */
 const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
 const PF_FMT = [['pbn', 'PBN', 'all programs'], ['dlm', 'DLM', 'Dealer4'], ['dup', 'DUP', 'Duplimate'], ['bri', 'BRI', '']];
-function pracFileOpen() {
-  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set(), ks = ui.pfKs || [], sy = ui.pfSys || [SET.sys || 'twoone'], fm = ui.pfFmt || ['pbn'];
-  const box = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
-  const conv = k => { seen.add(k); return box('data-pfk', k, esc(pracName(k)), ks.includes(k)); };
+const pfBox = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+// the conventions the robots bid, in groups, as check boxes (attr names them)
+function pfConvList(attr, ks) {
+  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set();
+  const conv = k => { seen.add(k); return pfBox(attr, k, esc(pracName(k)), ks.includes(k)); };
   let groups = `<div class="pdh">${esc(T('Basics (every system)'))}</div>${PRAC_BASICS.map(conv).join('')}`;
   for (const [g, l0] of PRAC_GROUPS) { const l = l0.filter(k => bid(k) && !seen.has(k)); if (l.length) groups += `<div class="pdh">${esc(T(g))}</div>${l.map(conv).join('')}`; }
   const rest = E.CONVS.filter(c => bid(c.k) && !seen.has(c.k)).sort((a, b) => pracName(a.k).localeCompare(pracName(b.k)));
   if (rest.length) groups += `<div class="pdh">${esc(T('More'))}</div>${rest.map(c => conv(c.k)).join('')}`;
+  return groups;
+}
+function pracFileOpen() {
+  const ks = ui.pfKs || [], sy = ui.pfSys || [SET.sys || 'twoone'], fm = ui.pfFmt || ['pbn'], box = pfBox;
+  const groups = pfConvList('data-pfk', ks);
   const n = ui.pfN || 16;
   openOv('pracfile', `<h2>🃏 Convention Dealer</h2>
     <p class="muted">${T('Choose conventions and systems: every board is one where one of the conventions comes up when the robots bid it. The files go to the dealing machine; the robots’ auction is in the PBN file.')}</p>
@@ -3482,20 +3488,33 @@ async function pracFileGo() {
    the cards are put in the boxes hand by hand from the screen (Board 1 North, East, South, West, Board 2 …), the boards can be
    saved as files, and — if the club has a tournament running — sent to it as its hand records (results and double dummy) */
 let DLR = null;   // { club, name, live, boards: [{ b, deal }], i (board), h (hand 0-3), view }
-function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards: [], i: 0, h: 0, view: 'src', n: (DLR && DLR.n) || 16, b0: 1, fm: (DLR && DLR.fm) || ['pbn'] }; dealerDraw(); }
+function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards: [], i: 0, h: 0, view: 'src', n: (DLR && DLR.n) || 16, b0: 1, fm: (DLR && DLR.fm) || ['pbn'], sys: (DLR && DLR.sys) || (E.SYSTEMS.some(x => x.k === SET.sys) ? SET.sys : 'twoone'), ks: (DLR && DLR.ks) || [] }; dealerDraw(); }
+/* the hand files kept on the phone (the user, 2026-12-06): every set dealt here or opened from a file, the newest first, so it can be
+   dealt again or sent to a tournament later; { id, t, label, boards: [{ b, deal, auc: [{ call }], k, sys }] } */
+const DLR_SETS = 'bp-dlrsets';
+function dlrSets() { try { return JSON.parse(localStorage.getItem(DLR_SETS) || '[]'); } catch (e) { return []; } }
+function dlrKeep(label, boards) {
+  const L = dlrSets(), id = Date.now().toString(36);
+  L.unshift({ id, t: Date.now(), label, boards: boards.map(o => ({ b: o.b, deal: o.deal, auc: (o.auc || []).map(a => ({ call: a.call })), k: o.k, sys: o.sys })) });
+  for (let n = Math.min(L.length, 30); n > 0; n--) { try { localStorage.setItem(DLR_SETS, JSON.stringify(L.slice(0, n))); return id; } catch (e) {} }   // full: the oldest go
+  return id;
+}
 const dlrVulTxt = b => ({ None: T('None'), NS: SEAT_AB[0] + '-' + SEAT_AB[2], EW: SEAT_AB[1] + '-' + SEAT_AB[3], All: T('Both') })[vulTag(b)];
 function dealerDraw(msg) {
   const D = DLR; if (!D) return;
   const head = `<h2>🃏 Dealer${D.name ? ' · ' + esc(D.name) : ''}</h2>`;
   if (D.view === 'src') {
-    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: make new boards or open a hand file, then put the cards in the boards from the screen.')}</p>
+    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
       <div class="pfh">🎲 ${T('Deal new boards')}</div>
       <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
+      <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
       <button class="btn gold dlrbig" id="dlrNew">🎲 ${T('Deal the boards')}</button>
+      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
+      ${dlrSets().length ? `<div class="pfh">💾 ${T('Saved hand files')}</div><div class="dlrsets">${dlrSets().map(x => `<div class="dlrset"><button class="btn" data-dlrset="${x.id}">📁 <b>${esc(x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button><button class="btn tdel" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`).join('')}</div>` : ''}
       <div class="pfh">📂 ${T('Or open a hand file')}</div>
       <label class="btn dlrbig" for="dlrFile" role="button">📂 ${T('Open a hand file')} <small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
-      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
       <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
@@ -3529,20 +3548,44 @@ async function dealerFile(f) {
     if (res.crypt) { dealerDraw(T('This file is locked (crypto key). Save the boards unlocked or as PBN in the dealer program.')); return; }
     const L = (res.hands || []).map(h => ({ b: +h.board || 0, hands: parsePBN(h.deal) })).filter(x => x.b > 0 && x.hands && x.hands.every(h => h && h.length === 13)).sort((a, b) => a.b - b.b);
     if (!L.length) { dealerDraw(T('No deals found in this file.')); return; }
-    DLR.boards = L.map(x => ({ b: x.b, deal: x.hands })); DLR.i = 0; DLR.h = 0; DLR.view = 'menu';
+    DLR.boards = L.map(x => ({ b: x.b, deal: x.hands })); DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = dlrKeep('📂 ' + f.name, DLR.boards);
     dealerDraw(T('{0} deals read from the file.', L.length) + (res.bad ? ' (' + res.bad + ' ✗)' : ''));
   } catch (e) { dealerDraw(String(e.message || e)); }
 }
-function dealerNew() {
-  const n = +($('dlrN') || {}).value || 16, b0 = +($('dlrB0') || {}).value || 1; DLR.n = n; DLR.b0 = b0;
-  DLR.boards = Array.from({ length: n }, (_, i) => { const d = E.shuffle([...Array(52).keys()]); return { b: b0 + i, deal: [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)) }; });
-  DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; dealerDraw();
+// new boards: with conventions chosen, each board is one where one of them comes up when the robots bid the chosen system (as the
+// Convention Dealer); the set is kept on the phone as a hand file
+async function dealerNew() {
+  if (DLR.busy) return;
+  const n = +($('dlrN') || {}).value || 16, b0 = +($('dlrB0') || {}).value || 1, sys = ($('dlrSys') || {}).value || DLR.sys;
+  const ks = [...document.querySelectorAll('[data-dlrk]:checked')].map(x => x.dataset.dlrk);
+  Object.assign(DLR, { n, b0, sys, ks });
+  const rnd = () => { const d = E.shuffle([...Array(52).keys()]); return [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); };
+  const out = [], keys = new Set(), msg = $('dlrMsg'), btn = $('dlrNew'), say = v => { if (msg) { msg.className = 'muted'; msg.textContent = v; } };
+  let miss = 0;
+  if (!ks.length) for (let i = 0; i < n; i++) out.push({ b: b0 + i, deal: rnd(), sys });
+  else {
+    DLR.busy = true; if (btn) btn.disabled = true;
+    try {
+      for (let i = 0; i < n; i++) {
+        if (ui.overlay !== 'dealer' || DLR.view !== 'src') return;   // closed meanwhile
+        say(T('Making the boards… {0}/{1}', i + 1, n));
+        const b = b0 + i, k = ks[i % ks.length], dealer = dealerOf(b);
+        let got = await pfBoard(k, sys, dealer, keys, 3500);
+        const alt = E.SYSTEMS.map(x => x.k).find(x => x !== sys && E.sysOf(x).conv[k]);
+        if (!got && alt) got = await pfBoard(k, alt, dealer, keys, 2500);
+        if (got) out.push({ b, ...got }); else { miss++; out.push({ b, deal: rnd(), sys }); }
+      }
+    } finally { DLR.busy = false; }
+  }
+  const label = (PF_SYS[sys] || sys) + (ks.length ? ' · ' + ks.map(pracName).join(', ') : '');
+  DLR.boards = out; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = dlrKeep(label, out);
+  dealerDraw('💾 ' + T('The hand file is kept on this phone: {0}.', label) + (miss ? ' ' + T('{0} boards are ordinary random boards (the convention is rare).', miss) : ''));
 }
 function dealerSave() {
   const fm = [...document.querySelectorAll('[data-dlrf]:checked')].map(x => x.dataset.dlrf); DLR.fm = fm;
   if (!fm.length) { dealerDraw(T('Choose at least one file type.')); return; }
   const d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  const out = DLR.boards.map(o => ({ b: o.b, deal: o.deal, auc: [] })), base = 'dealer-' + fileDay(), ev = () => 'BridgePlay' + (DLR.name ? ' · ' + String(DLR.name).replace(/"/g, "'") : '');
+  const out = DLR.boards.map(o => ({ b: o.b, deal: o.deal, auc: o.auc || [], k: o.k, sys: o.sys })), base = 'dealer-' + fileDay(), ev = o => String('BridgePlay' + (DLR.name ? ' · ' + DLR.name : '') + (o.k ? ' · ' + pracName(o.k) + ' · ' + (PF_SYS[o.sys] || o.sys) : '')).replace(/"/g, "'");
   fm.forEach((f, i) => setTimeout(() => saveFile(base + '.' + f, pfWrite[f](out, ev, day)), i * 700));
   dealerDraw(T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
 }
@@ -4049,6 +4092,7 @@ document.addEventListener('change', e => {
   if (t.id === 'hSys') { setSys(t.value); Store.saveSettings(SET); save(); render(); flash(E.sysOf(t.value).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
   if (t.id === 'hName') { try { localStorage.setItem('bridge-table-name', t.value.trim().slice(0, 20)); } catch (e) {} return; }
   if (t.id === 'dPhoto' && t.files && t.files[0]) { readPhoto(t.files[0]); t.value = ''; return; }
+  if (t.dataset.dlrk !== undefined) { const n = document.querySelectorAll('[data-dlrk]:checked').length, el = $('dlrKn'); if (el) el.textContent = n ? '(' + n + ')' : ''; return; }
   if (t.id === 'dlrFile' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; dealerFile(f); return; }
   if (t.id === 'dFile' && t.files && t.files[0]) { importDeals(t.files[0]); t.value = ''; return; }
   if (t.id === 'tFile' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; f.text().then(txt => { const tr = Net.st.tours[ui.tsetId]; if (!tr) return; let L = []; try { L = readDealFile(txt) || []; } catch (e) { L = []; } if (!L.length) { flash(T('No deals found in the file'), 2500); return; } tr.deals = L.slice(0, 32).map(d => { const o = new Array(52).fill(0); d.hands.forEach((h, s) => h.forEach(c => { o[c] = s; })); return o.join(''); }); tr.n = tr.deals.length; if (/·/.test(tr.name)) tr.name = (T('Lesson') + ' · ' + new Date().toLocaleDateString()).slice(0, 40); showTourSetup(tr.id); }).catch(() => flash(T('No deals found in the file'), 2500)); return; }
@@ -4230,6 +4274,8 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.pracfile) { pracFileOpen(); return; }
   if (t.dataset.dealer) { dealerOpen(t.dataset.dealer, t.dataset.dealername, t.dataset.dealerlive === '1'); return; }
   if (t.id === 'dlrNew') { dealerNew(); return; }
+  if (t.dataset.dlrset) { const x = dlrSets().find(y => y.id === t.dataset.dlrset); if (x) { DLR.boards = x.boards; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = x.id; dealerDraw('📁 ' + x.label); } return; }
+  if (t.dataset.dlrdel) { const x = dlrSets().find(y => y.id === t.dataset.dlrdel); if (x && confirm(T('Delete the hand file {0}?', x.label))) { try { localStorage.setItem(DLR_SETS, JSON.stringify(dlrSets().filter(y => y.id !== x.id))); } catch (e) {} dealerDraw(); } return; }
   if (t.id === 'dlrPut') { DLR.view = 'hand'; DLR.i = 0; DLR.h = 0; dealerDraw(); return; }
   if (t.id === 'dlrNext') { dealerStep(1); return; }
   if (t.id === 'dlrPrev') { dealerStep(-1); return; }

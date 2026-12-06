@@ -2766,6 +2766,20 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .pdi{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
 .sheet[data-ov="dealer"] .pdi input{width:20px;height:20px;accent-color:#2f8a58;margin:0}
 .sheet[data-ov="dealer"] .pdi small{font-weight:400;opacity:.75}
+.sheet[data-ov="dealer"]>*{flex-shrink:0}
+.sheet[data-ov="dealer"] .dlrsys{display:flex;flex-direction:column;gap:4px;font-weight:700}
+.sheet[data-ov="dealer"] .dlrconv{border:1px solid #ccc;border-radius:10px;padding:8px}
+.sheet[data-ov="dealer"] .dlrconv summary{font-weight:800;cursor:pointer;font-size:16px}
+.sheet[data-ov="dealer"] .dlrconv summary small{display:block;font-weight:400;opacity:.7;font-size:13px}
+.sheet[data-ov="dealer"] .dlrconv .pflist{border:0;padding:4px 0 0;max-height:42vh;grid-template-columns:1fr}
+.sheet[data-ov="dealer"] .dlrconv .pdh{font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#8a6d22;margin:8px 9px 2px}
+.sheet[data-ov="dealer"] .pdi:has(input:checked){background:#e6f4ea;color:#1f6440}
+:root[data-theme="dark"] .sheet[data-ov="dealer"] .pdi:has(input:checked){background:#1f3a2a;color:#9fe0b4}
+.sheet[data-ov="dealer"] .dlrsets{display:flex;flex-direction:column;gap:6px}
+.sheet[data-ov="dealer"] .dlrset{display:flex;gap:6px}
+.sheet[data-ov="dealer"] .dlrset [data-dlrset]{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:54px}
+.sheet[data-ov="dealer"] .dlrset [data-dlrset] small{font-weight:400;opacity:.7}
+.sheet[data-ov="dealer"] .dlrset [data-dlrdel]{flex:0 0 54px}
 .dlrrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dlrrow label{display:flex;flex-direction:column;gap:4px;font-weight:600}
 .dlrrow select{font-size:18px;padding:8px;border-radius:8px}
 .btn.dlrbig{min-height:58px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -6700,6 +6714,12 @@ const I18N = {
     "Make the files": "Dosyaları oluştur",
     "Choose at least one convention.": "En az bir konvansiyon seçin.",
     "Choose at least one system.": "En az bir sistem seçin.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Telefon dağıtma makinesi gibi: sistemi ve konvansiyonları seç, el dosyasını oluştur, sonra kartları dağıt. Dosya telefonda kalır, turnuvaya gönderilebilir.",
+    "none chosen: ordinary random boards": "seçilmezse: sıradan rastgele eller",
+    "Saved hand files": "Kayıtlı el dosyaları",
+    "The hand file is kept on this phone: {0}.": "El dosyası bu telefonda saklandı: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} el sıradan rastgele el (konvansiyon nadir).",
+    "Delete the hand file {0}?": "{0} el dosyası silinsin mi?",
     "Choose at least one file type.": "En az bir dosya türü seçin.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Kartın bir köşesini kameraya yaklaştırın: rakam ve işaret ekranda büyük görünsün.",
     "Skip": "Atla",
@@ -7253,6 +7273,12 @@ const I18N = {
     "Make the files": "Lag filene",
     "Choose at least one convention.": "Velg minst én konvensjon.",
     "Choose at least one system.": "Velg minst ett system.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Telefonen som givemaskin: velg system og konvensjoner, lag spillfilen, og gi så kortene. Filen blir på telefonen og kan sendes til en turnering.",
+    "none chosen: ordinary random boards": "ingen valgt: vanlige tilfeldige spill",
+    "Saved hand files": "Lagrede spillfiler",
+    "The hand file is kept on this phone: {0}.": "Spillfilen er lagret på denne telefonen: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} spill er vanlige tilfeldige spill (konvensjonen er sjelden).",
+    "Delete the hand file {0}?": "Slette spillfilen {0}?",
     "Choose at least one file type.": "Velg minst én filtype.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Hold ett hjørne av kortet nær kameraet: tallet og fargen skal være store på skjermen.",
     "Skip": "Hopp over",
@@ -7860,6 +7886,12 @@ const I18N = {
     "Make the files": "Crear los archivos",
     "Choose at least one convention.": "Elija al menos una convención.",
     "Choose at least one system.": "Elija al menos un sistema.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "El teléfono como máquina repartidora: elige el sistema y las convenciones, crea el archivo de manos y luego reparte las cartas. El archivo queda en el teléfono y puede enviarse a un torneo.",
+    "none chosen: ordinary random boards": "ninguna elegida: manos aleatorias normales",
+    "Saved hand files": "Archivos de manos guardados",
+    "The hand file is kept on this phone: {0}.": "El archivo de manos queda guardado en este teléfono: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} manos son aleatorias normales (la convención es rara).",
+    "Delete the hand file {0}?": "¿Borrar el archivo de manos {0}?",
     "Choose at least one file type.": "Elija al menos un tipo de archivo.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Acerque una esquina de la carta a la cámara: el número y el palo deben verse grandes.",
     "Skip": "Saltar",
@@ -8480,6 +8512,12 @@ const I18N = {
     "Make the files": "Créer les fichiers",
     "Choose at least one convention.": "Choisissez au moins une convention.",
     "Choose at least one system.": "Choisissez au moins un système.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Le téléphone comme machine à distribuer : choisissez le système et les conventions, créez le fichier de donnes, puis distribuez les cartes. Le fichier reste sur le téléphone et peut être envoyé à un tournoi.",
+    "none chosen: ordinary random boards": "aucune choisie : donnes aléatoires ordinaires",
+    "Saved hand files": "Fichiers de donnes enregistrés",
+    "The hand file is kept on this phone: {0}.": "Le fichier de donnes est gardé sur ce téléphone : {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} donnes sont des donnes aléatoires ordinaires (la convention est rare).",
+    "Delete the hand file {0}?": "Supprimer le fichier de donnes {0} ?",
     "Choose at least one file type.": "Choisissez au moins un type de fichier.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Approchez un coin de la carte de la caméra : le chiffre et la couleur doivent être grands à l’écran.",
     "Skip": "Passer",
@@ -9100,6 +9138,12 @@ const I18N = {
     "Make the files": "Crea i file",
     "Choose at least one convention.": "Scegli almeno una convenzione.",
     "Choose at least one system.": "Scegli almeno un sistema.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Il telefono come macchina smazzatrice: scegli il sistema e le convenzioni, crea il file delle smazzate, poi distribuisci le carte. Il file resta sul telefono e si può inviare a un torneo.",
+    "none chosen: ordinary random boards": "nessuna scelta: smazzate casuali normali",
+    "Saved hand files": "File di smazzate salvati",
+    "The hand file is kept on this phone: {0}.": "Il file delle smazzate è salvato su questo telefono: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} smazzate sono casuali normali (la convenzione è rara).",
+    "Delete the hand file {0}?": "Eliminare il file delle smazzate {0}?",
     "Choose at least one file type.": "Scegli almeno un tipo di file.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Avvicina un angolo della carta alla fotocamera: numero e seme devono essere grandi sullo schermo.",
     "Skip": "Salta",
@@ -9720,6 +9764,12 @@ const I18N = {
     "Make the files": "Dateien erstellen",
     "Choose at least one convention.": "Mindestens eine Konvention wählen.",
     "Choose at least one system.": "Mindestens ein System wählen.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Das Telefon als Austeilmaschine: System und Konventionen wählen, die Handdatei erstellen, dann die Karten austeilen. Die Datei bleibt auf dem Telefon und kann an ein Turnier gesendet werden.",
+    "none chosen: ordinary random boards": "keine gewählt: normale zufällige Boards",
+    "Saved hand files": "Gespeicherte Handdateien",
+    "The hand file is kept on this phone: {0}.": "Die Handdatei ist auf diesem Telefon gespeichert: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} Boards sind normale Zufallsboards (die Konvention ist selten).",
+    "Delete the hand file {0}?": "Handdatei {0} löschen?",
     "Choose at least one file type.": "Mindestens einen Dateityp wählen.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Eine Ecke der Karte nah an die Kamera halten: Zahl und Farbe sollen groß auf dem Bildschirm sein.",
     "Skip": "Überspringen",
@@ -10340,6 +10390,12 @@ const I18N = {
     "Make the files": "Создать файлы",
     "Choose at least one convention.": "Выберите хотя бы одну конвенцию.",
     "Choose at least one system.": "Выберите хотя бы одну систему.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Телефон как раздающая машина: выберите систему и конвенции, создайте файл сдач, затем раздайте карты. Файл остаётся на телефоне, его можно отправить на турнир.",
+    "none chosen: ordinary random boards": "ничего не выбрано: обычные случайные сдачи",
+    "Saved hand files": "Сохранённые файлы сдач",
+    "The hand file is kept on this phone: {0}.": "Файл сдач сохранён на этом телефоне: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} сдач — обычные случайные (конвенция редкая).",
+    "Delete the hand file {0}?": "Удалить файл сдач {0}?",
     "Choose at least one file type.": "Выберите хотя бы один тип файла.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Поднесите угол карты к камере: цифра и масть должны быть крупными на экране.",
     "Skip": "Пропустить",
@@ -10960,6 +11016,12 @@ const I18N = {
     "Make the files": "Utwórz pliki",
     "Choose at least one convention.": "Wybierz co najmniej jedną konwencję.",
     "Choose at least one system.": "Wybierz co najmniej jeden system.",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "Telefon jako maszyna do rozdawania: wybierz system i konwencje, utwórz plik rozdań, potem rozdaj karty. Plik zostaje w telefonie i można go wysłać na turniej.",
+    "none chosen: ordinary random boards": "nic nie wybrano: zwykłe losowe rozdania",
+    "Saved hand files": "Zapisane pliki rozdań",
+    "The hand file is kept on this phone: {0}.": "Plik rozdań zapisano w tym telefonie: {0}.",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} rozdań to zwykłe losowe rozdania (konwencja jest rzadka).",
+    "Delete the hand file {0}?": "Usunąć plik rozdań {0}?",
     "Choose at least one file type.": "Wybierz co najmniej jeden typ pliku.",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Zbliż róg karty do kamery: cyfra i kolor mają być duże na ekranie.",
     "Skip": "Pomiń",
@@ -11580,6 +11642,12 @@ const I18N = {
     "Make the files": "生成文件",
     "Choose at least one convention.": "请至少选择一个约定叫。",
     "Choose at least one system.": "请至少选择一个体系。",
+    "The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.": "把手机当作发牌机：选择体系和约定叫，生成牌例文件，然后发牌。文件保存在手机上，可以发送到比赛。",
+    "none chosen: ordinary random boards": "未选择：普通随机牌",
+    "Saved hand files": "已保存的牌例文件",
+    "The hand file is kept on this phone: {0}.": "牌例文件已保存在这部手机上：{0}。",
+    "{0} boards are ordinary random boards (the convention is rare).": "{0} 副牌是普通随机牌（该约定叫较少见）。",
+    "Delete the hand file {0}?": "删除牌例文件 {0}？",
     "Choose at least one file type.": "请至少选择一种文件类型。",
     "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "把牌的一角靠近相机：数字和花色要在屏幕上显得很大。",
     "Skip": "跳过",
@@ -16346,14 +16414,20 @@ const fileDay = () => new Date().toISOString().slice(0, 10);
    one of the conventions on, use it. The robots' auction goes with each board (PBN). A full page. */
 const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
 const PF_FMT = [['pbn', 'PBN', 'all programs'], ['dlm', 'DLM', 'Dealer4'], ['dup', 'DUP', 'Duplimate'], ['bri', 'BRI', '']];
-function pracFileOpen() {
-  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set(), ks = ui.pfKs || [], sy = ui.pfSys || [SET.sys || 'twoone'], fm = ui.pfFmt || ['pbn'];
-  const box = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
-  const conv = k => { seen.add(k); return box('data-pfk', k, esc(pracName(k)), ks.includes(k)); };
+const pfBox = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
+// the conventions the robots bid, in groups, as check boxes (attr names them)
+function pfConvList(attr, ks) {
+  const bid = k => pracKnown(k) && !CARD_KEYS.includes(k), seen = new Set();
+  const conv = k => { seen.add(k); return pfBox(attr, k, esc(pracName(k)), ks.includes(k)); };
   let groups = `<div class="pdh">${esc(T('Basics (every system)'))}</div>${PRAC_BASICS.map(conv).join('')}`;
   for (const [g, l0] of PRAC_GROUPS) { const l = l0.filter(k => bid(k) && !seen.has(k)); if (l.length) groups += `<div class="pdh">${esc(T(g))}</div>${l.map(conv).join('')}`; }
   const rest = E.CONVS.filter(c => bid(c.k) && !seen.has(c.k)).sort((a, b) => pracName(a.k).localeCompare(pracName(b.k)));
   if (rest.length) groups += `<div class="pdh">${esc(T('More'))}</div>${rest.map(c => conv(c.k)).join('')}`;
+  return groups;
+}
+function pracFileOpen() {
+  const ks = ui.pfKs || [], sy = ui.pfSys || [SET.sys || 'twoone'], fm = ui.pfFmt || ['pbn'], box = pfBox;
+  const groups = pfConvList('data-pfk', ks);
   const n = ui.pfN || 16;
   openOv('pracfile', `<h2>🃏 Convention Dealer</h2>
     <p class="muted">${T('Choose conventions and systems: every board is one where one of the conventions comes up when the robots bid it. The files go to the dealing machine; the robots’ auction is in the PBN file.')}</p>
@@ -16440,20 +16514,33 @@ async function pracFileGo() {
    the cards are put in the boxes hand by hand from the screen (Board 1 North, East, South, West, Board 2 …), the boards can be
    saved as files, and — if the club has a tournament running — sent to it as its hand records (results and double dummy) */
 let DLR = null;   // { club, name, live, boards: [{ b, deal }], i (board), h (hand 0-3), view }
-function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards: [], i: 0, h: 0, view: 'src', n: (DLR && DLR.n) || 16, b0: 1, fm: (DLR && DLR.fm) || ['pbn'] }; dealerDraw(); }
+function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards: [], i: 0, h: 0, view: 'src', n: (DLR && DLR.n) || 16, b0: 1, fm: (DLR && DLR.fm) || ['pbn'], sys: (DLR && DLR.sys) || (E.SYSTEMS.some(x => x.k === SET.sys) ? SET.sys : 'twoone'), ks: (DLR && DLR.ks) || [] }; dealerDraw(); }
+/* the hand files kept on the phone (the user, 2026-12-06): every set dealt here or opened from a file, the newest first, so it can be
+   dealt again or sent to a tournament later; { id, t, label, boards: [{ b, deal, auc: [{ call }], k, sys }] } */
+const DLR_SETS = 'bp-dlrsets';
+function dlrSets() { try { return JSON.parse(localStorage.getItem(DLR_SETS) || '[]'); } catch (e) { return []; } }
+function dlrKeep(label, boards) {
+  const L = dlrSets(), id = Date.now().toString(36);
+  L.unshift({ id, t: Date.now(), label, boards: boards.map(o => ({ b: o.b, deal: o.deal, auc: (o.auc || []).map(a => ({ call: a.call })), k: o.k, sys: o.sys })) });
+  for (let n = Math.min(L.length, 30); n > 0; n--) { try { localStorage.setItem(DLR_SETS, JSON.stringify(L.slice(0, n))); return id; } catch (e) {} }   // full: the oldest go
+  return id;
+}
 const dlrVulTxt = b => ({ None: T('None'), NS: SEAT_AB[0] + '-' + SEAT_AB[2], EW: SEAT_AB[1] + '-' + SEAT_AB[3], All: T('Both') })[vulTag(b)];
 function dealerDraw(msg) {
   const D = DLR; if (!D) return;
   const head = `<h2>🃏 Dealer${D.name ? ' · ' + esc(D.name) : ''}</h2>`;
   if (D.view === 'src') {
-    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: make new boards or open a hand file, then put the cards in the boards from the screen.')}</p>
+    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
       <div class="pfh">🎲 ${T('Deal new boards')}</div>
       <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
+      <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
       <button class="btn gold dlrbig" id="dlrNew">🎲 ${T('Deal the boards')}</button>
+      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
+      ${dlrSets().length ? `<div class="pfh">💾 ${T('Saved hand files')}</div><div class="dlrsets">${dlrSets().map(x => `<div class="dlrset"><button class="btn" data-dlrset="${x.id}">📁 <b>${esc(x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button><button class="btn tdel" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`).join('')}</div>` : ''}
       <div class="pfh">📂 ${T('Or open a hand file')}</div>
       <label class="btn dlrbig" for="dlrFile" role="button">📂 ${T('Open a hand file')} <small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
-      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
       <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
@@ -16487,20 +16574,44 @@ async function dealerFile(f) {
     if (res.crypt) { dealerDraw(T('This file is locked (crypto key). Save the boards unlocked or as PBN in the dealer program.')); return; }
     const L = (res.hands || []).map(h => ({ b: +h.board || 0, hands: parsePBN(h.deal) })).filter(x => x.b > 0 && x.hands && x.hands.every(h => h && h.length === 13)).sort((a, b) => a.b - b.b);
     if (!L.length) { dealerDraw(T('No deals found in this file.')); return; }
-    DLR.boards = L.map(x => ({ b: x.b, deal: x.hands })); DLR.i = 0; DLR.h = 0; DLR.view = 'menu';
+    DLR.boards = L.map(x => ({ b: x.b, deal: x.hands })); DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = dlrKeep('📂 ' + f.name, DLR.boards);
     dealerDraw(T('{0} deals read from the file.', L.length) + (res.bad ? ' (' + res.bad + ' ✗)' : ''));
   } catch (e) { dealerDraw(String(e.message || e)); }
 }
-function dealerNew() {
-  const n = +($('dlrN') || {}).value || 16, b0 = +($('dlrB0') || {}).value || 1; DLR.n = n; DLR.b0 = b0;
-  DLR.boards = Array.from({ length: n }, (_, i) => { const d = E.shuffle([...Array(52).keys()]); return { b: b0 + i, deal: [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)) }; });
-  DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; dealerDraw();
+// new boards: with conventions chosen, each board is one where one of them comes up when the robots bid the chosen system (as the
+// Convention Dealer); the set is kept on the phone as a hand file
+async function dealerNew() {
+  if (DLR.busy) return;
+  const n = +($('dlrN') || {}).value || 16, b0 = +($('dlrB0') || {}).value || 1, sys = ($('dlrSys') || {}).value || DLR.sys;
+  const ks = [...document.querySelectorAll('[data-dlrk]:checked')].map(x => x.dataset.dlrk);
+  Object.assign(DLR, { n, b0, sys, ks });
+  const rnd = () => { const d = E.shuffle([...Array(52).keys()]); return [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); };
+  const out = [], keys = new Set(), msg = $('dlrMsg'), btn = $('dlrNew'), say = v => { if (msg) { msg.className = 'muted'; msg.textContent = v; } };
+  let miss = 0;
+  if (!ks.length) for (let i = 0; i < n; i++) out.push({ b: b0 + i, deal: rnd(), sys });
+  else {
+    DLR.busy = true; if (btn) btn.disabled = true;
+    try {
+      for (let i = 0; i < n; i++) {
+        if (ui.overlay !== 'dealer' || DLR.view !== 'src') return;   // closed meanwhile
+        say(T('Making the boards… {0}/{1}', i + 1, n));
+        const b = b0 + i, k = ks[i % ks.length], dealer = dealerOf(b);
+        let got = await pfBoard(k, sys, dealer, keys, 3500);
+        const alt = E.SYSTEMS.map(x => x.k).find(x => x !== sys && E.sysOf(x).conv[k]);
+        if (!got && alt) got = await pfBoard(k, alt, dealer, keys, 2500);
+        if (got) out.push({ b, ...got }); else { miss++; out.push({ b, deal: rnd(), sys }); }
+      }
+    } finally { DLR.busy = false; }
+  }
+  const label = (PF_SYS[sys] || sys) + (ks.length ? ' · ' + ks.map(pracName).join(', ') : '');
+  DLR.boards = out; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = dlrKeep(label, out);
+  dealerDraw('💾 ' + T('The hand file is kept on this phone: {0}.', label) + (miss ? ' ' + T('{0} boards are ordinary random boards (the convention is rare).', miss) : ''));
 }
 function dealerSave() {
   const fm = [...document.querySelectorAll('[data-dlrf]:checked')].map(x => x.dataset.dlrf); DLR.fm = fm;
   if (!fm.length) { dealerDraw(T('Choose at least one file type.')); return; }
   const d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-  const out = DLR.boards.map(o => ({ b: o.b, deal: o.deal, auc: [] })), base = 'dealer-' + fileDay(), ev = () => 'BridgePlay' + (DLR.name ? ' · ' + String(DLR.name).replace(/"/g, "'") : '');
+  const out = DLR.boards.map(o => ({ b: o.b, deal: o.deal, auc: o.auc || [], k: o.k, sys: o.sys })), base = 'dealer-' + fileDay(), ev = o => String('BridgePlay' + (DLR.name ? ' · ' + DLR.name : '') + (o.k ? ' · ' + pracName(o.k) + ' · ' + (PF_SYS[o.sys] || o.sys) : '')).replace(/"/g, "'");
   fm.forEach((f, i) => setTimeout(() => saveFile(base + '.' + f, pfWrite[f](out, ev, day)), i * 700));
   dealerDraw(T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
 }
@@ -17007,6 +17118,7 @@ document.addEventListener('change', e => {
   if (t.id === 'hSys') { setSys(t.value); Store.saveSettings(SET); save(); render(); flash(E.sysOf(t.value).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
   if (t.id === 'hName') { try { localStorage.setItem('bridge-table-name', t.value.trim().slice(0, 20)); } catch (e) {} return; }
   if (t.id === 'dPhoto' && t.files && t.files[0]) { readPhoto(t.files[0]); t.value = ''; return; }
+  if (t.dataset.dlrk !== undefined) { const n = document.querySelectorAll('[data-dlrk]:checked').length, el = $('dlrKn'); if (el) el.textContent = n ? '(' + n + ')' : ''; return; }
   if (t.id === 'dlrFile' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; dealerFile(f); return; }
   if (t.id === 'dFile' && t.files && t.files[0]) { importDeals(t.files[0]); t.value = ''; return; }
   if (t.id === 'tFile' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; f.text().then(txt => { const tr = Net.st.tours[ui.tsetId]; if (!tr) return; let L = []; try { L = readDealFile(txt) || []; } catch (e) { L = []; } if (!L.length) { flash(T('No deals found in the file'), 2500); return; } tr.deals = L.slice(0, 32).map(d => { const o = new Array(52).fill(0); d.hands.forEach((h, s) => h.forEach(c => { o[c] = s; })); return o.join(''); }); tr.n = tr.deals.length; if (/·/.test(tr.name)) tr.name = (T('Lesson') + ' · ' + new Date().toLocaleDateString()).slice(0, 40); showTourSetup(tr.id); }).catch(() => flash(T('No deals found in the file'), 2500)); return; }
@@ -17188,6 +17300,8 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.pracfile) { pracFileOpen(); return; }
   if (t.dataset.dealer) { dealerOpen(t.dataset.dealer, t.dataset.dealername, t.dataset.dealerlive === '1'); return; }
   if (t.id === 'dlrNew') { dealerNew(); return; }
+  if (t.dataset.dlrset) { const x = dlrSets().find(y => y.id === t.dataset.dlrset); if (x) { DLR.boards = x.boards; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = x.id; dealerDraw('📁 ' + x.label); } return; }
+  if (t.dataset.dlrdel) { const x = dlrSets().find(y => y.id === t.dataset.dlrdel); if (x && confirm(T('Delete the hand file {0}?', x.label))) { try { localStorage.setItem(DLR_SETS, JSON.stringify(dlrSets().filter(y => y.id !== x.id))); } catch (e) {} dealerDraw(); } return; }
   if (t.id === 'dlrPut') { DLR.view = 'hand'; DLR.i = 0; DLR.h = 0; dealerDraw(); return; }
   if (t.id === 'dlrNext') { dealerStep(1); return; }
   if (t.id === 'dlrPrev') { dealerStep(-1); return; }
