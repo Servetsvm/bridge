@@ -3767,7 +3767,18 @@ async function dcamStart() {
    what the phone heard is shown to confirm) and kept on the phone: localStorage bp-voice { <lang>: { s0..s3, r0..r12: [heard texts] } } */
 const VOICE_KEY = 'bp-voice';
 const VITEMS = [3, 2, 1, 0].map(su => 's' + su).concat([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => 'r' + r));
-const vNorm = t => { let x = String(t || ''); try { x = x.toLocaleLowerCase(SET.lang || 'en'); } catch (e) { x = x.toLowerCase(); } return x.replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); };
+// lower case in the language, without accents (the phone often hears "maca" for "maça", "kiz" for "kız": the user, 2026-12-07)
+const vNorm = t => { let x = String(t || ''); try { x = x.toLocaleLowerCase(SET.lang || 'en'); } catch (e) { x = x.toLowerCase(); }
+  x = x.replace(/ı/g, 'i').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ł/g, 'l').replace(/œ/g, 'oe').normalize('NFD').replace(/\p{M}+/gu, '').replace(/й/g, 'и');
+  return x.replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); };
+/* a suit by its first two letters ("ma…" spades, "ku…" hearts, "ka…" diamonds, "si…" clubs in Turkish), when no other suit's
+   name starts so and the word is not a card's name: { prefix: 's3', … } */
+function vSuitPre(V) {
+  const m = {}, bad = new Set();
+  for (let su = 0; su < 4; su++) for (const p of vNames(V, 's' + su)) { const w = vNorm(p).split(' ')[0] || ''; if (w.length < 3) continue;
+    const k = w.slice(0, 2); if (m[k] && m[k] !== 's' + su) bad.add(k); else m[k] = 's' + su; }
+  bad.forEach(k => delete m[k]); return m;
+}
 /* the card names each language already knows (besides what the player taught: the user, 2026-12-07, taught the ace as "az",
    then said "sinek as" and it was not understood): suits clubs, diamonds, hearts, spades; ranks 2 … ace */
 const VDEF = {
@@ -3807,6 +3818,8 @@ function vParse(alts) {
     }
     // (fuzzy: a word near the names of two different items says nothing)
     const H = fuzzy ? hits.filter(h => !hits.some(o => o.i === h.i && o.n === h.n && o.k !== h.k)) : hits;
+    // fuzzy: a suit by its first two letters, on a word that is not already a card
+    if (fuzzy) { const pre = vSuitPre(V); w.forEach((x, i) => { if (x.length >= 2 && pre[x.slice(0, 2)] && !H.some(h => h.i <= i && i < h.i + h.n)) H.push({ k: pre[x.slice(0, 2)], i, n: 1 }); }); }
     H.sort((x, y) => y.n - x.n);
     for (const su of H.filter(h => h.k[0] === 's')) {
       const rk = H.find(h => h.k[0] === 'r' && (h.i + h.n <= su.i || su.i + su.n <= h.i));
