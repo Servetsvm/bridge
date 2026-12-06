@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v831`, kulüpler `kulup-v269`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v832`, kulüpler `kulup-v269`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v831`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- Ayarlar'dan "Konvansiyon çalış" seçimi (`sPractice`) kalktı (kullanıcı; ana sayfadaki 📚 Konvansiyon çalış duruyor). v832.
 - Kullanıcının ekranları: Lobi yine BridgePlay adının sağında (44px, 18px); 🌙 ve ⚙︎ ana sayfanın en altında (`.h2tools.h2bottom`, 52px). Lobi sohbeti klavye açılınca üstü (Kapat) ekrandan taşıyordu (Android sayfayı yukarı itiyor): `visualViewport` → `--vvh`/`--vvt` (app.js sonu), `.pchat` top/height bunlardan → klavyenin üstündeki alana tam sığar. Gerçek telefonda denenmedi (klavye taklidiyle). v831.
 - Lobi düğmesi küçüldü (kullanıcı: BridgePlay adı gölgede kalıyordu): 210px, 46px, 18px, ortada. Lobi sohbeti telefonda (<900px) ekranın üstünden altına (klavye açıkken klavyenin üstüne kadar) tam boy (`#hSheet .pchat` top 10px, `.lsplit` flex:1). v830.
 - Ana sayfa üst satırı (kullanıcı): yalnız 🌙, büyük 💬 Lobi (`.h2tools .h2lobby`, 54px, satırın ortası) ve ⚙︎. 🕘 Sonuçlar (`bRes`) ve yeşil WhatsApp "Uygulamayı gönder" (`bShareApp`, `.hwab`) Ayarlar'da Kullanım kılavuzu düğmesinin altında; ? düğmesi kalktı (kılavuz zaten Ayarlar'da). v829.
