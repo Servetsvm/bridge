@@ -2671,3 +2671,17 @@ body.homev2 .h2tile.h2online small{display:none}
 /* online table: how long the table has waited for a player (waitTxt) */
 .wclock{font-variant-numeric:tabular-nums;font-weight:700;opacity:.75;margin-left:4px}
 #wForce{margin-left:6px;vertical-align:middle}
+
+/* the user guide window: Close beside the title */
+.helphd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.helphd .hclosex{flex:none}
+
+/* the two choices of Practise conventions (base system, conventions) open full screen on a phone (the user's screen: the list was a small box) */
+@media (max-width:760px){
+  .prac .pdpanel,.prac .pdpanel.wide,body.homev2 .home.v2 .prac .prf .pdpanel{position:fixed;inset:0;z-index:1000;width:auto;min-width:0;max-height:none;height:100dvh;border:0;border-radius:0;padding:14px 14px 0;box-shadow:none;display:flex;flex-direction:column;overflow-y:auto}
+  .prac .pdpanel .pdh{font-size:13px;margin:12px 6px 4px}
+  .prac .pdpanel .pdh:first-child{font-size:16px;margin-top:4px}
+  .prac .pdpanel .pdi{font-size:18px;padding:12px 10px;min-height:50px}
+  .prac .pdpanel .pdi input{width:24px;height:24px}
+  .prac .pdpanel .pddone{position:sticky;bottom:0;margin:auto 0 0;padding:14px;font-size:18px;border-radius:12px 12px 0 0;flex:none}
+}
