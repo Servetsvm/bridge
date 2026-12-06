@@ -3615,7 +3615,16 @@ async function dealerSend() {
    (js/photo.js) and the screen says, big and aloud, which hand of this board it goes to; tapping the cards works too */
 const DLR_COL = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a'];
 let DCAM = null;   // { stream, timer, placed: Set, last, shown, manual }
-function dcamStop() { if (!DCAM) return; clearTimeout(DCAM.timer); vrecStop(DCAM); DCAM = null; }
+function dcamStop() { if (!DCAM) return; clearTimeout(DCAM.timer); vrecStop(DCAM); DCAM = null; dcamWake(false); }
+/* the screen stays on while dealing (the user, 2026-12-06: no screen saver while the phone reads the cards); the lock is lost when the
+   app goes to the background, so it is asked again on return */
+let dcamWl = null;
+async function dcamWake(on) {
+  if (!on) { const w = dcamWl; dcamWl = null; try { w && w.release(); } catch (e) {} return; }
+  if (dcamWl && !dcamWl.released) return;
+  try { dcamWl = await navigator.wakeLock.request('screen'); } catch (e) { dcamWl = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DCAM) dcamWake(true); });
 const dcamSeat = c => DLR.boards[DLR.i].deal.findIndex(h => h.includes(c));
 const dcamName = c => RK_R[R(c)] + SUIT[S(c)];
 const dcamLang = () => ({ tr: 'tr-TR', no: 'nb-NO', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', ru: 'ru-RU', pl: 'pl-PL', zh: 'zh-CN' })[SET.lang] || 'en-GB';
@@ -3682,7 +3691,7 @@ function dcamOpen(i, mode) {   // ✋ tapping the cards or 🎤 by voice (camera
   DLR.i = i; DLR.view = 'cam';
   DCAM = { timer: 0, placed: new Set(), last: null, shown: null, manual: !voice || (DCAM ? DCAM.manual : false), noCam: true, voice };
   if (voice && !vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
-  dcamDraw();
+  dcamDraw(); dcamWake(true);
   if (voice) vrecStart();   // nothing is said aloud while teaching: the microphone would hear the phone
 }
 /* 🎤 Deal by voice (the user, 2026-12-06): the dealer says each card aloud; the phone shows it on its hand (North top…) and says the hand.
