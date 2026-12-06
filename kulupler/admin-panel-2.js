@@ -882,7 +882,6 @@ function renderHandsAnalysis(){
   const head=`<div class="card-title"><span>🧮</span> Hands &amp; Double-Dummy Analysis</div>
     <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
       <button class="btn btn-blue btn-sm" onclick="adminImportHandsOpen()">🃏 Load hand file</button>
-      <button class="btn btn-gold btn-sm" onclick="adminAutoBoardsOpen()">🎲 Make the boards automatically</button>
       ${hands.length?`<button class="btn btn-gold btn-sm" onclick="startDDAnalysis(true)">🧮 Analyse again</button>`:''}
       <span id="ddProgress" style="font-size:0.75rem;color:var(--text3);">${hands.length?(_ddRunning?'⏳ ':'')+done+' / '+hands.length+' analysed':''}</span>
     </div>`;

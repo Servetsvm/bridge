@@ -3698,19 +3698,29 @@ async function dcamStart() {
     if (!vv.videoWidth || typeof Photo === 'undefined') return;
     cam.k = (cam.k || 0) + 1;   // each look at another size: a card read the same at three sizes is no accident of one size
     const sc = Math.min(1, [720, 640, 800][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
-    // the card as it is, then turned a quarter (a card lying sideways); upside down is the same card (its corners repeat)
-    const turn = (g, rot) => { if (rot === 1) { g.translate(h, 0); g.rotate(Math.PI / 2); } else if (rot === 2) { g.translate(w, h); g.rotate(Math.PI); } else if (rot === 3) { g.translate(0, w); g.rotate(-Math.PI / 2); } };
-    const read = rot => { cv.width = rot % 2 ? h : w; cv.height = rot % 2 ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
-      turn(g, rot); g.drawImage(vv, 0, 0, w, h);
-      try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((a, b) => a.d - b.d); } catch (e) { return []; } };
+    // the card at any slant (the user's photo: a corner held at 45°): each look tries the angle that read last, then two more of
+    // 16 angles in turn (every 30° and 45°), so a slanting card is found within a few looks
+    const draw = a => { const q = ((a % 360) + 360) % 360, side = q % 180 === 0 ? 0 : q % 180 === 90 ? 1 : 2;
+      cv.width = side === 1 ? h : side === 2 ? Math.max(w, h) : w; cv.height = side === 1 ? w : side === 2 ? Math.max(w, h) : h;
+      const g = cv.getContext('2d', { willReadFrequently: true }); if (side === 2) { g.fillStyle = '#808080'; g.fillRect(0, 0, cv.width, cv.height); }
+      g.translate(cv.width / 2, cv.height / 2); g.rotate(q * Math.PI / 180); g.drawImage(vv, -w / 2, -h / 2, w, h); };
+    cam.ai = (cam.ai || 0);
+    const angles = () => { const L = []; if (cam.ang != null) L.push(cam.ang); while (L.length < (cam.ang != null ? 3 : 3)) { const x = DCAM_ANG[cam.ai++ % DCAM_ANG.length]; if (!L.includes(x)) L.push(x); } return L; };
+    const read = a => { draw(a); try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((p, q) => p.d - q.d); } catch (e) { return []; } };
     if (cam.teach) {
-      const corner = rot => { cv.width = rot % 2 ? h : w; cv.height = rot % 2 ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
-        turn(g, rot); g.drawImage(vv, 0, 0, w, h); try { return Photo.cornerCanvas(cv); } catch (e) { return null; } };
-      let cn = null; for (const rot of [0, 1, 2, 3]) { const a = corner(rot); if (a && (!cn || a.h > cn.h)) cn = a; }
+      // the most upright angle of the corner: the biggest number, and of those the tightest box round it
+      const L = cam.teach, seen = {};
+      for (const a of angles()) { draw(a); let cn = null; try { cn = Photo.cornerCanvas(cv); } catch (e) {} if (cn) seen[a] = cn; }
+      let best = L.best || null;
+      if (best && !seen[best.a]) best = null;   // the card went away (it was looked at at its own angle)
+      for (const k of Object.keys(seen)) { const a = +k, c = seen[k], area = c.h * c.h * c.rar;
+        if (!best || a === best.a || c.h > best.h * 1.4 || (c.h >= best.h * 0.7 && area < best.area)) best = { a, h: c.h, area }; }
+      L.best = best; cam.ang = best ? best.a : null;
+      const cn = best ? seen[best.a] : null;
       dcamTeachSee(cn); return;
     }
-    // all four ways round: a whole card, or one corner held close (any corner, the card any way round)
-    let got = []; for (const rot of [0, 1, 2, 3]) { const g2 = read(rot); if (g2.length && (!got.length || g2[0].d < got[0].d)) got = g2; if (got.length && got[0].d < 40) break; }
+    let got = [], at = null; for (const a of angles()) { const g2 = read(a); if (g2.length && (!got.length || g2[0].d < got[0].d)) { got = g2; at = a; } if (got.length && got[0].d < 40) break; }
+    cam.ang = got.length ? at : null;
     const c = got.length ? got[0].c : null, sure = got.length && got[0].d < 60;
     if (c == null) { cam.last = null; cam.seen = 0; return; }
     if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; cam.seen = 0; return; }
@@ -3719,6 +3729,7 @@ async function dcamStart() {
   };
   cam.timer = setTimeout(tick, 200);
 }
+const DCAM_ANG = [0, 90, 180, 270, 45, 135, 225, 315, 30, 120, 210, 300, 60, 150, 240, 330];
 /* 🎓 teaching the deck: 16 cards shown one by one (♠ A…2, then ♥A ♦A ♣A); the shapes of their corners are kept on this phone */
 const DECK_KEY = 'bp-deck2', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
 const dcamDeck = () => { try { return JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { return null; } };
