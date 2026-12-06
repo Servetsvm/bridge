@@ -2746,11 +2746,6 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcseat{font-size:40px;font-weight:900;margin-top:4px}
 .sheet[data-ov="dealer"] .dccnt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:15px;font-weight:600}
 .sheet[data-ov="dealer"] .dcdone{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:17px;color:#2e7d32}
-.sheet[data-ov="dealer"] .dcgrid{display:flex;flex-direction:column;gap:4px}
-.sheet[data-ov="dealer"] .dcrow{display:flex;align-items:center;gap:2px}
-.sheet[data-ov="dealer"] .dcrow .dlrsu{width:20px;font-size:18px;text-align:center}
-.sheet[data-ov="dealer"] .dcc{flex:1;min-width:0;padding:8px 0;border-radius:6px;border:2px solid var(--sc);background:transparent;color:inherit;font-weight:800;font-size:13px}
-.sheet[data-ov="dealer"] .dcc.on{background:var(--sc);color:#fff}
 .sheet[data-ov="dealer"] .dlrbig small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .sheet[data-ov="dealer"] .pfbar{margin-top:auto;position:sticky;bottom:0;padding:8px 0;background:inherit}
 .dlrtop{display:flex;align-items:center;gap:10px}.dlrtop b{font-size:24px;flex:1;text-align:center}.dlrtop small{font-weight:700;opacity:.7;min-width:44px;text-align:right}
@@ -2764,16 +2759,6 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .dlrsu.sS{color:#1b2a52}.dlrsu.sH{color:#c62828}.dlrsu.sD{color:#e06a00}.dlrsu.sC{color:#1f7a3d}
 .dlrnav .btn{min-height:64px;font-size:20px;font-weight:800}
 @media (max-height:700px){.dlrrk{font-size:28px}.dlrsu{font-size:32px}.dlrwho{font-size:28px}}
-.sheet[data-ov="dealer"] .dcgrid.big{gap:8px;margin-top:4px}
-.sheet[data-ov="dealer"] .dcgrid.big .dcrow{gap:3px}
-.sheet[data-ov="dealer"] .dcgrid.big .dcc{padding:16px 0;font-size:16px;border-width:2.5px}
-.sheet[data-ov="dealer"] .dcgrid.big .dlrsu{font-size:22px;width:24px}
-.sheet[data-ov="dealer"]:has(.dcgrid.big){padding-top:10px;padding-bottom:10px;gap:8px}
-.sheet[data-ov="dealer"] .dcgrid.big{flex:1 1 auto;min-height:300px}
-.sheet[data-ov="dealer"] .dcgrid.big .dcrow{flex:1 1 0;align-items:stretch}
-.sheet[data-ov="dealer"] .dcgrid.big .dlrsu{display:flex;align-items:center;justify-content:center;font-size:26px;width:26px}
-.sheet[data-ov="dealer"] .dcgrid.big .dcc{padding:0;font-size:21px;font-weight:900;border-radius:8px;min-height:56px}
-.sheet[data-ov="dealer"] .dcgrid.big+.dlrnav,.sheet[data-ov="dealer"] .dcgrid.big~.dlrnav{margin-top:0}
 .sheet[data-ov="dealer"] .dcv{font-style:normal;font-size:11px;font-weight:800;margin-top:2px;padding:1px 6px;border-radius:6px;background:#e8f5e9;color:#2e7d32;white-space:nowrap}
 .sheet[data-ov="dealer"] .dcv.v{background:#c62828;color:#fff}
 .sheet[data-ov="dealer"] .dcs.on .dcv{box-shadow:0 0 0 1px #fff}

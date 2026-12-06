@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v863`, kulüpler `kulup-v272`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v864`, kulüpler `kulup-v272`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v863`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- ✋ **Kartlara dokunarak dağıt tamamen silindi** (kullanıcı): Dealer'da yalnız 🎤 Sesli dağıt; menü düğmesi `dlrTap`, sesli ekrandaki ✋ Kartlara dokun (`dcMan`), 52'lik ızgara (`dcamGrid`, `.dcgrid` CSS) kalktı; `dcamOpen(i)` hep sesli. Yanlış duyulan kart elle konamaz (🎓 Kart adlarını tanıt kalır). Kılavuz 10 dil. v864.
 - Dağıtırken ekran kapanmaz (kullanıcı: kart okurken ekran koruyucu çıkmasın): sesli/dokunarak dağıt açılınca `dcamWake(true)` (Wake Lock `screen`), kapanınca bırakır, uygulamaya dönünce yeniden ister. Sahte wakeLock ile denendi. v863.
 - 📷 **Kamerayla dağıt tamamen silindi** (kullanıcı; fotoğraftan el okuma `js/photo.js` duruyor): Dealer menüsünde yalnız 🎤 Sesli dağıt ve ✋ Kartlara dokunarak dağıt; `dcamStart`, kamera döngüsü, 🎓 Desteyi tanıt (`DTEACH`, `bp-deck2`), `DCAM_ANG` ve kamera CSS'i kalktı, `dcamOpen(i, mode)` hep kamerasız. Kılavuz 10 dil. Kayıtlı el dosyalarındaki "🎲 2/1" kendiliğinden değil: her 🎲 Elleri dağıt seti seçilen sistemin adıyla saklanır (`dlrKeep`). v862.
 - 🎤 Sesli dağıt "sinek un"u okumadı (kullanıcının ekranı): "un" hem "on"a hem "üç"e (uc) tek harf uzaktı → kararsız. Artık uzaklık puanlı (`vDist`): aynı türden harf değişimi (sesli↔sesli, s/z, k/g, t/d, p/b, f/v, m/n) 1, başka tek harf 2; her yerde en yakın ad kazanır, eşitlikte yine yok sayılır. Test: "sinek un" ♣10, "maça uç" ♠3 + önceki 35 söyleyiş. v861.
