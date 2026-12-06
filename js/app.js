@@ -3502,7 +3502,6 @@ function dealerDraw(msg) {
   const n = D.boards.length, first = D.boards[0].b, last = D.boards[n - 1].b;
   if (D.view === 'menu') {
     openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
-      <button class="btn gold dlrbig" id="dlrPut">🃏 ${T('Put the cards in the boards')}</button>
       <button class="btn gold dlrbig" id="dlrCam">📷 ${T('Deal with the camera')} <small>${T('the phone reads each card and says its hand')}</small></button>
       <button class="btn dlrbig" id="dlrTap">✋ ${T('Deal by tapping the cards')} <small>${T('no camera: tap each card, the screen says its hand')}</small></button>
       <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
