@@ -3687,7 +3687,7 @@ async function dcamOpen(i, noCam) {
   if (noCam && keep) { keep.getTracks().forEach(t => t.stop()); }
   if (typeof Photo !== 'undefined' && Photo.setDeck) Photo.setDeck(dcamDeck());
   DCAM = { stream: noCam ? null : keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: (noCam && !voice) || (DCAM ? DCAM.manual : false), noCam, voice };
-  if (voice && !vocab()) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first
+  if (voice && !vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
   dcamDraw();
   if (voice) { vrecStart(); return; }   // nothing is said aloud while teaching: the microphone would hear the phone
   if (noCam) return;
@@ -3767,25 +3767,49 @@ async function dcamStart() {
    what the phone heard is shown to confirm) and kept on the phone: localStorage bp-voice { <lang>: { s0..s3, r0..r12: [heard texts] } } */
 const VOICE_KEY = 'bp-voice';
 const VITEMS = [3, 2, 1, 0].map(su => 's' + su).concat([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => 'r' + r));
-const vNorm = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const vNorm = t => { let x = String(t || ''); try { x = x.toLocaleLowerCase(SET.lang || 'en'); } catch (e) { x = x.toLowerCase(); } return x.replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); };
+/* the card names each language already knows (besides what the player taught: the user, 2026-12-07, taught the ace as "az",
+   then said "sinek as" and it was not understood): suits clubs, diamonds, hearts, spades; ranks 2 … ace */
+const VDEF = {
+  tr: [['sinek', 'ispati'], ['karo'], ['kupa'], ['maça', 'maca', 'pik'], ['iki'], ['üç', 'uç'], ['dört', 'dort'], ['beş', 'bes'], ['altı', 'alti'], ['yedi'], ['sekiz'], ['dokuz'], ['on'], ['vale', 'bacak', 'oğlan', 'oglan'], ['kız', 'kiz', 'dam'], ['papaz', 'kral', 'şah'], ['as']],
+  en: [['clubs', 'club'], ['diamonds', 'diamond'], ['hearts', 'heart'], ['spades', 'spade'], ['two'], ['three'], ['four'], ['five'], ['six'], ['seven'], ['eight'], ['nine'], ['ten'], ['jack', 'knave'], ['queen'], ['king'], ['ace']],
+  no: [['kløver', 'klöver'], ['ruter'], ['hjerter'], ['spar'], ['to'], ['tre'], ['fire'], ['fem'], ['seks'], ['sju', 'syv'], ['åtte'], ['ni'], ['ti'], ['knekt'], ['dame'], ['konge'], ['ess']],
+  de: [['kreuz'], ['karo'], ['herz'], ['pik'], ['zwei'], ['drei'], ['vier'], ['fünf'], ['sechs'], ['sieben'], ['acht'], ['neun'], ['zehn'], ['bube'], ['dame'], ['könig'], ['ass', 'as']],
+  es: [['tréboles', 'trébol', 'trebol'], ['diamantes', 'diamante'], ['corazones', 'corazón', 'corazon'], ['picas', 'pica'], ['dos'], ['tres'], ['cuatro'], ['cinco'], ['seis'], ['siete'], ['ocho'], ['nueve'], ['diez'], ['jota', 'sota'], ['reina', 'dama'], ['rey'], ['as']],
+  fr: [['trèfle', 'trefle'], ['carreau'], ['cœur', 'coeur'], ['pique'], ['deux'], ['trois'], ['quatre'], ['cinq'], ['six'], ['sept'], ['huit'], ['neuf'], ['dix'], ['valet'], ['dame'], ['roi'], ['as']],
+  it: [['fiori'], ['quadri'], ['cuori'], ['picche'], ['due'], ['tre'], ['quattro'], ['cinque'], ['sei'], ['sette'], ['otto'], ['nove'], ['dieci'], ['fante', 'jack'], ['donna', 'regina'], ['re'], ['asso']],
+  ru: [['трефы', 'трефа', 'крести'], ['бубны', 'буби'], ['червы', 'черви'], ['пики', 'пика'], ['два', 'двойка'], ['три', 'тройка'], ['четыре', 'четвёрка'], ['пять', 'пятёрка'], ['шесть', 'шестёрка'], ['семь', 'семёрка'], ['восемь', 'восьмёрка'], ['девять', 'девятка'], ['десять', 'десятка'], ['валет'], ['дама'], ['король'], ['туз']],
+  pl: [['trefl', 'trefle'], ['karo'], ['kier'], ['pik'], ['dwa', 'dwójka'], ['trzy', 'trójka'], ['cztery', 'czwórka'], ['pięć', 'piątka'], ['sześć', 'szóstka'], ['siedem', 'siódemka'], ['osiem', 'ósemka'], ['dziewięć', 'dziewiątka'], ['dziesięć', 'dziesiątka'], ['walet'], ['dama'], ['król'], ['as']],
+};
+// the names of one item (s0…s3, r0…r12): taught first, then the language's own
+function vNames(V, k) { const d = VDEF[SET.lang] || [], i = k[0] === 's' ? +k.slice(1) : 4 + +k.slice(1); return [...(V[k] || []), ...(d[i] || [])]; }
+// one letter apart (a word heard a little differently, "az" for "as")
+function vNear(a, b) {
+  if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 2) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
 function vAll() { try { return JSON.parse(localStorage.getItem(VOICE_KEY) || '{}') || {}; } catch (e) { return {}; } }
 const vocab = () => vAll()[SET.lang || 'en'] || null;
 const vItemTxt = i => { const k = VITEMS[i]; return k[0] === 's' ? SUIT[+k.slice(1)] : RK_R[+k.slice(1)]; };
-function vExample() { const V = vocab(); return T('Say the suit and the card, e.g.') + (V && V.s3 && V.r12 ? ` "${V.s3[0]} ${V.r12[0]}"` : ' "♠ A"'); }
+function vExample() { const V = vocab(), d = VDEF[SET.lang]; return T('Say the suit and the card, e.g.') + (d ? ` "${d[3][0]} ${d[16][0]}"` : V && V.s3 && V.r12 ? ` "${V.s3[0]} ${V.r12[0]}"` : ' "♠ A"'); }
 // a heard text → a card: the longest taught name of a suit and of a card that do not overlap (digits 2–10 are known in every language)
 function vParse(alts) {
   const V = vocab() || {};
-  for (const a of alts) {
+  // exact names first; then a word one letter apart that is near the name of one item only
+  for (const fuzzy of [false, true]) for (const a of alts) {
     const w = vNorm(a).split(' ').filter(Boolean); if (!w.length) continue;
     const hits = [];
     for (const k of VITEMS) {
-      const ph = (V[k] || []).slice(); if (k[0] === 'r' && +k.slice(1) <= 8) ph.push(String(+k.slice(1) + 2));
+      const ph = vNames(V, k); if (k[0] === 'r' && +k.slice(1) <= 8) ph.push(String(+k.slice(1) + 2));
       for (const p of ph) { const q = vNorm(p).split(' ').filter(Boolean); if (!q.length) continue;
-        for (let i = 0; i + q.length <= w.length; i++) if (q.every((x, j) => w[i + j] === x)) hits.push({ k, i, n: q.length }); }
+        for (let i = 0; i + q.length <= w.length; i++) if (q.every((x, j) => fuzzy ? !/^\d+$/.test(x) && vNear(w[i + j], x) : w[i + j] === x)) hits.push({ k, i, n: q.length }); }
     }
-    hits.sort((x, y) => y.n - x.n);
-    for (const su of hits.filter(h => h.k[0] === 's')) {
-      const rk = hits.find(h => h.k[0] === 'r' && (h.i + h.n <= su.i || su.i + su.n <= h.i));
+    // (fuzzy: a word near the names of two different items says nothing)
+    const H = fuzzy ? hits.filter(h => !hits.some(o => o.i === h.i && o.n === h.n && o.k !== h.k)) : hits;
+    H.sort((x, y) => y.n - x.n);
+    for (const su of H.filter(h => h.k[0] === 's')) {
+      const rk = H.find(h => h.k[0] === 'r' && (h.i + h.n <= su.i || su.i + su.n <= h.i));
       if (rk) return +su.k.slice(1) * 13 + +rk.k.slice(1);
     }
   }
