@@ -108,7 +108,7 @@ const Photo = (() => {
     const { W, H, d } = im, N = W * H;
     // 1 white, 2 dark ink, 3 red ink; "soft" accepts the grey edges of small anti-aliased print. A four-colour deck (green
     // clubs, orange diamonds, as on BridgePlay's own screens): green counts as dark ink, orange as red
-    const wMin = soft ? 190 : 215, kMax = soft ? 150 : 120, rd = soft ? 50 : 70;
+    const wMin = soft === 2 ? 185 : soft ? 190 : 215, kMax = soft === 2 ? 180 : soft ? 150 : 120, rd = soft ? 50 : 70;   // 2: a camera frame (blurred thin print)
     const cls = new Uint8Array(N);
     for (let i = 0; i < N; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mn = Math.min(r, g, b), mx = Math.max(r, g, b); if (mn > wMin && mx - mn < 40) cls[i] = 1; else if (r > 120 && r - g > rd && r - b > rd - 10) cls[i] = 3; else if (mx < kMax && mx - mn < 45) cls[i] = 2; else if (g > 70 && g < 200 && g - r > 35 && g - b > 15) cls[i] = 2; }
     const lab = new Int32Array(N).fill(-1), out = [];
@@ -370,13 +370,22 @@ const Photo = (() => {
   /* every card index in the picture: { rank, suit, x, y, h, d } (d: how far from the templates; lower is surer). A rank
      glyph with a suit glyph of the same colour just below it, about half its height: the corner of a card. Upside-down
      corners and the pips in the middle of the card do not look like that, or do not look like a rank, and are left out. */
+  /* the player's own deck, taught card by card in front of the camera (Dealer → Teach the deck): its rank and suit
+     shapes are used for camera frames instead of the built-in ones, which fit only some decks */
+  let DECK = null;
+  function setDeck(d) {
+    DECK = null; if (!d || !d.R) return;
+    const conv = o => { const r = {}; for (const k in o || {}) r[k] = o[k].map(t => ({ b: t.b, ar: t.ar })); return r; };
+    DECK = { R: conv(d.R), S: conv(d.S) };
+  }
   function readCards(im, maxD, soft) {
-    const W = im.W, X = textTemplates(), lim = maxD || 70;
-    const raw = glyphs(im, !!soft).filter(o => o.h >= 8 && o.w >= 2);
+    const W = im.W, X = textTemplates(), lim = maxD || 70, own = im.cam && DECK;
+    const raw = glyphs(im, soft === 2 ? 2 : !!soft).filter(o => o.h >= 8 && o.w >= 2);
     const M = tidy(raw, 6);
     const ranksOf = o => {
-      if (o.ten) return { k: 'T', d: 0 };
+      if (o.ten && !(own && !own.R.T)) return { k: 'T', d: 0 };
       const b = bits(o.px, W, o.x0, o.y0, o.w, o.h), ar = o.w / o.h;
+      if (own) return nearest(own.R, Object.keys(own.R), b, ar);
       const a = nearest(CT.R, Object.keys(CT.R), b, ar), t = nearest(X.R, RANKS13.concat(['0']), b, ar);
       const best = a.d <= t.d ? a : t;
       return best.k === '0' ? { k: 'T', d: best.d } : best;
@@ -388,17 +397,33 @@ const Photo = (() => {
       if (!s) continue;
       const rk = ranksOf(r); if (!RANKS13.includes(rk.k) || rk.d > lim) continue;
       const b = bits(s.px, W, s.x0, s.y0, s.w, s.h), keys = r.c === 3 ? ['♥', '♦'] : ['♠', '♣'], ar = s.w / s.h;
-      const su = [nearest(CT.S, keys, b, ar), nearest(X.S, keys, b, ar), nearest(T.S, keys, b, null)].sort((p, q) => p.d - q.d)[0];
+      const ownS = own && keys.every(k => own.S[k]);
+      const su = ownS ? nearest(own.S, keys, b, ar) : [nearest(CT.S, keys, b, ar), nearest(X.S, keys, b, ar), nearest(T.S, keys, b, null)].sort((p, q) => p.d - q.d)[0];
       if (su.d > lim * 1.3) continue;
-      if (r.c !== 3) { const k = blackSuit(s, W); if (k) su.k = k; }
+      if (r.c !== 3 && !ownS) { const k = blackSuit(s, W); if (k) su.k = k; }
       out.push({ rank: rk.k === 'T' ? '10' : rk.k, suit: su.k, x: r.x0, y: r.y0, h: r.h, d: rk.d + su.d });
     }
     return out;
   }
+  /* teaching the deck: the biggest card corner (a rank with its suit just below, the same colour) in a camera frame,
+     as shapes: { r: rank bits, rar, s: suit bits, sar, red, h, ten } */
+  function cornerCanvas(cv) {
+    const im = fromCanvas(cv), W = im.W; let best = null;
+    for (const soft of [false, true, 2]) {
+      const M = tidy(glyphs(im, soft).filter(o => o.h >= 8 && o.w >= 2), 6);
+      for (const r of M) {
+        if (r.h < 14 || (best && r.h <= best.h)) continue;
+        const s = M.find(o => o !== r && o.c === r.c && o.y0 > r.y1 - 3 && o.y0 - r.y1 < 0.6 * r.h && Math.abs((o.x0 + o.x1) / 2 - (r.x0 + r.x1) / 2) < Math.max(r.w, o.w) * 0.8 && o.h > r.h * 0.3 && o.h < r.h * 0.85);
+        if (!s) continue;
+        best = { r: bits(r.px, W, r.x0, r.y0, r.w, r.h), rar: r.w / r.h, s: bits(s.px, W, s.x0, s.y0, s.w, s.h), sar: s.w / s.h, red: r.c === 3, h: r.h, ten: !!r.ten };
+      }
+    }
+    return best;
+  }
   /* read twice, with strict and with soft ink (blurred or dim pictures): at each corner the surer reading; then a card
      seen twice (both upper corners) once */
   function readCardsBest(im) {
-    const all = readCards(im, 70, false).concat(readCards(im, 70, true)), spots = [];
+    const all = readCards(im, 70, false).concat(readCards(im, 70, true), im.cam ? readCards(im, 70, 2) : []), spots = [];
     for (const c of all.sort((a, b) => a.d - b.d)) if (!spots.some(o => Math.abs(o.x - c.x) < c.h * 0.6 && Math.abs(o.y - c.y) < c.h * 0.6)) spots.push(c);
     const by = new Map(); for (const c of spots) { const k = c.rank + c.suit; if (!by.has(k) || by.get(k).d > c.d) by.set(k, c); }
     return [...by.values()];
@@ -416,10 +441,25 @@ const Photo = (() => {
     if (top < 0.55 && neck < 0.5) return '♣';
     return null;
   }
+  /* a camera sees white card paper bluish or yellowish (its white balance, the room's light): each colour is scaled so
+     the paper (the brightest few percent of the frame) comes out neutral white; then the paper counts as white */
+  function whiteBalance(d, N) {
+    const hs = [new Uint32Array(256), new Uint32Array(256), new Uint32Array(256)], L = new Uint32Array(256); let n = 0;
+    for (let i = 0; i < N; i += 3) { const k = i * 4, l = (d[k] + d[k + 1] + d[k + 2]) / 3 | 0; L[l]++; n++; }
+    let t = 255, acc = 0; while (t > 0 && acc + L[t] < n * 0.05) acc += L[t--];   // the brightest 5 %: the paper
+    let m = 0;
+    for (let i = 0; i < N; i += 3) { const k = i * 4; if ((d[k] + d[k + 1] + d[k + 2]) / 3 >= t) { hs[0][d[k]]++; hs[1][d[k + 1]]++; hs[2][d[k + 2]]++; m++; } }
+    if (m < 50 || t < 110) return;
+    const med = h => { let a = 0, v = 0; while (v < 255 && a + h[v] < m / 2) a += h[v++]; return Math.max(60, v); };
+    const f = [0, 1, 2].map(c => 245 / med(hs[c]));
+    if (Math.max(...f) / Math.min(...f) < 1.04) return;   // already neutral
+    for (let i = 0; i < N; i++) { const k = i * 4; d[k] = Math.min(255, d[k] * f[0]); d[k + 1] = Math.min(255, d[k + 1] * f[1]); d[k + 2] = Math.min(255, d[k + 2] * f[2]); }
+  }
   /* a camera frame (a canvas) as a picture to read */
   function fromCanvas(cv) {
     const W = cv.width, H = cv.height, d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
-    return { W, H, d, img: null, s: 1, flat: flatten(d, W, H, 1), deep: 1 };
+    whiteBalance(d, W * H);
+    return { W, H, d, img: null, s: 1, flat: flatten(d, W, H, 1), deep: 1, cam: true };
   }
   /* a photo of cards (a file) → [card 0-51 …] with how sure each one is */
   async function readCardsFile(file) {
@@ -471,5 +511,5 @@ const Photo = (() => {
     const hands = toCards(res);
     return { kind: res.kind, hands, pbn: pbn(hands), dealer: res.dealer, vul: res.vul };
   }
-  return { read, readCardsFile, readCardsCanvas, _internals: { loadImage, glyphs, readTiles, readRecord, readCards, toCards, pbn } };
+  return { read, readCardsFile, readCardsCanvas, cornerCanvas, setDeck, _internals: { loadImage, glyphs, readTiles, readRecord, readCards, toCards, pbn } };
 })();

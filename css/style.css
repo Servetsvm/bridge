@@ -2768,3 +2768,11 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcv{font-style:normal;font-size:11px;font-weight:800;margin-top:2px;padding:1px 6px;border-radius:6px;background:#e8f5e9;color:#2e7d32;white-space:nowrap}
 .sheet[data-ov="dealer"] .dcv.v{background:#c62828;color:#fff}
 .sheet[data-ov="dealer"] .dcs.on .dcv{box-shadow:0 0 0 1px #fff}
+.sheet[data-ov="dealer"] .dcnote{background:#fff4d6;border:2px solid #d4a017;border-radius:12px;padding:10px;font-size:15px;font-weight:600;display:flex;flex-direction:column;gap:8px}
+.sheet[data-ov="dealer"] .dcnote .btn{min-height:50px;font-size:18px;font-weight:800}
+.sheet[data-ov="dealer"] .dcteachbtn{min-height:40px;font-size:14px}
+.sheet[data-ov="dealer"] .dcbig:has(.dcteach){display:flex;justify-content:center}
+.sheet[data-ov="dealer"] .dcteach{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center;padding:6px}
+.sheet[data-ov="dealer"] .dcteach span{font-size:20px;font-weight:800}
+.sheet[data-ov="dealer"] .dcteach .dccard{font-size:56px}
+.sheet[data-ov="dealer"] .dcteachb{display:flex;gap:8px}

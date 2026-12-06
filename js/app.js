@@ -3572,7 +3572,7 @@ async function dealerSend() {
    (js/photo.js) and the screen says, big and aloud, which hand of this board it goes to; tapping the cards works too */
 const DLR_COL = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a'];
 let DCAM = null;   // { stream, timer, placed: Set, last, shown, manual }
-function dcamStop() { if (!DCAM) return; clearInterval(DCAM.timer); if (DCAM.stream) DCAM.stream.getTracks().forEach(t => t.stop()); DCAM = null; }
+function dcamStop() { if (!DCAM) return; clearTimeout(DCAM.timer); if (DCAM.stream) DCAM.stream.getTracks().forEach(t => t.stop()); DCAM = null; }
 const dcamSeat = c => DLR.boards[DLR.i].deal.findIndex(h => h.includes(c));
 const dcamName = c => RK_R[R(c)] + SUIT[S(c)];
 function dcamSay(t) {
@@ -3607,17 +3607,19 @@ function dcamDraw() {
   openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${noCam ? '✋' : '📷'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
     ${noCam ? '' : '<div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>'}
+    ${noCam ? '' : dcamDeck() ? `<button class="btn dcteachbtn" id="dcTeach">🎓 ${T('Teach the deck again')}</button>` : `<div class="dcnote">⚠️ ${T('First teach the phone your deck: show 16 cards once (♠ A to 2, then ♥A ♦A ♣A). It reads your cards much better after that.')} <button class="btn gold" id="dcTeach">🎓 ${T('Teach the deck')}</button></div>`}
     <div id="dcBig" class="dcbig"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
     <div id="dcGrid" class="dcgrid${noCam ? ' big' : ''}"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
     <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button>${noCam ? '' : `<button class="btn" id="dcMan">✋ ${T('Tap the cards')}</button>`}<button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
-  dcamInfo(DCAM ? DCAM.shown : null, true);
+  if (DCAM && DCAM.teach) dcamTeachInfo(); else dcamInfo(DCAM ? DCAM.shown : null, true);
 }
 async function dcamOpen(i, noCam) {
-  const keep = DCAM && DCAM.stream; if (DCAM) { clearInterval(DCAM.timer); }
+  const keep = DCAM && DCAM.stream; if (DCAM) { clearTimeout(DCAM.timer); }
   DLR.i = i; DLR.view = 'cam';
   if (noCam == null) noCam = !!(DCAM && DCAM.noCam);
   if (noCam && keep) { keep.getTracks().forEach(t => t.stop()); }
+  if (typeof Photo !== 'undefined' && Photo.setDeck) Photo.setDeck(dcamDeck());
   DCAM = { stream: noCam ? null : keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: noCam || (DCAM ? DCAM.manual : false), noCam };
   dcamDraw();
   if (noCam) return;
@@ -3647,18 +3649,61 @@ async function dcamStart() {
   v.srcObject = cam.stream; await v.play().catch(() => {});
   if (cam.timer) return;
   const cv = document.createElement('canvas');
-  cam.timer = setInterval(() => {
+  const tick = () => {
+    cam.timer = setTimeout(tick, 200);   // the next look 0.2 s after this one ends (a slow phone is not flooded)
     const vv = $('dcVideo');
-    if (DCAM !== cam || !vv || ui.overlay !== 'dealer') { if (DCAM === cam) dcamStop(); else clearInterval(cam.timer); return; }
+    if (DCAM !== cam || !vv || ui.overlay !== 'dealer') { if (DCAM === cam) dcamStop(); else clearTimeout(cam.timer); return; }
     if (!vv.videoWidth || typeof Photo === 'undefined') return;
-    const sc = Math.min(1, 960 / vv.videoWidth); cv.width = Math.round(vv.videoWidth * sc); cv.height = Math.round(vv.videoHeight * sc);
-    cv.getContext('2d', { willReadFrequently: true }).drawImage(vv, 0, 0, cv.width, cv.height);
-    let got = []; try { got = Photo.readCardsCanvas(cv).filter(x => x.d < 60).sort((a, b) => a.d - b.d); } catch (e) {}
-    const c = got.length ? got[0].c : null;
-    if (c == null) { cam.last = null; return; }
-    if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; return; }
-    if (cam.last === c) { cam.last = null; dcamPlace(c); } else cam.last = c;   // the same card in two frames running: sure
-  }, 350);
+    cam.k = (cam.k || 0) + 1;   // each look at another size: a card read the same at three sizes is no accident of one size
+    const sc = Math.min(1, [1000, 900, 1100][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
+    // the card as it is, then turned a quarter (a card lying sideways); upside down is the same card (its corners repeat)
+    const read = rot => { cv.width = rot ? h : w; cv.height = rot ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
+      if (rot) { g.translate(h, 0); g.rotate(Math.PI / 2); } g.drawImage(vv, 0, 0, w, h);
+      try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((a, b) => a.d - b.d); } catch (e) { return []; } };
+    if (cam.teach) {
+      const corner = rot => { cv.width = rot ? h : w; cv.height = rot ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
+        if (rot) { g.translate(h, 0); g.rotate(Math.PI / 2); } g.drawImage(vv, 0, 0, w, h); try { return Photo.cornerCanvas(cv); } catch (e) { return null; } };
+      const a0 = corner(0), a1 = corner(1); dcamTeachSee(a0 && a1 ? (a1.h > a0.h ? a1 : a0) : a0 || a1); return;
+    }
+    let got = read(0); const g2 = read(1); if (g2.length && (!got.length || g2[0].d < got[0].d)) got = g2;
+    const c = got.length ? got[0].c : null, sure = got.length && got[0].d < 60;
+    if (c == null) { cam.last = null; cam.seen = 0; return; }
+    if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; cam.seen = 0; return; }
+    if (cam.last === c) cam.seen++; else { cam.last = c; cam.seen = 1; }
+    if (cam.seen >= (sure ? 2 : 3)) { cam.last = null; cam.seen = 0; dcamPlace(c); }   // the same card in two frames running (three when less sure)
+  };
+  cam.timer = setTimeout(tick, 200);
+}
+/* 🎓 teaching the deck: 16 cards shown one by one (♠ A…2, then ♥A ♦A ♣A); the shapes of their corners are kept on this phone */
+const DECK_KEY = 'bp-deck', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
+const dcamDeck = () => { try { return JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { return null; } };
+const dcamCardTxt = it => (it.k === 'T' ? '10' : it.k) + it.su;
+function dcamTeachStart() { if (!DCAM) return; DCAM.teach = { i: 0, R: {}, S: {}, prev: null, wait: null }; DCAM.last = null; DCAM.seen = 0; dcamTeachInfo(); dcamSay(dcamCardTxt(DTEACH[0])); }
+function dcamTeachInfo(ok) {
+  const L = DCAM && DCAM.teach, big = $('dcBig'); if (!L || !big) return;
+  document.querySelectorAll('.sheet[data-ov="dealer"] .dcnote, .sheet[data-ov="dealer"] .dcteachbtn').forEach(e => { e.hidden = true; });
+  const it = DTEACH[L.i];
+  big.innerHTML = `<div class="dcteach"><small>🎓 ${T('Teach the deck')} · ${L.i + 1}/${DTEACH.length}</small><span>${T('Show this card')}:</span>
+    <div class="dccard${it.su === '♥' || it.su === '♦' ? ' red' : ''}">${dcamCardTxt(it)}</div>${ok ? `<small>✓ ${esc(ok)}</small>` : ''}
+    <div class="dcteachb"><button class="btn" id="dcTBack"${L.i ? '' : ' disabled'}>‹ ${T('Back')}</button><button class="btn" id="dcTSkip">${T('Skip')} ›</button><button class="btn closeb" id="dcTStop">${T('Cancel')}</button></div></div>`;
+}
+function dcamTeachSee(cn) {
+  const L = DCAM.teach; if (!L) return;
+  if (!cn) { L.prev = null; L.wait = null; return; }
+  const ham = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
+  if (L.wait && ham(cn.r, L.wait) < 30) return;   // still the card just learnt: wait for the next one
+  L.wait = null;
+  if (!L.prev || Math.abs(cn.h - L.prev.h) > 0.25 * cn.h || ham(cn.r, L.prev.r) > 40) { L.prev = cn; return; }
+  const it = DTEACH[L.i], add = (o, k, b, ar) => { (o[k] = o[k] || []).push({ b, ar }); };
+  for (const c of [L.prev, cn]) { add(L.R, it.k, c.r, c.rar); add(L.S, it.su, c.s, c.sar); }
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  const done = dcamCardTxt(it); L.i++; L.prev = null; L.wait = cn.r;
+  if (L.i >= DTEACH.length) {
+    const deck = { R: L.R, S: L.S, at: Date.now() };
+    try { localStorage.setItem(DECK_KEY, JSON.stringify(deck)); } catch (e) {}
+    Photo.setDeck(deck); DCAM.teach = null; dcamSay('✓'); dcamDraw(); return;
+  }
+  dcamSay(dcamCardTxt(DTEACH[L.i]).replace('T', '10')); dcamTeachInfo(done);
 }
 function dcamMove(d) { const k = DLR.i + d; if (k < 0 || k >= DLR.boards.length) return; dcamOpen(k); }
 function dealerStep(d) {
@@ -4192,6 +4237,10 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dcNext' || t.id === 'dcNext2') { dcamMove(1); return; }
   if (t.id === 'dcPrev') { dcamMove(-1); return; }
   if (t.id === 'dcRetry') { dcamStart(); return; }
+  if (t.id === 'dcTeach') { dcamTeachStart(); return; }
+  if (t.id === 'dcTSkip') { const L = DCAM && DCAM.teach; if (L) { if (L.i < DTEACH.length - 1) { L.i++; L.prev = null; L.wait = null; dcamTeachInfo(); } else { L.prev = null; } } return; }
+  if (t.id === 'dcTStop') { if (DCAM) DCAM.teach = null; dcamDraw(); return; }
+  if (t.id === 'dcTBack') { const L = DCAM && DCAM.teach; if (L && L.i > 0) { L.i--; const it = DTEACH[L.i]; if (L.R[it.k]) L.R[it.k].splice(-2); if (L.S[it.su]) L.S[it.su].splice(-2); L.prev = null; L.wait = null; dcamTeachInfo(); } return; }
   if (t.id === 'dcMan') { if (DCAM) { DCAM.manual = !DCAM.manual; const g = $('dcGrid'); if (g) { g.hidden = !DCAM.manual; g.innerHTML = DCAM.manual ? dcamGrid() : ''; } } return; }
   if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); if (DCAM.shown === c) DCAM.shown = null; dcamInfo(); } else dcamPlace(c); return; }
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
