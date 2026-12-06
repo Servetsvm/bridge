@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v826`, kulüpler `kulup-v269`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v827`, kulüpler `kulup-v269`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v826`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-06
+- Kullanım kılavuzunun en üstünde 🔍 arama kutusu (kullanıcı; okurken üstte sabit kalır): yazınca kelimeler işaretlenir, "1/5" sayısı, ▲ ▼ ile aralarında gezilir, yoksa "Bulunamadı" (10 dil). `tools/guide/make.js` (`SEARCH`, `searchHtml`); sayfalar yeniden üretildi. v827.
 
 ### 2026-12-05
 - Online listesi geç güncelleniyordu (kullanıcı: Zeynep masadan kalktı, hâlâ masada görünüyordu): `online/<ad>` dakikada bir yazılıyor, başkalarının listesi dakikada bir okunuyordu. Artık yer değişince (masaya oturma/kalkma, `whereNow()` ≠ `st.beatW`) 3 sn içinde `Cloud.beat()`; ana sayfa/lobi açıkken `online` 15 sn'de bir okunur; uygulama arka plana gidince (online masa sahibi ve kulüp akşamı hariç) kayıt silinir, dönünce hemen yazılır. v826.

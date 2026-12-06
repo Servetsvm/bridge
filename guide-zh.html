@@ -39,12 +39,33 @@
   ol li,ul li{margin:3px 0}
   .langs{font-size:14px;color:var(--muted);margin:4px 0 0}
   .langs a{color:var(--felt);text-decoration:none;margin-right:8px}
-  @media print{nav{display:none}}
+  .gsearch{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;margin:6px 0 4px;display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
+  .gsearch input{flex:1;min-width:0;font:inherit;font-size:17px;padding:9px 12px;border:2px solid var(--felt);border-radius:22px;outline:none}
+  .gsearch button{font:inherit;font-size:17px;min-width:42px;height:42px;border:1px solid var(--line);border-radius:21px;background:var(--soft);cursor:pointer}
+  .gsearch .gn{font-size:14px;color:var(--muted);white-space:nowrap}
+  mark.gm{background:#ffe680;border-radius:3px;padding:0 1px}
+  mark.gm.on{background:#ff9f1a;color:#000}
+  @media print{nav,.gsearch{display:none}}
 </style>
 </head>
 <body>
 <main>
 <p class="langs">🌐 <a href="guide-en.html">English</a> <a href="guide.html">Türkçe</a> <a href="guide-no.html">Norsk</a> <a href="guide-es.html">Español</a> <a href="guide-fr.html">Français</a> <a href="guide-it.html">Italiano</a> <a href="guide-de.html">Deutsch</a> <a href="guide-ru.html">Русский</a> <a href="guide-pl.html">Polski</a> <b>中文</b></p>
+<div class="gsearch" role="search"><input id="gq" type="search" placeholder="🔍 在指南中搜索…" aria-label="在指南中搜索…" autocomplete="off"><span class="gn" id="gn"></span><button id="gp" type="button" aria-label="▲">▲</button><button id="gx" type="button" aria-label="▼">▼</button></div>
+<script>(function(){var q=document.getElementById('gq'),n=document.getElementById('gn'),M=[],i=0,T=0,NF="未找到";
+function clear(){M.forEach(function(m){var p=m.parentNode;if(!p)return;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});M=[];}
+function low(s){return s.toLocaleLowerCase("zh");}
+function go(k){if(!M.length)return;M[i]&&M[i].classList.remove('on');i=(k+M.length)%M.length;var m=M[i];m.classList.add('on');n.textContent=(i+1)+'/'+M.length;var y=m.getBoundingClientRect().top+scrollY-110;scrollTo({top:y,behavior:'smooth'});}
+function find(){clear();var w=low(q.value.trim());n.textContent='';if(w.length<2)return;
+var tw=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,{acceptNode:function(t){var e=t.parentNode;return e.closest('.gsearch,script,style,nav')?2:1;}}),ns=[],t;
+while(t=tw.nextNode())ns.push(t);
+ns.forEach(function(t){var s=t.nodeValue,ls=low(s),a=0,k=ls.indexOf(w);if(k<0)return;var f=document.createDocumentFragment();
+while(k>=0){f.appendChild(document.createTextNode(s.slice(a,k)));var m=document.createElement('mark');m.className='gm';m.textContent=s.slice(k,k+w.length);f.appendChild(m);M.push(m);a=k+w.length;k=ls.indexOf(w,a);}
+f.appendChild(document.createTextNode(s.slice(a)));t.parentNode.replaceChild(f,t);});
+if(!M.length){n.textContent=NF;return;}i=0;go(0);}
+q.addEventListener('input',function(){clearTimeout(T);T=setTimeout(find,250);});
+q.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go(i+(e.shiftKey?-1:1));q.blur();}});
+document.getElementById('gp').onclick=function(){go(i-1);};document.getElementById('gx').onclick=function(){go(i+1);};})();</script>
 <h1>BridgePlay — 使用指南</h1>
 <p class="lead">网址：<code>https://servetsvm.github.io/bridge/</code> · 免费，10 种语言，手机和电脑均可；安装后无网络也能用。</p>
 
