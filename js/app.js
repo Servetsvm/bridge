@@ -3637,7 +3637,8 @@ async function dcamStart() {
   }
   if (DCAM !== cam) { if (cam.stream && (!DCAM || DCAM.stream !== cam.stream)) cam.stream.getTracks().forEach(t => t.stop()); return; }
   if (!cam.stream) {
-    const why = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? T('Camera permission is off: allow the camera for BridgePlay (the lock icon next to the address, or the phone’s Settings → Apps → Chrome → Permissions → Camera), then try again.')
+    let perm = ''; try { perm = (await navigator.permissions.query({ name: 'camera' })).state; } catch (e) {}
+    const why = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? (perm === 'denied' ? T('The camera is blocked for BridgePlay (it was refused once, the phone remembers it). Open Chrome → ⋮ → Settings → Site settings → Camera → servetsvm.github.io → Allow. Or in the app: tap ⓘ / the lock next to the address → Permissions → Camera → Allow. Then tap Open the camera again.') : T('Camera permission is off: allow the camera for BridgePlay (the lock icon next to the address, or the phone’s Settings → Apps → Chrome → Permissions → Camera), then try again.'))
       : err && (err.name === 'NotReadableError' || err.name === 'AbortError') ? T('The camera is busy: close other apps that use the camera, then try again.')
       : err && err.name === 'NotFoundError' ? T('No camera was found on this device.') : '';
     if (m) m.innerHTML = '📷 ' + esc(T('The camera could not be opened: tap the cards below.')) + (why ? '<br><small>' + esc(why) + '</small>' : '') + `<br><small>(${esc((err && (err.name || err.message)) || '?')})</small><br><button class="btn gold" id="dcRetry">📷 ${T('Open the camera again')}</button>`;
