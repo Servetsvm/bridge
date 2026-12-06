@@ -234,6 +234,43 @@ async function vapidAuth(env, endpoint) {
   return 'vapid t=' + head + '.' + b64u(sig) + ', k=' + vapidPublic(j);
 }
 const PUSH_KINDS = ['msg', 'club', 'reply', 'clubopen'];
+/* the clubs a phone's player plays at and their tournament days (the app sends them with its subscription, from the TDs'
+   Club info): kept as the subscription key's metadata (at most 1 KB, read with the list itself), so the check every
+   15 minutes (scheduled) reads no keys one by one. { c: [{ i: club id, n: name, a: address, s: [[d, 'HH:MM'], …] }], z: time zone } */
+function clubDayMeta(b) {
+  if (!b || !Array.isArray(b.cd)) return null;
+  let z = clip(b.tz, 40) || 'Europe/Oslo'; try { new Intl.DateTimeFormat('en', { timeZone: z }); } catch (e) { z = 'Europe/Oslo'; }
+  const c = b.cd.slice(0, 3).map(x => ({ i: clip(x && x.i, 30).replace(/[^\w-]/g, ''), n: clip(x && x.n, 30), a: clip(x && x.a, 30),
+    s: (Array.isArray(x && x.s) ? x.s : []).filter(r => Array.isArray(r) && Number.isInteger(r[0]) && r[0] >= 0 && r[0] <= 9 && /^\d\d:\d\d$/.test(r[1])).slice(0, 7) })).filter(x => x.i && x.s.length);
+  const m = { c, z }; while (JSON.stringify(m).length > 900 && m.c.length) m.c.pop();
+  return m;
+}
+// a club tournament between 105 and 120 minutes from now (the check runs every 15 minutes): each such phone is woken once
+async function clubDayPush(env) {
+  if (!env.PUSH || !vapidJwk(env)) return;
+  const now = Date.now(), subs = []; let cursor;
+  do { const r = await env.PUSH.list({ prefix: 'sub:', cursor }); for (const k of r.keys) if (k.metadata && k.metadata.c && k.metadata.c.length) subs.push(k); cursor = r.list_complete ? null : r.cursor; } while (cursor && subs.length < 5000);
+  const local = z => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: z, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(now)).map(x => [x.type, x.value]));
+    return { iso: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) + 1, min: +p.hour * 60 + +p.minute }; };
+  let sent = 0;
+  for (const k of subs) {
+    const m = k.metadata, L = local(m.z || 'Europe/Oslo');
+    for (const c of m.c) {
+      const r = c.s.find(([d, t]) => { if (!(d === 0 || (d === 8 && L.iso <= 5) || (d === 9 && L.iso >= 6) || d === L.iso)) return false;
+        const lead = +t.slice(0, 2) * 60 + +t.slice(3) - L.min; return lead > 105 && lead <= 120; });
+      if (!r) continue;
+      try {
+        const v = JSON.parse(await env.PUSH.get(k.name) || 'null'); if (!v || !v.ep) continue;
+        await env.PUSH.put('last:' + k.name.split(':').pop(), JSON.stringify({ kind: 'clubday', n: c.n, t: r[1], a: c.a, c: c.i, t0: now }), { expirationTtl: 86400 * 2 });
+        const res = await fetch(v.ep, { method: 'POST', headers: { Authorization: await vapidAuth(env, v.ep), TTL: '7200', Urgency: 'high', 'Content-Length': '0' } });
+        if (res.status === 404 || res.status === 410) await pushDel(env, v.ep);
+        sent++;
+      } catch (e) { console.log('clubday', String(e).slice(0, 120)); }
+      break;   // one notification a phone (its first club with a tournament now)
+    }
+  }
+  if (sent) console.log('clubday pushes', sent);
+}
 /* the administrator, known without a separate key: the app sends its database sign-in (Authorization: Firebase <id token>);
    the database lets a device read only its own session sess/<uid>, written only with the right PIN, so its name there
    ("servet") proves it. The database checks the token itself. */
@@ -268,10 +305,10 @@ async function pushRoute(path, req, b, env, ctx, json) {
   if (path === '/push/sub') {
     const name = clip(b && b.name, 40).toLowerCase(), sub = b && b.sub, ep = sub && clip(sub.endpoint, 600);
     if (!name || !ep || !/^https:\/\//.test(ep)) return json({ error: 'bad request' }, 400);
-    const id = await epId(ep), old = await env.PUSH.get('ep:' + id), k = pushKey(admin, name, id);
-    if (old === k) return json({ ok: true, admin });   // already so (KV takes one write a second to a key: none needed)
-    if (old) await env.PUSH.delete(old);   // the same phone under another name (or now the administrator's)
-    await env.PUSH.put(k, JSON.stringify({ ep, name, admin, ts: Date.now() }), { expirationTtl: 400 * 86400 });
+    const id = await epId(ep), old = await env.PUSH.get('ep:' + id), k = pushKey(admin, name, id), meta = clubDayMeta(b);
+    if (old === k && !meta) return json({ ok: true, admin });   // already so (KV takes one write a second to a key: none needed)
+    if (old && old !== k) await env.PUSH.delete(old);   // the same phone under another name (or now the administrator's)
+    await env.PUSH.put(k, JSON.stringify({ ep, name, admin, ts: Date.now() }), { expirationTtl: 400 * 86400, ...(meta ? { metadata: meta } : {}) });
     await env.PUSH.put('ep:' + id, k, { expirationTtl: 400 * 86400 });
     return json({ ok: true, admin });
   }
@@ -299,6 +336,8 @@ async function pushRoute(path, req, b, env, ctx, json) {
 }
 
 export default {
+  // every 15 minutes (wrangler.toml [triggers]): the club tournament reminders to closed apps
+  async scheduled(ev, env, ctx) { ctx.waitUntil(clubDayPush(env)); },
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const ok = ORIGINS.some(r => r.test(origin));
@@ -314,6 +353,7 @@ export default {
     if (path === '/push/last' && req.method === 'GET') {
       const ep = new URL(req.url).searchParams.get('ep') || ''; if (!env.PUSH || !ep) return json({});
       const r = JSON.parse(await env.PUSH.get('last:' + await epId(ep.slice(0, 600))).catch(() => null) || 'null');
+      if (r && r.kind === 'clubday' && Date.now() - r.t0 < 864e5) return json({ kind: r.kind, n: r.n || '', t: r.t || '', a: r.a || '', c: r.c || '' });
       return json(r && r.kind && Date.now() - r.t < 864e5 ? { kind: r.kind, n: r.n || '' } : {});
     }
     if (req.method !== 'POST' || !ok) return json({ error: 'forbidden' }, 403);

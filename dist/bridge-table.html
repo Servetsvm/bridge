@@ -18108,10 +18108,10 @@ async function pushSetup1(force) {
     }
     // the administrator's phone: proved by its database sign-in (the session with his name and PIN)
     let auth = ''; if (Net.isAdmin()) { try { await Net.Cloud.session(myNm(), SET.pinH); } catch (e) {} const t = await Net.Cloud.idToken(); if (t) auth = 'Firebase ' + t; }
-    const r = await fetch(pushBase() + '/push/sub', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) }, body: JSON.stringify({ name: Net.fbKey(myNm()), sub: sub.toJSON() }) });
+    const r = await fetch(pushBase() + '/push/sub', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: auth } : {}) }, body: JSON.stringify({ name: Net.fbKey(myNm()), sub: sub.toJSON(), ...(ui.pushCd ? { cd: ui.pushCd, tz: ui.pushTz || (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '' } : {}) }) });
     if (!r.ok) return pushState('err:' + r.status);
     const j = await r.json().catch(() => ({}));
-    SET.pushDay = day; SET.pushWho = who; Store.saveSettings(SET); save();
+    SET.pushDay = day; SET.pushWho = who; if (ui.pushCd) SET.pushCd = ui.pushCdSig; Store.saveSettings(SET); save();
     return pushState(j.admin ? 'ok-admin' : Net.isAdmin() ? 'ok-notadmin' : 'ok');
   } catch (e) { return pushState('err:' + (String(e && e.name || e) + (e && e.message ? ': ' + e.message : '')).slice(0, 90)); }   // e.g. AbortError: the phone's push service refused
 }
@@ -18724,6 +18724,11 @@ async function clubDayCheck() {
   let x = null; try { x = localStorage.getItem('bp-clubday-x'); } catch (e) {}
   const [inf, cl] = await Promise.all([Promise.all(ids.map(id => Net.Cloud.get('gate/clubs/' + id + '/bm/info').catch(() => null))), Net.Cloud.get('gate/clubList').catch(() => null)]);
   const out = [];
+  // the clubs' tournament days, sent with this phone's notification subscription: the Worker reminds a closed app too
+  const cd = ids.map((id, i) => ({ i: id, n: String((cl && cl[id] && cl[id].n) || id).slice(0, 30), a: String((inf[i] || {}).adr || '').split('\n')[0].trim().slice(0, 30),
+    s: (inf[i] && Array.isArray(inf[i].sch) ? inf[i].sch : []).filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || '')).map(r => [r.d, r.t]) })).filter(x => x.s.length && !(cl && cl[x.i] && cl[x.i].a === false)).slice(0, 3);
+  { const sig = JSON.stringify(cd); ui.pushTz = (cd.length && (inf[ids.indexOf(cd[0].i)] || {}).tz) || '';   // the times are the club's own (its Club info's time zone)
+    if (sig !== SET.pushCd) { ui.pushCd = cd; ui.pushCdSig = sig; pushSetup(true); } }
   ids.forEach((id, i) => { const c = clubToday(inf[i]); if (c && !(cl && cl[id] && cl[id].a === false)) out.push({ id, ...c, name: (cl && cl[id] && cl[id].n) || id, adr: String((inf[i] || {}).adr || '').split('\n')[0].trim() }); });
   out.sort((a, b) => a.at - b.at);
   ui.clubDay = out.filter(c => x !== dayKey() + ':' + c.id);

@@ -1,5 +1,5 @@
 /* BridgePlay — offline cache. Bump VERSION after changing any file so phones pick up the new version. */
-const VERSION = 'bridge-v855';
+const VERSION = 'bridge-v856';
 const FILES = ['./', './index.html', './css/style.css', './js/dds.js', './js/core.js', './js/bidding.js', './js/play.js', './js/field.js', './js/storage.js', './js/photo.js', './js/app.js', './js/net.js', './js/clubswiss.js', './js/clubmirror.js', './js/clubtour.js', './js/social.js', './js/bidprac.js', './js/puzzles.json', './js/puzzles-play.json', './guide.html', './guide-en.html', './guide-no.html', './guide-es.html', './guide-fr.html', './guide-it.html', './guide-de.html', './guide-ru.html', './guide-pl.html', './guide-zh.html', './privacy.html', './manifest.webmanifest',
   // the texts of each language (index.html loads the visitor's one): without it the page stays empty offline
   ...['en', 'tr', 'no', 'es', 'fr', 'it', 'de', 'ru', 'pl', 'zh'].map(l => './js/lang/' + l + '.js'), './icons/icon-192.png', './icons/icon-512.png'];
@@ -50,12 +50,22 @@ const PUSH_TXT = {
   es: { msg: 'Nuevo mensaje de {0}', club: 'Nueva solicitud de club: {0}', reply: 'El administrador te ha respondido', clubopen: 'Tu club está abierto: {0}', any: 'Hay algo nuevo para ti' },
   fr: { msg: 'Nouveau message de {0}', club: 'Nouvelle demande de club : {0}', reply: 'L’administrateur vous a répondu', clubopen: 'Votre club est ouvert : {0}', any: 'Du nouveau pour vous' },
 };
+// a club's tournament in two hours: {0} the club, {1} the time (the evening wording from 17:00)
+const CLUBDAY = { en: ['Bridge today at {1} – {0}', 'Bridge tonight at {1} – {0}'], tr: ['Bugün briç: saat {1} – {0}', 'Bu akşam briç: saat {1} – {0}'],
+  no: ['Bridge i dag kl. {1} – {0}', 'Bridge i kveld kl. {1} – {0}'], de: ['Bridge heute um {1} – {0}', 'Bridge heute Abend um {1} – {0}'],
+  es: ['Bridge hoy a las {1} – {0}', 'Bridge esta noche a las {1} – {0}'], fr: ['Bridge aujourd’hui à {1} – {0}', 'Bridge ce soir à {1} – {0}'],
+  it: ['Bridge oggi alle {1} – {0}', 'Bridge stasera alle {1} – {0}'], ru: ['Бридж сегодня в {1} – {0}', 'Бридж сегодня вечером в {1} – {0}'],
+  pl: ['Brydż dziś o {1} – {0}', 'Brydż dziś wieczorem o {1} – {0}'], zh: ['今天 {1} 打桥牌 – {0}', '今晚 {1} 打桥牌 – {0}'] };
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
-    let kind = 'any', n = '';
+    let kind = 'any', n = '', cd = null;
     try { const sub = await self.registration.pushManager.getSubscription();
-      if (sub) { const r = await soon(fetch(PUSH_BASE + '/push/last?ep=' + encodeURIComponent(sub.endpoint)).then(r => r.json()), 6000); if (r && r.kind) { kind = r.kind; n = r.n || ''; } } } catch (x) {}
-    const lang = String((self.navigator && self.navigator.language) || 'en').toLowerCase(), L = PUSH_TXT[/^(nb|nn|no)/.test(lang) ? 'no' : lang.slice(0, 2)] || PUSH_TXT.en;
+      if (sub) { const r = await soon(fetch(PUSH_BASE + '/push/last?ep=' + encodeURIComponent(sub.endpoint)).then(r => r.json()), 6000); if (r && r.kind) { kind = r.kind; n = r.n || ''; if (kind === 'clubday') cd = r; } } } catch (x) {}
+    const lang = String((self.navigator && self.navigator.language) || 'en').toLowerCase(), lk = /^(nb|nn|no)/.test(lang) ? 'no' : lang.slice(0, 2), L = PUSH_TXT[lk] || PUSH_TXT.en;
+    if (cd && /^\d\d:\d\d$/.test(cd.t || '')) {   // the same tag as the app's own reminder: one notification, not two
+      const w = (CLUBDAY[lk] || CLUBDAY.en)[+cd.t.slice(0, 2) >= 17 ? 1 : 0].replace('{0}', cd.n || '').replace('{1}', cd.t) + (cd.a ? ' · ' + cd.a : '');
+      return self.registration.showNotification('BridgePlay', { body: w, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bridge-clubday-' + (cd.c || ''), data: { kind } });
+    }
     const body = (L[kind] || L.any).replace('{0}', n).replace(/\s*:\s*$/, '');
     return self.registration.showNotification('BridgePlay', { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bridge-' + kind, renotify: true, data: { kind } });
   })());

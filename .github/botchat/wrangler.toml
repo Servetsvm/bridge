@@ -2,6 +2,10 @@ name = "bridge-bots"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
+# every 15 minutes: the club tournament reminders (worker.js scheduled → clubDayPush)
+[triggers]
+crons = ["*/15 * * * *"]
+
 [ai]
 binding = "AI"
 
