@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v859`, kulüpler `kulup-v272`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v860`, kulüpler `kulup-v272`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v859`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- 🎤 Sesli dağıt "maje 4"ü okumadı (kullanıcının ekranı): ikinci (yakın/önek) turda rakamlar hiç eşleşmiyordu. Artık o turda rakam tam, kelime tam ya da tek harf farkla (`vParse`). Test: "maje 4" ♠4, "kuba 10" ♥T, "sine 7" ♣7, "kao 2" ♦2. v860.
 - 🎤 Sesli dağıt (kullanıcı: telefon "maça"nın ç'sini, "karo"nun o'sunu bazen duymuyor; ilk iki harften tanısın): `vNorm` artık aksansız (ç→c, ş→s, ı→i, ü→u, ö→o, ğ→g, ø, æ, ł, œ), ve tam eşleşme yoksa renk ilk iki harfinden (`vSuitPre`: ma maça, ku kupa, ka karo, si sinek; başka rengin adıyla aynı başlayan önek yok sayılır, kart adı olan kelime renk sayılmaz). Test: "maa as" ♠A, "kao vale" ♦J, "kuba sekiz" ♥8, "sine dort" ♣4 + önceki 20 söyleyiş. v859.
 - 🎤 Sesli dağıt "sinek as"ı duydu ama ❓ gösterdi (kullanıcının ekranı: tanıtmada as "az" diye kaydedilmişti, sözlük yalnız tanıtılan adlardı). Artık her dilin yerleşik kart adları (`VDEF`, zh hariç; `vNames` = tanıtılan + yerleşik), dile göre küçük harf (`toLocaleLowerCase`), tam eşleşme yoksa tek harf farkı (`vNear`, yalnız tek öğeye yakınsa: "az" → as, "ass" → as). Yerleşik adı olan dilde tanıtma artık zorunlu değil (düğme duruyor), örnek "maça as". Test: 20 söyleyiş TR/NO/EN doğru, "Doğu"/"merhaba" yok sayıldı. Kılavuz 9 dil (zh: tanıtma gerekli, değişmedi). v857–v858.
 - 🏛 Kulüp günü bildirimi **uygulama kapalıyken de** (kullanıcı): uygulama, bildirim aboneliğiyle (`/push/sub`) oyuncunun kulüplerinin turnuva günlerini yollar (`cd: [{i,n,a,s:[[d,'HH:MM']]}]`, en çok 3; `tz` = kulübün Kulüp bilgisi saat dilimi; değişince `SET.pushCd` → yeniden abone). Worker bunu abonelik anahtarının KV metadata'sında tutar (`clubDayMeta`, ≤900 bayt) ve **15 dk'da bir cron** (`wrangler.toml [triggers]`, `scheduled` → `clubDayPush`: tek `list`, anahtar okumadan) başlangıca 105–120 dk kalan telefonlara boş push; `last` = `{kind:'clubday', n, t, a, c}`. sw.js `CLUBDAY` 10 dil, etiket `bridge-clubday-<kulüp>` (uygulamanın kendi bildirimiyle aynı → iki kez çıkmaz). Yalnız bildirim izni veren oyunculara. Sahte KV ile denendi (110 dk → gitti, 125 dk → gitmedi, kulüpsüz abone → yok); gerçek telefonda denenmedi. v856.

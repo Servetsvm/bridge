@@ -3814,7 +3814,7 @@ function vParse(alts) {
     for (const k of VITEMS) {
       const ph = vNames(V, k); if (k[0] === 'r' && +k.slice(1) <= 8) ph.push(String(+k.slice(1) + 2));
       for (const p of ph) { const q = vNorm(p).split(' ').filter(Boolean); if (!q.length) continue;
-        for (let i = 0; i + q.length <= w.length; i++) if (q.every((x, j) => fuzzy ? !/^\d+$/.test(x) && vNear(w[i + j], x) : w[i + j] === x)) hits.push({ k, i, n: q.length }); }
+        for (let i = 0; i + q.length <= w.length; i++) if (q.every((x, j) => w[i + j] === x || fuzzy && !/^\d+$/.test(x) && vNear(w[i + j], x))) hits.push({ k, i, n: q.length }); }
     }
     // (fuzzy: a word near the names of two different items says nothing)
     const H = fuzzy ? hits.filter(h => !hits.some(o => o.i === h.i && o.n === h.n && o.k !== h.k)) : hits;
