@@ -3495,7 +3495,7 @@ function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards
 const DLR_SETS = 'bp-dlrsets';
 function dlrSets() { try { return JSON.parse(localStorage.getItem(DLR_SETS) || '[]'); } catch (e) { return []; } }
 function dlrKeep(label, boards) {
-  const L = dlrSets(), id = Date.now().toString(36);
+  const L = dlrSets().filter(x => !(/^📂/.test(label) && x.label === label)), id = Date.now().toString(36);   // the same file opened again: one entry
   L.unshift({ id, t: Date.now(), label, boards: boards.map(o => ({ b: o.b, deal: o.deal, auc: (o.auc || []).map(a => ({ call: a.call })), k: o.k, sys: o.sys })) });
   for (let n = Math.min(L.length, 30); n > 0; n--) { try { localStorage.setItem(DLR_SETS, JSON.stringify(L.slice(0, n))); return id; } catch (e) {} }   // full: the oldest go
   return id;
@@ -3506,22 +3506,22 @@ function dealerDraw(msg) {
   // the look (the user, 2026-12-06: "make it the nicest yourself"): a header with the club, white cards per step, one big main button each
   const head = `<div class="dl2head"><span class="dl2logo">🃏</span><div><h2>Dealer</h2>${D.name ? `<small>${esc(D.name)}</small>` : ''}</div></div>`;
   const msgHtml = m => `<div id="dlrMsg" class="dl2msg${m ? '' : ' empty'}">${m ? esc(m) : ''}</div>`;
+  // compact so that each screen fits a phone without scrolling (the user's screen, 2026-12-07)
   if (D.view === 'src') {
     const sets = dlrSets();
-    openOv('dealer', `${head}<p class="dl2intro">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
+    openOv('dealer', `${head}
       <section class="dl2card">
         <div class="dl2h"><span class="dl2ic">🎲</span>${T('Deal new boards')}</div>
-        <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-        <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
-        <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
+        <div class="dl2sel"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label></div>
         <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
         <button class="btn gold dl2main" id="dlrNew"><span>🎲</span>${T('Deal the boards')}</button>
         ${msgHtml(msg)}
       </section>
-      ${sets.length ? `<section class="dl2card"><div class="dl2h"><span class="dl2ic">💾</span>${T('Saved hand files')}</div><div class="dlrsets">${sets.map(x => { const f = /^📂/.test(x.label);
-        return `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><span class="dl2sic${f ? ' f' : ''}">${f ? '📂' : '🎲'}</span><span class="dl2st"><b>${esc(f ? x.label.replace(/^📂\s*/, '') : x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><span class="dl2go">›</span></button><button class="btn dl2del" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`; }).join('')}</div></section>` : ''}
       <section class="dl2card">
-        <div class="dl2h"><span class="dl2ic">📂</span>${T('Or open a hand file')}</div>
+        ${sets.length ? `<div class="dl2h"><span class="dl2ic">💾</span>${T('Saved hand files')}</div><div class="dlrsets">${sets.map(x => { const f = /^📂/.test(x.label);
+        return `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><span class="dl2sic${f ? ' f' : ''}">${f ? '📂' : '🎲'}</span><span class="dl2st"><b>${esc(f ? x.label.replace(/^📂\s*/, '') : x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><span class="dl2go">›</span></button><button class="btn dl2del" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`; }).join('')}</div>` : ''}
         <label class="btn dl2file" for="dlrFile" role="button"><b>📂 ${T('Open a hand file')}</b><small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
       </section>
       <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
@@ -3529,7 +3529,7 @@ function dealerDraw(msg) {
   }
   const n = D.boards.length, first = D.boards[0].b, last = D.boards[n - 1].b;
   if (D.view === 'menu') {
-    openOv('dealer', `${head}<div class="dl2ready"><span class="dl2tick">✓</span><div><b>${T('{0} boards ready', n)}</b><small>${T('board {0}', first + (n > 1 ? '–' + last : ''))}</small></div></div>
+    openOv('dealer', `${head}<div class="dl2ready"><span class="dl2tick">✓</span><div><b>${T('{0} boards ready', n)}</b><small>${T('board {0}', first + (n > 1 ? '–' + last : ''))}${D.setId ? '' : ` · ${esc(D.label || '')}`}</small></div>${D.setId ? '' : `<button class="btn dl2keep" id="dlrKeep">💾 ${T('Keep in memory')}</button>`}</div>
       <section class="dl2voice">
         <button class="dl2vbtn" id="dlrVoice"><span class="dl2mic">🎤</span><span class="dl2vt"><b>${T('Deal by voice')}</b><small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></span><span class="dl2go">›</span></button>
         <button class="dl2teach" id="dlrVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button>
@@ -3538,8 +3538,8 @@ function dealerDraw(msg) {
         <div class="dl2h"><span class="dl2ic">📥</span>${T('Save as files')}</div>
         <div class="dl2chips">${PF_FMT.map(([k, l, d]) => `<label class="dl2chip"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><b>${l}</b>${d ? `<small>${esc(T(d))}</small>` : '<small>&nbsp;</small>'}</label>`).join('')}</div>
         <button class="btn dl2sec" id="dlrSave">📥 ${T('Save the files')}</button>
+        ${D.club && D.live ? `<button class="btn dl2sec dl2t" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : ''}
       </section>
-      ${D.club ? `<section class="dl2card"><div class="dl2h"><span class="dl2ic">🏛</span>${T('The tournament')}</div>${D.live ? `<button class="btn dl2sec" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="dl2none">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}</section>` : ''}
       ${msgHtml(msg)}
       <div class="row2 pfbar"><button class="btn" id="dlrBack">‹ ${T('New boards')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
@@ -3592,8 +3592,9 @@ async function dealerNew() {
     } finally { DLR.busy = false; }
   }
   const label = (PF_SYS[sys] || sys) + (ks.length ? ' · ' + ks.map(pracName).join(', ') : '');
-  DLR.boards = out; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = dlrKeep(label, out);
-  dealerDraw('💾 ' + T('The hand file is kept on this phone: {0}.', label) + (miss ? ' ' + T('{0} boards are ordinary random boards (the convention is rare).', miss) : ''));
+  // new boards are kept on the phone only when asked (💾 Keep in memory; the user, 2026-12-07: a deleted "2/1" came back after each Deal the boards)
+  DLR.boards = out; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = null; DLR.label = label;
+  dealerDraw(miss ? T('{0} boards are ordinary random boards (the convention is rare).', miss) : '');
 }
 function dealerSave() {
   const fm = [...document.querySelectorAll('[data-dlrf]:checked')].map(x => x.dataset.dlrf); DLR.fm = fm;
@@ -3686,10 +3687,10 @@ function dcamDraw() {
   const voice = true;
   openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>🎤 ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
-    ${voice ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
+    ${voice && !(DCAM && DCAM.vteach) ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
     <div id="dcBig" class="dcbig${voice ? ' voice' : ''}"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
-    <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
+    <div class="row2 dlrnav"${DCAM && DCAM.vteach ? ' hidden' : ''}><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
   dcamInfo(DCAM ? DCAM.shown : null, true);
 }
 function dcamOpen(i) {   // 🎤 by voice only (camera dealing and tapping the cards were removed, the user, 2026-12-06)
@@ -3807,13 +3808,13 @@ function vHeard(alts) {
 function vteachInfo() {
   const big = $('dcBig'), L = DCAM && DCAM.vteach; if (!big || !L) return;
   const end = L.i >= VITEMS.length, txt = end ? '' : vItemTxt(L.i), red = !end && (VITEMS[L.i] === 's1' || VITEMS[L.i] === 's2');
-  big.innerHTML = `<div class="dcvt"><small>🎓 ${T('Teach the card names')} · ${Math.min(L.i + 1, VITEMS.length)}/${VITEMS.length}</small>
-    ${end ? `<b>✓ ${T('All the names are taught.')}</b><button class="btn gold dcteachsave" id="dcVSave">💾 ${T('Keep in memory')}</button>`
-      : `<div class="muted">${T('Say the name of this aloud, in your language:')}</div><div class="dcvitem${red ? ' red' : ''}">${txt}</div>
+  const k = Math.min(L.i + 1, VITEMS.length), pct = Math.round(100 * Math.min(L.i, VITEMS.length) / VITEMS.length);
+  big.innerHTML = `<div class="dcvt"><div class="dcvtop"><span>🎓 ${T('Teach the card names')}</span><b>${k}/${VITEMS.length}</b></div><div class="dcvbar"><i style="width:${pct}%"></i></div>
+    <div class="dcvbody">${end ? `<div class="dcvdone">✓</div><b class="dcvend">${T('All the names are taught.')}</b><button class="btn gold dcteachsave" id="dcVSave">💾 ${T('Keep in memory')}</button>`
+      : `<div class="dcvask">${T('Say the name of this aloud, in your language:')}</div><div class="dcvitem${red ? ' red' : ''}">${txt}</div>
     ${L.pend ? `<div class="dcvheard">${T('The phone heard')}: <b>${esc(L.pend[0])}</b></div><div class="dcteachb"><button class="btn" id="dcVRedo">↻ ${T('No, say again')}</button><button class="btn gold" id="dcVOk">✓ ${T('Right — next')}</button></div>`
-      : `<div class="dcvheard">🎤 …</div>`}
-    <button class="btn" id="dcVSkip">${T('Skip')}</button>`}
-    <button class="btn" id="dcVBack">‹ ${T('Back')}</button></div>`;
+      : `<div class="dcvheard dcvlisten">🎤 …</div>`}`}</div>
+    <div class="dcteachb dcvnav"><button class="btn" id="dcVBack">‹ ${T('Back')}</button>${end ? '' : `<button class="btn" id="dcVSkip">${T('Skip')} ›</button>`}</div></div>`;
 }
 function vteachAnswer(ok) {
   const L = DCAM && DCAM.vteach; if (!L) return;
@@ -4353,6 +4354,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.pracfile) { pracFileOpen(); return; }
   if (t.dataset.dealer) { dealerOpen(t.dataset.dealer, t.dataset.dealername, t.dataset.dealerlive === '1'); return; }
   if (t.id === 'dlrNew') { dealerNew(); return; }
+  if (t.id === 'dlrKeep') { if (DLR && !DLR.setId) { DLR.setId = dlrKeep(DLR.label || 'BridgePlay', DLR.boards); dealerDraw('💾 ' + T('The hand file is kept on this phone: {0}.', DLR.label || 'BridgePlay')); } return; }
   if (t.dataset.dlrset) { const x = dlrSets().find(y => y.id === t.dataset.dlrset); if (x) { DLR.boards = x.boards; DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; DLR.setId = x.id; dealerDraw('📁 ' + x.label); } return; }
   if (t.dataset.dlrdel) { const x = dlrSets().find(y => y.id === t.dataset.dlrdel); if (x && confirm(T('Delete the hand file {0}?', x.label))) { try { localStorage.setItem(DLR_SETS, JSON.stringify(dlrSets().filter(y => y.id !== x.id))); } catch (e) {} dealerDraw(); } return; }
   if (t.id === 'dlrPut') { DLR.view = 'hand'; DLR.i = 0; DLR.h = 0; dealerDraw(); return; }
