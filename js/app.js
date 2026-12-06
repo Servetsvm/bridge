@@ -3912,6 +3912,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admBotChat">💬 ${T('Robots\' chats')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'admPlayers') { ui.plList = null; ui.plSel = new Set(); ui.plQ = ''; ui.plFocus = 0; showPlayers(); return; }
   if (t.id === 'plDel') { playersDelete(); return; }
+  if (t.dataset && t.dataset.plshow) { ev_.preventDefault(); ui.plBack = true; showPlayer(t.dataset.plshow); return; }   // All players: a name opens the player's card (Close goes back to the list)
   if (t.id === 'plMsg') { playersMsg(); return; }
   if (t.id === 'mtGo') { myTournSnooze(); closeOv(); return; }
   if (t.id === 'mtFin') { myTournSnooze(); const x = ui.myTourn; closeOv(); if (x) openClubs('?club=' + encodeURIComponent(x.club) + '&role=admin'); return; }
@@ -4135,7 +4136,7 @@ document.addEventListener('click', ev_ => {
     case 'lClear': Net.lclear(); break;
     case 'dmSend': { const i = $('dmMsg'); if (i && i.value.trim() && ui.dmWith) { Net.dmSend(ui.dmWith, i.value); i.value = ''; showDm(ui.dmWith); } break; }
     case 'lFab': showLChat(); break;
-    case 'oClose': closeOv(); break;
+    case 'oClose': if (ui.overlay === 'player' && ui.plBack) { ui.plBack = false; closeOv(); showPlayers(); break; } ui.plBack = false; closeOv(); break;
     case 'sReset': if (typeof Net !== 'undefined' && Net.isAdmin()) showWipe(); break;   // the administrator only: whose history
     case "oNext": if (guest()) { Net.send({ t: "next" }); closeOv(); } else if (G && G.tour) { closeOv(); nextTourBoard(); } else newBoard(); break;
     case 'tNew': { const t = Net.newTour(8); ui.tsel = null; render(); showTourSetup(t.id); break; }
@@ -5089,7 +5090,7 @@ async function showPlayers() {
     return `<div class="plday"><b>${new Date(h.day).toLocaleDateString()}${h.c ? ' ' + flagOf(h.c) + ' ' + h.c : ''}</b><span>${T('Logged in')} ${hm(h.in)} · ${T('Last seen')} ${hm(h.out)}</span><span>${did || '—'}${a.b ? ' · ' + T('Boards') + ' ' + a.b : ''}</span>${cv.length ? `<small>${cv.map(k => esc(pracName(k))).join(', ')}</small>` : ''}</div>`; }).join('') || `<div class="muted">—</div>`}${x.me ? '' : `<button class="btn mini-btn plpin" data-plpin="${esc(x.k)}">🔑 ${T('New PIN')}</button><button class="btn mini-btn plpin" data-plmsg="${esc(x.name)}">✉️ ${T('Write a message…')}</button>`}</div>`;
   const rows = L.filter(x => !q || x.name.toLowerCase().includes(q)).map(x => `<label class="plrow${sel.has(x.k) ? ' on' : ''}">
       <input type="checkbox" data-plk="${esc(x.k)}" ${sel.has(x.k) ? 'checked' : ''} ${x.me ? 'disabled' : ''}>
-      <b>${esc(x.name)}${(c => c ? ` <span class="plctry" title="${c}">${flagOf(c)} ${c}</span>` : '')(((x.hist || []).find(h => h.c) || {}).c)}</b><small>${T('Made')}: ${when(x.ts)} · ${T('Last seen')}: ${x.hist && x.hist[0] ? when(x.hist[0].out || x.hist[0].in) : '–'} · ${T('{0} days', x.days)}</small><button class="pldet" data-pldet="${esc(x.k)}">${ui.plOpen === x.k ? '▾' : '▸'}</button></label>${ui.plOpen === x.k ? plDays(x) : ''}`).join('');
+      <b><button type="button" class="plname" data-plshow="${esc(x.name)}">${esc(x.name)}</button>${(c => c ? ` <span class="plctry" title="${c}">${flagOf(c)} ${c}</span>` : '')(((x.hist || []).find(h => h.c) || {}).c)}</b><small>${T('Made')}: ${when(x.ts)} · ${T('Last seen')}: ${x.hist && x.hist[0] ? when(x.hist[0].out || x.hist[0].in) : '–'} · ${T('{0} days', x.days)}</small><button class="pldet" data-pldet="${esc(x.k)}">${ui.plOpen === x.k ? '▾' : '▸'}</button></label>${ui.plOpen === x.k ? plDays(x) : ''}`).join('');
   openOv('players', `<h2>👥 ${T('All players')} <small>(${L.length})</small></h2>
     <input id="plQ" class="tok wide" placeholder="🔍 ${T('Search a name…')}" value="${esc(ui.plQ || '')}">
     <div class="pllist">${rows || `<div class="muted">${T('Nobody yet.')}</div>`}</div>

@@ -2701,3 +2701,7 @@ body.homev2 .h2tools{flex-basis:100%;flex-wrap:nowrap}
 body.homev2 .h2head .h2lobby{height:44px;font-size:18px;padding:0 16px}
 body.homev2 .h2tools.h2bottom{justify-content:center;gap:22px;margin:18px 0 10px;flex-basis:auto}
 body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
+
+/* Admin → All players: the name opens the player's card */
+.plrow .plname{font:inherit;font-weight:800;color:#1f6440;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:root[data-theme="dark"] .plrow .plname{color:#9fe0b4}
