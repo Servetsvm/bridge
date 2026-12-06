@@ -1962,9 +1962,7 @@ function homeShell2() {
   const fan = [['A', '♠', ''], ['K', '♥', ' rd'], ['Q', '♦', ' rd'], ['J', '♣', '']].map(([r, su, c], i) => `<span class="h2c${c}" style="--i:${i}"><b>${r}</b><i>${su}</i></span>`).join('');
   const tile = (attrs, ico, title, sub) => `<${attrs.startsWith('href') ? 'a' : 'button'} class="h2tile" ${attrs}><span class="h2ti" aria-hidden="true">${ico}</span><b>${title}</b><small>${sub}</small></${attrs.startsWith('href') ? 'a' : 'button'}>`;
   return `<div class="home v2">
-  <header class="h2head"><div class="brand"><span class="suits">♠<i>♥</i><i>♦</i>♣</span>${T('BridgePlay')}</div>
-    <div class="h2tools">
-      <span id="hInst"></span><button class="hico" id="bTheme" title="${T("Day / night")}" aria-label="${T("Day / night")}"></button><button class="h2lobby" data-hsec="chat" title="${T('Lobby chat')}">💬 ${T('Lobby')} <b class="h2unr" id="hChatN"></b></button><button class="hico" id="bSet" title="${T('Settings')}" aria-label="${T('Settings')}">⚙︎</button></div></header>
+  <header class="h2head"><div class="brand"><span class="suits">♠<i>♥</i><i>♦</i>♣</span>${T('BridgePlay')}</div><button class="h2lobby" data-hsec="chat" title="${T('Lobby chat')}">💬 ${T('Lobby')} <b class="h2unr" id="hChatN"></b></button></header>
   <div class="hgrid">
     <section class="hmain"><div class="h2cola"><div id="hPend"></div>
       <div class="h2me"><button id="hNameBtn" class="h2name" title="${T('Edit my card')}"></button><div class="h2mid"><div class="h2chips" id="hMe"></div><span id="hAdm"></span></div><button class="hstats" id="hStats" title="${T('Your rating')}"></button></div>
@@ -1985,7 +1983,9 @@ function homeShell2() {
       <button class="hcard hclubask" id="hClubAsk" type="button"><b>🏛️ ${T('Start your own club')}</b><span>${T('Your club plays its own tournaments in BridgePlay: tables, results, IMP/MP. Free.')}</span><em>${T('Ask for a club')} ›</em></button>
       <div id="hSec"></div>
     </div></section>
-  </div><div id="hSheet"></div></div>`;
+  </div>
+  <div class="h2tools h2bottom">
+      <span id="hInst"></span><button class="hico" id="bTheme" title="${T("Day / night")}" aria-label="${T("Day / night")}"></button><button class="hico" id="bSet" title="${T('Settings')}" aria-label="${T('Settings')}">⚙︎</button></div><div id="hSheet"></div></div>`;
 }
 // the section opened with the buttons at the top of the home page (tournaments, our card, players, chat on a phone)
 function homeSection(k) {
@@ -5370,3 +5370,11 @@ function askOv(msg) {
   });
 }
 document.addEventListener('click', e => { const t = e.target.closest('#askYes,#askNo'); if (!t) return; const r = ui.askRes; ui.askRes = null; closeOv(); if (r) r(t.id === 'askYes'); });
+
+/* the lobby chat on a phone follows the part of the screen left above the keyboard (Android leaves the page full height
+   and moves it up, which pushed the top of the chat and its Close off the screen) */
+(function () {
+  const vv = window.visualViewport; if (!vv) return;
+  const set = () => { const r = document.documentElement.style; r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px'); };
+  vv.addEventListener('resize', set); vv.addEventListener('scroll', set); set();
+})();

@@ -2693,9 +2693,11 @@ body.homev2 .h2tools{flex-basis:100%;flex-wrap:nowrap}
 .setx{margin-top:8px}
 /* the lobby chat on a phone: from near the top of the screen down to the bottom (above the keyboard when typing), the messages fill it */
 @media (max-width:899px){
-  body.homev2 #hSheet .pchat,#hSheet .pchat{top:calc(10px + env(safe-area-inset-top,0px));max-height:none}
+  body.homev2 #hSheet .pchat,#hSheet .pchat{top:calc(var(--vvt,0px) + 10px + env(safe-area-inset-top,0px));bottom:auto;height:calc(var(--vvh,100dvh) - 20px - env(safe-area-inset-top,0px));max-height:none}
   #hSheet .pchat .lsplit{height:auto;flex:1 1 auto;min-height:0}
   #hSheet .pchat .lsplit>*{min-height:0;overflow-y:auto}
 }
-/* the Lobby button: clearly there, but smaller than the BridgePlay name */
-body.homev2 .h2tools .h2lobby{flex:0 1 210px;height:46px;font-size:18px;padding:0 16px;margin:0 auto}
+/* the Lobby button beside the BridgePlay name, a little bigger than before; night mode and Settings at the bottom of the home page */
+body.homev2 .h2head .h2lobby{height:44px;font-size:18px;padding:0 16px}
+body.homev2 .h2tools.h2bottom{justify-content:center;gap:22px;margin:18px 0 10px;flex-basis:auto}
+body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
