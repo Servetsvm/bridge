@@ -3607,7 +3607,7 @@ function dcamDraw() {
   openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${noCam ? '✋' : '📷'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
     ${noCam ? '' : '<div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>'}
-    ${noCam ? '' : dcamDeck() ? `<button class="btn dcteachbtn" id="dcTeach">🎓 ${T('Teach the deck again')}</button>` : `<div class="dcnote">⚠️ ${T('First teach the phone your deck: show 16 cards once (♠ A to 2, then ♥A ♦A ♣A). It reads your cards much better after that.')} <button class="btn gold" id="dcTeach">🎓 ${T('Teach the deck')}</button></div>`}
+    ${noCam ? '' : `<div class="dchint">💡 ${T('Hold one corner of the card close to the camera: the number and the suit should be big on the screen.')}</div><button class="btn dcteachbtn" id="dcTeach">🎓 ${T(dcamDeck() ? 'Teach the deck again' : 'Teach the deck')}</button>`}
     <div id="dcBig" class="dcbig"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
     <div id="dcGrid" class="dcgrid${noCam ? ' big' : ''}"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
@@ -3655,17 +3655,20 @@ async function dcamStart() {
     if (DCAM !== cam || !vv || ui.overlay !== 'dealer') { if (DCAM === cam) dcamStop(); else clearTimeout(cam.timer); return; }
     if (!vv.videoWidth || typeof Photo === 'undefined') return;
     cam.k = (cam.k || 0) + 1;   // each look at another size: a card read the same at three sizes is no accident of one size
-    const sc = Math.min(1, [1000, 900, 1100][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
+    const sc = Math.min(1, [720, 640, 800][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
     // the card as it is, then turned a quarter (a card lying sideways); upside down is the same card (its corners repeat)
-    const read = rot => { cv.width = rot ? h : w; cv.height = rot ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
-      if (rot) { g.translate(h, 0); g.rotate(Math.PI / 2); } g.drawImage(vv, 0, 0, w, h);
+    const turn = (g, rot) => { if (rot === 1) { g.translate(h, 0); g.rotate(Math.PI / 2); } else if (rot === 2) { g.translate(w, h); g.rotate(Math.PI); } else if (rot === 3) { g.translate(0, w); g.rotate(-Math.PI / 2); } };
+    const read = rot => { cv.width = rot % 2 ? h : w; cv.height = rot % 2 ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
+      turn(g, rot); g.drawImage(vv, 0, 0, w, h);
       try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((a, b) => a.d - b.d); } catch (e) { return []; } };
     if (cam.teach) {
-      const corner = rot => { cv.width = rot ? h : w; cv.height = rot ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
-        if (rot) { g.translate(h, 0); g.rotate(Math.PI / 2); } g.drawImage(vv, 0, 0, w, h); try { return Photo.cornerCanvas(cv); } catch (e) { return null; } };
-      const a0 = corner(0), a1 = corner(1); dcamTeachSee(a0 && a1 ? (a1.h > a0.h ? a1 : a0) : a0 || a1); return;
+      const corner = rot => { cv.width = rot % 2 ? h : w; cv.height = rot % 2 ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
+        turn(g, rot); g.drawImage(vv, 0, 0, w, h); try { return Photo.cornerCanvas(cv); } catch (e) { return null; } };
+      let cn = null; for (const rot of [0, 1, 2, 3]) { const a = corner(rot); if (a && (!cn || a.h > cn.h)) cn = a; }
+      dcamTeachSee(cn); return;
     }
-    let got = read(0); const g2 = read(1); if (g2.length && (!got.length || g2[0].d < got[0].d)) got = g2;
+    // all four ways round: a whole card, or one corner held close (any corner, the card any way round)
+    let got = []; for (const rot of [0, 1, 2, 3]) { const g2 = read(rot); if (g2.length && (!got.length || g2[0].d < got[0].d)) got = g2; if (got.length && got[0].d < 40) break; }
     const c = got.length ? got[0].c : null, sure = got.length && got[0].d < 60;
     if (c == null) { cam.last = null; cam.seen = 0; return; }
     if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; cam.seen = 0; return; }
@@ -3675,7 +3678,7 @@ async function dcamStart() {
   cam.timer = setTimeout(tick, 200);
 }
 /* 🎓 teaching the deck: 16 cards shown one by one (♠ A…2, then ♥A ♦A ♣A); the shapes of their corners are kept on this phone */
-const DECK_KEY = 'bp-deck', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
+const DECK_KEY = 'bp-deck2', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
 const dcamDeck = () => { try { return JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { return null; } };
 const dcamCardTxt = it => (it.k === 'T' ? '10' : it.k) + it.su;
 function dcamTeachStart() { if (!DCAM) return; DCAM.teach = { i: 0, R: {}, S: {}, prev: null, wait: null }; DCAM.last = null; DCAM.seen = 0; dcamTeachInfo(); dcamSay(dcamCardTxt(DTEACH[0])); }

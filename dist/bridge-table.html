@@ -2828,6 +2828,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcteach span{font-size:20px;font-weight:800}
 .sheet[data-ov="dealer"] .dcteach .dccard{font-size:56px}
 .sheet[data-ov="dealer"] .dcteachb{display:flex;gap:8px}
+.sheet[data-ov="dealer"] .dchint{font-size:14px;font-weight:700;background:#e8f5e9;border-radius:10px;padding:8px 10px;color:#1b5e20}
 
 </style>
 
@@ -6284,7 +6285,8 @@ const Photo = (() => {
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (cls[q] === c && lab[q] < 0) { lab[q] = 1; st.push(q); } }
       }
       const w = x1 - x0 + 1, h = y1 - y0 + 1;
-      if (h > W / 6 || w > W / 6 || px.length < 12) continue;
+      const big = im.cam ? W / 2.2 : W / 6;   // a camera held close to one corner: big print
+      if (h > big || w > big || px.length < 12) continue;
       let wh = 0, tot = 0;
       for (let x = x0 - 2; x <= x1 + 2; x++) for (const y of [y0 - 2, y1 + 2]) { if (x < 0 || y < 0 || x >= W || y >= H) continue; tot++; if (cls[y * W + x] === 1) wh++; }
       for (let y = y0 - 2; y <= y1 + 2; y++) for (const x of [x0 - 2, x1 + 2]) { if (x < 0 || y < 0 || x >= W || y >= H) continue; tot++; if (cls[y * W + x] === 1) wh++; }
@@ -6547,10 +6549,11 @@ const Photo = (() => {
     const ranksOf = o => {
       if (o.ten && !(own && !own.R.T)) return { k: 'T', d: 0 };
       const b = bits(o.px, W, o.x0, o.y0, o.w, o.h), ar = o.w / o.h;
-      if (own) return nearest(own.R, Object.keys(own.R), b, ar);
       const a = nearest(CT.R, Object.keys(CT.R), b, ar), t = nearest(X.R, RANKS13.concat(['0']), b, ar);
-      const best = a.d <= t.d ? a : t;
-      return best.k === '0' ? { k: 'T', d: best.d } : best;
+      let best = a.d <= t.d ? a : t;
+      if (best.k === '0') best = { k: 'T', d: best.d };
+      if (own) { const o2 = nearest(own.R, Object.keys(own.R), b, ar); if (o2.d < best.d) best = o2; }   // the taught deck, when it fits better
+      return best;
     };
     const out = [];
     for (const r of M) {
@@ -6560,9 +6563,9 @@ const Photo = (() => {
       const rk = ranksOf(r); if (!RANKS13.includes(rk.k) || rk.d > lim) continue;
       const b = bits(s.px, W, s.x0, s.y0, s.w, s.h), keys = r.c === 3 ? ['♥', '♦'] : ['♠', '♣'], ar = s.w / s.h;
       const ownS = own && keys.every(k => own.S[k]);
-      const su = ownS ? nearest(own.S, keys, b, ar) : [nearest(CT.S, keys, b, ar), nearest(X.S, keys, b, ar), nearest(T.S, keys, b, null)].sort((p, q) => p.d - q.d)[0];
+      const su = [nearest(CT.S, keys, b, ar), nearest(X.S, keys, b, ar), nearest(T.S, keys, b, null)].concat(ownS ? [nearest(own.S, keys, b, ar)] : []).sort((p, q) => p.d - q.d)[0];
       if (su.d > lim * 1.3) continue;
-      if (r.c !== 3 && !ownS) { const k = blackSuit(s, W); if (k) su.k = k; }
+      if (r.c !== 3) { const k = blackSuit(s, W); if (k) su.k = k; }
       out.push({ rank: rk.k === 'T' ? '10' : rk.k, suit: su.k, x: r.x0, y: r.y0, h: r.h, d: rk.d + su.d });
     }
     return out;
@@ -6698,6 +6701,7 @@ const I18N = {
     "Choose at least one convention.": "En az bir konvansiyon seçin.",
     "Choose at least one system.": "En az bir sistem seçin.",
     "Choose at least one file type.": "En az bir dosya türü seçin.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Kartın bir köşesini kameraya yaklaştırın: rakam ve işaret ekranda büyük görünsün.",
     "Skip": "Atla",
     "Teach the deck": "Desteyi tanıt",
     "Show this card": "Bu kartı gösterin",
@@ -7250,6 +7254,7 @@ const I18N = {
     "Choose at least one convention.": "Velg minst én konvensjon.",
     "Choose at least one system.": "Velg minst ett system.",
     "Choose at least one file type.": "Velg minst én filtype.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Hold ett hjørne av kortet nær kameraet: tallet og fargen skal være store på skjermen.",
     "Skip": "Hopp over",
     "Teach the deck": "Lær opp kortstokken",
     "Show this card": "Vis dette kortet",
@@ -7856,6 +7861,7 @@ const I18N = {
     "Choose at least one convention.": "Elija al menos una convención.",
     "Choose at least one system.": "Elija al menos un sistema.",
     "Choose at least one file type.": "Elija al menos un tipo de archivo.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Acerque una esquina de la carta a la cámara: el número y el palo deben verse grandes.",
     "Skip": "Saltar",
     "Teach the deck": "Enseñar la baraja",
     "Show this card": "Muestre esta carta",
@@ -8475,6 +8481,7 @@ const I18N = {
     "Choose at least one convention.": "Choisissez au moins une convention.",
     "Choose at least one system.": "Choisissez au moins un système.",
     "Choose at least one file type.": "Choisissez au moins un type de fichier.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Approchez un coin de la carte de la caméra : le chiffre et la couleur doivent être grands à l’écran.",
     "Skip": "Passer",
     "Teach the deck": "Apprendre le jeu",
     "Show this card": "Montrez cette carte",
@@ -9094,6 +9101,7 @@ const I18N = {
     "Choose at least one convention.": "Scegli almeno una convenzione.",
     "Choose at least one system.": "Scegli almeno un sistema.",
     "Choose at least one file type.": "Scegli almeno un tipo di file.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Avvicina un angolo della carta alla fotocamera: numero e seme devono essere grandi sullo schermo.",
     "Skip": "Salta",
     "Teach the deck": "Insegna il mazzo",
     "Show this card": "Mostra questa carta",
@@ -9713,6 +9721,7 @@ const I18N = {
     "Choose at least one convention.": "Mindestens eine Konvention wählen.",
     "Choose at least one system.": "Mindestens ein System wählen.",
     "Choose at least one file type.": "Mindestens einen Dateityp wählen.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Eine Ecke der Karte nah an die Kamera halten: Zahl und Farbe sollen groß auf dem Bildschirm sein.",
     "Skip": "Überspringen",
     "Teach the deck": "Kartenspiel anlernen",
     "Show this card": "Diese Karte zeigen",
@@ -10332,6 +10341,7 @@ const I18N = {
     "Choose at least one convention.": "Выберите хотя бы одну конвенцию.",
     "Choose at least one system.": "Выберите хотя бы одну систему.",
     "Choose at least one file type.": "Выберите хотя бы один тип файла.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Поднесите угол карты к камере: цифра и масть должны быть крупными на экране.",
     "Skip": "Пропустить",
     "Teach the deck": "Обучить колоде",
     "Show this card": "Покажите эту карту",
@@ -10951,6 +10961,7 @@ const I18N = {
     "Choose at least one convention.": "Wybierz co najmniej jedną konwencję.",
     "Choose at least one system.": "Wybierz co najmniej jeden system.",
     "Choose at least one file type.": "Wybierz co najmniej jeden typ pliku.",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "Zbliż róg karty do kamery: cyfra i kolor mają być duże na ekranie.",
     "Skip": "Pomiń",
     "Teach the deck": "Naucz talię",
     "Show this card": "Pokaż tę kartę",
@@ -11570,6 +11581,7 @@ const I18N = {
     "Choose at least one convention.": "请至少选择一个约定叫。",
     "Choose at least one system.": "请至少选择一个体系。",
     "Choose at least one file type.": "请至少选择一种文件类型。",
+    "Hold one corner of the card close to the camera: the number and the suit should be big on the screen.": "把牌的一角靠近相机：数字和花色要在屏幕上显得很大。",
     "Skip": "跳过",
     "Teach the deck": "教手机认牌",
     "Show this card": "请出示这张牌",
@@ -16553,7 +16565,7 @@ function dcamDraw() {
   openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${noCam ? '✋' : '📷'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
     ${noCam ? '' : '<div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>'}
-    ${noCam ? '' : dcamDeck() ? `<button class="btn dcteachbtn" id="dcTeach">🎓 ${T('Teach the deck again')}</button>` : `<div class="dcnote">⚠️ ${T('First teach the phone your deck: show 16 cards once (♠ A to 2, then ♥A ♦A ♣A). It reads your cards much better after that.')} <button class="btn gold" id="dcTeach">🎓 ${T('Teach the deck')}</button></div>`}
+    ${noCam ? '' : `<div class="dchint">💡 ${T('Hold one corner of the card close to the camera: the number and the suit should be big on the screen.')}</div><button class="btn dcteachbtn" id="dcTeach">🎓 ${T(dcamDeck() ? 'Teach the deck again' : 'Teach the deck')}</button>`}
     <div id="dcBig" class="dcbig"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
     <div id="dcGrid" class="dcgrid${noCam ? ' big' : ''}"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
@@ -16601,17 +16613,20 @@ async function dcamStart() {
     if (DCAM !== cam || !vv || ui.overlay !== 'dealer') { if (DCAM === cam) dcamStop(); else clearTimeout(cam.timer); return; }
     if (!vv.videoWidth || typeof Photo === 'undefined') return;
     cam.k = (cam.k || 0) + 1;   // each look at another size: a card read the same at three sizes is no accident of one size
-    const sc = Math.min(1, [1000, 900, 1100][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
+    const sc = Math.min(1, [720, 640, 800][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
     // the card as it is, then turned a quarter (a card lying sideways); upside down is the same card (its corners repeat)
-    const read = rot => { cv.width = rot ? h : w; cv.height = rot ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
-      if (rot) { g.translate(h, 0); g.rotate(Math.PI / 2); } g.drawImage(vv, 0, 0, w, h);
+    const turn = (g, rot) => { if (rot === 1) { g.translate(h, 0); g.rotate(Math.PI / 2); } else if (rot === 2) { g.translate(w, h); g.rotate(Math.PI); } else if (rot === 3) { g.translate(0, w); g.rotate(-Math.PI / 2); } };
+    const read = rot => { cv.width = rot % 2 ? h : w; cv.height = rot % 2 ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
+      turn(g, rot); g.drawImage(vv, 0, 0, w, h);
       try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((a, b) => a.d - b.d); } catch (e) { return []; } };
     if (cam.teach) {
-      const corner = rot => { cv.width = rot ? h : w; cv.height = rot ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
-        if (rot) { g.translate(h, 0); g.rotate(Math.PI / 2); } g.drawImage(vv, 0, 0, w, h); try { return Photo.cornerCanvas(cv); } catch (e) { return null; } };
-      const a0 = corner(0), a1 = corner(1); dcamTeachSee(a0 && a1 ? (a1.h > a0.h ? a1 : a0) : a0 || a1); return;
+      const corner = rot => { cv.width = rot % 2 ? h : w; cv.height = rot % 2 ? w : h; const g = cv.getContext('2d', { willReadFrequently: true });
+        turn(g, rot); g.drawImage(vv, 0, 0, w, h); try { return Photo.cornerCanvas(cv); } catch (e) { return null; } };
+      let cn = null; for (const rot of [0, 1, 2, 3]) { const a = corner(rot); if (a && (!cn || a.h > cn.h)) cn = a; }
+      dcamTeachSee(cn); return;
     }
-    let got = read(0); const g2 = read(1); if (g2.length && (!got.length || g2[0].d < got[0].d)) got = g2;
+    // all four ways round: a whole card, or one corner held close (any corner, the card any way round)
+    let got = []; for (const rot of [0, 1, 2, 3]) { const g2 = read(rot); if (g2.length && (!got.length || g2[0].d < got[0].d)) got = g2; if (got.length && got[0].d < 40) break; }
     const c = got.length ? got[0].c : null, sure = got.length && got[0].d < 60;
     if (c == null) { cam.last = null; cam.seen = 0; return; }
     if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; cam.seen = 0; return; }
@@ -16621,7 +16636,7 @@ async function dcamStart() {
   cam.timer = setTimeout(tick, 200);
 }
 /* 🎓 teaching the deck: 16 cards shown one by one (♠ A…2, then ♥A ♦A ♣A); the shapes of their corners are kept on this phone */
-const DECK_KEY = 'bp-deck', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
+const DECK_KEY = 'bp-deck2', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
 const dcamDeck = () => { try { return JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { return null; } };
 const dcamCardTxt = it => (it.k === 'T' ? '10' : it.k) + it.su;
 function dcamTeachStart() { if (!DCAM) return; DCAM.teach = { i: 0, R: {}, S: {}, prev: null, wait: null }; DCAM.last = null; DCAM.seen = 0; dcamTeachInfo(); dcamSay(dcamCardTxt(DTEACH[0])); }

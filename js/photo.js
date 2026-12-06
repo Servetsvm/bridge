@@ -122,7 +122,8 @@ const Photo = (() => {
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (cls[q] === c && lab[q] < 0) { lab[q] = 1; st.push(q); } }
       }
       const w = x1 - x0 + 1, h = y1 - y0 + 1;
-      if (h > W / 6 || w > W / 6 || px.length < 12) continue;
+      const big = im.cam ? W / 2.2 : W / 6;   // a camera held close to one corner: big print
+      if (h > big || w > big || px.length < 12) continue;
       let wh = 0, tot = 0;
       for (let x = x0 - 2; x <= x1 + 2; x++) for (const y of [y0 - 2, y1 + 2]) { if (x < 0 || y < 0 || x >= W || y >= H) continue; tot++; if (cls[y * W + x] === 1) wh++; }
       for (let y = y0 - 2; y <= y1 + 2; y++) for (const x of [x0 - 2, x1 + 2]) { if (x < 0 || y < 0 || x >= W || y >= H) continue; tot++; if (cls[y * W + x] === 1) wh++; }
@@ -385,10 +386,11 @@ const Photo = (() => {
     const ranksOf = o => {
       if (o.ten && !(own && !own.R.T)) return { k: 'T', d: 0 };
       const b = bits(o.px, W, o.x0, o.y0, o.w, o.h), ar = o.w / o.h;
-      if (own) return nearest(own.R, Object.keys(own.R), b, ar);
       const a = nearest(CT.R, Object.keys(CT.R), b, ar), t = nearest(X.R, RANKS13.concat(['0']), b, ar);
-      const best = a.d <= t.d ? a : t;
-      return best.k === '0' ? { k: 'T', d: best.d } : best;
+      let best = a.d <= t.d ? a : t;
+      if (best.k === '0') best = { k: 'T', d: best.d };
+      if (own) { const o2 = nearest(own.R, Object.keys(own.R), b, ar); if (o2.d < best.d) best = o2; }   // the taught deck, when it fits better
+      return best;
     };
     const out = [];
     for (const r of M) {
@@ -398,9 +400,9 @@ const Photo = (() => {
       const rk = ranksOf(r); if (!RANKS13.includes(rk.k) || rk.d > lim) continue;
       const b = bits(s.px, W, s.x0, s.y0, s.w, s.h), keys = r.c === 3 ? ['♥', '♦'] : ['♠', '♣'], ar = s.w / s.h;
       const ownS = own && keys.every(k => own.S[k]);
-      const su = ownS ? nearest(own.S, keys, b, ar) : [nearest(CT.S, keys, b, ar), nearest(X.S, keys, b, ar), nearest(T.S, keys, b, null)].sort((p, q) => p.d - q.d)[0];
+      const su = [nearest(CT.S, keys, b, ar), nearest(X.S, keys, b, ar), nearest(T.S, keys, b, null)].concat(ownS ? [nearest(own.S, keys, b, ar)] : []).sort((p, q) => p.d - q.d)[0];
       if (su.d > lim * 1.3) continue;
-      if (r.c !== 3 && !ownS) { const k = blackSuit(s, W); if (k) su.k = k; }
+      if (r.c !== 3) { const k = blackSuit(s, W); if (k) su.k = k; }
       out.push({ rank: rk.k === 'T' ? '10' : rk.k, suit: su.k, x: r.x0, y: r.y0, h: r.h, d: rk.d + su.d });
     }
     return out;

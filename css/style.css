@@ -2776,3 +2776,4 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcteach span{font-size:20px;font-weight:800}
 .sheet[data-ov="dealer"] .dcteach .dccard{font-size:56px}
 .sheet[data-ov="dealer"] .dcteachb{display:flex;gap:8px}
+.sheet[data-ov="dealer"] .dchint{font-size:14px;font-weight:700;background:#e8f5e9;border-radius:10px;padding:8px 10px;color:#1b5e20}
