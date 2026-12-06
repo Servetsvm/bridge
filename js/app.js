@@ -3522,7 +3522,6 @@ function dealerDraw(msg) {
   const n = D.boards.length, first = D.boards[0].b, last = D.boards[n - 1].b;
   if (D.view === 'menu') {
     openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
-      <button class="btn gold dlrbig" id="dlrCam">📷 ${T('Deal with the camera')} <small>${T('the phone reads each card and says its hand')}</small></button>
       <button class="btn gold dlrbig" id="dlrVoice">🎤 ${T('Deal by voice')} <small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></button>
       <button class="btn dlrbig" id="dlrTap">✋ ${T('Deal by tapping the cards')} <small>${T('no camera: tap each card, the screen says its hand')}</small></button>
       <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
@@ -3616,7 +3615,7 @@ async function dealerSend() {
    (js/photo.js) and the screen says, big and aloud, which hand of this board it goes to; tapping the cards works too */
 const DLR_COL = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a'];
 let DCAM = null;   // { stream, timer, placed: Set, last, shown, manual }
-function dcamStop() { if (!DCAM) return; clearTimeout(DCAM.timer); vrecStop(DCAM); if (DCAM.stream) DCAM.stream.getTracks().forEach(t => t.stop()); DCAM = null; }
+function dcamStop() { if (!DCAM) return; clearTimeout(DCAM.timer); vrecStop(DCAM); DCAM = null; }
 const dcamSeat = c => DLR.boards[DLR.i].deal.findIndex(h => h.includes(c));
 const dcamName = c => RK_R[R(c)] + SUIT[S(c)];
 const dcamLang = () => ({ tr: 'tr-TR', no: 'nb-NO', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', ru: 'ru-RU', pl: 'pl-PL', zh: 'zh-CN' })[SET.lang] || 'en-GB';
@@ -3670,97 +3669,21 @@ function dcamDraw() {
   const manual = DCAM ? DCAM.manual : false, noCam = DCAM && DCAM.noCam, voice = DCAM && DCAM.voice;
   openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${voice ? '🎤' : noCam ? '✋' : '📷'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
-    ${noCam ? '' : '<div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>'}
-    ${noCam ? '' : `<div class="dchint">💡 ${T('Hold one corner of the card close to the camera: the number and the suit should be big on the screen.')}</div><button class="btn dcteachbtn" id="dcTeach">🎓 ${T(dcamDeck() ? 'Teach the deck again' : 'Teach the deck')}</button>`}
     ${voice ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
     <div id="dcBig" class="dcbig${voice ? ' voice' : ''}"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
     <div id="dcGrid" class="dcgrid${noCam ? ' big' : ''}"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
     <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button>${noCam && !voice ? '' : `<button class="btn" id="dcMan">✋ ${T('Tap the cards')}</button>`}<button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
-  if (DCAM && DCAM.teach) dcamTeachInfo(); else dcamInfo(DCAM ? DCAM.shown : null, true);
+  dcamInfo(DCAM ? DCAM.shown : null, true);
 }
-async function dcamOpen(i, noCam) {
-  const keep = DCAM && DCAM.stream; if (DCAM) { clearTimeout(DCAM.timer); vrecStop(DCAM); }
-  const voice = noCam === 'voice' || (noCam == null && !!(DCAM && DCAM.voice)); if (voice) noCam = true;
+function dcamOpen(i, mode) {   // ✋ tapping the cards or 🎤 by voice (camera dealing was removed, the user, 2026-12-06)
+  if (DCAM) { clearTimeout(DCAM.timer); vrecStop(DCAM); }
+  const voice = mode === 'voice' || (mode == null && !!(DCAM && DCAM.voice));
   DLR.i = i; DLR.view = 'cam';
-  if (noCam == null) noCam = !!(DCAM && DCAM.noCam);
-  if (noCam && keep) { keep.getTracks().forEach(t => t.stop()); }
-  if (typeof Photo !== 'undefined' && Photo.setDeck) Photo.setDeck(dcamDeck());
-  DCAM = { stream: noCam ? null : keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: (noCam && !voice) || (DCAM ? DCAM.manual : false), noCam, voice };
+  DCAM = { timer: 0, placed: new Set(), last: null, shown: null, manual: !voice || (DCAM ? DCAM.manual : false), noCam: true, voice };
   if (voice && !vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
   dcamDraw();
-  if (voice) { vrecStart(); return; }   // nothing is said aloud while teaching: the microphone would hear the phone
-  if (noCam) return;
-  dcamStart();
-}
-// the camera: the back camera first, then any camera (some phones refuse the first); on failure the reason and a button to try again
-async function dcamStart() {
-  const v = $('dcVideo'), cam = DCAM; if (!cam || !v) return;
-  const m = $('dcCamMsg'); if (m) m.textContent = '';
-  let err = null;
-  if (!cam.stream) {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) err = { name: 'NoMediaDevices' };
-    else for (const c of [{ facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, { facingMode: 'environment' }, true]) {
-      try { cam.stream = await navigator.mediaDevices.getUserMedia({ video: c, audio: false }); err = null; break; }
-      catch (e) { err = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break; }
-    }
-  }
-  if (DCAM !== cam) { if (cam.stream && (!DCAM || DCAM.stream !== cam.stream)) cam.stream.getTracks().forEach(t => t.stop()); return; }
-  if (!cam.stream) {
-    let perm = ''; try { perm = (await navigator.permissions.query({ name: 'camera' })).state; } catch (e) {}
-    const why = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? (perm === 'denied' ? T('The camera is blocked for BridgePlay (it was refused once, the phone remembers it). Open Chrome → ⋮ → Settings → Site settings → Camera → servetsvm.github.io → Allow. Or in the app: tap ⓘ / the lock next to the address → Permissions → Camera → Allow. Then tap Open the camera again.') : T('Camera permission is off: allow the camera for BridgePlay (the lock icon next to the address, or the phone’s Settings → Apps → Chrome → Permissions → Camera), then try again.'))
-      : err && (err.name === 'NotReadableError' || err.name === 'AbortError') ? T('The camera is busy: close other apps that use the camera, then try again.')
-      : err && err.name === 'NotFoundError' ? T('No camera was found on this device.') : '';
-    if (m) m.innerHTML = '📷 ' + esc(T('The camera could not be opened: tap the cards below.')) + (why ? '<br><small>' + esc(why) + '</small>' : '') + `<br><small>(${esc((err && (err.name || err.message)) || '?')})</small><br><button class="btn gold" id="dcRetry">📷 ${T('Open the camera again')}</button>`;
-    cam.manual = true; const g = $('dcGrid'); if (g) { g.hidden = false; g.innerHTML = dcamGrid(); } return;
-  }
-  v.srcObject = cam.stream; await v.play().catch(() => {});
-  if (cam.timer) return;
-  const cv = document.createElement('canvas');
-  const tick = () => {
-    cam.timer = setTimeout(tick, 200);   // the next look 0.2 s after this one ends (a slow phone is not flooded)
-    const vv = $('dcVideo');
-    if (DCAM !== cam || !vv || ui.overlay !== 'dealer') { if (DCAM === cam) dcamStop(); else clearTimeout(cam.timer); return; }
-    if (!vv.videoWidth || typeof Photo === 'undefined') return;
-    cam.k = (cam.k || 0) + 1;   // each look at another size: a card read the same at three sizes is no accident of one size
-    const sc = Math.min(1, [720, 640, 800][cam.k % 3] / Math.max(vv.videoWidth, vv.videoHeight)), w = Math.round(vv.videoWidth * sc), h = Math.round(vv.videoHeight * sc);
-    // the card at any slant (the user's photo: a corner held at 45°): each look tries the angle that read last, then two more of
-    // 16 angles in turn (every 30° and 45°), so a slanting card is found within a few looks
-    const draw = a => { const q = ((a % 360) + 360) % 360, side = q % 180 === 0 ? 0 : q % 180 === 90 ? 1 : 2;
-      cv.width = side === 1 ? h : side === 2 ? Math.max(w, h) : w; cv.height = side === 1 ? w : side === 2 ? Math.max(w, h) : h;
-      const g = cv.getContext('2d', { willReadFrequently: true }); if (side === 2) { g.fillStyle = '#808080'; g.fillRect(0, 0, cv.width, cv.height); }
-      g.translate(cv.width / 2, cv.height / 2); g.rotate(q * Math.PI / 180); g.drawImage(vv, -w / 2, -h / 2, w, h); };
-    cam.ai = (cam.ai || 0);
-    const angles = () => { const L = []; if (cam.ang != null) L.push(cam.ang); while (L.length < (cam.ang != null ? 3 : 3)) { const x = DCAM_ANG[cam.ai++ % DCAM_ANG.length]; if (!L.includes(x)) L.push(x); } return L; };
-    const read = a => { draw(a); try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((p, q) => p.d - q.d); } catch (e) { return []; } };
-    if (cam.teach) {
-      // the most upright angle of the corner: the biggest number, and of those the tightest box round it
-      const L = cam.teach, seen = {}, rd = {};
-      const fill = b => b ? (b.split('1').length - 1) / b.length : 0;
-      for (const a of angles()) { draw(a); let cn = null; try { cn = Photo.cornerCanvas(cv); } catch (e) {}
-        // thin card-edge strokes are not a number and a suit
-        if (cn && (fill(cn.r) < 0.12 || fill(cn.s) < 0.12)) cn = null;
-        if (cn) { seen[a] = cn; try { const g = Photo.readCardsCanvas(cv).sort((p, q) => p.d - q.d)[0]; if (g && g.d < 110) rd[a] = g.d; } catch (e) {} } }
-      let best = L.best || null;
-      if (best && !seen[best.a]) best = null;   // the card went away (it was looked at at its own angle)
-      const ra = Object.keys(rd).sort((p, q) => rd[p] - rd[q])[0];
-      if (ra != null && (!best || best.d == null || rd[ra] < best.d)) { const c = seen[ra]; best = { a: +ra, h: c.h, area: c.h * c.h * c.rar, d: rd[ra] }; }
-      else if (!best || best.d == null) for (const k of Object.keys(seen)) { const a = +k, c = seen[k], area = c.h * c.h * c.rar;
-        if (!best || a === best.a || c.h > best.h * 1.4 || (c.h >= best.h * 0.7 && area < best.area)) best = { a, h: c.h, area }; }
-      else if (seen[best.a] && rd[best.a] != null) best.d = rd[best.a];
-      L.best = best; cam.ang = best ? best.a : null;
-      const cn = best ? seen[best.a] : null;
-      dcamTeachSee(cn); return;
-    }
-    let got = [], at = null; for (const a of angles()) { const g2 = read(a); if (g2.length && (!got.length || g2[0].d < got[0].d)) { got = g2; at = a; } if (got.length && got[0].d < 40) break; }
-    cam.ang = got.length ? at : null;
-    const c = got.length ? got[0].c : null, sure = got.length && got[0].d < 60;
-    if (c == null) { cam.last = null; cam.seen = 0; return; }
-    if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; cam.seen = 0; return; }
-    if (cam.last === c) cam.seen++; else { cam.last = c; cam.seen = 1; }
-    if (cam.seen >= (sure ? 2 : 3)) { cam.last = null; cam.seen = 0; dcamPlace(c); }   // the same card in two frames running (three when less sure)
-  };
-  cam.timer = setTimeout(tick, 200);
+  if (voice) vrecStart();   // nothing is said aloud while teaching: the microphone would hear the phone
 }
 /* 🎤 Deal by voice (the user, 2026-12-06): the dealer says each card aloud; the phone shows it on its hand (North top…) and says the hand.
    The names of the cards differ by language, so they are first taught once in the language of the screen (each name is said once,
@@ -3887,72 +3810,6 @@ function vteachSave() {
   const A = vAll(), old = A[SET.lang || 'en'] || {}; A[SET.lang || 'en'] = Object.assign({}, old, L.got);
   try { localStorage.setItem(VOICE_KEY, JSON.stringify(A)); } catch (e) {}
   DCAM.vteach = null; DCAM.heard = '✓ ' + T('The names are kept: the phone remembers them.'); dcamDraw();
-}
-const DCAM_ANG = [0, 90, 180, 270, 45, 135, 225, 315, 30, 120, 210, 300, 60, 150, 240, 330, 15, 105, 195, 285, 75, 165, 255, 345];
-/* 🎓 teaching the deck: 16 cards shown one by one (♠ A…2, then ♥A ♦A ♣A); the shapes of their corners are kept on this phone */
-const DECK_KEY = 'bp-deck2', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
-const dcamDeck = () => { try { return JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { return null; } };
-const dcamCardTxt = it => (it.k === 'T' ? '10' : it.k) + it.su;
-function dcamTeachStart() { if (!DCAM) return; DCAM.teach = { i: 0, R: {}, S: {}, prev: null, wait: null }; DCAM.last = null; DCAM.seen = 0; dcamTeachInfo(); dcamSay(dcamCardTxt(DTEACH[0])); }
-function dcamTeachInfo(ok) {
-  const L = DCAM && DCAM.teach, big = $('dcBig'); if (!L || !big) return;
-  document.querySelectorAll('.sheet[data-ov="dealer"] .dcnote, .sheet[data-ov="dealer"] .dcteachbtn').forEach(e => { e.hidden = true; });
-  const head = `<small>🎓 ${T('Teach the deck')} · ${Math.min(L.i + 1, DTEACH.length)}/${DTEACH.length}</small>`, stop = `<button class="btn closeb" id="dcTStop">${T('Cancel')}</button>`;
-  // all shown: the user keeps it
-  if (L.i >= DTEACH.length) {
-    big.innerHTML = `<div class="dcteach">${head}<span>✅ ${T('All the cards are shown.')}</span>
-      <button class="btn gold dcteachsave" id="dcTSave">💾 ${T('Keep in memory')}</button>
-      <div class="dcteachb"><button class="btn" id="dcTBack">‹ ${T('Back')}</button>${stop}</div></div>`;
-    return;
-  }
-  const it = DTEACH[L.i], red = it.su === '♥' || it.su === '♦';
-  // a corner was seen: the screen shows what it took (the number and the suit as the phone sees them); the user says if it is right
-  if (L.pend) {
-    big.innerHTML = `<div class="dcteach">${head}<span>${T('Is this the card?')}</span>
-      <div class="dcteachrow"><div class="dccard${red ? ' red' : ''}">${dcamCardTxt(it)}</div><span class="dcteachseen">${T('The phone sees')}:<span><img src="${dcamBitsImg(L.pend.r, L.pend.rar, red)}" alt=""><img src="${dcamBitsImg(L.pend.s, L.pend.sar, red)}" alt=""></span></span></div>
-      <div class="dcteachb"><button class="btn" id="dcTRedo">↻ ${T('No, read again')}</button><button class="btn gold" id="dcTOk">✓ ${T('Right — next card')}</button></div>
-      <div class="dcteachb">${stop}</div></div>`;
-    return;
-  }
-  big.innerHTML = `<div class="dcteach">${head}<span>${T('Show this card')}:</span>
-    <div class="dccard${red ? ' red' : ''}">${dcamCardTxt(it)}</div>${ok ? `<small>✓ ${esc(ok)}</small>` : ''}
-    <div class="dcteachb"><button class="btn" id="dcTBack"${L.i ? '' : ' disabled'}>‹ ${T('Back')}</button><button class="btn" id="dcTSkip">${T('Skip')} ›</button>${stop}</div></div>`;
-}
-// a 12×16 shape as a small picture (black or red on white)
-function dcamBitsImg(b, ar, red) {
-  const cv = document.createElement('canvas'), H = 64, W = Math.max(16, Math.round(H * (ar || 0.75))); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = red ? '#c62828' : '#111';
-  for (let i = 0; i < 192; i++) if (b[i] === '1') { const x = i % 12, y = (i / 12) | 0; g.fillRect(Math.floor(x * W / 12), Math.floor(y * H / 16), Math.ceil(W / 12), Math.ceil(H / 16)); }
-  return cv.toDataURL();
-}
-function dcamTeachSee(cn) {
-  const L = DCAM.teach; if (!L || L.pend || L.i >= DTEACH.length) return;   // waiting for the user's answer
-  if (!cn) { L.prev = null; L.wait = null; return; }
-  const ham = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
-  if (L.wait && ham(cn.r, L.wait) < 30) return;   // still the card just learnt: wait for the next one
-  L.wait = null;
-  if (!L.prev || Math.abs(cn.h - L.prev.h) > 0.25 * cn.h || ham(cn.r, L.prev.r) > 40) { L.prev = cn; return; }
-  L.pend = cn; L.pend2 = L.prev; L.prev = null;
-  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
-  dcamTeachInfo();
-}
-// the user: right → learnt, the next card; wrong → read again
-function dcamTeachAnswer(ok) {
-  const L = DCAM && DCAM.teach; if (!L || !L.pend) return;
-  const cn = L.pend, pv = L.pend2; L.pend = L.pend2 = null; L.prev = null;
-  if (!ok) { L.wait = cn.r; dcamTeachInfo(); return; }
-  const it = DTEACH[L.i], add = (o, k, b, ar) => { (o[k] = o[k] || []).push({ b, ar }); };
-  for (const c of [pv, cn]) if (c) { add(L.R, it.k, c.r, c.rar); add(L.S, it.su, c.s, c.sar); }
-  const done = dcamCardTxt(it); L.i++; L.wait = cn.r;
-  if (L.i < DTEACH.length) dcamSay(dcamCardTxt(DTEACH[L.i])); else dcamSay('✓');
-  dcamTeachInfo(done);
-}
-function dcamTeachSave() {
-  const L = DCAM && DCAM.teach; if (!L) return;
-  const deck = { R: L.R, S: L.S, at: Date.now() };
-  try { localStorage.setItem(DECK_KEY, JSON.stringify(deck)); } catch (e) {}
-  Photo.setDeck(deck); DCAM.teach = null; dcamDraw();
-  const m = $('dcCamMsg'); if (m) { m.textContent = '💾 ' + T('The deck is kept: the phone remembers it.'); setTimeout(() => { if (m.textContent.startsWith('💾')) m.textContent = ''; }, 5000); }
 }
 function dcamMove(d) { const k = DLR.i + d; if (k < 0 || k >= DLR.boards.length) return; dcamOpen(k); }
 function dealerStep(d) {
@@ -4487,7 +4344,6 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrPrev') { dealerStep(-1); return; }
   if (t.id === 'dlrMenu') { dcamStop(); DLR.view = 'menu'; dealerDraw(); return; }
   if (/^(dlr|dc)/.test(t.id || '')) dcamSpeechUnlock();
-  if (t.id === 'dlrCam') { dcamOpen(0, false); return; }
   if (t.id === 'dlrTap') { dcamOpen(0, true); return; }
   if (t.id === 'dlrVoice') { dcamOpen(0, 'voice'); return; }
   if (t.id === 'dcVTeach') { if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
@@ -4498,14 +4354,6 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dcVBack') { if (DCAM) { DCAM.vteach = null; dcamDraw(); } return; }
   if (t.id === 'dcNext' || t.id === 'dcNext2') { dcamMove(1); return; }
   if (t.id === 'dcPrev') { dcamMove(-1); return; }
-  if (t.id === 'dcRetry') { dcamStart(); return; }
-  if (t.id === 'dcTeach') { dcamTeachStart(); return; }
-  if (t.id === 'dcTSkip') { const L = DCAM && DCAM.teach; if (L && L.i < DTEACH.length) { L.pend = null; L.i++; L.prev = null; L.wait = null; dcamTeachInfo(); } return; }
-  if (t.id === 'dcTOk') { dcamTeachAnswer(true); return; }
-  if (t.id === 'dcTRedo') { dcamTeachAnswer(false); return; }
-  if (t.id === 'dcTSave') { dcamTeachSave(); return; }
-  if (t.id === 'dcTStop') { if (DCAM) DCAM.teach = null; dcamDraw(); return; }
-  if (t.id === 'dcTBack') { const L = DCAM && DCAM.teach; if (L && L.i > 0) { L.pend = null; L.i--; const it = DTEACH[L.i]; if (L.R[it.k]) L.R[it.k].splice(-2); if (L.S[it.su]) L.S[it.su].splice(-2); L.prev = null; L.wait = null; dcamTeachInfo(); } return; }
   if (t.id === 'dcMan') { if (DCAM) { DCAM.manual = !DCAM.manual; const g = $('dcGrid'); if (g) { g.hidden = !DCAM.manual; g.innerHTML = DCAM.manual ? dcamGrid() : ''; } } return; }
   if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); if (DCAM.shown === c) DCAM.shown = null; dcamInfo(); } else dcamPlace(c); return; }
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
