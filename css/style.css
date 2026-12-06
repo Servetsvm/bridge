@@ -2705,3 +2705,29 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 /* Admin → All players: the name opens the player's card */
 .plrow .plname{font:inherit;font-weight:800;color:#1f6440;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 :root[data-theme="dark"] .plrow .plname{color:#9fe0b4}
+/* 🃏 Dealer: the phone as a dealing machine (2026-12-06) — a full page; one hand at a time, big */
+#ov:has(.sheet[data-ov="dealer"]){padding:0}
+.sheet[data-ov="dealer"]{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box;padding:20px max(16px,calc((100% - 640px)/2)) 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.sheet[data-ov="dealer"] h2{margin:0}.sheet[data-ov="dealer"] p{margin:0}
+.sheet[data-ov="dealer"] .pfh{font-weight:800;margin-top:6px}
+.sheet[data-ov="dealer"] .pfgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sheet[data-ov="dealer"] .pdi{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
+.sheet[data-ov="dealer"] .pdi input{width:20px;height:20px;accent-color:#2f8a58;margin:0}
+.sheet[data-ov="dealer"] .pdi small{font-weight:400;opacity:.75}
+.dlrrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dlrrow label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.dlrrow select{font-size:18px;padding:8px;border-radius:8px}
+.btn.dlrbig{min-height:58px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.btn.dlrbig small{font-size:12px;font-weight:500;opacity:.8}
+.dlrsum{font-size:19px;font-weight:800}.dlrsum small{font-weight:500;opacity:.75}
+.sheet[data-ov="dealer"] .pfbar{margin-top:auto;position:sticky;bottom:0;padding:8px 0;background:inherit}
+.dlrtop{display:flex;align-items:center;gap:10px}.dlrtop b{font-size:24px;flex:1;text-align:center}.dlrtop small{font-weight:700;opacity:.7;min-width:44px;text-align:right}
+.dlrseat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dlrseat span{text-align:center;padding:6px 0;border-radius:8px;background:rgba(0,0,0,.06);font-weight:800;font-size:18px}
+.dlrseat span.on{background:#2f8a58;color:#fff}
+.dlrwho{font-size:34px;font-weight:900;text-align:center;line-height:1.1}.dlrwho small{display:block;font-size:14px;font-weight:600;opacity:.75;margin-top:4px}
+.dlrhand{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
+.dlrs{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #dfe5e1;border-radius:12px;padding:10px 14px;color:#1b1b1b}
+.dlrsu{font-size:40px;line-height:1;width:44px;text-align:center}.dlrrk{font-size:34px;font-weight:800;letter-spacing:2px;word-break:break-word}
+.dlrsu.sS{color:#1b2a52}.dlrsu.sH{color:#c62828}.dlrsu.sD{color:#e06a00}.dlrsu.sC{color:#1f7a3d}
+.dlrnav .btn{min-height:64px;font-size:20px;font-weight:800}
+@media (max-height:700px){.dlrrk{font-size:28px}.dlrsu{font-size:32px}.dlrwho{font-size:28px}}

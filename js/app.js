@@ -3432,8 +3432,8 @@ const pfHands = deal => deal.map(h => [3, 2, 1, 0].map(s => h.filter(c => S(c) =
 const pfBri = H => { let t = ''; for (let h = 0; h < 3; h++) for (let s = 0; s < 4; s++) for (const r of H[h][s]) t += String(s * 13 + PF_RK.indexOf(r) + 1).padStart(2, '0'); return t; };
 const pfWrite = {
   pbn: (out, ev, day) => '% PBN 2.1\n% EXPORT\n' + out.map(o => { const dl = dealerOf(o.b);
-    let t = `[Event "${ev(o)}"]\n[Site "BridgePlay"]\n[Date "${day}"]\n[Board "${o.b}"]\n[Dealer "${'NESW'[dl]}"]\n[Vulnerable "${vulTag(o.b)}"]\n[Deal "N:${pfHands(o.deal).map(h => h.join('.')).join(' ')}"]\n[Auction "${'NESW'[dl]}"]\n`;
-    for (let i = 0; i < o.auc.length; i += 4) t += o.auc.slice(i, i + 4).map(a => pbnCall(a.call)).join(' ') + '\n';
+    let t = `[Event "${ev(o)}"]\n[Site "BridgePlay"]\n[Date "${day}"]\n[Board "${o.b}"]\n[Dealer "${'NESW'[dl]}"]\n[Vulnerable "${vulTag(o.b)}"]\n[Deal "N:${pfHands(o.deal).map(h => h.join('.')).join(' ')}"]\n${o.auc && o.auc.length ? `[Auction "${'NESW'[dl]}"]\n` : ''}`;
+    for (let i = 0; i < (o.auc || []).length; i += 4) t += o.auc.slice(i, i + 4).map(a => pbnCall(a.call)).join(' ') + '\n';
     return t; }).join('\n'),
   // Dealer4 / Dealmaster: each letter holds the owners of two cards (♠A…♣2), then the board's check number
   dlm: out => { const b0 = out[0].b, b1 = out[out.length - 1].b;
@@ -3476,6 +3476,100 @@ async function pracFileGo() {
   const ev = o => String('BridgePlay · ' + pracName(o.k) + ' · ' + (PF_SYS[o.sys] || o.sys)).replace(/"/g, "'"), base = `convention-dealer-${ks.length === 1 ? ks[0] : 'mix'}-${fileDay()}`;
   fm.forEach((f, i) => setTimeout(() => saveFile(base + '.' + f, pfWrite[f](out, ev, day)), i * 700));   // one file after another: the browser allows several downloads
   say(out.length < n ? T('{0} of {1} boards made (the convention is rare); the file is saved.', out.length, n) : T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
+}
+/* 🃏 Dealer (the user, 2026-12-06): the phone as a dealing machine, apart from any tournament. The boards come from a hand file
+   (PBN, LIN, DLM, DUP, BRI, DGE: read by the club program's reader, kulupler/dealfiles.js) or are dealt here at random; then
+   the cards are put in the boxes hand by hand from the screen (Board 1 North, East, South, West, Board 2 …), the boards can be
+   saved as files, and — if the club has a tournament running — sent to it as its hand records (results and double dummy) */
+let DLR = null;   // { club, name, live, boards: [{ b, deal }], i (board), h (hand 0-3), view }
+function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards: [], i: 0, h: 0, view: 'src', n: (DLR && DLR.n) || 16, b0: 1, fm: (DLR && DLR.fm) || ['pbn'] }; dealerDraw(); }
+const dlrVulTxt = b => ({ None: T('None'), NS: SEAT_AB[0] + '-' + SEAT_AB[2], EW: SEAT_AB[1] + '-' + SEAT_AB[3], All: T('Both') })[vulTag(b)];
+function dealerDraw(msg) {
+  const D = DLR; if (!D) return;
+  const head = `<h2>🃏 Dealer${D.name ? ' · ' + esc(D.name) : ''}</h2>`;
+  if (D.view === 'src') {
+    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: make new boards or open a hand file, then put the cards in the boards from the screen.')}</p>
+      <div class="pfh">🎲 ${T('Deal new boards')}</div>
+      <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+      <button class="btn gold dlrbig" id="dlrNew">🎲 ${T('Deal the boards')}</button>
+      <div class="pfh">📂 ${T('Or open a hand file')}</div>
+      <label class="btn dlrbig" for="dlrFile" role="button">📂 ${T('Open a hand file')} <small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
+      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
+      <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+    return;
+  }
+  const n = D.boards.length, first = D.boards[0].b, last = D.boards[n - 1].b;
+  if (D.view === 'menu') {
+    openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
+      <button class="btn gold dlrbig" id="dlrPut">🃏 ${T('Put the cards in the boards')}</button>
+      <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
+      <button class="btn dlrbig" id="dlrSave">📥 ${T('Save the files')}</button>
+      ${D.club ? `<div class="pfh">🏛 ${T('The tournament')}</div>${D.live ? `<button class="btn dlrbig" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="muted">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}` : ''}
+      <div id="dlrMsg" class="muted" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
+      <div class="row2 pfbar"><button class="btn" id="dlrBack">‹ ${T('New boards')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+    return;
+  }
+  // one hand at a time, big: the seat and the board, the suits ♠ ♥ ♦ ♣
+  const o = D.boards[D.i], H = pfHands(o.deal)[D.h], seat = SEAT[D.h], dl = dealerOf(o.b);
+  const rows = H.map((r, s) => `<div class="dlrs"><span class="dlrsu ${['sS', 'sH', 'sD', 'sC'][s]}">${['♠', '♥', '♦', '♣'][s]}</span><span class="dlrrk">${r ? [...r].map(c => c === 'T' ? '10' : c).join(' ') : '—'}</span></div>`).join('');
+  const atEnd = D.i === n - 1 && D.h === 3, nextL = D.h < 3 ? SEAT[D.h + 1] : atEnd ? T('Done') : T('Board') + ' ' + D.boards[D.i + 1].b;
+  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
+    <div class="dlrseat">${[0, 1, 2, 3].map(x => `<span class="${x === D.h ? 'on' : ''}">${SEAT_AB[x]}</span>`).join('')}</div>
+    <div class="dlrwho">${esc(seat)}<small>${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small></div>
+    <div class="dlrhand">${rows}</div>
+    <div class="row2 dlrnav"><button class="btn" id="dlrPrev"${D.i === 0 && D.h === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn gold" id="dlrNext">${esc(nextL)} ›</button></div>`);
+}
+async function dealerFile(f) {
+  try {
+    const src = await (await fetch('kulupler/dealfiles.js')).text();
+    const read = new Function('window', src + '\nreturn readDealFile;')({});
+    const res = read(f.name, new Uint8Array(await f.arrayBuffer()));
+    if (res.crypt) { dealerDraw(T('This file is locked (crypto key). Save the boards unlocked or as PBN in the dealer program.')); return; }
+    const L = (res.hands || []).map(h => ({ b: +h.board || 0, hands: parsePBN(h.deal) })).filter(x => x.b > 0 && x.hands && x.hands.every(h => h && h.length === 13)).sort((a, b) => a.b - b.b);
+    if (!L.length) { dealerDraw(T('No deals found in this file.')); return; }
+    DLR.boards = L.map(x => ({ b: x.b, deal: x.hands })); DLR.i = 0; DLR.h = 0; DLR.view = 'menu';
+    dealerDraw(T('{0} deals read from the file.', L.length) + (res.bad ? ' (' + res.bad + ' ✗)' : ''));
+  } catch (e) { dealerDraw(String(e.message || e)); }
+}
+function dealerNew() {
+  const n = +($('dlrN') || {}).value || 16, b0 = +($('dlrB0') || {}).value || 1; DLR.n = n; DLR.b0 = b0;
+  DLR.boards = Array.from({ length: n }, (_, i) => { const d = E.shuffle([...Array(52).keys()]); return { b: b0 + i, deal: [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)) }; });
+  DLR.i = 0; DLR.h = 0; DLR.view = 'menu'; dealerDraw();
+}
+function dealerSave() {
+  const fm = [...document.querySelectorAll('[data-dlrf]:checked')].map(x => x.dataset.dlrf); DLR.fm = fm;
+  if (!fm.length) { dealerDraw(T('Choose at least one file type.')); return; }
+  const d = new Date(), day = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  const out = DLR.boards.map(o => ({ b: o.b, deal: o.deal, auc: [] })), base = 'dealer-' + fileDay(), ev = () => 'BridgePlay' + (DLR.name ? ' · ' + String(DLR.name).replace(/"/g, "'") : '');
+  fm.forEach((f, i) => setTimeout(() => saveFile(base + '.' + f, pfWrite[f](out, ev, day)), i * 700));
+  dealerDraw(T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
+}
+// the club's running tournament gets these boards as its hand records (as the TD's Load hands does); the TD's screen works out the double dummy
+async function dealerSend() {
+  if (!DLR.club || !Net.Cloud.on) return;
+  const hands = DLR.boards.map(o => ({ board: String(o.b), deal: 'N:' + pfHands(o.deal).map(h => h.join('.')).join(' '), vulnerable: ({ None: 'None', NS: 'NS', EW: 'EW', All: 'Both' })[vulTag(o.b)], dealer: 'NESW'[dealerOf(o.b)] }));
+  if (!confirm(T('Send {0} boards to the running tournament? Hand records already there are replaced.', hands.length))) return;
+  try {
+    const base = 'gate/clubs/' + DLR.club + '/bm/';
+    await Net.Cloud.put(base + 'hands', hands); await Net.Cloud.put(base + 'dd', {});
+    dealerDraw('✅ ' + T('Sent: the tournament has these boards.'));
+  } catch (e) { dealerDraw('❌ ' + T('Could not send — check the connection and try again')); return; }
+  // the double dummy: worked out here in the background by the club program's solver (kulupler/dd.js), saved as it comes
+  try {
+    const w = new Worker('kulupler/dd.js'), res = {}, base = 'gate/clubs/' + DLR.club + '/bm/dd'; let got = 0;
+    w.onmessage = m => { const d = m.data || {};
+      if (d.done) { w.terminate(); Net.Cloud.put(base, res).catch(() => {}); if (ui.overlay === 'dealer' && DLR.view === 'menu') dealerDraw('✅ ' + T('Sent: the tournament has these boards.') + ' 🧮 ✓'); return; }
+      got++; if (d.res) res[d.board] = d.res; if (got % 4 === 0) Net.Cloud.put(base, res).catch(() => {});
+      const el = $('dlrMsg'); if (el) el.textContent = '✅ ' + T('Sent: the tournament has these boards.') + ' 🧮 ' + got + '/' + hands.length; };
+    w.onerror = () => {};
+    w.postMessage({ boards: hands.map(h => ({ board: h.board, deal: h.deal, vulnerable: h.vulnerable })) });
+  } catch (e) {}
+}
+function dealerStep(d) {
+  const D = DLR, n = D.boards.length; let k = D.i * 4 + D.h + d;
+  if (k >= n * 4) { D.view = 'menu'; dealerDraw('✅ ' + T('All the boards are dealt.')); return; }
+  k = Math.max(0, k); D.i = (k / 4) | 0; D.h = k % 4; dealerDraw();
 }
 function exportPBN(list) {
   const L = list.filter(e => e.deal); if (!L.length) { flash(T('No boards to save yet'), 2000); return; }
@@ -3813,6 +3907,7 @@ document.addEventListener('change', e => {
   if (t.id === 'hSys') { setSys(t.value); Store.saveSettings(SET); save(); render(); flash(E.sysOf(t.value).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
   if (t.id === 'hName') { try { localStorage.setItem('bridge-table-name', t.value.trim().slice(0, 20)); } catch (e) {} return; }
   if (t.id === 'dPhoto' && t.files && t.files[0]) { readPhoto(t.files[0]); t.value = ''; return; }
+  if (t.id === 'dlrFile' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; dealerFile(f); return; }
   if (t.id === 'dFile' && t.files && t.files[0]) { importDeals(t.files[0]); t.value = ''; return; }
   if (t.id === 'tFile' && t.files && t.files[0]) { const f = t.files[0]; t.value = ''; f.text().then(txt => { const tr = Net.st.tours[ui.tsetId]; if (!tr) return; let L = []; try { L = readDealFile(txt) || []; } catch (e) { L = []; } if (!L.length) { flash(T('No deals found in the file'), 2500); return; } tr.deals = L.slice(0, 32).map(d => { const o = new Array(52).fill(0); d.hands.forEach((h, s) => h.forEach(c => { o[c] = s; })); return o.join(''); }); tr.n = tr.deals.length; if (/·/.test(tr.name)) tr.name = (T('Lesson') + ' · ' + new Date().toLocaleDateString()).slice(0, 40); showTourSetup(tr.id); }).catch(() => flash(T('No deals found in the file'), 2500)); return; }
   if (t.id === "hPracSel") { setPractice(t.value); render(); return; }
@@ -3991,6 +4086,15 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.clubres) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubres) + '&results=1'); return; }   // inside the app, as the screen
   if (t.dataset.clubteam) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubteam) + '&role=admin&setup=team&quick=team'); return; }
   if (t.dataset.pracfile) { pracFileOpen(); return; }
+  if (t.dataset.dealer) { dealerOpen(t.dataset.dealer, t.dataset.dealername, t.dataset.dealerlive === '1'); return; }
+  if (t.id === 'dlrNew') { dealerNew(); return; }
+  if (t.id === 'dlrPut') { DLR.view = 'hand'; DLR.i = 0; DLR.h = 0; dealerDraw(); return; }
+  if (t.id === 'dlrNext') { dealerStep(1); return; }
+  if (t.id === 'dlrPrev') { dealerStep(-1); return; }
+  if (t.id === 'dlrMenu') { DLR.view = 'menu'; dealerDraw(); return; }
+  if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
+  if (t.id === 'dlrSave') { dealerSave(); return; }
+  if (t.id === 'dlrSend') { dealerSend(); return; }
   if (t.id === 'pfGo') { pracFileGo(); return; }
   if (t.dataset.clubtm) { openClubs('?club=' + encodeURIComponent(t.dataset.clubtm) + '&role=admin&quick=social'); return; }   // Social Bridge: at the club, started at once (2026-12-05)
   if (t.dataset.clubtmon) { if (typeof ctQuickPick === 'function') ctQuickPick(t.dataset.clubtmon); return; }
@@ -4973,6 +5077,7 @@ async function showClubs() {
         // a team match: only when the club's admin turned its button on (Club info → Team match button)
         + ''   // (no 🌐 Online button: the TD starts an online tournament from TD → New tournament, members from 🏆 Team match → Online)   // only when the TD turned it on (Club info → Online button); pressing it asks for the TD (the owner goes straight in)
         + (t.tb || !(((ui.clubInfo || {})[t.club] || {}).tm || ((ui.clubInfo || {})[t.club] || {}).sb) ? '' : `<button class="btn clubinfob clubteamb" data-clubtm="${esc(t.club)}">🤝 ${T('Social Bridge')}</button>`)   // one Team match: at the club (scores at the tables) or online (in BridgePlay)   // Social Bridge: the same way, when the club's admin turned it on
+        + `<button class="btn clubinfob" data-dealer="${esc(t.club)}" data-dealername="${esc(t.c || t.club)}" data-dealerlive="${t.tb ? 1 : 0}">🃏 Dealer</button>`   // the phone as a dealing machine (2026-12-06)
         + ((((ui.clubInfo || {})[t.club] || {}).cd) ? `<button class="btn clubinfob" data-pracfile="1">🃏 Convention Dealer</button>` : '')   // boards for a dealing machine: only when the club's TD turned it on (Club info)
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')) + `</div>`).join('');
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
