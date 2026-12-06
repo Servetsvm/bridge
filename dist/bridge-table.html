@@ -16861,11 +16861,12 @@ function dcamVoice(lang) {
   try { const v = speechSynthesis.getVoices() || [], l = lang.toLowerCase(), p = l.slice(0, 2);
     return v.find(x => (x.lang || '').toLowerCase().replace('_', '-') === l) || v.find(x => (x.lang || '').toLowerCase().startsWith(p)) || null; } catch (e) { return null; }
 }
-function dcamSay(t) {
-  try { if (!window.speechSynthesis) return;
+function dcamSay(t, done) {
+  try { if (!window.speechSynthesis) { if (done) done(); return; }
     const S = speechSynthesis, lang = dcamLang();
     const go = () => { try { const u = new SpeechSynthesisUtterance(t); u.lang = lang; const v = dcamVoice(lang); if (v) u.voice = v; u.rate = 1.1; u.volume = 1;
-      dcamUtt = u; S.resume(); S.speak(u); } catch (e) {} };
+      if (done) { let f = 0; const fin = () => { if (!f) { f = 1; done(); } }; u.onend = u.onerror = fin; setTimeout(fin, 600 + 120 * String(t).length); }
+      dcamUtt = u; S.resume(); S.speak(u); } catch (e) { if (done) done(); } };
     // cancel and speak at once is swallowed on Android Chrome: speak a moment later
     if (S.speaking || S.pending) { S.cancel(); setTimeout(go, 80); } else go();
   } catch (e) {}
@@ -16896,7 +16897,8 @@ function dcamPlace(c) {
   if (!DCAM || DCAM.placed.has(c)) return;
   DCAM.placed.add(c); DCAM.shown = c;
   try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
-  dcamSay(SEAT[dcamSeat(c)]); dcamInfo(c, false);
+  if (DCAM.voice) vSay(SEAT[dcamSeat(c)]); else dcamSay(SEAT[dcamSeat(c)]);
+  dcamInfo(c, false);
   if (DCAM.placed.size === 52) setTimeout(() => dcamSay('✓ ' + T('Board') + ' ' + DLR.boards[DLR.i].b), 900);
 }
 function dcamDraw() {
@@ -17025,18 +17027,28 @@ function vParse(alts) {
   }
   return null;
 }
-function vrecStop(v) { if (!v) return; v.recOff = 1; clearTimeout(v.recT); try { v.rec && v.rec.abort(); } catch (e) {} v.rec = null; }
+function vrecStop(v) { if (!v) return; v.recOff = 1; clearTimeout(v.recT); clearInterval(v.wd); try { v.rec && v.rec.abort(); } catch (e) {} v.rec = null; }
+/* the phone speaks with the microphone off (on Android the speech stopped the listening for good, the user, 2026-12-06: the first card
+   was shown, the next one was not heard), then listens again */
+function vSay(t) {
+  const v = DCAM; if (!v || !v.voice) { dcamSay(t); return; }
+  v.paused = 1; clearTimeout(v.recT); const r = v.rec; v.rec = null; try { r && r.abort(); } catch (e) {}
+  dcamSay(t, () => { if (DCAM !== v) return; v.paused = 0; vrecStart(); });
+}
 function vrecMsg(t) { const v = DCAM; if (!v) return; v.heard = t; const el = $('dcHeard'); if (el) el.textContent = t; }
 function vrecStart() {
   const v = DCAM; if (!v || !v.voice || v.rec) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { vrecMsg('🎤 ' + T('This phone cannot hear speech here: open BridgePlay in Chrome.')); return; }
-  v.recOff = 0;
-  const r = new SR(); r.lang = dcamLang(); r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+  v.recOff = 0; if (v.paused) return;
+  // a watchdog: a listening that neither hears nor ends within 12 s is stuck: start a new one
+  if (!v.wd) v.wd = setInterval(() => { if (DCAM !== v) { clearInterval(v.wd); return; } if (v.recOff || v.paused) return;
+    if (!v.rec || Date.now() - (v.recAt || 0) > 12000) { const o = v.rec; v.rec = null; try { o && o.abort(); } catch (e) {} vrecStart(); } }, 3000);
+  const r = new SR(); v.recAt = Date.now(); r.lang = dcamLang(); r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
   r.onresult = e => { const res = e.results[e.results.length - 1]; if (!res) return; const alts = Array.from(res).map(x => x.transcript); if (DCAM === v) vHeard(alts); };
   r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { v.recOff = 1; vrecMsg('🎤 ' + T('The microphone is blocked: allow it in the site settings (the lock by the address).')); } };
-  r.onend = () => { if (v.rec === r) v.rec = null; if (DCAM === v && !v.recOff) v.recT = setTimeout(vrecStart, 200); };   // listening goes on
-  v.rec = r; try { r.start(); } catch (e) { v.rec = null; v.recT = setTimeout(vrecStart, 800); }
+  r.onend = () => { if (v.rec !== r) return; v.rec = null; if (DCAM === v && !v.recOff && !v.paused) { clearTimeout(v.recT); v.recT = setTimeout(vrecStart, 150); } };   // listening goes on
+  v.rec = r; try { r.start(); } catch (e) { v.rec = null; clearTimeout(v.recT); v.recT = setTimeout(vrecStart, 800); }
 }
 function vHeard(alts) {
   const v = DCAM; if (!v) return;
@@ -17044,7 +17056,7 @@ function vHeard(alts) {
   const c = vParse(alts);
   if (c == null) { const t = vNorm(alts[0]); if (t && !SEAT.some(x => vNorm(x) === t)) vrecMsg('❓ "' + alts[0] + '"'); return; }   // not the phone hearing itself
   v.heard = '🎤 ' + dcamName(c);
-  if (v.placed.has(c)) { v.shown = c; dcamInfo(c, true); dcamSay(SEAT[dcamSeat(c)]); return; }
+  if (v.placed.has(c)) { v.shown = c; dcamInfo(c, true); vSay(SEAT[dcamSeat(c)]); return; }
   dcamPlace(c);
 }
 function vteachInfo() {
