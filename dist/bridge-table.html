@@ -16804,12 +16804,19 @@ async function dcamStart() {
     const read = a => { draw(a); try { return Photo.readCardsCanvas(cv).filter(x => x.d < 100).sort((p, q) => p.d - q.d); } catch (e) { return []; } };
     if (cam.teach) {
       // the most upright angle of the corner: the biggest number, and of those the tightest box round it
-      const L = cam.teach, seen = {};
-      for (const a of angles()) { draw(a); let cn = null; try { cn = Photo.cornerCanvas(cv); } catch (e) {} if (cn) seen[a] = cn; }
+      const L = cam.teach, seen = {}, rd = {};
+      const fill = b => b ? (b.split('1').length - 1) / b.length : 0;
+      for (const a of angles()) { draw(a); let cn = null; try { cn = Photo.cornerCanvas(cv); } catch (e) {}
+        // thin card-edge strokes are not a number and a suit
+        if (cn && (fill(cn.r) < 0.12 || fill(cn.s) < 0.12)) cn = null;
+        if (cn) { seen[a] = cn; try { const g = Photo.readCardsCanvas(cv).sort((p, q) => p.d - q.d)[0]; if (g && g.d < 110) rd[a] = g.d; } catch (e) {} } }
       let best = L.best || null;
       if (best && !seen[best.a]) best = null;   // the card went away (it was looked at at its own angle)
-      for (const k of Object.keys(seen)) { const a = +k, c = seen[k], area = c.h * c.h * c.rar;
+      const ra = Object.keys(rd).sort((p, q) => rd[p] - rd[q])[0];
+      if (ra != null && (!best || best.d == null || rd[ra] < best.d)) { const c = seen[ra]; best = { a: +ra, h: c.h, area: c.h * c.h * c.rar, d: rd[ra] }; }
+      else if (!best || best.d == null) for (const k of Object.keys(seen)) { const a = +k, c = seen[k], area = c.h * c.h * c.rar;
         if (!best || a === best.a || c.h > best.h * 1.4 || (c.h >= best.h * 0.7 && area < best.area)) best = { a, h: c.h, area }; }
+      else if (seen[best.a] && rd[best.a] != null) best.d = rd[best.a];
       L.best = best; cam.ang = best ? best.a : null;
       const cn = best ? seen[best.a] : null;
       dcamTeachSee(cn); return;
@@ -16824,7 +16831,7 @@ async function dcamStart() {
   };
   cam.timer = setTimeout(tick, 200);
 }
-const DCAM_ANG = [0, 90, 180, 270, 45, 135, 225, 315, 30, 120, 210, 300, 60, 150, 240, 330];
+const DCAM_ANG = [0, 90, 180, 270, 45, 135, 225, 315, 30, 120, 210, 300, 60, 150, 240, 330, 15, 105, 195, 285, 75, 165, 255, 345];
 /* 🎓 teaching the deck: 16 cards shown one by one (♠ A…2, then ♥A ♦A ♣A); the shapes of their corners are kept on this phone */
 const DECK_KEY = 'bp-deck2', DTEACH = [...'AKQJT98765432'].map(k => ({ k, su: '♠' })).concat(['♥', '♦', '♣'].map(su => ({ k: 'A', su })));
 const dcamDeck = () => { try { return JSON.parse(localStorage.getItem(DECK_KEY) || 'null'); } catch (e) { return null; } };

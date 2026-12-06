@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v850`, kulüpler `kulup-v271`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v851`, kulüpler `kulup-v271`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v850`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- 🎓 Desteyi tanıt kenar çizgisini yakalıyordu (kullanıcının ekranı: A♠ köşesi ~-60° eğik, "Telefonun gördüğü" iki çapraz çizgi): artık açılar 15°'de bir (`DCAM_ANG` 24 açı); öğretmede her açıda okuma da yapılır, en emin okunan açı (d<110) seçilir (`best.d`), okunamazsa eski köşe boyu kuralı; dolgusu %12'den az köşe (ince çizgi) atılır. Sahte kamera (kullanıcının iki resmi): ikisinde de A + ♠ şekli. v851.
 - Kamera eğik kartı okumuyordu (kullanıcının ekranı: A♠ köşesi 45° eğik, Desteyi tanıt ince çizgi yakaladı): artık her bakışta son okunan açı + 16 açıdan (`DCAM_ANG`: her 90°, 45°, 30°) sırayla iki açı denenir (`draw(a)`, `cam.ang`); öğretmede en büyük köşe, ondan da en sıkı kutusu olan açı (`L.best`). Sahte kamera (kullanıcının resmi): okuma A♠ 45°, öğretme doğru A + ♠. Kulüp TD → Boardlar'dan 🎲 Board'ları otomatik oluştur düğmesi kalktı (kullanıcı; td-console handsHtml + admin-panel-2; kod `adminAutoBoardsOpen` duruyor). v850 / kulup-v271.
 - 🎓 Desteyi tanıt onaylı (kullanıcı: bazen yanlış okuyordu): iki karede aynı köşe → `L.pend`, ekranda istenen kart + telefonun gördüğü rakam/işaret şekli (`dcamBitsImg`, 12×16 bit resmi); ✓ Doğru — sonraki kart (`dcamTeachAnswer(true)`) ya da ↻ Hayır, yeniden oku; 16 kart bitince 💾 Hafızaya al (`dcamTeachSave` → `bp-deck2`, `Photo.setDeck`), eskiden kendiliğinden kaydediyordu. Sahte kart resimleriyle denendi (uygulamanın Q♠ resminde köşe bulunamıyor, Atla). v849.
 - Dealer → 🎲 Yeni eller (kullanıcı): **Sistem** seçimi + **Konvansiyonlar** (açılır liste, `pfConvList` Convention Dealer ile ortak; boşsa sıradan rastgele) → her board'da seçilen konvansiyon robotların deklarasyonunda çıkar (`pfBoard`, olmazsa o konvansiyonu oynayan sistem, yine olmazsa rastgele el), deklarasyon PBN'de. Her set (yeni ya da açılan dosya) telefonda saklanır (`dlrKeep`, localStorage `bp-dlrsets`, en çok 30): 💾 Kayıtlı el dosyaları → aç (dağıt / dosya / turnuvaya gönder) ya da 🗑. 4 el SAYC+Stayman denendi. Kılavuz 10 dil. v848.
