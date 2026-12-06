@@ -3523,6 +3523,7 @@ function dealerDraw(msg) {
   if (D.view === 'menu') {
     openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
       <button class="btn gold dlrbig" id="dlrVoice">🎤 ${T('Deal by voice')} <small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></button>
+      <button class="btn dlrbig" id="dlrVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button>
       <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
       <button class="btn dlrbig" id="dlrSave">📥 ${T('Save the files')}</button>
       ${D.club ? `<div class="pfh">🏛 ${T('The tournament')}</div>${D.live ? `<button class="btn dlrbig" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="muted">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}` : ''}
@@ -4347,6 +4348,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrMenu') { dcamStop(); DLR.view = 'menu'; dealerDraw(); return; }
   if (/^(dlr|dc)/.test(t.id || '')) dcamSpeechUnlock();
   if (t.id === 'dlrVoice') { dcamOpen(0, 'voice'); return; }
+  if (t.id === 'dlrVTeach') { dcamOpen(0); if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
   if (t.id === 'dcVTeach') { if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
   if (t.id === 'dcVOk') { vteachAnswer(true); return; }
   if (t.id === 'dcVRedo') { vteachAnswer(false); return; }
