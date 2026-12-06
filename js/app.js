@@ -3586,9 +3586,10 @@ function dcamGrid() {
 function dcamInfo(c, again) {
   const n = [0, 0, 0, 0]; if (DCAM) for (const x of DCAM.placed) n[dcamSeat(x)]++;
   if (c === undefined && DCAM) c = DCAM.shown;
-  const big = $('dcBig'), on = c != null ? dcamSeat(c) : -1;
+  const big = $('dcBig'), on = c != null ? dcamSeat(c) : -1, bd = DLR.boards[DLR.i].b, vt = vulTag(bd), dl = dealerOf(bd);
+  const vul = k => vt === 'All' || (vt === 'NS' && k % 2 === 0) || (vt === 'EW' && k % 2 === 1);
   // the table as it lies: North at the top, East right, South at the bottom, West left; the hand this card goes to lights up in its place
-  if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}"><b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small></div>`).join('')
+  if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}"><b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i></div>`).join('')
     + `<div class="dcmid">${c != null ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : `<div class="dcwait">${T(DCAM && DCAM.noCam ? 'Tap a card' : 'Show a card to the camera')}</div>`}</div>`;
   const g = $('dcGrid'); if (g && DCAM && DCAM.manual) g.innerHTML = dcamGrid();
   const done = $('dcDone'); if (done) done.hidden = !(DCAM && DCAM.placed.size === 52);
