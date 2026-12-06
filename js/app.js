@@ -3504,6 +3504,7 @@ function dealerDraw(msg) {
     openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
       <button class="btn gold dlrbig" id="dlrPut">🃏 ${T('Put the cards in the boards')}</button>
       <button class="btn gold dlrbig" id="dlrCam">📷 ${T('Deal with the camera')} <small>${T('the phone reads each card and says its hand')}</small></button>
+      <button class="btn dlrbig" id="dlrTap">✋ ${T('Deal by tapping the cards')} <small>${T('no camera: tap each card, the screen says its hand')}</small></button>
       <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
       <button class="btn dlrbig" id="dlrSave">📥 ${T('Save the files')}</button>
       ${D.club ? `<div class="pfh">🏛 ${T('The tournament')}</div>${D.live ? `<button class="btn dlrbig" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="muted">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}` : ''}
@@ -3600,22 +3601,25 @@ function dcamPlace(c) {
 }
 function dcamDraw() {
   const D = DLR, o = D.boards[D.i], n = D.boards.length, dl = dealerOf(o.b), last = D.i === n - 1;
-  const manual = DCAM ? DCAM.manual : false;
-  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>📷 ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
+  const manual = DCAM ? DCAM.manual : false, noCam = DCAM && DCAM.noCam;
+  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${noCam ? '✋' : '📷'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
-    <div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>
+    ${noCam ? '' : '<div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>'}
     <div id="dcBig" class="dcbig"><div class="dcwait">${T('Show a card to the camera')}</div></div>
     <div id="dcCnt" class="dccnt"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
-    <div id="dcGrid" class="dcgrid"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
-    <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcMan">✋ ${T('Tap the cards')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
+    <div id="dcGrid" class="dcgrid${noCam ? ' big' : ''}"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
+    <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button>${noCam ? '' : `<button class="btn" id="dcMan">✋ ${T('Tap the cards')}</button>`}<button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
   dcamInfo(DCAM && DCAM.shown, true);
 }
-async function dcamOpen(i) {
+async function dcamOpen(i, noCam) {
   const keep = DCAM && DCAM.stream; if (DCAM) { clearInterval(DCAM.timer); }
   DLR.i = i; DLR.view = 'cam';
-  DCAM = { stream: keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: DCAM ? DCAM.manual : false };
+  if (noCam == null) noCam = !!(DCAM && DCAM.noCam);
+  if (noCam && keep) { keep.getTracks().forEach(t => t.stop()); }
+  DCAM = { stream: noCam ? null : keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: noCam || (DCAM ? DCAM.manual : false), noCam };
   dcamDraw();
+  if (noCam) return;
   dcamStart();
 }
 // the camera: the back camera first, then any camera (some phones refuse the first); on failure the reason and a button to try again
@@ -4181,7 +4185,8 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrNext') { dealerStep(1); return; }
   if (t.id === 'dlrPrev') { dealerStep(-1); return; }
   if (t.id === 'dlrMenu') { dcamStop(); DLR.view = 'menu'; dealerDraw(); return; }
-  if (t.id === 'dlrCam') { dcamOpen(0); return; }
+  if (t.id === 'dlrCam') { dcamOpen(0, false); return; }
+  if (t.id === 'dlrTap') { dcamOpen(0, true); return; }
   if (t.id === 'dcNext' || t.id === 'dcNext2') { dcamMove(1); return; }
   if (t.id === 'dcPrev') { dcamMove(-1); return; }
   if (t.id === 'dcRetry') { dcamStart(); return; }

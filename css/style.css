@@ -2749,3 +2749,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 @media (max-height:700px){.dlrrk{font-size:28px}.dlrsu{font-size:32px}.dlrwho{font-size:28px}}
 .sheet[data-ov="dealer"] .dccammsg .btn{margin-top:8px;text-shadow:none}
 .sheet[data-ov="dealer"] .dcvbox video{min-height:160px}
+.sheet[data-ov="dealer"] .dcgrid.big{gap:8px;margin-top:4px}
+.sheet[data-ov="dealer"] .dcgrid.big .dcrow{gap:3px}
+.sheet[data-ov="dealer"] .dcgrid.big .dcc{padding:16px 0;font-size:16px;border-width:2.5px}
+.sheet[data-ov="dealer"] .dcgrid.big .dlrsu{font-size:22px;width:24px}
