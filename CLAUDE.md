@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v835`, kulüpler `kulup-v269`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v836`, kulüpler `kulup-v270`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v835`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- **Dealer makinesiz İsviçre sade haliyle geri geldi** (kullanıcı; Takım İsviçre yok): 4333273'ün yalnız makinesiz kısmı. TD Yeni turnuva → İsviçre (kulüpte) → "🃏 Dealer makinesi var" kutusu boş (varsayılan) = `state._shareB`: masalar ikişer (tek sayıda masada son üçü) tek board takımı paylaşır (`swShareBoards`, ikinci masa `off` ile ortadan başlar, board kilidi kendiliğinden), her turun board'ları 16'nın katından yeni numara (`_pb`; `bName`/`bRound` kutudaki numara + tur), board'u ilk oynayan masaya "karıştırıp dağıtın", oynanmışsa "dağıtmayın" (`bmDealNote`). `pairSwissMatches` geri izlemeli (tekrar eşleşme yok). Kılavuz 10 dil. Test: 8–14 çift sahte plan. Gerçek kulüpte denenmedi. v836 / kulup-v270.
 - Açık masalar'da "FarukK masası · Açık masa · online" düğmesizdi (kullanıcının ekranı; DB'de `online/farukk` at:'table', oda no yok): online masa satırı dakikalık kayıttan çiziliyordu ve odanın numarası kayıtta yoktu (doğrudan arama telefonda çoğu zaman ulaşamıyor). Artık masa sahibinin kaydında `tb.k` (oda) + `tb.c` (oturan sayısı) → açık masada 🪑 Otur, dolu 👁 İzle, gizli Katılmak iste. Masa sahibinin uygulaması v835'e geçince çalışır. v835.
 - Yönetici/oyuncu mesajı 1000 harfte kesiliyordu (kullanıcı: Stig'e uzun cevap): artık yazma kutusu 5000 harf (`supBox`, `pmTxt`), uzun mesaj 1000'lik parçalara bölünüp (`supParts`: satır/boşlukta) art arda yazılır (`supSend`/`supReply`). Firebase kuralı (t ≤ 1000) değişmedi (kural yükleme izni verilmedi). v834.
 - Yönetici → Tüm oyuncular: oyuncunun adı (altı çizili `.plname`, `data-plshow`) oyuncu kartını açar (`showPlayer`, lobideki gibi); kartın Kapat'ı listeye döner (`ui.plBack`). Kartın bilgileri `Net.profOf` (son haftada görülen oyuncular); hiç görülmeyende — çıkar. v833.

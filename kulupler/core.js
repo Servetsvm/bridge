@@ -567,7 +567,7 @@ function generateHowell(tableCount, boardsPerRound, totalBoards, hasPhantom, sam
 
 // Round 1: random seed pairing (only called once, by the admin who starts
 // setup — no concurrency concern, so Math.random() here is safe).
-function generateSwissRound1(pairCount, boardsPerRound, roundCount){
+function generateSwissRound1(pairCount, boardsPerRound, roundCount, share){
   const pairs={};
   const ids=[];
   for(let i=1;i<=pairCount;i++){ pairs['p'+i]={id:'p'+i,name:'Pair '+i,dir:'',startTable:0,isPhantom:false}; ids.push('p'+i); }
@@ -575,14 +575,33 @@ function generateSwissRound1(pairCount, boardsPerRound, roundCount){
   ids.splice(ids.indexOf('p1'),1); ids.unshift('p1');   // pair 1 stays at table 1, North-South
   const movements={};
   // a half table (an odd number of pairs): the last pair drawn sits out this round; its boards do not count for it
-  for(let m=0;m<Math.floor(pairCount/2);m++){
+  const T=Math.floor(pairCount/2), sh=share?swShareBoards(1,T,boardsPerRound):null;
+  for(let m=0;m<T;m++){
     const table=m+1;
     const a=ids[m*2], b=ids[m*2+1];
     const ns=a, ew=b; // round 1: arbitrary — first of the shuffled pair sits NS
-    movements['1_'+table]={ns,ew,boardStart:1,boardEnd:boardsPerRound};
+    movements['1_'+table]=sh?{ns,ew,...sh.out[table]}:{ns,ew,boardStart:1,boardEnd:boardsPerRound};
   }
-  return{movements,pairs,rounds:roundCount};
+  return{movements,pairs,rounds:roundCount,P:sh?sh.P:0,sets:sh?sh.G:1};
 }
+/* Swiss with one set of boards, dealt by hand (no dealing machine; the user, 2026-12-05, brought back plain 2026-12-06): the
+   tables share boards two by two (tables 1–2, 3–4 …; with an odd number of tables the last three) — each two play their own
+   boards, the second table starting half way through them, and a board is open at one of them at a time (the board lock).
+   Every board is played twice a round, so the standings mean something after each round. Each round has new board numbers:
+   round r starts on a multiple of 16 after round r−1 (P), so board n is the club's board n−(r−1)P, with the same dealer and
+   vulnerability */
+const swPeriod=per=>Math.ceil(per/16)*16;
+function swShareBoards(r,T,bpr){
+  const G=Math.max(1,Math.floor(T/2)), P=swPeriod(G*bpr), out={};
+  for(let t=1;t<=T;t++){
+    const g=Math.min(G-1,Math.floor((t-1)/2)), first=2*g+1, size=g===G-1?T-2*g:2, i=t-first, bs=(r-1)*P+g*bpr+1;
+    out[t]={boardStart:bs,boardEnd:bs+bpr-1}; const o=Math.round(i*bpr/size)%bpr; if(o) out[t].off=o;
+  }
+  return {out,P,G};
+}
+// a board's number as on the club's own boards (the Swiss rounds each start on a new number: see swShareBoards)
+function bName(n,s){ const P=+((s||getState()||{})._pb||0); return P&&+n>0?((+n-1)%P)+1:n; }
+function bRound(n,s){ const P=+((s||getState()||{})._pb||0); return P&&+n>0?Math.floor((+n-1)/P)+1:0; }
 
 // Current standings, best first. Reuses calcMP() — safe because Swiss board
 // numbers never repeat across rounds, so calcMP's "group by board number"
@@ -612,11 +631,20 @@ function getSwissPairingHistory(movements){
 // Deterministic given the same standings+history — safe if two clients both
 // trigger generation at the same time, since they'll compute the same result.
 function pairSwissMatches(standings, history){
-  const remaining=standings.map(s=>s.id);
+  // down the standings, the nearest opponent not met yet; when that leaves no way on without a rematch, back up and try the
+  // next (a search with a step limit; past it, the old greedy way with forced rematches)
+  const ids=standings.map(s=>s.id), met=(a,b)=>history.has([a,b].sort().join('|'));
+  let steps=0;
+  const go=rem=>{ if(!rem.length) return []; if(++steps>20000) return null;
+    const a=rem[0];
+    for(let i=1;i<rem.length;i++){ const b=rem[i]; if(met(a,b)) continue; const rest=go(rem.filter((_,k)=>k!==0&&k!==i)); if(rest) return [[a,b],...rest]; if(steps>20000) return null; }
+    return null; };
+  const bt=go(ids); if(bt) return bt;
+  const remaining=ids.slice();
   const matches=[];
   while(remaining.length>0){
     const a=remaining.shift();
-    let idx=remaining.findIndex(b=>!history.has([a,b].sort().join('|')));
+    let idx=remaining.findIndex(b=>!met(a,b));
     if(idx===-1)idx=0; // everyone remaining already played `a` — forced rematch
     const b=remaining.splice(idx,1)[0];
     matches.push([a,b]);
@@ -647,13 +675,14 @@ function generateSwissRoundMovements(roundNum, boardsPerRound){
   const movements={};
   const boardStart=(roundNum-1)*boardsPerRound+1;
   const boardEnd=boardStart+boardsPerRound-1;
+  const sh=getState()._shareB?swShareBoards(roundNum,matches.length,boardsPerRound):null;   // one set of boards: two tables share
   matches.forEach((pair,idx)=>{
     const table=idx+1;
     const[a,b]=pair;
     // Alternate direction by round parity for rough NS/EW balance over the session.
     const ns=a==='p1'?a:b==='p1'?b:roundNum%2===1?a:b;
     const ew=ns===a?b:a;
-    movements[roundNum+'_'+table]={ns,ew,boardStart,boardEnd};
+    movements[roundNum+'_'+table]=sh?{ns,ew,...sh.out[table]}:{ns,ew,boardStart,boardEnd};
   });
   return movements;
 }

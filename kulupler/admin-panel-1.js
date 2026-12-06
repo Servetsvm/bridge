@@ -451,9 +451,9 @@ window.adminSetup=async function(){
     const totalBoards=rounds*bpr;
     if(mov==='mitchell'){ result=generateMitchell(tables,bpr,phantom,totalBoards,rounds); tables=result.tableCount; rounds=result.rounds; }
     else if(mov==='howell'||mov==='barometer')result=generateHowell(tables,bpr,totalBoards,phantom,mov==='barometer');
-    else result=generateSwissRound1(pairCount,bpr,rounds);
+    else{ const sh=document.getElementById('aShare')?.value==='1'; if(sh&&(bpr<2||(tables%2&&bpr<3))){ toast('❌ '+(tables%2?'3':'2')+'+ boards a round'); return; } result=generateSwissRound1(pairCount,bpr,rounds,sh); window._swShare=sh; }
   }
-  const totalBoards=mov==='social'?window._socialBoards:(mov==='mitchell'||mov==='howell'||mov==='barometer')&&result.totalBoards?result.totalBoards:rounds*bpr;   // the boards dealt (a Howell or Mitchell stopped early needs more than one pair plays)
+  const totalBoards=mov==='social'?window._socialBoards:(mov==='mitchell'||mov==='howell'||mov==='barometer')&&result.totalBoards?result.totalBoards:rounds*bpr*(result.sets||1);   // the boards dealt (a Howell or Mitchell stopped early needs more than one pair plays)
   // the last tournament's hands and double-dummy analysis go with it (they are kept in its archive); a tournament set up
   // again before it starts keeps the hand file already loaded for it
   if(getState().status&&getState().status!=='setup'){ _cache['hands']=[]; DB.set('hands',[]); _cache['dd']={}; DB.set('dd',{}); }
@@ -462,6 +462,11 @@ window.adminSetup=async function(){
   setLive(false);   // a new tournament is listed when it starts
   const s=getState();
   s.name=name;s.tableCount=tables;s.boardsPerRound=mov==='social'?totalBoards:bpr;s.totalBoards=totalBoards;s.roundCount=rounds;s.phantom=phantom;s.status='setup';s.currentRound=0;
+  // Swiss with one set of boards (no dealing machine): each round's boards start on a new number (P)
+  delete s._pb; delete s._shareB;
+  if(result.P) s._pb=result.P;
+  if(mov==='swiss'&&window._swShare) s._shareB=1;
+  window._swShare=0;
   s.movement=mov;s.scoring=mov==='team'?'IMP':'BOTH';s._setupPlayers=players;s._setupSwissRounds=swissRounds||s._setupSwissRounds; if(window._setupMax){ s._setupMaxBoards=window._setupMax; window._setupMax=0; }
   if(mov==='team'){
     const tm=teamMatchSettingsFromUI();s.teams=teams;s._teamPairs=tm.pairsPerTeam;s._teamAName=tm.teamA;s._teamBName=tm.teamB;s._teamScoring='IMP';

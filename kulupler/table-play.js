@@ -277,7 +277,7 @@ window.bgPlayerNames=function(prefix,n){
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), mv=getMovements()[s0.currentRound+'_'+n];
   if(!mv&&!window._bgMovLoad){ window._bgMovLoad=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
-  const brd=mv?`<div class="pe-boards"><div><span>Boards</span> <b>${mv.boardStart}${mv.boardEnd!==mv.boardStart?' – '+mv.boardEnd:''}</b></div><small>Take these boards to the table</small></div>`:'';
+  const brd=mv?`<div class="pe-boards"><div><span>Boards</span> <b>${bName(mv.boardStart)}${mv.boardEnd!==mv.boardStart?' – '+bName(mv.boardEnd):''}</b></div><small>Take these boards to the table</small></div>`:'';
   const Lt=window.i18nText?i18nText:x=>x;
   pe.innerHTML=`<div class="pe-tno">${Lt('Table')} ${n}<small>${Lt('Round')} ${s0.currentRound||1}</small></div>${brd}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;"><button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button><button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
@@ -426,7 +426,7 @@ function renderTableDetail(tableNo){
     const apk=tableNo+'_'+s.currentRound+'_'+approvalPending.boardNo;
     const ap=approvals[apk];
     boardsHTML=`<div class="board-item pending">
-      <span class="bi-num">Board ${approvalPending.boardNo}</span>
+      <span class="bi-num">Board ${bName(approvalPending.boardNo)}</span>
       <span class="bi-contract">${ap.contract||'—'}</span>
       <span style="font-size:0.72rem;color:var(--gold);">⏳ Awaiting approval</span>
       ${bmSide!==ap.side
@@ -435,7 +435,7 @@ function renderTableDetail(tableNo){
     </div>`;
   } else if(nextBoard){
     boardsHTML=`<div class="board-item pending" style="border-color:var(--gold);cursor:pointer;" onclick="bmEnterBoard(${nextBoard.boardNo})">
-      <span class="bi-num" style="color:var(--gold);font-size:1rem;">Board ${nextBoard.boardNo}</span>
+      <span class="bi-num" style="color:var(--gold);font-size:1rem;">Board ${bName(nextBoard.boardNo)}</span>
       <span class="bi-contract" style="color:var(--text2);font-size:0.8rem;">${doneCount+1} of ${totalBoards} (next)</span>
       <span style="font-size:0.78rem;color:var(--text3);"></span>
       <button class="btn btn-gold btn-sm" onclick="event.stopPropagation();bmEnterBoard(${nextBoard.boardNo})">Enter ↵</button>
@@ -479,7 +479,7 @@ function renderTableDetail(tableNo){
     const score=done&&typeof bl.data.nsScore==='number'?(bl.data.nsScore>0?'+':'')+bl.data.nsScore+' NS':done?'✓':'';
     const cmp=cmpOf(bl);
     const busy=!done&&!pend&&busyAt(bl.boardNo);
-    return `<button class="sbb${done?' me':''}${isNext?' some':''}${pend?' pend':''}${busy?' busy':''}" ${done?`onclick="bmShowOthers(${bl.boardNo},1)"`:!pend&&!approvalPending&&!busy?`onclick="bmEnterBoard(${bl.boardNo})"`:'disabled'}><b>${bl.boardNo}</b><small>${done?'✓ '+score:pend?'⏳':busy?'🔒 '+busy:isNext?'▶':'—'}</small>${cmp?`<i>${cmp}</i>`:''}</button>`;
+    return `<button class="sbb${done?' me':''}${isNext?' some':''}${pend?' pend':''}${busy?' busy':''}" ${done?`onclick="bmShowOthers(${bl.boardNo},1)"`:!pend&&!approvalPending&&!busy?`onclick="bmEnterBoard(${bl.boardNo})"`:'disabled'}><b>${bName(bl.boardNo)}</b><small>${done?'✓ '+score:pend?'⏳':busy?'🔒 '+busy:isNext?'▶':'—'}</small>${cmp?`<i>${cmp}</i>`:''}</button>`;
   }).join('');
   document.getElementById('panelContent').innerHTML=`
     <div class="bm3t">
@@ -686,10 +686,10 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   const L=window.i18nText?i18nText:x=>x, mv=getMovements(), mine=bmSide==='ew'?'ew':'ns', pid=curM[mine], to=mine==='ew'?ewNext:nsNext;
   if(!to) return '';
   const nm=mv[nextR+'_'+to]||{}, dir=nm.ns===pid?'ns':nm.ew===pid?'ew':mine, stay=to===tableNo;
-  const bds=nm.boardStart?(nm.boardEnd&&nm.boardEnd!==nm.boardStart?nm.boardStart+'–'+nm.boardEnd:String(nm.boardStart)):'?';
+  const bds=nm.boardStart?(nm.boardEnd&&nm.boardEnd!==nm.boardStart?bName(nm.boardStart)+'–'+bName(nm.boardEnd):String(bName(nm.boardStart))):'?';
   // this table's boards: the table that plays them next round
   let bTo=null; if(curM.boardStart) for(const k in mv){ if(!k.startsWith(nextR+'_')) continue; const m=mv[k]; if(m.boardStart===curM.boardStart){ bTo=+k.split('_')[1]; break; } }
-  const cur=curM.boardStart?(curM.boardEnd&&curM.boardEnd!==curM.boardStart?curM.boardStart+'–'+curM.boardEnd:String(curM.boardStart)):'';
+  const cur=curM.boardStart?(curM.boardEnd&&curM.boardEnd!==curM.boardStart?bName(curM.boardStart)+'–'+bName(curM.boardEnd):String(bName(curM.boardStart))):'';
   const op=getPairs()[dir==='ns'?nm.ew:nm.ns], opp=op&&!op.isPhantom?cleanData(op.name||''):op&&op.isPhantom?'—':'';
   const seat=d=>`<div class="mg-seat"><span class="${d==='ns'?'on':''}">N</span><span class="${d==='ew'?'on':''}">W</span><i></i><span class="${d==='ew'?'on':''}">E</span><span class="${d==='ns'?'on':''}">S</span></div>`;
   return `<div class="mg">
@@ -985,6 +985,14 @@ function renderBoardForm(boardNo, vuln, existing) {
 const bmNames = p => { const n = String((p && p.name) || ''); if (!n || /^(NS|EW|Pair|Par|Çift)\s*\d+$/i.test(n.trim())) return ['', '']; const x = n.includes(' & ') ? n.split(' & ') : n.split(/\s+[–-]\s+/); return [x[0] || '', x[1] || '']; };
 const bmTricks = () => boardForm.level ? boardForm.level + 6 + (boardForm.result || 0) : null;
 function bm3Score() { const f = boardForm; return f.notPlayed ? null : f.isPass ? 0 : f.level && f.suit && f.declarer ? calcScore(f.level, f.suit, f.declarer, f.result || 0, f.vuln, f.doubled) : null; }
+/* no dealing machine (Swiss with one set of boards): the table that plays a board first deals it by hand; a board already
+   played at another table this round is played as it is (the user, 2026-12-05) */
+function bmDealNote(boardNo, editing) {
+  const s = bmXS(); if (!s || !s._pb || editing || window._tdEdit) return '';
+  const L = v => window.i18nText ? i18nText(v) : v, r = bmRound(), B = bmXB(), A = getApprovals() || {};
+  const elsewhere = Object.keys(B).concat(Object.keys(A)).some(k => { const [t, rr, b] = k.split('_'); return +rr === +r && +b === +boardNo && +t !== +bmTableNo && ((B[k] || {}).status === 'done' || A[k]); });
+  return `<div class="bm3-deal ${elsewhere ? 'played' : 'first'}" style="margin:2px 0 8px;padding:10px 12px;border-radius:10px;font-weight:700;font-size:1.02rem;line-height:1.35;${elsewhere ? 'background:#e8f0fb;color:#1d3f6e;border:1px solid #b9cdea' : 'background:#fff4d6;color:#6b4a00;border:1px solid #e8c766'}">🃏 ${L(elsewhere ? 'This board has been played at another table: do not deal, play the cards as they are' : 'You play this board first: shuffle and deal the cards')}</div>`;
+}
 // each suit its own colour: ♠ navy, ♥ red, ♦ orange, ♣ green
 const bmSuitCls = x => ({ '♠': 'sS', '♥': 'sH', '♦': 'sD', '♣': 'sC' })[x] || '';
 function bm3Draw() {
@@ -999,7 +1007,7 @@ function bm3Draw() {
   const key = (on, label, act, cls) => `<button class="bm3-key${cls ? ' ' + cls : ''}${on ? ' active' : ''}" onclick="${act}">${label}</button>`;
   let body = '', back = '', next = '';
   if (bmStepNo === 'contract') {
-    body = `<div class="bm3-step">${L('Contract')}</div>
+    body = `${bmDealNote(boardNo, f._editing)}<div class="bm3-step">${L('Contract')}</div>
       <div class="bm3-keys k4">${[1, 2, 3, 4, 5, 6, 7].map(l => key(f.level === l && !f.isPass, l, `bmSet('lvl',${l})`)).join('')}${key(f.isPass, 'PASS', "bmSet('pass')", 'pass')}</div>
       <div class="bm3-keys k1">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}</div>
       <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, x, `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
@@ -1036,7 +1044,7 @@ function bm3Draw() {
       <div class="bm3-screen">
         <div class="bm3-bar"><span class="td">${CLUB_NAME ? '🏛' : '♠'}</span><div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${bmRound()}</div>${bmBarBtns()}</div>
         <div class="bm3-head">
-          <div class="bm3-board"><small>${L('Board')}</small><b>${boardNo}</b><span class="bm3-vul ${vulCls}">${vulTxt}</span></div>
+          <div class="bm3-board"><small>${L('Board')}</small><b>${bName(boardNo,s)}</b><span class="bm3-vul ${vulCls}">${vulTxt}</span></div>
           ${f._editing ? `<div class="bm3-edit">${L('editing')}</div>` : ''}
           <div class="bm3-pairs"><div><i>NS</i>${num(m.ns)}</div><div><i>EW</i>${num(m.ew)}</div></div>
         </div>
@@ -1081,7 +1089,7 @@ window.bmShowOthers = function (boardNo, back) {
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
       <div class="bm3-bar"><span class="td">${CLUB_NAME ? '🏛' : '♠'}</span><div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${s.currentRound}</div>${bmBarBtns()}</div>
-      <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${boardNo} ✓</div><div class="bm3-sub"><span>${L('Other tables on this board')}</span></div></div>
+      <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${bName(boardNo)} ✓</div><div class="bm3-sub"><span>${L('Other tables on this board')}</span></div></div>
       <div class="bm3-body"><div class="bm3-others">${mine ? row(bmTableNo, mine.contract, mine.nsScore, true) : ''}${o.map(x => row(x.table, x.contract, x.nsScore)).join('') || `<div class="bm3-note">${L('No other table has finished this board yet.')}</div>`}</div></div>
       ${typeof ccShowDD === 'function' && (_cache['hands'] || []).some(h => String(h.board) === String(boardNo)) ? `<div class="bm3-tdtools" style="grid-template-columns:1fr"><button class="btn" onclick="ccShowDD('${boardNo}')">🎯 ${L('Double dummy')}</button></div>` : ''}
       <div class="bm3-actions">${back ? `<span></span><button class="bm3-ok" onclick="renderTableDetail(${bmTableNo})">‹ ${L('Table')}</button>` : `<span></span><button class="bm3-ok" onclick="bmAskNext()">${L('Continue')} ›</button>`}</div>
@@ -1248,7 +1256,7 @@ function renderApprovalWaiting(boardNo,boardData,key){
   const L=v=>window.i18nText?i18nText(v):v;
   document.getElementById('panelContent').innerHTML=`
     <div class="bm3 bm3w"><div class="bm3-screen">
-      <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${boardNo} · ${cleanData(boardData.contract||'PASS')}</div><div class="bm3-sub"><span>${L('Lead')}: ${cleanData(boardData.lead||'—')}</span></div><div class="bm3-score"><small>NS</small><b style="color:${scoreColor}">${scoreStr}</b></div></div>
+      <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${bName(boardNo)} · ${cleanData(boardData.contract||'PASS')}</div><div class="bm3-sub"><span>${L('Lead')}: ${cleanData(boardData.lead||'—')}</span></div><div class="bm3-score"><small>NS</small><b style="color:${scoreColor}">${scoreStr}</b></div></div>
       <div class="bm3-body"></div>
       <div class="bm3-actions"><button class="bm3-cancel" style="background:#c0392b;color:#fff;border-color:#c0392b;font-weight:700" onclick="bmCancelApproval('${key}');renderTableDetail(${bmTableNo});">‹ ${L('Back')}</button><button class="bm3-ok" style="margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;min-height:84px" onclick="bmSelfApprove('${key}',${bmTableNo})"><small style="font-size:.85rem;font-weight:600;opacity:.9">${L('Opponents')}</small><span style="font-size:1.45rem">✓ ${L('Accept')}</span></button></div>
     </div></div>`;
@@ -1361,7 +1369,7 @@ const ADJ_OPT=[['A-','Average minus','40%'],['A','Average','50%'],['A+','Average
 function bmAdjDraw(){
   const x=_adj, row=side=>`<div class="bm3-step">${side==='ns'?'NS':'EW'}</div><div class="bm3-keys k3">${ADJ_OPT.map(([v,n,p])=>`<button class="bm3-key adjk${x[side]===v?' active':''}" onclick="bmAdjSet('${side}','${v}')"><b>${v}</b><small>${BM_L(n)} · ${p}</small></button>`).join('')}</div>`;
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w"><div class="bm3-screen">
-    <div class="bm3-display"><div class="bm3-contract">${BM_L('Board')} ${x.b} · ADJ</div><div class="bm3-sub"><span>${BM_L('Adjusted score')}</span></div><div class="bm3-score"><small>NS / EW</small><b>${x.ns} / ${x.ew}</b></div></div>
+    <div class="bm3-display"><div class="bm3-contract">${BM_L('Board')} ${bName(x.b)} · ADJ</div><div class="bm3-sub"><span>${BM_L('Adjusted score')}</span></div><div class="bm3-score"><small>NS / EW</small><b>${x.ns} / ${x.ew}</b></div></div>
     <div class="bm3-body">${row('ns')}${row('ew')}</div>
     <div class="bm3-actions"><button class="bm3-cancel" onclick="bmAdjBack()">‹ ${BM_L('Back')}</button><button class="bm3-ok" onclick="bmAdjOk()">✓ OK</button></div></div></div>`;
 }
