@@ -593,10 +593,14 @@ const Net = (() => {
     const TB = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'table' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
     // a player named on another's table (that one has the newer app, this one not yet) is not a table of their own
     const atTb = new Set(TB.flatMap(x => x.tb && x.tb.n ? x.tb.n.split(', ').map(nameKey) : []));
-    const tbs = new Map(); for (const x of TB) { if (!(x.tb && x.tb.n) && atTb.has(nameKey(x.name))) continue; const key = (x.tb && x.tb.n) || nameKey(x.name); if (!tbs.has(key)) tbs.set(key, x); }
+    // the table's owner (who carries its room number, tb.k) is the line kept, so others can sit down from it
+    const tbs = new Map(); for (const x of TB) { if (!(x.tb && x.tb.n) && atTb.has(nameKey(x.name))) continue; const key = (x.tb && x.tb.n) || nameKey(x.name); const o = tbs.get(key); if (!o || (!(o.tb && o.tb.k) && x.tb && x.tb.k)) tbs.set(key, x); }
     rows += [...tbs.values()].map(x => {
-      const k = st.roomOf && st.roomOf[nameKey(x.name)], ppl = x.tb && x.tb.n ? x.tb.n.split(', ').map(pn).join(', ') : pn(x.name);
-      return line(!(x.tb && x.tb.pv), T("{0}'s table", esc(x.name)), T('online'), ppl, '', k ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : '');
+      const k = (st.roomOf && st.roomOf[nameKey(x.name)]) || (x.tb && x.tb.k), ppl = x.tb && x.tb.n ? x.tb.n.split(', ').map(pn).join(', ') : pn(x.name);
+      const pv = !!(x.tb && x.tb.pv), full = x.tb && x.tb.c >= 4;
+      // an open online table with a free seat: Sit down (as at a table with robots); full: watch it; closed: ask to join
+      const btn = !k ? '' : full ? (pv ? '' : `<button class="btn" data-jw="${k}">👁 ${T('Watch')}</button>`) : pv ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : `<button class="btn gold" data-jsit="${k}">🪑 ${T('Sit down')}</button>`;
+      return line(!pv && !full, T("{0}'s table", esc(x.name)), `${T('online')}${full ? ' · ' + T('Full') : ''}`, ppl, '', btn);
     }).join('');
     if (rows) rows = `<div class="otours tlist">${rows}</div>`;
     // the tournaments that are open: an individual one is played at each player's own table, so it is listed here
@@ -738,7 +742,7 @@ const Net = (() => {
         try { const kk = await Cloud.get('online/' + fbKey(name) + '/kick'); if (kk && kk > kickSeen()) { setKickSeen(kk); kickedOut(); return; } } catch (e) {}
         const pc = w === 'robots' && typeof pracList === 'function' && pracList().length ? 1 : 0;   // practising conventions
         const ti = w === 'robots' ? tableInfo() : null;
-        await Cloud.put('online/' + fbKey(name), { name, ts: Date.now(), at: w, p: prof(), pc, ...(ti ? { tbi: { k: ti.k || 0, ...(ti.k ? {} : { e: String(st.slotErr || (st.claiming ? 'claiming' : 'none')).slice(0, 24) }), pub: ti.pub ? 1 : 0, ph: ti.phase || '', b: ti.board || 0, ct: ti.ct || null, n: ti.names || {} } } : {}), ...(pc ? { pcl: pracList().join(',') } : {}), ...(st.jlog && Date.now() - st.jlog.t < 864e5 ? { jl: st.jlog } : {}), ...(st.jin && Date.now() - st.jin.t < 864e5 ? { ji: st.jin } : {}), ...(w === 'table' ? { tb: { n: Object.values(st.names || {}).filter(Boolean).map(v => String(v).slice(0, 20)).sort().join(', ').slice(0, 90), pv: st.priv ? 1 : 0 } } : {}) });
+        await Cloud.put('online/' + fbKey(name), { name, ts: Date.now(), at: w, p: prof(), pc, ...(ti ? { tbi: { k: ti.k || 0, ...(ti.k ? {} : { e: String(st.slotErr || (st.claiming ? 'claiming' : 'none')).slice(0, 24) }), pub: ti.pub ? 1 : 0, ph: ti.phase || '', b: ti.board || 0, ct: ti.ct || null, n: ti.names || {} } } : {}), ...(pc ? { pcl: pracList().join(',') } : {}), ...(st.jlog && Date.now() - st.jlog.t < 864e5 ? { jl: st.jlog } : {}), ...(st.jin && Date.now() - st.jin.t < 864e5 ? { ji: st.jin } : {}), ...(w === 'table' ? { tb: { n: Object.values(st.names || {}).filter(Boolean).map(v => String(v).slice(0, 20)).sort().join(', ').slice(0, 90), pv: st.priv ? 1 : 0, ...(st.host && st.slot && st.slot.k ? { k: st.slot.k, c: Object.values(st.names || {}).filter(Boolean).length } : {}) } } : {}) });
         bs('ok');
         if (st.cloudFail) { st.cloudFail = 0; render(); }
         if (st.loggedDay !== today()) { await Cloud.put('logins/' + today() + '/' + fbKey(name), { name, ts: Date.now(), ...(await ipTag()), ...(SET.act && SET.act.d === today() ? { a: actOut() } : {}) }); st.loggedDay = today(); st.prSent = ''; }
