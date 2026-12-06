@@ -3794,11 +3794,14 @@ const VDEF = {
 };
 // the names of one item (s0…s3, r0…r12): taught first, then the language's own
 function vNames(V, k) { const d = VDEF[SET.lang] || [], i = k[0] === 's' ? +k.slice(1) : 4 + +k.slice(1); return [...(V[k] || []), ...(d[i] || [])]; }
-// one letter apart (a word heard a little differently, "az" for "as")
-function vNear(a, b) {
-  if (a === b) return true; if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 2) return false;
+/* how far a heard word is from a name: 0 the same, 1 one letter of a kind swapped (vowel for vowel, s/z, c/ç, k/g, t/d, p/b,
+   f/v, m/n: "un" for "on"), 2 any one letter swapped, added or missing ("az" for "as" too), else far (Infinity) */
+const VSIM = ['aeiouy', 'sz', 'cj', 'kgq', 'td', 'pb', 'fv', 'mn'];
+function vDist(a, b) {
+  if (a === b) return 0; if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 2) return Infinity;
   let i = 0; while (i < a.length && a[i] === b[i]) i++;
-  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  if (a.length === b.length && a.slice(i + 1) === b.slice(i + 1)) return VSIM.some(g => g.includes(a[i]) && g.includes(b[i])) ? 1 : 2;
+  return a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) ? 2 : Infinity;
 }
 function vAll() { try { return JSON.parse(localStorage.getItem(VOICE_KEY) || '{}') || {}; } catch (e) { return {}; } }
 const vocab = () => vAll()[SET.lang || 'en'] || null;
@@ -3814,10 +3817,12 @@ function vParse(alts) {
     for (const k of VITEMS) {
       const ph = vNames(V, k); if (k[0] === 'r' && +k.slice(1) <= 8) ph.push(String(+k.slice(1) + 2));
       for (const p of ph) { const q = vNorm(p).split(' ').filter(Boolean); if (!q.length) continue;
-        for (let i = 0; i + q.length <= w.length; i++) if (q.every((x, j) => w[i + j] === x || fuzzy && !/^\d+$/.test(x) && vNear(w[i + j], x))) hits.push({ k, i, n: q.length }); }
+        for (let i = 0; i + q.length <= w.length; i++) { let c = 0;
+          for (let j = 0; j < q.length && c < Infinity; j++) c += w[i + j] === q[j] ? 0 : fuzzy && !/^\d+$/.test(q[j]) ? vDist(w[i + j], q[j]) : Infinity;
+          if (c < Infinity) hits.push({ k, i, n: q.length, c }); } }
     }
-    // (fuzzy: a word near the names of two different items says nothing)
-    const H = fuzzy ? hits.filter(h => !hits.some(o => o.i === h.i && o.n === h.n && o.k !== h.k)) : hits;
+    // (fuzzy: at each place only the nearest names; near two different items at the same distance says nothing)
+    const H = fuzzy ? hits.filter(h => !hits.some(o => o.i === h.i && o.n === h.n && (o.c < h.c || o.c === h.c && o.k !== h.k))) : hits;
     // fuzzy: a suit by its first two letters, on a word that is not already a card
     if (fuzzy) { const pre = vSuitPre(V); w.forEach((x, i) => { if (x.length >= 2 && pre[x.slice(0, 2)] && !H.some(h => h.i <= i && i < h.i + h.n)) H.push({ k: pre[x.slice(0, 2)], i, n: 1 }); }); }
     H.sort((x, y) => y.n - x.n);
