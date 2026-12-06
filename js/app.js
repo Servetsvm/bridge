@@ -4638,7 +4638,7 @@ function supMsgsHtml(m, mine) {
     return `<div class="supm ${own ? 'own' : ''} ${x.by}"><div>${who}${txt.replace(/\n/g, '<br>')}</div><small>${new Date(x.ts).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</small></div>`;
   }).join('')}</div>`;
 }
-const supBox = (id, ph) => `<textarea id="${id}" class="tok wide" rows="3" maxlength="1000" placeholder="${ph}"></textarea>`;
+const supBox = (id, ph) => `<textarea id="${id}" class="tok wide" rows="3" maxlength="5000" placeholder="${ph}"></textarea>`;
 // the player: their messages to the administrator and the answers
 // feedback asked for by a link: the message window with its first words
 async function fbOpen(k) { ui.supKind = k; await showSup(); const t = $('supTxt'); if (t && !t.value) { t.value = k + ': '; t.focus(); } }
@@ -5106,7 +5106,7 @@ function playersMsg() {
   if (!to.length) return;
   openOv('plmsg', `<h2>✉️ ${sel.size ? T('Message to the ticked ({0})', to.length) : T('Message to everyone ({0})', to.length)}</h2>
     <div class="muted">${T('Each player finds it in their messages from the administrator, and can answer there.')}</div>
-    <textarea id="pmTxt" class="tok wide" rows="5" maxlength="1000" placeholder="${T('Your message…')}" style="width:100%;box-sizing:border-box;"></textarea>
+    <textarea id="pmTxt" class="tok wide" rows="5" maxlength="5000" placeholder="${T('Your message…')}" style="width:100%;box-sizing:border-box;"></textarea>
     <div class="err" id="pmErr"></div>
     <div class="row2"><button class="btn new" id="pmGo">✉️ ${T('Send')}</button><button class="btn" id="pmBack">${T('Cancel')}</button></div>`);
   setTimeout(() => { const a = $('pmTxt'); if (a) a.focus(); }, 60);

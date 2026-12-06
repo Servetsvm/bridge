@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v833`, kulüpler `kulup-v269`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v834`, kulüpler `kulup-v269`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v833`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- Yönetici/oyuncu mesajı 1000 harfte kesiliyordu (kullanıcı: Stig'e uzun cevap): artık yazma kutusu 5000 harf (`supBox`, `pmTxt`), uzun mesaj 1000'lik parçalara bölünüp (`supParts`: satır/boşlukta) art arda yazılır (`supSend`/`supReply`). Firebase kuralı (t ≤ 1000) değişmedi (kural yükleme izni verilmedi). v834.
 - Yönetici → Tüm oyuncular: oyuncunun adı (altı çizili `.plname`, `data-plshow`) oyuncu kartını açar (`showPlayer`, lobideki gibi); kartın Kapat'ı listeye döner (`ui.plBack`). Kartın bilgileri `Net.profOf` (son haftada görülen oyuncular); hiç görülmeyende — çıkar. v833.
 - Ayarlar'dan "Konvansiyon çalış" seçimi (`sPractice`) kalktı (kullanıcı; ana sayfadaki 📚 Konvansiyon çalış duruyor). v832.
 - Kullanıcının ekranları: Lobi yine BridgePlay adının sağında (44px, 18px); 🌙 ve ⚙︎ ana sayfanın en altında (`.h2tools.h2bottom`, 52px). Lobi sohbeti klavye açılınca üstü (Kapat) ekrandan taşıyordu (Android sayfayı yukarı itiyor): `visualViewport` → `--vvh`/`--vvt` (app.js sonu), `.pchat` top/height bunlardan → klavyenin üstündeki alana tam sığar. Gerçek telefonda denenmedi (klavye taklidiyle). v831.

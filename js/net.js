@@ -905,12 +905,20 @@ const Net = (() => {
     if (!(await Cloud.session(name, SET.pinH))) throw new Error('signin');
     return fbKey(name);
   }
+  /* a long message goes in parts of at most 1000 characters (the database takes 1000 a message), cut at a line or a
+     space; the parts follow each other in the conversation */
+  function supParts(txt) {
+    let t = String(txt); const out = [];
+    while (t.length > 1000) { let c = t.lastIndexOf('\n', 1000); if (c < 600) c = t.lastIndexOf(' ', 1000); if (c < 600) c = 1000; out.push(t.slice(0, c).trimEnd()); t = t.slice(c).replace(/^[ \n]+/, ''); }
+    if (t || !out.length) out.push(t);
+    return out;
+  }
   async function supSend(txt, kind) {
     const k = await supMine(), name = myName(), now = Date.now();
     const th = await Cloud.get('destek/' + k).catch(() => null) || {};
     const last = Object.values(th.m || {}).sort((a, b) => a.ts - b.ts).pop();
     await Cloud.put('destek/' + k + '/n', String(name).slice(0, 20));
-    await Cloud.put('destek/' + k + '/m/' + supId(), { by: 'p', t: String(txt).slice(0, 1000), ts: now });
+    { const P = supParts(txt); for (let i = 0; i < P.length; i++) await Cloud.put('destek/' + k + '/m/' + supId(), { by: 'p', t: P[i], ts: now - P.length + 1 + i }); }
     // the automatic thank-you, once for each new question (not after every line of a message sent in parts)
     // (a message about the Claude system, from its article: the thank-you says so, in the reader's own language)
     if (!last || last.by !== 'p' || kind === 'claude') await Cloud.put('destek/' + k + '/m/' + supId(), { by: 'auto', t: kind === 'claude' ? 'claude' : '', ts: now + 1 });
@@ -935,7 +943,7 @@ const Net = (() => {
   async function supReply(k, txt, n) {
     if (!isAdmin()) return;
     if (n) try { await Cloud.put('destek/' + k + '/n', String(n).slice(0, 20)); } catch (e) {}   // a conversation the administrator starts: the player's name on it
-    await Cloud.put('destek/' + k + '/m/' + supId(), { by: 'a', t: String(txt).slice(0, 1000), ts: Date.now() });
+    { const P = supParts(txt), now = Date.now(); for (let i = 0; i < P.length; i++) await Cloud.put('destek/' + k + '/m/' + supId(), { by: 'a', t: P[i], ts: now + i }); }
     await Cloud.put('destek/' + k + '/ar', Date.now());
     if (typeof pushSend === 'function') pushSend(k, 'reply');   // the player's phone, even with the app closed
   }
