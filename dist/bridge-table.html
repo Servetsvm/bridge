@@ -2743,6 +2743,14 @@ body.homev2 .h2tools .h2lobby{flex:1 1 auto;justify-content:center;height:54px;m
 body.homev2 .h2tools{flex-basis:100%;flex-wrap:nowrap}
 .btn.hwab,.sheet .btn.hwab{background:#25d366!important;border-color:#1ea952!important;color:#fff!important}
 .setx{margin-top:8px}
+/* the lobby chat on a phone: from near the top of the screen down to the bottom (above the keyboard when typing), the messages fill it */
+@media (max-width:899px){
+  body.homev2 #hSheet .pchat,#hSheet .pchat{top:calc(10px + env(safe-area-inset-top,0px));max-height:none}
+  #hSheet .pchat .lsplit{height:auto;flex:1 1 auto;min-height:0}
+  #hSheet .pchat .lsplit>*{min-height:0;overflow-y:auto}
+}
+/* the Lobby button: clearly there, but smaller than the BridgePlay name */
+body.homev2 .h2tools .h2lobby{flex:0 1 210px;height:46px;font-size:18px;padding:0 16px;margin:0 auto}
 
 </style>
 
