@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v848`, kulüpler `kulup-v270`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v849`, kulüpler `kulup-v270`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v848`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- 🎓 Desteyi tanıt onaylı (kullanıcı: bazen yanlış okuyordu): iki karede aynı köşe → `L.pend`, ekranda istenen kart + telefonun gördüğü rakam/işaret şekli (`dcamBitsImg`, 12×16 bit resmi); ✓ Doğru — sonraki kart (`dcamTeachAnswer(true)`) ya da ↻ Hayır, yeniden oku; 16 kart bitince 💾 Hafızaya al (`dcamTeachSave` → `bp-deck2`, `Photo.setDeck`), eskiden kendiliğinden kaydediyordu. Sahte kart resimleriyle denendi (uygulamanın Q♠ resminde köşe bulunamıyor, Atla). v849.
 - Dealer → 🎲 Yeni eller (kullanıcı): **Sistem** seçimi + **Konvansiyonlar** (açılır liste, `pfConvList` Convention Dealer ile ortak; boşsa sıradan rastgele) → her board'da seçilen konvansiyon robotların deklarasyonunda çıkar (`pfBoard`, olmazsa o konvansiyonu oynayan sistem, yine olmazsa rastgele el), deklarasyon PBN'de. Her set (yeni ya da açılan dosya) telefonda saklanır (`dlrKeep`, localStorage `bp-dlrsets`, en çok 30): 💾 Kayıtlı el dosyaları → aç (dağıt / dosya / turnuvaya gönder) ya da 🗑. 4 el SAYC+Stayman denendi. Kılavuz 10 dil. v848.
 - **🃏 Dealer → 📷 Kamerayla dağıt** (kullanıcı: eski kulüp kamerası gibi): menüde `dlrCam` → `dcamOpen(i)` (app.js, `DCAM`): arka kamera, 350 ms'de bir `Photo.readCardsCanvas`, aynı kart iki karede → `dcamPlace`: büyük kutu kart + ➜ el (el rengiyle), titreşim, el adı sesli; her elin n/13 sayısı, 52 kart → "El n dağıtıldı" + sonraki board; ✋ Kartlara dokun = 52'lik ızgara (kamera açılmazsa kendiliğinden). Kapatınca/Bordlar'a dönünce kamera kapanır. Test: sahte kamerada uygulamanın ♠9 kartı → "➜ Güney"; gerçek kartla gerçek telefonda denenmedi. Kılavuz 10 dil. v838.
 - Kullanıcının telefonunda (Xiaomi) "Kamera açılamadı" çıktı, neden bilinmiyor: artık `dcamStart` önce arka kamera (ideal), sonra `facingMode`, sonra `video:true` dener; olmazsa nedeni (izin kapalı → kilit simgesi / Ayarlar → Chrome → İzinler → Kamera; meşgul; kamera yok) + hata adı (ör. NotAllowedError) + 📷 Kamerayı yeniden aç (`dcRetry`). Kullanıcının hata adını söylemesi bekleniyor. v839.

@@ -3727,28 +3727,62 @@ function dcamTeachStart() { if (!DCAM) return; DCAM.teach = { i: 0, R: {}, S: {}
 function dcamTeachInfo(ok) {
   const L = DCAM && DCAM.teach, big = $('dcBig'); if (!L || !big) return;
   document.querySelectorAll('.sheet[data-ov="dealer"] .dcnote, .sheet[data-ov="dealer"] .dcteachbtn').forEach(e => { e.hidden = true; });
-  const it = DTEACH[L.i];
-  big.innerHTML = `<div class="dcteach"><small>🎓 ${T('Teach the deck')} · ${L.i + 1}/${DTEACH.length}</small><span>${T('Show this card')}:</span>
-    <div class="dccard${it.su === '♥' || it.su === '♦' ? ' red' : ''}">${dcamCardTxt(it)}</div>${ok ? `<small>✓ ${esc(ok)}</small>` : ''}
-    <div class="dcteachb"><button class="btn" id="dcTBack"${L.i ? '' : ' disabled'}>‹ ${T('Back')}</button><button class="btn" id="dcTSkip">${T('Skip')} ›</button><button class="btn closeb" id="dcTStop">${T('Cancel')}</button></div></div>`;
+  const head = `<small>🎓 ${T('Teach the deck')} · ${Math.min(L.i + 1, DTEACH.length)}/${DTEACH.length}</small>`, stop = `<button class="btn closeb" id="dcTStop">${T('Cancel')}</button>`;
+  // all shown: the user keeps it
+  if (L.i >= DTEACH.length) {
+    big.innerHTML = `<div class="dcteach">${head}<span>✅ ${T('All the cards are shown.')}</span>
+      <button class="btn gold dcteachsave" id="dcTSave">💾 ${T('Keep in memory')}</button>
+      <div class="dcteachb"><button class="btn" id="dcTBack">‹ ${T('Back')}</button>${stop}</div></div>`;
+    return;
+  }
+  const it = DTEACH[L.i], red = it.su === '♥' || it.su === '♦';
+  // a corner was seen: the screen shows what it took (the number and the suit as the phone sees them); the user says if it is right
+  if (L.pend) {
+    big.innerHTML = `<div class="dcteach">${head}<span>${T('Is this the card?')}</span>
+      <div class="dcteachrow"><div class="dccard${red ? ' red' : ''}">${dcamCardTxt(it)}</div><span class="dcteachseen">${T('The phone sees')}:<span><img src="${dcamBitsImg(L.pend.r, L.pend.rar, red)}" alt=""><img src="${dcamBitsImg(L.pend.s, L.pend.sar, red)}" alt=""></span></span></div>
+      <div class="dcteachb"><button class="btn" id="dcTRedo">↻ ${T('No, read again')}</button><button class="btn gold" id="dcTOk">✓ ${T('Right — next card')}</button></div>
+      <div class="dcteachb">${stop}</div></div>`;
+    return;
+  }
+  big.innerHTML = `<div class="dcteach">${head}<span>${T('Show this card')}:</span>
+    <div class="dccard${red ? ' red' : ''}">${dcamCardTxt(it)}</div>${ok ? `<small>✓ ${esc(ok)}</small>` : ''}
+    <div class="dcteachb"><button class="btn" id="dcTBack"${L.i ? '' : ' disabled'}>‹ ${T('Back')}</button><button class="btn" id="dcTSkip">${T('Skip')} ›</button>${stop}</div></div>`;
+}
+// a 12×16 shape as a small picture (black or red on white)
+function dcamBitsImg(b, ar, red) {
+  const cv = document.createElement('canvas'), H = 64, W = Math.max(16, Math.round(H * (ar || 0.75))); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = red ? '#c62828' : '#111';
+  for (let i = 0; i < 192; i++) if (b[i] === '1') { const x = i % 12, y = (i / 12) | 0; g.fillRect(Math.floor(x * W / 12), Math.floor(y * H / 16), Math.ceil(W / 12), Math.ceil(H / 16)); }
+  return cv.toDataURL();
 }
 function dcamTeachSee(cn) {
-  const L = DCAM.teach; if (!L) return;
+  const L = DCAM.teach; if (!L || L.pend || L.i >= DTEACH.length) return;   // waiting for the user's answer
   if (!cn) { L.prev = null; L.wait = null; return; }
   const ham = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
   if (L.wait && ham(cn.r, L.wait) < 30) return;   // still the card just learnt: wait for the next one
   L.wait = null;
   if (!L.prev || Math.abs(cn.h - L.prev.h) > 0.25 * cn.h || ham(cn.r, L.prev.r) > 40) { L.prev = cn; return; }
-  const it = DTEACH[L.i], add = (o, k, b, ar) => { (o[k] = o[k] || []).push({ b, ar }); };
-  for (const c of [L.prev, cn]) { add(L.R, it.k, c.r, c.rar); add(L.S, it.su, c.s, c.sar); }
+  L.pend = cn; L.pend2 = L.prev; L.prev = null;
   try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
-  const done = dcamCardTxt(it); L.i++; L.prev = null; L.wait = cn.r;
-  if (L.i >= DTEACH.length) {
-    const deck = { R: L.R, S: L.S, at: Date.now() };
-    try { localStorage.setItem(DECK_KEY, JSON.stringify(deck)); } catch (e) {}
-    Photo.setDeck(deck); DCAM.teach = null; dcamSay('✓'); dcamDraw(); return;
-  }
-  dcamSay(dcamCardTxt(DTEACH[L.i]).replace('T', '10')); dcamTeachInfo(done);
+  dcamTeachInfo();
+}
+// the user: right → learnt, the next card; wrong → read again
+function dcamTeachAnswer(ok) {
+  const L = DCAM && DCAM.teach; if (!L || !L.pend) return;
+  const cn = L.pend, pv = L.pend2; L.pend = L.pend2 = null; L.prev = null;
+  if (!ok) { L.wait = cn.r; dcamTeachInfo(); return; }
+  const it = DTEACH[L.i], add = (o, k, b, ar) => { (o[k] = o[k] || []).push({ b, ar }); };
+  for (const c of [pv, cn]) if (c) { add(L.R, it.k, c.r, c.rar); add(L.S, it.su, c.s, c.sar); }
+  const done = dcamCardTxt(it); L.i++; L.wait = cn.r;
+  if (L.i < DTEACH.length) dcamSay(dcamCardTxt(DTEACH[L.i])); else dcamSay('✓');
+  dcamTeachInfo(done);
+}
+function dcamTeachSave() {
+  const L = DCAM && DCAM.teach; if (!L) return;
+  const deck = { R: L.R, S: L.S, at: Date.now() };
+  try { localStorage.setItem(DECK_KEY, JSON.stringify(deck)); } catch (e) {}
+  Photo.setDeck(deck); DCAM.teach = null; dcamDraw();
+  const m = $('dcCamMsg'); if (m) { m.textContent = '💾 ' + T('The deck is kept: the phone remembers it.'); setTimeout(() => { if (m.textContent.startsWith('💾')) m.textContent = ''; }, 5000); }
 }
 function dcamMove(d) { const k = DLR.i + d; if (k < 0 || k >= DLR.boards.length) return; dcamOpen(k); }
 function dealerStep(d) {
@@ -4286,9 +4320,12 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dcPrev') { dcamMove(-1); return; }
   if (t.id === 'dcRetry') { dcamStart(); return; }
   if (t.id === 'dcTeach') { dcamTeachStart(); return; }
-  if (t.id === 'dcTSkip') { const L = DCAM && DCAM.teach; if (L) { if (L.i < DTEACH.length - 1) { L.i++; L.prev = null; L.wait = null; dcamTeachInfo(); } else { L.prev = null; } } return; }
+  if (t.id === 'dcTSkip') { const L = DCAM && DCAM.teach; if (L && L.i < DTEACH.length) { L.pend = null; L.i++; L.prev = null; L.wait = null; dcamTeachInfo(); } return; }
+  if (t.id === 'dcTOk') { dcamTeachAnswer(true); return; }
+  if (t.id === 'dcTRedo') { dcamTeachAnswer(false); return; }
+  if (t.id === 'dcTSave') { dcamTeachSave(); return; }
   if (t.id === 'dcTStop') { if (DCAM) DCAM.teach = null; dcamDraw(); return; }
-  if (t.id === 'dcTBack') { const L = DCAM && DCAM.teach; if (L && L.i > 0) { L.i--; const it = DTEACH[L.i]; if (L.R[it.k]) L.R[it.k].splice(-2); if (L.S[it.su]) L.S[it.su].splice(-2); L.prev = null; L.wait = null; dcamTeachInfo(); } return; }
+  if (t.id === 'dcTBack') { const L = DCAM && DCAM.teach; if (L && L.i > 0) { L.pend = null; L.i--; const it = DTEACH[L.i]; if (L.R[it.k]) L.R[it.k].splice(-2); if (L.S[it.su]) L.S[it.su].splice(-2); L.prev = null; L.wait = null; dcamTeachInfo(); } return; }
   if (t.id === 'dcMan') { if (DCAM) { DCAM.manual = !DCAM.manual; const g = $('dcGrid'); if (g) { g.hidden = !DCAM.manual; g.innerHTML = DCAM.manual ? dcamGrid() : ''; } } return; }
   if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); if (DCAM.shown === c) DCAM.shown = null; dcamInfo(); } else dcamPlace(c); return; }
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
