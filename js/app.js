@@ -3585,10 +3585,11 @@ function dcamGrid() {
 }
 function dcamInfo(c, again) {
   const n = [0, 0, 0, 0]; if (DCAM) for (const x of DCAM.placed) n[dcamSeat(x)]++;
-  const big = $('dcBig');
-  if (big && c != null) { const s = dcamSeat(c); big.style.background = DLR_COL[s];
-    big.innerHTML = `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div><div class="dcseat">➜ ${esc(SEAT[s])}${again ? ' ✓' : ''}</div>`; }
-  const cnt = $('dcCnt'); if (cnt) cnt.innerHTML = [0, 1, 2, 3].map(k => `<span style="color:${DLR_COL[k]}">${esc(SEAT[k])} <b>${n[k]}</b>/13</span>`).join('');
+  if (c === undefined && DCAM) c = DCAM.shown;
+  const big = $('dcBig'), on = c != null ? dcamSeat(c) : -1;
+  // the table as it lies: North at the top, East right, South at the bottom, West left; the hand this card goes to lights up in its place
+  if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}"><b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small></div>`).join('')
+    + `<div class="dcmid">${c != null ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : `<div class="dcwait">${T(DCAM && DCAM.noCam ? 'Tap a card' : 'Show a card to the camera')}</div>`}</div>`;
   const g = $('dcGrid'); if (g && DCAM && DCAM.manual) g.innerHTML = dcamGrid();
   const done = $('dcDone'); if (done) done.hidden = !(DCAM && DCAM.placed.size === 52);
 }
@@ -3605,12 +3606,11 @@ function dcamDraw() {
   openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${noCam ? '✋' : '📷'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
     ${noCam ? '' : '<div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>'}
-    <div id="dcBig" class="dcbig"><div class="dcwait">${T('Show a card to the camera')}</div></div>
-    <div id="dcCnt" class="dccnt"></div>
+    <div id="dcBig" class="dcbig"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
     <div id="dcGrid" class="dcgrid${noCam ? ' big' : ''}"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
     <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button>${noCam ? '' : `<button class="btn" id="dcMan">✋ ${T('Tap the cards')}</button>`}<button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
-  dcamInfo(DCAM && DCAM.shown, true);
+  dcamInfo(DCAM ? DCAM.shown : null, true);
 }
 async function dcamOpen(i, noCam) {
   const keep = DCAM && DCAM.stream; if (DCAM) { clearInterval(DCAM.timer); }
@@ -4191,7 +4191,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dcPrev') { dcamMove(-1); return; }
   if (t.id === 'dcRetry') { dcamStart(); return; }
   if (t.id === 'dcMan') { if (DCAM) { DCAM.manual = !DCAM.manual; const g = $('dcGrid'); if (g) { g.hidden = !DCAM.manual; g.innerHTML = DCAM.manual ? dcamGrid() : ''; } } return; }
-  if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); dcamInfo(null); } else dcamPlace(c); return; }
+  if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); if (DCAM.shown === c) DCAM.shown = null; dcamInfo(); } else dcamPlace(c); return; }
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
   if (t.id === 'dlrSave') { dealerSave(); return; }
   if (t.id === 'dlrSend') { dealerSend(); return; }
