@@ -2747,3 +2747,5 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .dlrsu.sS{color:#1b2a52}.dlrsu.sH{color:#c62828}.dlrsu.sD{color:#e06a00}.dlrsu.sC{color:#1f7a3d}
 .dlrnav .btn{min-height:64px;font-size:20px;font-weight:800}
 @media (max-height:700px){.dlrrk{font-size:28px}.dlrsu{font-size:32px}.dlrwho{font-size:28px}}
+.sheet[data-ov="dealer"] .dccammsg .btn{margin-top:8px;text-shadow:none}
+.sheet[data-ov="dealer"] .dcvbox video{min-height:160px}

@@ -3616,16 +3616,30 @@ async function dcamOpen(i) {
   DLR.i = i; DLR.view = 'cam';
   DCAM = { stream: keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: DCAM ? DCAM.manual : false };
   dcamDraw();
-  const v = $('dcVideo'), cam = DCAM;
-  try {
-    if (!cam.stream) cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-    if (DCAM !== cam) { if (!DCAM || DCAM.stream !== cam.stream) cam.stream.getTracks().forEach(t => t.stop()); return; }
-    v.srcObject = cam.stream; await v.play().catch(() => {});
-  } catch (e) {
-    if (DCAM !== cam) return;
-    cam.manual = true; const m = $('dcCamMsg'); if (m) m.textContent = '📷 ' + T('The camera could not be opened: tap the cards below.');
-    const g = $('dcGrid'); if (g) { g.hidden = false; g.innerHTML = dcamGrid(); } return;
+  dcamStart();
+}
+// the camera: the back camera first, then any camera (some phones refuse the first); on failure the reason and a button to try again
+async function dcamStart() {
+  const v = $('dcVideo'), cam = DCAM; if (!cam || !v) return;
+  const m = $('dcCamMsg'); if (m) m.textContent = '';
+  let err = null;
+  if (!cam.stream) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) err = { name: 'NoMediaDevices' };
+    else for (const c of [{ facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, { facingMode: 'environment' }, true]) {
+      try { cam.stream = await navigator.mediaDevices.getUserMedia({ video: c, audio: false }); err = null; break; }
+      catch (e) { err = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break; }
+    }
   }
+  if (DCAM !== cam) { if (cam.stream && (!DCAM || DCAM.stream !== cam.stream)) cam.stream.getTracks().forEach(t => t.stop()); return; }
+  if (!cam.stream) {
+    const why = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError') ? T('Camera permission is off: allow the camera for BridgePlay (the lock icon next to the address, or the phone’s Settings → Apps → Chrome → Permissions → Camera), then try again.')
+      : err && (err.name === 'NotReadableError' || err.name === 'AbortError') ? T('The camera is busy: close other apps that use the camera, then try again.')
+      : err && err.name === 'NotFoundError' ? T('No camera was found on this device.') : '';
+    if (m) m.innerHTML = '📷 ' + esc(T('The camera could not be opened: tap the cards below.')) + (why ? '<br><small>' + esc(why) + '</small>' : '') + `<br><small>(${esc((err && (err.name || err.message)) || '?')})</small><br><button class="btn gold" id="dcRetry">📷 ${T('Open the camera again')}</button>`;
+    cam.manual = true; const g = $('dcGrid'); if (g) { g.hidden = false; g.innerHTML = dcamGrid(); } return;
+  }
+  v.srcObject = cam.stream; await v.play().catch(() => {});
+  if (cam.timer) return;
   const cv = document.createElement('canvas');
   cam.timer = setInterval(() => {
     const vv = $('dcVideo');
@@ -4170,6 +4184,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrCam') { dcamOpen(0); return; }
   if (t.id === 'dcNext' || t.id === 'dcNext2') { dcamMove(1); return; }
   if (t.id === 'dcPrev') { dcamMove(-1); return; }
+  if (t.id === 'dcRetry') { dcamStart(); return; }
   if (t.id === 'dcMan') { if (DCAM) { DCAM.manual = !DCAM.manual; const g = $('dcGrid'); if (g) { g.hidden = !DCAM.manual; g.innerHTML = DCAM.manual ? dcamGrid() : ''; } } return; }
   if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); dcamInfo(null); } else dcamPlace(c); return; }
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
