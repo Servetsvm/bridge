@@ -3503,31 +3503,44 @@ function dlrKeep(label, boards) {
 const dlrVulTxt = b => ({ None: T('None'), NS: SEAT_AB[0] + '-' + SEAT_AB[2], EW: SEAT_AB[1] + '-' + SEAT_AB[3], All: T('Both') })[vulTag(b)];
 function dealerDraw(msg) {
   const D = DLR; if (!D) return;
-  const head = `<h2>🃏 Dealer${D.name ? ' · ' + esc(D.name) : ''}</h2>`;
+  // the look (the user, 2026-12-06: "make it the nicest yourself"): a header with the club, white cards per step, one big main button each
+  const head = `<div class="dl2head"><span class="dl2logo">🃏</span><div><h2>Dealer</h2>${D.name ? `<small>${esc(D.name)}</small>` : ''}</div></div>`;
+  const msgHtml = m => `<div id="dlrMsg" class="dl2msg${m ? '' : ' empty'}">${m ? esc(m) : ''}</div>`;
   if (D.view === 'src') {
-    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
-      <div class="pfh">🎲 ${T('Deal new boards')}</div>
-      <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-      <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
-      <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
-      <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
-      <button class="btn gold dlrbig" id="dlrNew">🎲 ${T('Deal the boards')}</button>
-      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
-      ${dlrSets().length ? `<div class="pfh">💾 ${T('Saved hand files')}</div><div class="dlrsets">${dlrSets().map(x => `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><b>${/^📂/.test(x.label) ? '' : '🎲 '}${esc(x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button><button class="btn tdel" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`).join('')}</div>` : ''}
-      <div class="pfh">📂 ${T('Or open a hand file')}</div>
-      <label class="btn dlrbig" for="dlrFile" role="button">📂 ${T('Open a hand file')} <small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
+    const sets = dlrSets();
+    openOv('dealer', `${head}<p class="dl2intro">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
+      <section class="dl2card">
+        <div class="dl2h"><span class="dl2ic">🎲</span>${T('Deal new boards')}</div>
+        <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+        <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
+        <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
+        <button class="btn gold dl2main" id="dlrNew"><span>🎲</span>${T('Deal the boards')}</button>
+        ${msgHtml(msg)}
+      </section>
+      ${sets.length ? `<section class="dl2card"><div class="dl2h"><span class="dl2ic">💾</span>${T('Saved hand files')}</div><div class="dlrsets">${sets.map(x => { const f = /^📂/.test(x.label);
+        return `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><span class="dl2sic${f ? ' f' : ''}">${f ? '📂' : '🎲'}</span><span class="dl2st"><b>${esc(f ? x.label.replace(/^📂\s*/, '') : x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><span class="dl2go">›</span></button><button class="btn dl2del" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`; }).join('')}</div></section>` : ''}
+      <section class="dl2card">
+        <div class="dl2h"><span class="dl2ic">📂</span>${T('Or open a hand file')}</div>
+        <label class="btn dl2file" for="dlrFile" role="button"><b>📂 ${T('Open a hand file')}</b><small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
+      </section>
       <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
   const n = D.boards.length, first = D.boards[0].b, last = D.boards[n - 1].b;
   if (D.view === 'menu') {
-    openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
-      <button class="btn gold dlrbig" id="dlrVoice">🎤 ${T('Deal by voice')} <small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></button>
-      <button class="btn dlrbig" id="dlrVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button>
-      <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
-      <button class="btn dlrbig" id="dlrSave">📥 ${T('Save the files')}</button>
-      ${D.club ? `<div class="pfh">🏛 ${T('The tournament')}</div>${D.live ? `<button class="btn dlrbig" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="muted">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}` : ''}
-      <div id="dlrMsg" class="muted" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
+    openOv('dealer', `${head}<div class="dl2ready"><span class="dl2tick">✓</span><div><b>${T('{0} boards ready', n)}</b><small>${T('board {0}', first + (n > 1 ? '–' + last : ''))}</small></div></div>
+      <section class="dl2voice">
+        <button class="dl2vbtn" id="dlrVoice"><span class="dl2mic">🎤</span><span class="dl2vt"><b>${T('Deal by voice')}</b><small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></span><span class="dl2go">›</span></button>
+        <button class="dl2teach" id="dlrVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button>
+      </section>
+      <section class="dl2card">
+        <div class="dl2h"><span class="dl2ic">📥</span>${T('Save as files')}</div>
+        <div class="dl2chips">${PF_FMT.map(([k, l, d]) => `<label class="dl2chip"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><b>${l}</b>${d ? `<small>${esc(T(d))}</small>` : '<small>&nbsp;</small>'}</label>`).join('')}</div>
+        <button class="btn dl2sec" id="dlrSave">📥 ${T('Save the files')}</button>
+      </section>
+      ${D.club ? `<section class="dl2card"><div class="dl2h"><span class="dl2ic">🏛</span>${T('The tournament')}</div>${D.live ? `<button class="btn dl2sec" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="dl2none">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}</section>` : ''}
+      ${msgHtml(msg)}
       <div class="row2 pfbar"><button class="btn" id="dlrBack">‹ ${T('New boards')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
@@ -3561,7 +3574,7 @@ async function dealerNew() {
   const ks = [...document.querySelectorAll('[data-dlrk]:checked')].map(x => x.dataset.dlrk);
   Object.assign(DLR, { n, b0, sys, ks });
   const rnd = () => { const d = E.shuffle([...Array(52).keys()]); return [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); };
-  const out = [], keys = new Set(), msg = $('dlrMsg'), btn = $('dlrNew'), say = v => { if (msg) { msg.className = 'muted'; msg.textContent = v; } };
+  const out = [], keys = new Set(), msg = $('dlrMsg'), btn = $('dlrNew'), say = v => { if (msg) { msg.className = 'dl2msg'; msg.textContent = v; } };
   let miss = 0;
   if (!ks.length) for (let i = 0; i < n; i++) out.push({ b: b0 + i, deal: rnd(), sys });
   else {

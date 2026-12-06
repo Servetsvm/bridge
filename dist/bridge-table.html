@@ -2854,6 +2854,65 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .hclubday .btn.new{padding:10px 16px;font-size:16px}
 :root[data-theme="dark"] .home .hcard.hclubday{background:#15301f;color:#d6f0de;border-color:#3d8a55}
 
+/* Dealer, the new look (2026-12-06): a header, white cards per step, one big main button each; the voice dealing is the hero */
+.sheet[data-ov="dealer"]{--dl-bg:#f3f1ea;--dl-card:#fff;--dl-ink:#1d241f;--dl-mut:#66736a;--dl-line:#e3dfd2;--dl-g:#1f7a4a;--dl-g2:#155c37;--dl-soft:#e7f3ec;background:var(--dl-bg);color:var(--dl-ink);gap:12px}
+:root[data-theme="dark"] .sheet[data-ov="dealer"]{--dl-bg:#151a17;--dl-card:#1f2622;--dl-ink:#e8ece4;--dl-mut:#9db0a2;--dl-line:#2e3832;--dl-soft:#1d3427}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet[data-ov="dealer"]{--dl-bg:#151a17;--dl-card:#1f2622;--dl-ink:#e8ece4;--dl-mut:#9db0a2;--dl-line:#2e3832;--dl-soft:#1d3427}}
+.sheet[data-ov="dealer"] .dl2head{display:flex;align-items:center;gap:12px}
+.sheet[data-ov="dealer"] .dl2logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,#2b8a57,#14532f);display:grid;place-items:center;font-size:30px;box-shadow:0 3px 10px rgba(20,83,47,.35)}
+.sheet[data-ov="dealer"] .dl2head h2{font-size:26px;line-height:1.05;font-weight:800;letter-spacing:.3px}
+.sheet[data-ov="dealer"] .dl2head small{display:block;font-size:15px;color:var(--dl-mut);font-weight:600;margin-top:2px}
+.sheet[data-ov="dealer"] .dl2intro{font-size:14.5px;line-height:1.4;color:var(--dl-mut)}
+.sheet[data-ov="dealer"] .dl2card{background:var(--dl-card);border:1px solid var(--dl-line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sheet[data-ov="dealer"] .dl2h{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800}
+.sheet[data-ov="dealer"] .dl2ic{width:34px;height:34px;border-radius:10px;background:var(--dl-soft);display:grid;place-items:center;font-size:18px;flex:none}
+.sheet[data-ov="dealer"] .dlrrow label,.sheet[data-ov="dealer"] .dlrsys{font-size:14px;font-weight:700;color:var(--dl-mut)}
+.sheet[data-ov="dealer"] .pfsel{font-size:18px;font-weight:700;padding:12px;border-radius:12px;border:1.5px solid var(--dl-line);background:#fff;color:#1b1b1b;min-height:52px}
+.sheet[data-ov="dealer"] .dlrconv{border:1.5px solid var(--dl-line);border-radius:12px;padding:12px;background:transparent}
+.sheet[data-ov="dealer"] .dlrconv summary{font-size:16px}
+.sheet[data-ov="dealer"] .btn.dl2main{min-height:64px;border-radius:14px;font-size:21px;font-weight:800;background:linear-gradient(#e6c06a,#cf9f3c);color:#2a2108;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 3px 8px rgba(160,110,20,.3);display:flex;align-items:center;justify-content:center;gap:10px}
+.sheet[data-ov="dealer"] .btn.dl2main span{font-size:26px}
+.sheet[data-ov="dealer"] .dl2msg{font-size:14.5px;font-weight:600;color:var(--dl-g);background:var(--dl-soft);border-radius:10px;padding:9px 12px}
+.sheet[data-ov="dealer"] .dl2msg.empty{display:none}
+.sheet[data-ov="dealer"] .dl2msg.err,.sheet[data-ov="dealer"] .dl2msg:has(+.x){color:#b3261e}
+.sheet[data-ov="dealer"] .dlrsets{gap:8px}
+.sheet[data-ov="dealer"] .dlrset{gap:8px;align-items:stretch}
+.sheet[data-ov="dealer"] .dlrset [data-dlrset]{flex-direction:row;align-items:center;gap:12px;min-height:62px;padding:8px 12px;border-radius:12px;background:var(--dl-bg)!important;border:1.5px solid var(--dl-line)!important;box-shadow:none!important;color:var(--dl-ink)!important}
+.sheet[data-ov="dealer"] .dl2sic{width:40px;height:40px;border-radius:10px;background:#fbe9b7;display:grid;place-items:center;font-size:20px;flex:none}
+.sheet[data-ov="dealer"] .dl2sic.f{background:#dbe9fb}
+.sheet[data-ov="dealer"] .dl2st{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.sheet[data-ov="dealer"] .dl2st b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet[data-ov="dealer"] .dl2st small{font-size:13px;color:var(--dl-mut);font-weight:500}
+.sheet[data-ov="dealer"] .dl2go{font-size:28px;font-weight:300;opacity:.45;line-height:1}
+.sheet[data-ov="dealer"] .btn.dl2del{flex:0 0 52px;border-radius:12px;background:transparent!important;border:1.5px solid #efc6c2!important;box-shadow:none!important;font-size:20px}
+.sheet[data-ov="dealer"] .btn.dl2file{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:68px;justify-content:center;border-radius:14px;border:2px dashed #9bbfaa!important;background:var(--dl-soft)!important;color:var(--dl-g)!important;box-shadow:none!important;font-size:18px}
+.sheet[data-ov="dealer"] .btn.dl2file small{font-size:13px;font-weight:600;opacity:.8;letter-spacing:.5px}
+.sheet[data-ov="dealer"] .dl2ready{display:flex;align-items:center;gap:12px;background:var(--dl-soft);border-radius:14px;padding:12px 14px}
+.sheet[data-ov="dealer"] .dl2tick{width:40px;height:40px;border-radius:50%;background:var(--dl-g);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none}
+.sheet[data-ov="dealer"] .dl2ready b{display:block;font-size:20px;font-weight:800;color:var(--dl-g)}
+:root[data-theme="dark"] .sheet[data-ov="dealer"] .dl2ready b{color:#8fd8ab}
+.sheet[data-ov="dealer"] .dl2ready small{font-size:14px;color:var(--dl-mut);font-weight:600}
+.sheet[data-ov="dealer"] .dl2voice{background:linear-gradient(150deg,#258c56,#14532f);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(20,83,47,.35)}
+.sheet[data-ov="dealer"] .dl2vbtn{display:flex;align-items:center;gap:14px;background:transparent;border:0;color:#fff;text-align:left;padding:6px 4px;min-height:96px}
+.sheet[data-ov="dealer"] .dl2mic{width:68px;height:68px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:36px;flex:none;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
+.sheet[data-ov="dealer"] .dl2vt{flex:1;display:flex;flex-direction:column;gap:3px}
+.sheet[data-ov="dealer"] .dl2vt b{font-size:26px;font-weight:800;line-height:1.05}
+.sheet[data-ov="dealer"] .dl2vt small{font-size:14px;line-height:1.3;opacity:.88}
+.sheet[data-ov="dealer"] .dl2voice .dl2go{color:#fff;opacity:.7;font-size:36px}
+.sheet[data-ov="dealer"] .dl2teach{min-height:50px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-size:17px;font-weight:700}
+.sheet[data-ov="dealer"] .dl2chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sheet[data-ov="dealer"] .dl2chip{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:60px;border-radius:12px;border:2px solid var(--dl-line);cursor:pointer;text-align:center;padding:4px 2px}
+.sheet[data-ov="dealer"] .dl2chip input{position:absolute;opacity:0;pointer-events:none}
+.sheet[data-ov="dealer"] .dl2chip b{font-size:18px;font-weight:800}
+.sheet[data-ov="dealer"] .dl2chip small{font-size:11px;color:var(--dl-mut);font-weight:600;line-height:1.1}
+.sheet[data-ov="dealer"] .dl2chip:has(input:checked){border-color:var(--dl-g);background:var(--dl-soft);color:var(--dl-g)}
+.sheet[data-ov="dealer"] .dl2chip:has(input:checked)::after{content:'✓';position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--dl-g);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.sheet[data-ov="dealer"] .btn.dl2sec{min-height:56px;border-radius:12px;font-size:17px;font-weight:800;background:var(--dl-g)!important;color:#fff!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)!important}
+.sheet[data-ov="dealer"] .dl2none{font-size:14.5px;color:var(--dl-mut);line-height:1.35}
+.sheet[data-ov="dealer"] .pfbar{background:var(--dl-bg)}
+.sheet[data-ov="dealer"] .pfbar .btn{min-height:54px;border-radius:12px;font-size:18px;font-weight:700}
+:root[data-theme="dark"] .sheet[data-ov="dealer"] .dl2chip:has(input:checked),:root[data-theme="dark"] .sheet[data-ov="dealer"] .dl2msg,:root[data-theme="dark"] .sheet[data-ov="dealer"] .btn.dl2file{color:#8fd8ab!important}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -16764,31 +16823,44 @@ function dlrKeep(label, boards) {
 const dlrVulTxt = b => ({ None: T('None'), NS: SEAT_AB[0] + '-' + SEAT_AB[2], EW: SEAT_AB[1] + '-' + SEAT_AB[3], All: T('Both') })[vulTag(b)];
 function dealerDraw(msg) {
   const D = DLR; if (!D) return;
-  const head = `<h2>🃏 Dealer${D.name ? ' · ' + esc(D.name) : ''}</h2>`;
+  // the look (the user, 2026-12-06: "make it the nicest yourself"): a header with the club, white cards per step, one big main button each
+  const head = `<div class="dl2head"><span class="dl2logo">🃏</span><div><h2>Dealer</h2>${D.name ? `<small>${esc(D.name)}</small>` : ''}</div></div>`;
+  const msgHtml = m => `<div id="dlrMsg" class="dl2msg${m ? '' : ' empty'}">${m ? esc(m) : ''}</div>`;
   if (D.view === 'src') {
-    openOv('dealer', `${head}<p class="muted">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
-      <div class="pfh">🎲 ${T('Deal new boards')}</div>
-      <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
-      <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
-      <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
-      <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
-      <button class="btn gold dlrbig" id="dlrNew">🎲 ${T('Deal the boards')}</button>
-      <div id="dlrMsg" class="${msg ? 'err' : 'muted'}" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
-      ${dlrSets().length ? `<div class="pfh">💾 ${T('Saved hand files')}</div><div class="dlrsets">${dlrSets().map(x => `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><b>${/^📂/.test(x.label) ? '' : '🎲 '}${esc(x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></button><button class="btn tdel" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`).join('')}</div>` : ''}
-      <div class="pfh">📂 ${T('Or open a hand file')}</div>
-      <label class="btn dlrbig" for="dlrFile" role="button">📂 ${T('Open a hand file')} <small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
+    const sets = dlrSets();
+    openOv('dealer', `${head}<p class="dl2intro">${T('The phone as a dealing machine: choose the system and the conventions, make the hand file, then deal the cards. The file stays on the phone and can be sent to a tournament.')}</p>
+      <section class="dl2card">
+        <div class="dl2h"><span class="dl2ic">🎲</span>${T('Deal new boards')}</div>
+        <div class="dlrrow"><label>${T('Number of boards')}<select id="dlrN" class="pfsel">${[4, 8, 12, 16, 18, 20, 24, 27, 28, 30, 32, 36].map(v => `<option${v === D.n ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>${T('First board')}<select id="dlrB0" class="pfsel">${Array.from({ length: 36 }, (_, i) => i + 1).map(v => `<option${v === D.b0 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+        <label class="dlrsys">${T('System')}<select id="dlrSys" class="pfsel">${E.SYSTEMS.map(x => `<option value="${x.k}"${x.k === D.sys ? ' selected' : ''}>${esc(PF_SYS[x.k] || x.n)}</option>`).join('')}</select></label>
+        <details class="dlrconv"${D.ks.length ? ' open' : ''}><summary>${T('Conventions')} <b id="dlrKn">${D.ks.length ? '(' + D.ks.length + ')' : ''}</b><small>${T('none chosen: ordinary random boards')}</small></summary><div class="pflist">${pfConvList('data-dlrk', D.ks)}</div></details>
+        <button class="btn gold dl2main" id="dlrNew"><span>🎲</span>${T('Deal the boards')}</button>
+        ${msgHtml(msg)}
+      </section>
+      ${sets.length ? `<section class="dl2card"><div class="dl2h"><span class="dl2ic">💾</span>${T('Saved hand files')}</div><div class="dlrsets">${sets.map(x => { const f = /^📂/.test(x.label);
+        return `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><span class="dl2sic${f ? ' f' : ''}">${f ? '📂' : '🎲'}</span><span class="dl2st"><b>${esc(f ? x.label.replace(/^📂\s*/, '') : x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><span class="dl2go">›</span></button><button class="btn dl2del" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`; }).join('')}</div></section>` : ''}
+      <section class="dl2card">
+        <div class="dl2h"><span class="dl2ic">📂</span>${T('Or open a hand file')}</div>
+        <label class="btn dl2file" for="dlrFile" role="button"><b>📂 ${T('Open a hand file')}</b><small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
+      </section>
       <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
   const n = D.boards.length, first = D.boards[0].b, last = D.boards[n - 1].b;
   if (D.view === 'menu') {
-    openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
-      <button class="btn gold dlrbig" id="dlrVoice">🎤 ${T('Deal by voice')} <small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></button>
-      <button class="btn dlrbig" id="dlrVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button>
-      <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
-      <button class="btn dlrbig" id="dlrSave">📥 ${T('Save the files')}</button>
-      ${D.club ? `<div class="pfh">🏛 ${T('The tournament')}</div>${D.live ? `<button class="btn dlrbig" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="muted">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}` : ''}
-      <div id="dlrMsg" class="muted" style="min-height:1.4em">${msg ? esc(msg) : ''}</div>
+    openOv('dealer', `${head}<div class="dl2ready"><span class="dl2tick">✓</span><div><b>${T('{0} boards ready', n)}</b><small>${T('board {0}', first + (n > 1 ? '–' + last : ''))}</small></div></div>
+      <section class="dl2voice">
+        <button class="dl2vbtn" id="dlrVoice"><span class="dl2mic">🎤</span><span class="dl2vt"><b>${T('Deal by voice')}</b><small>${T('say each card aloud: the phone shows it on its hand and says the hand')}</small></span><span class="dl2go">›</span></button>
+        <button class="dl2teach" id="dlrVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button>
+      </section>
+      <section class="dl2card">
+        <div class="dl2h"><span class="dl2ic">📥</span>${T('Save as files')}</div>
+        <div class="dl2chips">${PF_FMT.map(([k, l, d]) => `<label class="dl2chip"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><b>${l}</b>${d ? `<small>${esc(T(d))}</small>` : '<small>&nbsp;</small>'}</label>`).join('')}</div>
+        <button class="btn dl2sec" id="dlrSave">📥 ${T('Save the files')}</button>
+      </section>
+      ${D.club ? `<section class="dl2card"><div class="dl2h"><span class="dl2ic">🏛</span>${T('The tournament')}</div>${D.live ? `<button class="btn dl2sec" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="dl2none">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}</section>` : ''}
+      ${msgHtml(msg)}
       <div class="row2 pfbar"><button class="btn" id="dlrBack">‹ ${T('New boards')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;
   }
@@ -16822,7 +16894,7 @@ async function dealerNew() {
   const ks = [...document.querySelectorAll('[data-dlrk]:checked')].map(x => x.dataset.dlrk);
   Object.assign(DLR, { n, b0, sys, ks });
   const rnd = () => { const d = E.shuffle([...Array(52).keys()]); return [0, 1, 2, 3].map(j => d.slice(j * 13, j * 13 + 13)); };
-  const out = [], keys = new Set(), msg = $('dlrMsg'), btn = $('dlrNew'), say = v => { if (msg) { msg.className = 'muted'; msg.textContent = v; } };
+  const out = [], keys = new Set(), msg = $('dlrMsg'), btn = $('dlrNew'), say = v => { if (msg) { msg.className = 'dl2msg'; msg.textContent = v; } };
   let miss = 0;
   if (!ks.length) for (let i = 0; i < n; i++) out.push({ b: b0 + i, deal: rnd(), sys });
   else {
