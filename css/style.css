@@ -2685,3 +2685,9 @@ body.homev2 .h2tile.h2online small{display:none}
   .prac .pdpanel .pdi input{width:24px;height:24px}
   .prac .pdpanel .pddone{position:sticky;bottom:0;margin:auto 0 0;padding:14px;font-size:18px;border-radius:12px 12px 0 0;flex:none}
 }
+
+/* home: the top row is 🌙, a big 💬 Lobby and ⚙︎ (results, guide and Send the app are in Settings) */
+body.homev2 .h2tools .h2lobby{flex:1 1 auto;justify-content:center;height:54px;margin:0 6px;padding:0 18px;font-size:21px;border-width:2px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+body.homev2 .h2tools{flex-basis:100%;flex-wrap:nowrap}
+.btn.hwab,.sheet .btn.hwab{background:#25d366!important;border-color:#1ea952!important;color:#fff!important}
+.setx{margin-top:8px}
