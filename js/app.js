@@ -2573,7 +2573,7 @@ function openOv(name, html) {
 }
 function closeOv() { if (ui.overlay === "gate" && needGate()) return;   // no way past the name and PIN
   if (typeof SB !== "undefined" && SB.locked()) return;   // social bridge: a score waits for the other pair's confirmation
-  if (ui.overlay === 'deal') { ui.photoHands = null; ui.photoMsg = null; } if (ui.overlay === 'rev' || ui.overlay === 'frev') stopRev(); ui.overlay = null; $('ov').hidden = true; $('ov').classList.remove('float'); }
+  if (ui.overlay === 'deal') { ui.photoHands = null; ui.photoMsg = null; } if (ui.overlay === 'rev' || ui.overlay === 'frev') stopRev(); if (ui.overlay === 'dealer' && typeof dcamStop === 'function') dcamStop(); ui.overlay = null; $('ov').hidden = true; $('ov').classList.remove('float'); }
 /* ---- the problem of the day: the same deal and question for everyone each day (from the date), in turn
    "what do you open?", "partner opened: what do you answer?" and "what do you lead?". The answer is the robot's call
    (with its meaning), or for a lead the cards that give the defence the most tricks (double dummy). ---- */
@@ -3503,6 +3503,7 @@ function dealerDraw(msg) {
   if (D.view === 'menu') {
     openOv('dealer', `${head}<div class="dlrsum">✅ ${T('{0} boards ready', n)} <small>(${T('board {0}', first + (n > 1 ? '–' + last : ''))})</small></div>
       <button class="btn gold dlrbig" id="dlrPut">🃏 ${T('Put the cards in the boards')}</button>
+      <button class="btn gold dlrbig" id="dlrCam">📷 ${T('Deal with the camera')} <small>${T('the phone reads each card and says its hand')}</small></button>
       <div class="pfh">📥 ${T('Save as files')}</div><div class="pfgrid">${PF_FMT.map(([k, l, d]) => `<label class="pdi"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><span><b>${l}</b>${d ? ` <small>${esc(T(d))}</small>` : ''}</span></label>`).join('')}</div>
       <button class="btn dlrbig" id="dlrSave">📥 ${T('Save the files')}</button>
       ${D.club ? `<div class="pfh">🏛 ${T('The tournament')}</div>${D.live ? `<button class="btn dlrbig" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : `<div class="muted">${T('No tournament at this club now: the boards can be sent to a running tournament only.')}</div>`}` : ''}
@@ -3566,6 +3567,80 @@ async function dealerSend() {
     w.postMessage({ boards: hands.map(h => ({ board: h.board, deal: h.deal, vulnerable: h.vulnerable })) });
   } catch (e) {}
 }
+/* 📷 Deal with the camera (the user, 2026-12-06; as the club program once had): each card shown to the camera is read on the phone
+   (js/photo.js) and the screen says, big and aloud, which hand of this board it goes to; tapping the cards works too */
+const DLR_COL = ['#2e7d32', '#1565c0', '#c62828', '#6a1b9a'];
+let DCAM = null;   // { stream, timer, placed: Set, last, shown, manual }
+function dcamStop() { if (!DCAM) return; clearInterval(DCAM.timer); if (DCAM.stream) DCAM.stream.getTracks().forEach(t => t.stop()); DCAM = null; }
+const dcamSeat = c => DLR.boards[DLR.i].deal.findIndex(h => h.includes(c));
+const dcamName = c => RK_R[R(c)] + SUIT[S(c)];
+function dcamSay(t) {
+  try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
+    u.lang = ({ tr: 'tr-TR', no: 'nb-NO', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', de: 'de-DE', ru: 'ru-RU', pl: 'pl-PL', zh: 'zh-CN' })[SET.lang] || 'en-GB'; u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {}
+}
+function dcamGrid() {
+  const P = DCAM ? DCAM.placed : new Set();
+  return [3, 2, 1, 0].map(su => `<div class="dcrow"><span class="dlrsu ${['sC', 'sD', 'sH', 'sS'][su]}">${SUIT[su]}</span>${[12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => { const c = su * 13 + r; return `<button class="dcc${P.has(c) ? ' on' : ''}" data-dcc="${c}" style="--sc:${DLR_COL[dcamSeat(c)]}">${RK_R[r]}</button>`; }).join('')}</div>`).join('');
+}
+function dcamInfo(c, again) {
+  const n = [0, 0, 0, 0]; if (DCAM) for (const x of DCAM.placed) n[dcamSeat(x)]++;
+  const big = $('dcBig');
+  if (big && c != null) { const s = dcamSeat(c); big.style.background = DLR_COL[s];
+    big.innerHTML = `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div><div class="dcseat">➜ ${esc(SEAT[s])}${again ? ' ✓' : ''}</div>`; }
+  const cnt = $('dcCnt'); if (cnt) cnt.innerHTML = [0, 1, 2, 3].map(k => `<span style="color:${DLR_COL[k]}">${esc(SEAT[k])} <b>${n[k]}</b>/13</span>`).join('');
+  const g = $('dcGrid'); if (g && DCAM && DCAM.manual) g.innerHTML = dcamGrid();
+  const done = $('dcDone'); if (done) done.hidden = !(DCAM && DCAM.placed.size === 52);
+}
+function dcamPlace(c) {
+  if (!DCAM || DCAM.placed.has(c)) return;
+  DCAM.placed.add(c); DCAM.shown = c;
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  dcamSay(SEAT[dcamSeat(c)]); dcamInfo(c, false);
+  if (DCAM.placed.size === 52) setTimeout(() => dcamSay('✓ ' + T('Board') + ' ' + DLR.boards[DLR.i].b), 900);
+}
+function dcamDraw() {
+  const D = DLR, o = D.boards[D.i], n = D.boards.length, dl = dealerOf(o.b), last = D.i === n - 1;
+  const manual = DCAM ? DCAM.manual : false;
+  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>📷 ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
+    <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
+    <div class="dcvbox"><video id="dcVideo" muted playsinline autoplay></video><div id="dcCamMsg" class="dccammsg"></div></div>
+    <div id="dcBig" class="dcbig"><div class="dcwait">${T('Show a card to the camera')}</div></div>
+    <div id="dcCnt" class="dccnt"></div>
+    <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
+    <div id="dcGrid" class="dcgrid"${manual ? '' : ' hidden'}>${manual ? dcamGrid() : ''}</div>
+    <div class="row2 dlrnav"><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcMan">✋ ${T('Tap the cards')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
+  dcamInfo(DCAM && DCAM.shown, true);
+}
+async function dcamOpen(i) {
+  const keep = DCAM && DCAM.stream; if (DCAM) { clearInterval(DCAM.timer); }
+  DLR.i = i; DLR.view = 'cam';
+  DCAM = { stream: keep || null, timer: 0, placed: new Set(), last: null, shown: null, manual: DCAM ? DCAM.manual : false };
+  dcamDraw();
+  const v = $('dcVideo'), cam = DCAM;
+  try {
+    if (!cam.stream) cam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    if (DCAM !== cam) { if (!DCAM || DCAM.stream !== cam.stream) cam.stream.getTracks().forEach(t => t.stop()); return; }
+    v.srcObject = cam.stream; await v.play().catch(() => {});
+  } catch (e) {
+    if (DCAM !== cam) return;
+    cam.manual = true; const m = $('dcCamMsg'); if (m) m.textContent = '📷 ' + T('The camera could not be opened: tap the cards below.');
+    const g = $('dcGrid'); if (g) { g.hidden = false; g.innerHTML = dcamGrid(); } return;
+  }
+  const cv = document.createElement('canvas');
+  cam.timer = setInterval(() => {
+    const vv = $('dcVideo');
+    if (DCAM !== cam || !vv || ui.overlay !== 'dealer') { if (DCAM === cam) dcamStop(); else clearInterval(cam.timer); return; }
+    if (!vv.videoWidth || typeof Photo === 'undefined') return;
+    const sc = Math.min(1, 960 / vv.videoWidth); cv.width = Math.round(vv.videoWidth * sc); cv.height = Math.round(vv.videoHeight * sc);
+    cv.getContext('2d', { willReadFrequently: true }).drawImage(vv, 0, 0, cv.width, cv.height);
+    let got = []; try { got = Photo.readCardsCanvas(cv).filter(x => x.d < 60).sort((a, b) => a.d - b.d); } catch (e) {}
+    const c = got.length ? got[0].c : null;
+    if (c == null) { cam.last = null; return; }
+    if (cam.placed.has(c)) { if (cam.shown !== c) { cam.shown = c; dcamInfo(c, true); } cam.last = null; return; }
+    if (cam.last === c) { cam.last = null; dcamPlace(c); } else cam.last = c;   // the same card in two frames running: sure
+  }, 350);
+}
+function dcamMove(d) { const k = DLR.i + d; if (k < 0 || k >= DLR.boards.length) return; dcamOpen(k); }
 function dealerStep(d) {
   const D = DLR, n = D.boards.length; let k = D.i * 4 + D.h + d;
   if (k >= n * 4) { D.view = 'menu'; dealerDraw('✅ ' + T('All the boards are dealt.')); return; }
@@ -4091,7 +4166,12 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrPut') { DLR.view = 'hand'; DLR.i = 0; DLR.h = 0; dealerDraw(); return; }
   if (t.id === 'dlrNext') { dealerStep(1); return; }
   if (t.id === 'dlrPrev') { dealerStep(-1); return; }
-  if (t.id === 'dlrMenu') { DLR.view = 'menu'; dealerDraw(); return; }
+  if (t.id === 'dlrMenu') { dcamStop(); DLR.view = 'menu'; dealerDraw(); return; }
+  if (t.id === 'dlrCam') { dcamOpen(0); return; }
+  if (t.id === 'dcNext' || t.id === 'dcNext2') { dcamMove(1); return; }
+  if (t.id === 'dcPrev') { dcamMove(-1); return; }
+  if (t.id === 'dcMan') { if (DCAM) { DCAM.manual = !DCAM.manual; const g = $('dcGrid'); if (g) { g.hidden = !DCAM.manual; g.innerHTML = DCAM.manual ? dcamGrid() : ''; } } return; }
+  if (t.dataset.dcc != null && DCAM) { const c = +t.dataset.dcc; if (DCAM.placed.has(c)) { DCAM.placed.delete(c); dcamInfo(null); } else dcamPlace(c); return; }
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
   if (t.id === 'dlrSave') { dealerSave(); return; }
   if (t.id === 'dlrSend') { dealerSend(); return; }
