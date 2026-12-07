@@ -83,11 +83,11 @@ function playersHtml(){
 }
 const MENU=[
   ['Tournament',[['tables','🃏','Tables'],['players','👥','Players'],['boards','📊','Boards']]],
-  ['Log',[['log','📋','Log']]]];
+  ['Log',[['log','📋','Log'],['hist','📜','Old tournaments'],['!ext','⬆','Bring in a tournament']]]];
 const menuHtml=()=>qtMember()?`<div class="tdc-menu"><button class="btn" onclick="tdcPwLogin()">🔑 ${L('Club password')}</button><button class="btn tdc-red" onclick="doLogout()">🚪 ${L('Log out')}</button></div>`:`<div class="bm3-step">${L('Menu')}</div><div class="tdc-menu"><select class="tdc-sel" onchange="tdcPick(this.value)"><option value="">— ${L('Choose')} —</option>${MENU.flatMap(([g,items])=>items).map(([k,i,n])=>`<option value="${k}"${TDC.tab===k?' selected':''}>${i} ${L(n)}</option>`).join('')}</select><button class="btn tdc-red" onclick="doLogout()">🚪 ${L('Log out')}</button></div>${TDC.tab?`<div id="adminContent" class="tdc-tab"></div>`:''}`;
 // the chosen section drawn into its box (the full panel's own content and buttons)
 function tdcFill(scroll){ const c=document.getElementById('adminContent'); if(!c||!TDC.tab) return; if(TDC.tab==='players'){ c.innerHTML=playersHtml(); } else if(TDC.tab==='log'){ c.innerHTML=resetHtml()+(typeof renderLog==='function'?renderLog():''); } else { adminTab=TDC.tab; _rat(); } if(scroll) c.scrollIntoView({behavior:'smooth',block:'start'}); }
-const ACTS={screen:()=>tdcScreen(),link:()=>bgShowPlayersLink(),results:()=>ccResultsPage(),hands:()=>adminImportHandsOpen(),auto:()=>adminAutoBoardsOpen(),stall:()=>tdcStall(),export:()=>adminExport(),import:()=>adminImportOpen(),reset:()=>tdcReset()};
+const ACTS={screen:()=>tdcScreen(),link:()=>bgShowPlayersLink(),results:()=>ccResultsPage(),hands:()=>adminImportHandsOpen(),auto:()=>adminAutoBoardsOpen(),stall:()=>tdcStall(),export:()=>adminExport(),ext:()=>tdcImportOpen(),import:()=>adminImportOpen(),reset:()=>tdcReset()};
 window.tdcPick=function(v){
   if(v&&v[0]==='!'){ const sel=document.querySelector('.tdc-menu select'); if(sel) sel.value=TDC.tab||''; (ACTS[v.slice(1)]||(()=>{}))(); return; }
   if(v==='hist'){ TDC.tab=null; tdcGo('hist'); return; }
@@ -381,7 +381,7 @@ function resetHtml(){
   const s=getState(), A=getArchives()||[], now=s&&(s.status==='running'||s.status==='finished'||(s.status==='setup'&&s.roundCount>0));   // a tournament really set up (not the empty default)
   return `<div class="bm3-step">${L('The tournament now')}</div>
     ${now?`<div class="tdc-hist"><div class="tdc-hrow tdc-resrow"><b>${cleanData(s.name||'')}</b><span>${s.status==='running'?'🟢 '+L('Running'):s.status==='finished'?'🏁 '+L('Finished'):'⏳ '+L('Ready to start')}</span><button class="btn tdc-red" onclick="tdcResetNow()">🗑 ${L('Delete')}</button></div></div>`:`<div class="bm3-note" style="padding:0 12px">${L('No tournament now')}</div>`}
-    <div class="bm3-step">${L('Old tournaments')}</div>
+    <div class="bm3-step">${L('Old tournaments')}</div><button class="btn btn-ghost" style="margin:2px 0 8px;width:100%;min-height:48px;font-weight:700" onclick="tdcImportOpen()">⬆ ${L('Bring in a tournament')}</button>
     ${A.length?`<div class="tdc-hist">${A.map((a,i)=>`<div class="tdc-hrow tdc-resrow"><b>${cleanData((a.state&&a.state.name)||L('Tournament'))}</b><span>${dd(a.finished)} · ${(a.state&&a.state.tableCount)||0} ${L('tables')}</span><button class="btn tdc-red" onclick="tdcResetOld(${i})">🗑 ${L('Delete')}</button></div>`).join('')}</div>`:`<div class="bm3-note" style="padding:0 12px">${L('No archived tournaments')}</div>`}
     ${(()=>{ const T=Object.entries(_cache['teamArch']||{}).filter(([,a])=>a&&a.state).sort((x,y)=>String(y[1].finished||'').localeCompare(String(x[1].finished||'')));
       return T.length?`<div class="bm3-step">🏆 ${L('Team match')} · 🤝 ${L('Social Bridge')}</div><div class="tdc-hist">${T.map(([id,a])=>{ const sc=a.state.movement==='team'&&typeof window.teamScoreOf==='function'?window.teamScoreOf(a):null;
