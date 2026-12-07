@@ -486,12 +486,26 @@ window.tdcImpFile=async function(inp,k){
     el.textContent=x.n?'✅ '+Object.keys(x.pairs).length+' '+L('pairs')+' · '+x.n+' '+L('results'):'❌ '+L('No results found in this file');
     const dm=base.match(/(20\d\d)-(\d\d)-(\d\d)/); if(dm){ I.date=dm[0]; const di=document.getElementById('impDate'); if(di) di.value=I.date; }
   } else {
-    const r=readDealFile(f.name,bytes); I.hands=r.hands||[];
-    el.textContent=I.hands.length?'✅ '+I.hands.length+' '+L('boards')+' ('+r.format+')':'❌ '+L('No hands found in this file');
+    const r=readDealFile(f.name,bytes); I.hands=r.hands||[]; I.ort=impOrt(decodeTxt(bytes));
+    const no=Object.keys(I.ort).length;
+    el.textContent=I.hands.length?'✅ '+I.hands.length+' '+L('boards')+' ('+r.format+')'+(no?' · '+L('Double dummy')+' ✓':''):'❌ '+L('No hands found in this file');
     const ev=(decodeTxt(bytes).match(/\[Event\s+"([^"]+)"/)||[])[1]; if(ev&&(!I.name||I.nameAuto)){ I.name=ev; I.nameAuto=0; const ni=document.getElementById('impName'); if(ni) ni.value=ev; }
   }
   if(!I.name){ I.name=base; I.nameAuto=1; const ni=document.getElementById('impName'); if(ni) ni.value=base; }
 };
+// a PBN's own double-dummy tables ([OptimumResultTable] "N NT 9" lines): board → tricks [N,E,S,W][♣,♦,♥,♠,NT]
+function impOrt(text){
+  const out={}; let b=null;
+  for(const blk of String(text||'').split(/(?=\[Board\s)/i)){
+    const bm=blk.match(/\[Board\s+"(\d+)"\]/i); if(!bm) continue; b=String(+bm[1]);
+    const om=blk.match(/\[OptimumResultTable\s+"[^"]*"\]\s*\n([\s\S]*?)(?:\n\s*\n|\n\[|$)/i); if(!om) continue;
+    const t=[[],[],[],[]]; let n=0;
+    for(const l of om[1].split(/\r?\n/)){ const m=l.trim().match(/^([NESW])\s+(NT|N|S|H|D|C)\s+(\d+)$/i); if(!m) continue;
+      const d='NESW'.indexOf(m[1].toUpperCase()), st={C:0,D:1,H:2,S:3,N:4,NT:4}[m[2].toUpperCase()]; t[d][st]=+m[3]; n++; }
+    if(n===20) out[b]=t;
+  }
+  return out;
+}
 // the hands' double-dummy tables, worked out here (dd.js) after the archive is written; each few boards saved into it
 function impDD(hands,key){
   if(!hands.length) return; let w; try{ w=new Worker('dd.js'); }catch(e){ return; }
@@ -512,14 +526,18 @@ window.tdcImportGo=async function(){
   const hands=(I.hands||[]).filter(h=>played.has(+h.board)).map(h=>({board:String(h.board),deal:h.deal,vulnerable:h.vulnerable||getVuln(+h.board),dealer:h.dealer||'NESW'[(+h.board-1)%4]}));
   const keys=Object.keys(x.movements), R=Math.max(1,...keys.map(k=>+k.split('_')[0])), T=Math.max(1,...keys.map(k=>+k.split('_')[1]));
   const state={name,movement:'howell',status:'finished',tableCount:T,roundCount:R,totalBoards:played.size,_startedAt:iso,_finishedAt:iso,_imported:Date.now()};
-  const rec={state,boards:x.boards,pairs:x.pairs,movements:x.movements,hands,dd:{},finished:iso};
+  // the hand file's own tables (with their par); the boards without one worked out afterwards
+  const dd={}, B=window.BGDD;
+  if(B) for(const h of hands){ const t=(I.ort||{})[h.board]; if(t) try{ dd[h.board]={t,par:B.par(t,B.vulOf(+h.board,h.vulnerable))}; }catch(e){} }
+  const rec={state,boards:x.boards,pairs:x.pairs,movements:x.movements,hands,dd,finished:iso};
   const arc=await archivesFresh(), old=arc.findIndex(a=>a&&a.state&&a.state._imported&&a.state.name===name&&a.finished===iso);
   if(old>=0) arc.splice(old,1,rec); else arc.unshift(rec);
   await setArchives(arc);
   addLog('ok','Tournament brought in',name+' · '+x.n+' results');
-  closeModal(); toast('✅ '+L('Added to results')+': '+name+(hands.length?' · ⏳ '+L('Double dummy'):''));
+  const todo=hands.filter(h=>!dd[h.board]);
+  closeModal(); toast('✅ '+L('Added to results')+': '+name+(todo.length?' · ⏳ '+L('Double dummy'):''));
   if(TDC.v==='hist') drawHist();
-  impDD(hands,state._imported);
+  impDD(todo,state._imported);
 };
 
 })();
