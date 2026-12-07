@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v869`, kulüpler `kulup-v275`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v870`, kulüpler `kulup-v275`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v869`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-07
+- Öğrenme raporu çoğaldı (kullanıcı): deklarasyon dersleri robot masalarının hepsinden yazılıyordu, bilerek saldırgan/temkinli oynayan masalar (`FIELD_AGG` ±1, masaların ~%60'ı) dahil → 18 "fazla teklif"in çoğu onlardan. Artık yalnız normal masalar (`simulateTable` sonucu `agg`, `bidLessons` agg≠0 atlar); kayıtta robot sürümü `rv` (ROBOT_LEARNED[0].v), rapor eski sürümlü telefonların derslerini saymaz (düğmeyle gösterilir). El 15'teki 2♥ X – 3♦ pas bugünkü ve eski motorlarda yeniden üretilemedi (hep 6♦); DB okuma izni yok. v870.
 - Azok yüklendi ama DD yoktu (kullanıcının ekranı; telefondaki dd.js çok yavaş, uygulama kapanınca yarım). Yükleyici artık el dosyasındaki PBN `[OptimumResultTable]` tablosunu okur (`impOrt` → `dd[b]={t, par: BGDD.par}`), yalnız tablosu olmayan board'lar arkada hesaplanır. Kullanıcıya DD'li PBN gönderildi (scratchpad azok/ort.js, motorun DD'si = PDF). Aynı ad + tarihle yeniden yükleme eski kaydın yerine geçer. kulup-v275.
 - Kullanıcı "Eski turnuvalar"ı bulamadı: TD menüsünde (açılır liste) hiç yoktu (`hist` yalnız kodda). Artık menüde 📜 Eski turnuvalar ve ⬆ Dışarıdan turnuva yükle (`!ext`), ayrıca Kayıtlar'daki Eski turnuvalar başlığının altında düğme. kulup-v274.
 - **⬆ Dışarıdan turnuva yükle** (kullanıcı: Azok'un başka programla oynadığı 6_aralik_pazar): TD → Menü → Eski turnuvalar (Kayıtlar) altında düğme (`tdcImportOpen`, td-console.js): sonuç dosyası (sekmeyle ayrılmış .txt, "Rank…PairId…Names" çift tablosu + "Board Table Round PairId_NS PairId_EW Contract Declarer Result Lead Score_NS Score_EW MP_NS MP_EW" board tablosu; utf-8 değilse windows-1254, `extParse`) + el dosyası (`readDealFile`: PBN/LIN/DLM…), ad (PBN Event) ve tarih (dosya adındaki YYYY-MM-DD) → `archives`'a kayıt (`state._imported`, çiftler `p<n>`, movement howell). Board'larda dış programın MP'si `xmp:[ns,ew,top]`: `calcMP` (core.js) ve sonuç sayfası (`collect`) onu kullanır → tek masada oynanan board %50 sayılır, yüzdeler dosyayla aynı. DD kayıttan sonra arka planda (`impDD`, dd.js; 5 board'da bir kaydedilir; yavaş: el başına birkaç sn, bazı ellerde dakikalar). PDF okunmaz (PBN gerekir). Azok dosyalarıyla sahte DB'de denendi: 61,11 / 61,11 / 42,59 / 33,33. Azok'un gerçek PDF'i (2 sayfa, 40 el) PBN'imle kart kart aynı. Yüklemeyi TD kendisi yapar (DB yazma iznim yok). 10 dil. kulup-v273.

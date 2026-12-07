@@ -850,7 +850,7 @@ const Net = (() => {
     const name = myName(); if (!Cloud.on || !name || !SET.pinH) return;
     if (!(await Cloud.session(name, SET.pinH))) return;
     await Cloud.put('roboterr/' + fbKey(name) + '/' + String(id).replace(/[.#$\[\]\/]/g, '_') + '_b' + i, { kind: 'bid', bk: x.kind, kim: name, ts: Date.now(), b: board, me: 2, sys: SET.sys || '',
-      c: [x.c.level, x.c.strain, x.c.dbl || 0, x.c.decl], d: deal, a: x.auc, p: 0, er: [[0, -2, 0, 0, x.loss]], ddT: x.tr, best: [x.best.l, x.best.s, x.best.d] });
+      c: [x.c.level, x.c.strain, x.c.dbl || 0, x.c.decl], d: deal, a: x.auc, p: 0, er: [[0, -2, 0, 0, x.loss]], ddT: x.tr, best: [x.best.l, x.best.s, x.best.d], ...(x.rv ? { rv: x.rv } : {}) });
   }
   // a note from the player on a board (what the robot did wrong): kept with the board like a mistake, without a card
   async function roboNote(e, text) {

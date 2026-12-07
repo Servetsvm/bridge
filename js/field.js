@@ -19,7 +19,7 @@ function simulateTable(deal, board, cards, agg, opt) {
     auc.push({ seat: t, call: r.call, m: r.m });
   }
   const c = contractOf(auc);
-  if (!c) return { passed: true, ns: 0 };
+  if (!c) return { passed: true, ns: 0, agg };
   const g = E.newPlayState(deal, c, auc, cs);
   while (!E.handsEmpty(g) || g.trick.length) {
     if (g.trick.length === 4) { E.collect(g); continue; }
@@ -28,7 +28,7 @@ function simulateTable(deal, board, cards, agg, opt) {
   const tricks = g.tricks[sideOf(c.decl)];
   const sc = scoreOf(c.level, c.strain, c.dbl, vulOf(board, c.decl), tricks);
   // with the auction and every trick, so the table can be replayed on the end screen
-  return { c, tricks, ns: sideOf(c.decl) === 0 ? sc : -sc, auc: auc.map(a => [a.seat, a.call]), pl: g.history.map(t => t.cards.map(x => [x.s, x.c])) };
+  return { c, tricks, agg, ns: sideOf(c.decl) === 0 ? sc : -sc, auc: auc.map(a => [a.seat, a.call]), pl: g.history.map(t => t.cards.map(x => [x.s, x.c])) };
 }
 
 /* body of the background worker; receives the engine object */

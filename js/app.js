@@ -249,7 +249,7 @@ const Field = {
     setTimeout(step, 500);
   },
   // the robots' bidding lessons of a board: its double-dummy table against the field's contracts
-  lessons(id, L, f, tab) { const les = bidLessons(L.deal, L.board, f.tables, tab); if (les.length && typeof Net !== 'undefined') les.forEach((x, i) => Net.roboBid(id, i, L.deal, L.board, x).catch(() => {})); },
+  lessons(id, L, f, tab) { const les = bidLessons(L.deal, L.board, f.tables, tab); if (les.length && typeof Net !== 'undefined') les.forEach((x, i) => Net.roboBid(id, i, L.deal, L.board, { ...x, rv: ROBOT_LEARNED[0].v }).catch(() => {})); },
   onmsg(m) {
     const L = this.live[m.id]; if (!L) return; const f = L.f;
     if (m.type === 'table') f.tables.push(m.r);
@@ -515,7 +515,8 @@ function bidLessons(deal, board, tables, T) {
   if (!T || !tables) return [];
   const out = [], seen = new Set();
   for (const t of tables) {
-    if (!t || t.passed || !t.c || !t.auc) continue;
+    // only the tables bidding normally: the bolder and the more careful ones are there to spread the field, not lessons
+    if (!t || t.passed || !t.c || !t.auc || t.agg) continue;
     const c = t.c, side = sideOf(c.decl), vul = vulOf(board, c.decl), tr = T[c.decl] && T[c.decl][c.strain]; if (tr == null) continue;
     const got = scoreOf(c.level, c.strain, c.dbl, vul, tr);
     let best = null;
@@ -5207,8 +5208,8 @@ async function showLearn0() {
   if (ui.overlay !== 'learn') return;
   SET.learnSeen = Date.now(); Store.saveSettings(SET); save(); ui.learnNew = 0;
   // the boards played before the last robot fix are left out (what was fixed is not reported again), unless asked for
-  const days = ui.learnDays || 7, from0 = days ? Date.now() - days * 864e5 : 0, from = ui.rbOld ? from0 : Math.max(from0, ROBOT_FIX_AT), R = L.filter(r => r.ts >= from);
-  const nOldL = ui.rbOld ? 0 : L.filter(r => r.ts >= from0 && r.ts < ROBOT_FIX_AT).length;
+  const days = ui.learnDays || 7, from0 = days ? Date.now() - days * 864e5 : 0, from = ui.rbOld ? from0 : Math.max(from0, ROBOT_FIX_AT), R = L.filter(r => r.ts >= from && (ui.rbOld || r.kind !== 'bid' || (r.rv || 0) >= ROBOT_LEARNED[0].v));
+  const inR = new Set(R), nOldL = ui.rbOld ? 0 : L.filter(r => r.ts >= from0 && !inR.has(r)).length;   // before the fix, or a bidding lesson from a phone with older robots
   const bids = R.filter(r => r.kind === 'bid'), cards = R.filter(r => r.kind !== 'bid' && !r.u);
   const SN = '♣♦♥♠', cn = (l, s) => l + (s === 4 ? 'NT' : SN[s]);
   // the cards: opening lead, declarer, defence; how often and how many tricks
@@ -5222,7 +5223,7 @@ async function showLearn0() {
   ui.learnCopy = { days, cards: { boards: cards.length, ...cat }, bidding: bk, examples: ex.map(r => ({ board: r.b, deal: r.d, auction: aucTxt(r.a), robots: cn(r.c[0], r.c[1]) + ' ' + SEAT_AB[r.c[3]], tricks: r.ddT, best: r.best ? cn(r.best[0], r.best[1]) + ' ' + SEAT_AB[r.best[2]] : '', imp: -(r.er[0][4] || 0), kind: r.bk })) };
   openOv('learn', `<h2>📈 ${T('Learning report')}</h2>
     <div class="muted">${T('What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.')}</div>
-    ${nOldL || ui.rbOld ? `<div class="row2"><button class="btn mini-btn" id="learnOld">${ui.rbOld ? 'Son düzeltmeden öncekileri gizle' : `Son düzeltmeden (${new Date(ROBOT_FIX_AT).toLocaleString()}) önceki ${nOldL} el sayılmıyor — göster`}</button></div>` : ''}
+    ${nOldL || ui.rbOld ? `<div class="row2"><button class="btn mini-btn" id="learnOld">${ui.rbOld ? 'Son düzeltmeden öncekileri gizle' : `Son düzeltmeden (${new Date(ROBOT_FIX_AT).toLocaleString()}) önceki ya da eski sürümlü telefonlardan ${nOldL} el sayılmıyor — göster`}</button></div>` : ''}
     <div class="seg" data-seg="learnd">${[[7, T('Last 7 days')], [30, T('Last 30 days')], [0, T('All')]].map(([v, l]) => `<button data-v="${v}" class="${days === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     <h3 class="sth">🃏 ${T('Card play')} <small>(${T('{0} boards', cards.length)})</small></h3>
     <table class="res stats"><tbody>${row(T('Opening lead'), cat.lead, T('tricks'))}${row(T('Declarer play'), cat.decl, T('tricks'))}${row(T('Defence'), cat.def, T('tricks'))}</tbody></table>
