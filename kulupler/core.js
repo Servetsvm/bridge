@@ -359,12 +359,14 @@ function calcMP(B,M){
     if(!boardScores[groupKey])boardScores[groupKey]=[];
     const m=movements[r+'_'+t]||{};
     if(b.notPlayed)return;   // not played: the pairs play one board fewer
+    if(Array.isArray(b.xmp)){ (boardScores[groupKey].ext=boardScores[groupKey].ext||[]).push({ns:m.ns,ew:m.ew,x:b.xmp}); return; }   // a tournament brought in from another program: its own match points
     if(typeof b.nsScore!=='number'){ if(b.adjusted&&ADJ_PCT[b.nsScore]!=null) boardScores[groupKey].push({ns:m.ns,ew:m.ew,adj:[b.nsScore,b.ewScore]}); return; }
     boardScores[groupKey].push({ns:m.ns,ew:m.ew,nsScore:b.nsScore});
   });
   const pairMP={};
   const add=(id,mp,top,imp)=>{ if(!id)return; if(!pairMP[id])pairMP[id]={mp:0,boards:0,top:0,imp:0}; pairMP[id].mp+=mp;pairMP[id].boards++;pairMP[id].top+=top;pairMP[id].imp+=imp; };
   Object.entries(boardScores).forEach(([,all])=>{
+    (all.ext||[]).forEach(e=>{ const [a,b,t]=e.x; add(e.ns,+a||0,+t||0,0); add(e.ew,+b||0,+t||0,0); });
     // an adjusted score (TD): its percentage of the board's top, ±3 IMPs (average plus / minus)
     const scores=all.filter(x=>!x.adj), n=scores.length, atop=Math.max(2,(n-1)*2);
     all.filter(x=>x.adj).forEach(x=>{ const [a,b]=x.adj; add(x.ns,ADJ_PCT[a]*atop,atop,ADJ_IMP[a]); add(x.ew,(ADJ_PCT[b]!=null?ADJ_PCT[b]:ADJ_PCT[a])*atop,atop,ADJ_IMP[b]!=null?ADJ_IMP[b]:ADJ_IMP[a]); });

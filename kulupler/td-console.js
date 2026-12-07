@@ -401,7 +401,7 @@ function drawHist(){
   if(Date.now()-(TDC.histAt||0)>3000){ TDC.histAt=Date.now(); archivesFresh().then(()=>{ if(TDC.v==='hist') drawHist(); }); }
   const A=getArchives()||[];
   const body=A.length?`<div class="tdc-hist">${A.map((a,i)=>`<button class="tdc-hrow" onclick="tdcGo('arc',{arc:${i},t:null,r:null})"><b>${cleanData((a.state&&a.state.name)||L('Tournament'))}</b><span>${dd(a.finished)} · ${(a.state&&a.state.tableCount)||0} ${L('tables')} · ${(a.state&&a.state.roundCount)||0} ${L('rounds')}</span></button>`).join('')}</div>`:`<div class="bm3-note" style="padding:12px">${L('No archived tournaments')}</div>`;
-  frame('📜 '+L('Old tournaments'),body,`<span></span><button class="bm3-ok" onclick="tdcGo('home')">‹ ${L('Back')}</button>`);
+  frame('📜 '+L('Old tournaments'),body+`<button class="btn btn-ghost" style="margin:14px 12px 4px;width:calc(100% - 24px);min-height:52px;font-weight:700" onclick="tdcImportOpen()">⬆ ${L('Bring in a tournament')}</button>`,`<span></span><button class="bm3-ok" onclick="tdcGo('home')">‹ ${L('Back')}</button>`);
 }
 function drawArc(){
   const i=TDC.arc, a=getArchives()[i], s=a.state||{}, M=a.movements||{}, B=a.boards||{};
@@ -428,4 +428,98 @@ function drawTab(){
   frame(t[0]+' '+L(t[1]),`<div class="tdc-tabnav">${Object.entries(TABS).map(([x,[i,n]])=>`<button class="${x===k?'on':''}" onclick="tdcTab('${x}')">${i} ${L(n)}</button>`).join('')}</div><div id="adminContent" class="tdc-tab"></div>`,`<span></span><button class="bm3-ok" onclick="tdcGo('home')">‹ BridgeScore</button>`);
   adminTab=k; _rat();
 }
+// ── A tournament played with another program brought in (Old tournaments → ⬆): its results file (tab-separated,
+// a pairs table "Rank … PairId … Names" and a boards table "Board Table Round PairId_NS PairId_EW Contract Declarer
+// Result Lead Score_NS Score_EW MP_NS MP_EW …") and its hand file (PBN, LIN, DLM…) → one archive in the club's results,
+// with the other program's own match points (`xmp`) ──
+const decodeTxt=bytes=>{ try{ return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }catch(e){} try{ return new TextDecoder('windows-1254').decode(bytes); }catch(e){} return Array.from(bytes,b=>String.fromCharCode(b)).join(''); };
+function extParse(text){
+  const rows=String(text||'').split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim().replace(/^"(.*)"$/,'$1').trim()));
+  let head=null, kind='', pairs={}, list=[];
+  for(const r of rows){
+    if(!r.length||!r.join('')) continue;
+    if(r.includes('PairId')&&r.includes('Names')){ head=r; kind='p'; continue; }
+    if(r[0]==='Board'&&r.includes('PairId_NS')){ head=r; kind='b'; continue; }
+    if(!head) continue;
+    const o={}; head.forEach((h,i)=>{ o[h]=r[i]==null?'':r[i]; });
+    if(kind==='p'&&o.PairId) pairs['p'+o.PairId]={id:'p'+o.PairId,name:String(o.Names||'').replace(/\s+/g,' ').trim()||('Pair '+o.PairId),dir:'',startTable:+o.Table||0,isPhantom:false};
+    if(kind==='b'&&+o.Board) list.push(o);
+  }
+  const SU={C:'♣',D:'♦',H:'♥',S:'♠',N:'NT'}, num=v=>{ const n=parseFloat(String(v||'').replace(',','.')); return isFinite(n)?n:null; };
+  const boards={}, mv={};
+  for(const o of list){
+    const b=+o.Board, t=+o.Table, r=+o.Round||1, ns='p'+o.PairId_NS, ew='p'+o.PairId_EW;
+    if(!pairs[ns]) pairs[ns]={id:ns,name:'Pair '+o.PairId_NS,dir:'',isPhantom:false};
+    if(!pairs[ew]) pairs[ew]={id:ew,name:'Pair '+o.PairId_EW,dir:'',isPhantom:false};
+    const m=mv[r+'_'+t]=mv[r+'_'+t]||{ns,ew,boardStart:b,boardEnd:b}; m.boardStart=Math.min(m.boardStart,b); m.boardEnd=Math.max(m.boardEnd,b);
+    const vuln=getVuln(b), sNS=num(o.Score_NS), sEW=num(o.Score_EW), nsScore=sNS!=null?sNS:sEW!=null?-sEW:0;
+    const mpN=num(o.MP_NS), mpE=num(o.MP_EW), xmp=mpN!=null&&mpE!=null?[mpN,mpE,mpN+mpE]:null;
+    const c=String(o.Contract||'').toUpperCase().replace(/\s/g,''), cm=c.match(/^([1-7])([CDHSN])T?(XX|X)?$/);
+    let d;
+    if(!cm) d={contract:'PASS',nsScore:0,ewScore:0,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',vuln,adjusted:false};
+    else {
+      const level=+cm[1], suit=SU[cm[2]], doubled=cm[3]||'', decl=String(o.Declarer||'').toUpperCase()[0]||'N', tr=num(o.Result), res=tr==null?0:tr-6-level;
+      const lm=String(o.Lead||'').toUpperCase().match(/^([CDHS])(10|[AKQJT2-9])$/), lead=lm?SU[lm[1]]+(lm[2]==='T'?'10':lm[2]):'';
+      d={contract:level+suit+doubled+' '+decl+(res>0?' +'+res:res===0?' =':' '+res),level,suit,declarer:decl,result:res,doubled,lead,leadSuit:lm?SU[lm[1]]:'',leadRank:lm?(lm[2]==='T'?'10':lm[2]):'',vuln,nsScore,ewScore:-nsScore,adjusted:false};
+    }
+    if(xmp) d.xmp=xmp;
+    boards[t+'_'+r+'_'+b]={...d,status:'done',ext:1};
+  }
+  return {pairs,boards,movements:mv,n:list.length};
+}
+window.tdcImportOpen=function(){
+  TDC.imp={name:'',date:new Date().toISOString().slice(0,10)};
+  openModal('⬆ '+L('Bring in a tournament'),`<div class="bm3-note" style="margin-bottom:10px">${L('A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club\'s results.')}</div>
+    <div class="field"><label>📄 ${L('Results file')}</label><input type="file" accept=".txt,.tsv,.csv,text/plain" onchange="tdcImpFile(this,'res')"><small id="impRes"></small></div>
+    <div class="field"><label>🃏 ${L('Hand file')}</label><input type="file" accept=".pbn,.lin,.dlm,.dup,.bri,.dge,.txt" onchange="tdcImpFile(this,'hands')"><small id="impHands"></small></div>
+    <div class="field"><label>${L('Tournament name')}</label><input id="impName" class="tdc-in" maxlength="60" oninput="TDC.imp.name=this.value;TDC.imp.nameAuto=0"></div>
+    <div class="field"><label>${L('Date')}</label><input id="impDate" type="date" value="${TDC.imp.date}" oninput="TDC.imp.date=this.value"></div>
+    <div id="impMsg" class="bm3-note"></div>`,
+    `<button class="btn btn-ghost closeb" onclick="closeModal()">${L('Close')}</button><button class="btn btn-primary" id="impGo" onclick="tdcImportGo()">⬆ ${L('Add to results')}</button>`);
+};
+window.tdcImpFile=async function(inp,k){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  const bytes=new Uint8Array(await f.arrayBuffer()), el=document.getElementById(k==='res'?'impRes':'impHands'), I=TDC.imp;
+  const base=f.name.replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{8}-/i,'');
+  if(k==='res'){
+    const x=extParse(decodeTxt(bytes)); I.res=x;
+    el.textContent=x.n?'✅ '+Object.keys(x.pairs).length+' '+L('pairs')+' · '+x.n+' '+L('results'):'❌ '+L('No results found in this file');
+    const dm=base.match(/(20\d\d)-(\d\d)-(\d\d)/); if(dm){ I.date=dm[0]; const di=document.getElementById('impDate'); if(di) di.value=I.date; }
+  } else {
+    const r=readDealFile(f.name,bytes); I.hands=r.hands||[];
+    el.textContent=I.hands.length?'✅ '+I.hands.length+' '+L('boards')+' ('+r.format+')':'❌ '+L('No hands found in this file');
+    const ev=(decodeTxt(bytes).match(/\[Event\s+"([^"]+)"/)||[])[1]; if(ev&&(!I.name||I.nameAuto)){ I.name=ev; I.nameAuto=0; const ni=document.getElementById('impName'); if(ni) ni.value=ev; }
+  }
+  if(!I.name){ I.name=base; I.nameAuto=1; const ni=document.getElementById('impName'); if(ni) ni.value=base; }
+};
+// the hands' double-dummy tables, worked out here (dd.js) after the archive is written; each few boards saved into it
+function impDD(hands,key){
+  if(!hands.length) return; let w; try{ w=new Worker('dd.js'); }catch(e){ return; }
+  const out={}; let got=0;
+  const save=async()=>{ const arc=await archivesFresh(), a=arc.find(x=>x&&x.state&&x.state._imported===key); if(!a) return false; a.dd={...(a.dd||{}),...out}; await setArchives(arc); return true; };
+  w.onmessage=async m=>{ const d=m.data||{}; if(d.done){ w.terminate(); await save(); toast('✅ '+L('Double dummy')+': '+got+' '+L('boards')); return; }
+    got++; if(d.res) out[d.board]=d.res; if(got%5===0&&!(await save())) w.terminate(); };
+  w.onerror=()=>{ try{ w.terminate(); }catch(e){} };
+  w.postMessage({boards:hands.map(h=>({board:h.board,deal:h.deal,vulnerable:h.vulnerable}))});
+}
+window.tdcImportGo=async function(){
+  const I=TDC.imp||{}, x=I.res, msg=document.getElementById('impMsg'), go=document.getElementById('impGo');
+  if(!x||!x.n){ toast('❌ '+L('Choose the results file')); return; }
+  const name=String(I.name||'').trim()||L('Tournament');
+  const at=new Date((I.date||new Date().toISOString().slice(0,10))+'T20:00:00'); const iso=isNaN(at)?new Date().toISOString():at.toISOString();
+  if(go) go.disabled=true;
+  const played=new Set(Object.keys(x.boards).map(k=>+k.split('_')[2]));
+  const hands=(I.hands||[]).filter(h=>played.has(+h.board)).map(h=>({board:String(h.board),deal:h.deal,vulnerable:h.vulnerable||getVuln(+h.board),dealer:h.dealer||'NESW'[(+h.board-1)%4]}));
+  const keys=Object.keys(x.movements), R=Math.max(1,...keys.map(k=>+k.split('_')[0])), T=Math.max(1,...keys.map(k=>+k.split('_')[1]));
+  const state={name,movement:'howell',status:'finished',tableCount:T,roundCount:R,totalBoards:played.size,_startedAt:iso,_finishedAt:iso,_imported:Date.now()};
+  const rec={state,boards:x.boards,pairs:x.pairs,movements:x.movements,hands,dd:{},finished:iso};
+  const arc=await archivesFresh(), old=arc.findIndex(a=>a&&a.state&&a.state._imported&&a.state.name===name&&a.finished===iso);
+  if(old>=0) arc.splice(old,1,rec); else arc.unshift(rec);
+  await setArchives(arc);
+  addLog('ok','Tournament brought in',name+' · '+x.n+' results');
+  closeModal(); toast('✅ '+L('Added to results')+': '+name+(hands.length?' · ⏳ '+L('Double dummy'):''));
+  if(TDC.v==='hist') drawHist();
+  impDD(hands,state._imported);
+};
+
 })();
