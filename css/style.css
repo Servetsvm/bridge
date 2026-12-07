@@ -2924,3 +2924,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 :root[data-theme="dark"] .sheet[data-ov="dealer"] .dcvask{color:#b8c6bc}
 :root[data-theme="dark"] .sheet[data-ov="dealer"] .dcvt .dcvheard{background:#26332b}
 :root[data-theme="dark"] .sheet[data-ov="dealer"] .dcvtop{color:#8fd8ab}
+/* Yes / No questions (leave the table?): two big buttons side by side, green Yes, red No */
+.row2.yesrow{display:flex;gap:12px;margin-top:14px}
+.row2.yesrow .btn{flex:1;min-height:64px;font-size:22px;font-weight:700;border-radius:12px}
+.row2.yesrow #oClose{background:#c0392b !important;color:#fff !important;border-color:#962d22 !important}

@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v873`, kulüpler `kulup-v275`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v874`, kulüpler `kulup-v275`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v873`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-07
+- Evet/Hayır soruları (`askYes`, ör. Masadan kalkılsın mı?) büyük düğmeler: yan yana, 64px, yeşil Evet / kırmızı Hayır (`.row2.yesrow`; kullanıcı). v874.
 - Online masada misafirin 🚪 Kalk düğmesi (kullanıcının ekranı: küçük simgeydi) telefonda da büyük kırmızı "🚪 Kalk" (yazısıyla; ev sahibinin 🚪 Masayı kapat da). css `#nLeave/#nStop`. v873.
 - Açık masaya oturulamama için çare (kullanıcı: "istek gelmeden otursun" — açık masada onay zaten yok; sorun ev sahibinin adresinin sağırlaşması): `slotCheck` (keepSlot'tan, dakikada bir, ekran açıkken) telefon ikinci bir PeerJS bağlantısıyla (`st.probe`) kendi odasını `metadata:{probe:1}` ile çalar; 10 sn'de `connection` gelmezse (`st.slotSeen`) oda bırakılır, yeni oda alınır (`slotErr 'deaf'`), hemen `Cloud.beat()`. Masa sahibi/misafirken oda bırakılmaz. P2P burada denenemedi; smoke geçti. v872.
 - Açık masaya oturulamıyor (kullanıcı; Nora → Hero): DB `online/nora/jl` = room-1'e "could not be reached", `ice:''` (hiç ICE durumu yok = Hero'nun telefonu teklife hiç cevap vermedi), `online/hero/ji` boş (istek Hero'ya ulaşmadı), Hero `tbi.k:1`. P2P burada denenemez (0.peerjs.com proxy'de kapalı). Teşhis eklendi: her online kayıtta `rs` = telefonun oda no + bağlantı servisi durumu (o açık / d kopmuş / x yok edilmiş), odaya bağlantı gelince `ji {from:'?', c:1}` (hello'dan önce). Sıradaki: kullanıcı yeniden denesin, `online/hero/rs` ve `ji`'ye bak. v871.

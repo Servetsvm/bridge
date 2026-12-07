@@ -1140,7 +1140,7 @@ function delMeAsk() {
 }
 function askYes(text, yes) {
   ui.yesFn = yes;
-  openOv('yes', `<div class="big">${esc(text)}</div><div class="row2"><button class="btn new" id="yesOk">${T('Yes')}</button><button class="btn" id="oClose">${T('No')}</button></div>`);
+  openOv('yes', `<div class="big">${esc(text)}</div><div class="row2 yesrow"><button class="btn new" id="yesOk">${T('Yes')}</button><button class="btn" id="oClose">${T('No')}</button></div>`);
 }
 // a question shown on this device: Accept / Decline
 function askLocal(a, fin) {
