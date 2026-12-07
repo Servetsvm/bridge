@@ -19333,7 +19333,9 @@ const Net = (() => {
       });
       if (!p) continue;
       st.slot = { peer: p, k };
-      p.on('connection', conn => { st.jin = { from: '?', c: 1, t: Date.now() };   // a request reached this address (the name follows with hello; report)
+      p.on('connection', conn => {
+        if (conn.metadata && conn.metadata.probe) { st.slotSeen = Date.now(); setTimeout(() => { try { conn.close(); } catch (e) {} }, 300); return; }   // this phone's own check (slotCheck)
+        st.jin = { from: '?', c: 1, t: Date.now() };   // a request reached this address (the name follows with hello; report)
         conn.on('data', d => onSlotData(conn, d)); conn.on('close', () => drop(conn)); conn.on('error', () => drop(conn)); });
       p.on('disconnected', () => { try { if (!p.destroyed) p.reconnect(); } catch (e) {} });
       p.on('close', () => { if (st.slot && st.slot.peer === p) st.slot = null; });
@@ -21336,6 +21338,30 @@ const Net = (() => {
     if (st.out || !navigator.onLine) return;
     if (!st.slot) claimSlot();
     else if (st.slot.peer.disconnected && !st.slot.peer.destroyed) { try { st.slot.peer.reconnect(); } catch (e) {} }
+    else slotCheck();
+  }
+  // The address can look held while the connection service no longer delivers anything to it (the phone slept, the
+  // line dropped silently): others then cannot sit at this table. Once a minute the phone knocks on its own address
+  // from a second connection; if the knock does not arrive, the address is given up and a new one taken.
+  async function slotCheck() {
+    const sl = st.slot;
+    if (!sl || !sl.peer.open || st.probing || document.visibilityState !== 'visible' || Date.now() - (st.slotChk || 0) < 60000) return;
+    st.probing = true; st.slotChk = Date.now();
+    try {
+      if (!st.probe || st.probe.destroyed || st.probe.disconnected) {
+        try { st.probe && st.probe.destroy(); } catch (e) {}
+        st.probe = await new Promise(res => { const q = new Peer(PEER_OPT); const t = setTimeout(() => { try { q.destroy(); } catch (e) {} res(null); }, 8000); q.on('open', () => { clearTimeout(t); res(q); }); q.on('error', () => { clearTimeout(t); res(null); }); });
+        if (!st.probe) return;   // the service cannot be reached at all: nothing to conclude about the address
+      }
+      const t0 = Date.now(); let c = null;
+      try { c = st.probe.connect(ROOM(sl.k), { metadata: { probe: 1 }, reliable: true }); } catch (e) { return; }
+      await new Promise(r => setTimeout(r, 10000));
+      try { c && c.close(); } catch (e) {}
+      if ((st.slotSeen || 0) >= t0 || st.slot !== sl || st.host || st.guest) return;
+      // the knock did not arrive: take a new address and tell the others at once
+      st.slotErr = 'deaf'; try { sl.peer.destroy(); } catch (e) {} if (st.slot === sl) st.slot = null;
+      await claimSlot(); try { Cloud.beat(); } catch (e) {}
+    } finally { st.probing = false; }
   }
   const lobbyOpen = () => document.visibilityState === 'visible' && !st.guest && ((G && G.phase === 'idle') || ui.overlay === 'net');
   // the lobby lines also carry tournaments and chat, so they are rebuilt during play too when none is open
