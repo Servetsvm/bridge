@@ -59,7 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v869`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-07
-- Öğrenme raporundan robotlar (kullanıcı raporu yapıştırdı, scratchpad h/why.js ile yeniden oynatıldı): (1) 1♣–(1♦)–X artık iki majörde 4+ (`both1`), tek 4'lü majör 1 seviyesinde (`Natural: 4+`); (2) `generic`: ortak renk söylememiş (cezalı X) + uyum yok + 0-3 HCP → kısalık puanıyla davet yok (el 221: 3♠ yerine pas). Denenip atılan: 1m–1SA–2m sonrası 3m daveti (−168), 0-5 HCP genel davet kesmesi (−288). cmpold 6 sistem × 20000 × 2 deste (seed 7, 11): 969 kontrat, +1106 IMP, 12'si artı. ROBOT_LEARNED v869, ROBOT_FIX_AT 2026-12-07 12:00. v869.
+- Öğrenme raporundan robotlar (kullanıcı raporu yapıştırdı, scratchpad h/why.js ile yeniden oynatıldı): (1) 1♣–(1♦)–X artık iki majörde 4+ (`both1`), tek 4'lü majör 1 seviyesinde (`Natural: 4+`); (2) `generic`: ortak renk söylememiş (cezalı X) + uyum yok + 0-3 HCP → kısalık puanıyla davet yok (el 221: 3♠ yerine pas). Denenip atılan: 1m–1SA–2m sonrası 3m daveti (−168), 0-5 HCP genel davet kesmesi (−288). cmpold 6 sistem × 20000 × 2 deste (seed 7, 11): 969 kontrat, +1106 IMP, 12'si artı. ROBOT_LEARNED v869, ROBOT_FIX_AT 2026-12-07 08:55 UTC. v869.
 
 ### 2026-12-06
 - Kayıtlı el dosyalarında "🎲 2/1 · 7 Ara 02:34" kalıyordu (kullanıcının ekranı): v867'den önce kendiliğinden kaydedilmiş eski set. `dlrSets` artık 📂 olmayan ve `DLR_AUTO_END`'den (2026-12-06 23:45 UTC) eski setleri göstermez. v868.
