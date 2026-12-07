@@ -4556,13 +4556,17 @@ function competitiveResponses(x, add, os) {
   const raise = () => { if (cl <= 3) add(B(cl, os), h => h.len[os] >= need && h.sup(os) >= 6 && h.sup(os) <= 10, { min: 6, max: 10, len: { [os]: need }, t: 'Raise: 6-10 points' }); };
   if (maj) raise();
   for (const s of [3, 2]) if (s !== os && s !== obs && cheap(s) === 1) add(B(1, s), h => h.len[s] >= 5 && h.hcp >= 6, { min: 6, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 6+ HCP', f: 1 });
+  const um0 = [2, 3].filter(s => s !== os && s !== obs);
+  // both majors unbid at the one level (1♣–(1♦)): the double shows both; one four-card major is bid instead
+  const both1 = LV(ob) === 1 && um0.length === 2 && cheap(2) === 1 && cheap(3) === 1;
   if (LV(ob) <= 2 && obs < 4) {
-    const um = [2, 3].filter(s => s !== os && s !== obs);
-    if (um.length) add('X', h => h.hcp >= (LV(ob) === 1 ? 6 : 8) && um.some(s => h.len[s] >= 4), { min: 6, len: Object.fromEntries(um.map(s => [s, 4])), cv: 'nego', t: 'Negative double: four cards in the unbid major' });
+    const um = um0;
+    if (um.length) add('X', h => h.hcp >= (LV(ob) === 1 ? 6 : 8) && (both1 ? um.every(s => h.len[s] >= 4) : um.some(s => h.len[s] >= 4)), { min: 6, len: Object.fromEntries(um.map(s => [s, 4])), cv: 'nego', t: 'Negative double: four cards in the unbid major' });
     // both majors already bid (1♥–(1♠), 1♠–(2♥)): the negative double shows the minors (the robots read it; they do not
     // start it themselves: measured −53 IMP)
     else add('X', () => false, { min: LV(ob) === 1 ? 6 : 8, len: { 0: 4, 1: 4 }, cv: 'nego', t: 'Negative double: both minors (4+ / 4+)' });
   }
+  if (both1) for (const s of [2, 3]) add(B(1, s), h => h.len[s] === 4 && h.len[5 - s] < 4 && h.hcp >= 6, { min: 6, len: { [s]: 4 }, t: 'Natural: 4+ ' + SUIT[s] + ', 6+ HCP', f: 1 });
   if (!maj) raise();
   for (const s of [3, 2, 1, 0]) { if (s === os || s === obs) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= (l === 1 ? 6 : 10), { min: l === 1 ? 6 : 10, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', ' + (l === 1 ? 6 : 10) + '+ HCP', f: 1 }); }
   if (obs < 4) {
@@ -4899,6 +4903,9 @@ function generic(x, h) {
     else if (B(goal, t) > last) { call = B(goal, t); m = { t: (goal === 7 ? 'Grand' : 'Small') + ' slam', ...range, len: lenm }; }
   }
   if (call === null && goal >= 3 && goal < 6 && cl <= goal) { call = B(goal, t); m = { t: t < 2 && goal === 4 ? 'Invitation: game is 5' + SUIT[t] : 'Game contract', ...range, len: lenm }; }
+  // no fit, partner has named no suit (a penalty double) and a very weak hand: shortness points do not make an
+  // invitation (1♥–P–1NT–X–2♥ with ♠85432 and 2 HCP: pass, not 3♠)
+  if (goal === -1 && t < 4 && fitLen < 8 && h.hcp < 4 && !(P.len[t] > 0) && !x.pa.some(e => isNum(e.call))) goal = 0;
   if (call === null && goal === -1) {
     if (cl <= gameL - 1) { call = B(gameL - 1, t); m = { t: 'Game invitation', ...range, len: lenm }; }
     else if (cl <= gameL && est >= 24 && !shortTrump) { call = B(gameL, t); m = { t: 'Game contract', ...range, len: lenm }; }
@@ -16290,6 +16297,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 869, tr: 'Öğrenme raporundan: 1♣–(1♦) sonrası negatif kontr artık iki majörde de 4\'lü ister; tek 4\'lü majörle o renk 1 seviyesinde söylenir (eskiden tek kupayla kontr edip ortağı 4♠\'e götürüyordu). Ortak cezalı kontr edip rakip kaçınca, kendi renk söylememiş ortağıyla 0-3 puanlık el artık kısalık puanıyla manş daveti yapmaz. 6 sistem × 40.000 el: 969 kontrat, +1106 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: after 1♣–(1♦) the negative double now needs four cards in both majors; with one four-card major that suit is bid at the one level (it used to double with hearts only and partner bid 4♠). After partner\'s penalty double and their escape, a 0-3 HCP hand no longer invites game on shortness points. 6 systems × 40,000 deals: 969 contracts, +1106 IMP (all 12 runs positive).' },
   { v: 786, tr: 'BEN ile ikinci tarama: ortağın 3SA\'sından sonra 4SA artık şlem daveti (kantitatif); 1♠–3♥ gibi atlamalı yeni renk 6\'lı davet (9-12); uyum varken yeni renk zorlayıcı, atlamalıysa splinter; manş zorlamasında doğal teklifler pas geçilmez; RKCB kozu splinter ve yapay tekliflerden sonra doğru bulunur; zorunlu cevapta ortağın doğal minörüne 5 seviyesi. 6 sistem × 40.000 el: 49 kontrat, +47 IMP; BEN ile 600 el: +28 IMP.', en: 'Second BEN scan: 4NT after partner\'s 3NT is now a quantitative slam try; a jump new suit like 1♠–3♥ is a 6-card invitation (9-12); a new suit after a fit is forcing, a splinter if it jumps; natural bids in a game force are not passed; the RKCB trump suit is found after splinters and artificial bids; a forced answer goes to 5 of partner\'s natural minor. 6 systems × 40,000 deals: 49 contracts, +47 IMP; 600 boards with BEN: +28 IMP.' },
   { v: 784, tr: 'İnsan gibi teklif veren yapay zekâ (BEN) ortak koltuğunda 600 elde denendi; robotun ortağı yanlış anladığı yerler düzeltildi: ortağın bilinmeyen yeni renk teklifi (açıcının ortağından) ve rakip rengi cue\'su artık zorlayıcı, pas geçilmez (1♦–1♠–2♣–3♥, (1♦)–1♠–2♦–2SA–3♦); ortak sinekleri söylemişken 4♣ Gerber sayılmaz; ortağın araya girişimize 4M yükseltmesi zayıf da olabilir (şlem aranmaz). 6 sistem × 20.000 el: 171 kontrat, +93 IMP; BEN ile 400 el: +8 IMP.', en: 'Tested with a human-like AI bidder (BEN) as partner over 600 boards; where the robot misread its partner: an unknown new suit by the opener\'s partner and a cue bid of their suit are now forcing, not passed (1♦–1♠–2♣–3♥, (1♦)–1♠–2♦–2NT–3♦); 4♣ is not Gerber when partner has bid clubs; partner\'s 4M raise of our overcall may be weak (no slam try). 6 systems × 20,000 deals: 171 contracts, +93 IMP; 400 boards with BEN: +8 IMP.' },
   { v: 778, tr: 'Rakip bizim Cappelletti (ya da Landy) araya girişimizi kontr ederse (ör. Stolen Bid: 1SA–(2♣)–X) konvansiyon sürer: ortak yine 2♦ sorusunu / 2SA minör sorusunu yapar. 2/1 ve SEF, 6 × 20.000 el: 83 kontrat, +186 IMP.', en: 'When they double our Cappelletti (or Landy) overcall (e.g. Stolen Bid: 1NT–(2♣)–X), the convention goes on: partner still relays with 2♦ / asks for the minor with 2NT. 2/1 and SEF, 6 × 20,000 deals: 83 contracts, +186 IMP.' },
@@ -18544,7 +18552,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-03T01:32:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-07T12:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

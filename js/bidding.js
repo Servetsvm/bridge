@@ -1361,13 +1361,17 @@ function competitiveResponses(x, add, os) {
   const raise = () => { if (cl <= 3) add(B(cl, os), h => h.len[os] >= need && h.sup(os) >= 6 && h.sup(os) <= 10, { min: 6, max: 10, len: { [os]: need }, t: 'Raise: 6-10 points' }); };
   if (maj) raise();
   for (const s of [3, 2]) if (s !== os && s !== obs && cheap(s) === 1) add(B(1, s), h => h.len[s] >= 5 && h.hcp >= 6, { min: 6, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', 6+ HCP', f: 1 });
+  const um0 = [2, 3].filter(s => s !== os && s !== obs);
+  // both majors unbid at the one level (1♣–(1♦)): the double shows both; one four-card major is bid instead
+  const both1 = LV(ob) === 1 && um0.length === 2 && cheap(2) === 1 && cheap(3) === 1;
   if (LV(ob) <= 2 && obs < 4) {
-    const um = [2, 3].filter(s => s !== os && s !== obs);
-    if (um.length) add('X', h => h.hcp >= (LV(ob) === 1 ? 6 : 8) && um.some(s => h.len[s] >= 4), { min: 6, len: Object.fromEntries(um.map(s => [s, 4])), cv: 'nego', t: 'Negative double: four cards in the unbid major' });
+    const um = um0;
+    if (um.length) add('X', h => h.hcp >= (LV(ob) === 1 ? 6 : 8) && (both1 ? um.every(s => h.len[s] >= 4) : um.some(s => h.len[s] >= 4)), { min: 6, len: Object.fromEntries(um.map(s => [s, 4])), cv: 'nego', t: 'Negative double: four cards in the unbid major' });
     // both majors already bid (1♥–(1♠), 1♠–(2♥)): the negative double shows the minors (the robots read it; they do not
     // start it themselves: measured −53 IMP)
     else add('X', () => false, { min: LV(ob) === 1 ? 6 : 8, len: { 0: 4, 1: 4 }, cv: 'nego', t: 'Negative double: both minors (4+ / 4+)' });
   }
+  if (both1) for (const s of [2, 3]) add(B(1, s), h => h.len[s] === 4 && h.len[5 - s] < 4 && h.hcp >= 6, { min: 6, len: { [s]: 4 }, t: 'Natural: 4+ ' + SUIT[s] + ', 6+ HCP', f: 1 });
   if (!maj) raise();
   for (const s of [3, 2, 1, 0]) { if (s === os || s === obs) continue; const l = cheap(s); if (l > 3) continue; add(B(l, s), h => h.len[s] >= 5 && h.hcp >= (l === 1 ? 6 : 10), { min: l === 1 ? 6 : 10, len: { [s]: 5 }, t: 'Natural: 5+ ' + SUIT[s] + ', ' + (l === 1 ? 6 : 10) + '+ HCP', f: 1 }); }
   if (obs < 4) {
@@ -1704,6 +1708,9 @@ function generic(x, h) {
     else if (B(goal, t) > last) { call = B(goal, t); m = { t: (goal === 7 ? 'Grand' : 'Small') + ' slam', ...range, len: lenm }; }
   }
   if (call === null && goal >= 3 && goal < 6 && cl <= goal) { call = B(goal, t); m = { t: t < 2 && goal === 4 ? 'Invitation: game is 5' + SUIT[t] : 'Game contract', ...range, len: lenm }; }
+  // no fit, partner has named no suit (a penalty double) and a very weak hand: shortness points do not make an
+  // invitation (1♥–P–1NT–X–2♥ with ♠85432 and 2 HCP: pass, not 3♠)
+  if (goal === -1 && t < 4 && fitLen < 8 && h.hcp < 4 && !(P.len[t] > 0) && !x.pa.some(e => isNum(e.call))) goal = 0;
   if (call === null && goal === -1) {
     if (cl <= gameL - 1) { call = B(gameL - 1, t); m = { t: 'Game invitation', ...range, len: lenm }; }
     else if (cl <= gameL && est >= 24 && !shortTrump) { call = B(gameL, t); m = { t: 'Game contract', ...range, len: lenm }; }
