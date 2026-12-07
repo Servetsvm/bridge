@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v867`, kulüpler `kulup-v272`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v868`, kulüpler `kulup-v272`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v867`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-06
+- Kayıtlı el dosyalarında "🎲 2/1 · 7 Ara 02:34" kalıyordu (kullanıcının ekranı): v867'den önce kendiliğinden kaydedilmiş eski set. `dlrSets` artık 📂 olmayan ve `DLR_AUTO_END`'den (2026-12-06 23:45 UTC) eski setleri göstermez. v868.
 - Dealer gözden geçirildi (kullanıcı: ekran taşıyor, silinen "2/1" geri geliyor): (1) 🎲 Elleri dağıt artık telefona kaydetmez; el menüsündeki yeşil şeritte 💾 Hafızaya al (`dlrKeep` düğmesi) ile saklanır; aynı dosya yeniden açılınca tek kayıt. (2) Sıkı düzen: açıklama yazısı kalktı, El sayısı/İlk board/Sistem tek satır, Kayıtlı dosyalar + Dosya aç tek kartta, turnuvaya gönder Dosyaları kaydet'in altında (turnuva yoksa hiç görünmez). 412×830 ve 360×700'de bütün Dealer ekranları kaydırmasız sığıyor. (3) Kart adlarını tanıt ekranı: ilerleme çubuğu, büyük kart, düğmeler yan yana; tanıtırken üstteki ipucu ve alttaki board Geri/Sonraki gizli. Kılavuz 10 dil. v867.
 - Dealer ekranları yeniden tasarlandı (kullanıcı: "en güzelini sen yap"): başlık (yeşil 🃏 kutu + kulüp adı), her adım beyaz kart (`.dl2card`, `.dl2h` simge kutusu), altın büyük 🎲 Elleri dağıt (`.dl2main`), kayıtlı dosyalar satır (simge, ad, tarih, ›, ince kırmızı 🗑), dosya aç kesikli kutu; el menüsünde "16 board hazır" yeşil şerit, büyük yeşil 🎤 Sesli dağıt kartı (beyaz mikrofon dairesi) + içinde 🎓 Kart adlarını tanıt, dosya türleri dörtlü seçim kutuları (✓ rozet), yeşil Dosyaları kaydet. Gece modu da. `.sheet .btn:not(...)` beyaz kuralı yüzünden düğme renklerinde !important. v866.
 - Dealer menüsünde 🎤 Sesli dağıt'ın altında 🎓 Kart adlarını tanıt düğmesi (`dlrVTeach` → sesli ekranı tanıtma modunda açar; kullanıcı: menüde göremedi, düğme yalnız sesli ekrandaydı). v865.

@@ -3493,7 +3493,9 @@ function dealerOpen(club, name, live) { DLR = { club, name, live: !!live, boards
 /* the hand files kept on the phone (the user, 2026-12-06): every set dealt here or opened from a file, the newest first, so it can be
    dealt again or sent to a tournament later; { id, t, label, boards: [{ b, deal, auc: [{ call }], k, sys }] } */
 const DLR_SETS = 'bp-dlrsets';
-function dlrSets() { try { return JSON.parse(localStorage.getItem(DLR_SETS) || '[]'); } catch (e) { return []; } }
+// before v867 every 🎲 Deal the boards was kept by itself (the user: "the 2/1 keeps coming"): those old automatic sets are dropped
+const DLR_AUTO_END = Date.UTC(2026, 11, 6, 23, 45);
+function dlrSets() { try { return JSON.parse(localStorage.getItem(DLR_SETS) || '[]').filter(x => /^📂/.test(x.label) || x.t > DLR_AUTO_END); } catch (e) { return []; } }
 function dlrKeep(label, boards) {
   const L = dlrSets().filter(x => !(/^📂/.test(label) && x.label === label)), id = Date.now().toString(36);   // the same file opened again: one entry
   L.unshift({ id, t: Date.now(), label, boards: boards.map(o => ({ b: o.b, deal: o.deal, auc: (o.auc || []).map(a => ({ call: a.call })), k: o.k, sys: o.sys })) });
