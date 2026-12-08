@@ -237,7 +237,7 @@ window.tdcClub=function(){ if(qtMember()) return;
 window.tdcInfo=async function(){
   // read first: a read that fails (no connection, the sign-in run out) opens no empty form — saved, it would wipe the info
   let x={}; try{ const r=await fetchT(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/info.json'),{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); x=(await r.json())||{}; }catch(e){ toast('❌ '+L('Could not read the club info — check the connection and try again')+' ('+String(e&&e.message||e).slice(0,40)+')',6000); return; }
-  window._tdcInfoHad=!!(x.adr||x.kp||x.tel||x.em||(x.sch&&x.sch.length)||x.tm||x.sb||x.ol||x.cd||x.dl);
+  window._tdcInfoHad=!!(x.adr||x.kp||x.tel||x.em||(x.sch&&x.sch.length)||x.tm||x.sb||x.ol||x.cd||x.dl||x.one);
   const v=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   openModal('ℹ️ '+L('Club info'),`<div style="font-size:0.85rem;color:var(--text2);margin-bottom:10px;">${L('Shown on BridgePlay\'s Clubs page: players open the address in their maps, and call or send an SMS to the number.')}</div>
     <div class="field"><label>${L('Address')}</label><textarea id="tdcAdr" rows="2" maxlength="150" style="width:100%;box-sizing:border-box;">${v(x.adr)}</textarea></div>
@@ -246,6 +246,7 @@ window.tdcInfo=async function(){
     <div class="field"><label>${L('E-mail')}</label><input id="tdcEm" type="email" maxlength="80" placeholder="navn@klubb.no" value="${v(x.em)}"></div>
     <div class="field"><label>📅 ${L('Tournament days')}</label><div id="tdcSch"></div><button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="tdcSchAdd()">➕ ${L('Add a day')}</button></div>
     <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:6px;cursor:pointer;"><input type="checkbox" id="tdcSb" ${x.sb||x.tm?'checked':''} style="width:22px;height:22px;"> 🤝 ${L('Social Bridge button on BridgePlay (members play it at the club or online; they choose the tables and the boards)')}</label>
+    <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:10px;cursor:pointer;"><input type="checkbox" id="tdcOne" ${x.one?'checked':''} style="width:22px;height:22px;"> 🪑 ${L('Single table button on BridgePlay (pairs take turns at one table)')}</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:10px;cursor:pointer;"><input type="checkbox" id="tdcDl" ${x.dl?'checked':''} style="width:22px;height:22px;"> 🃏 ${L('Dealer button on BridgePlay (the phone as a dealing machine: camera, voice or tapping)')}</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:10px;cursor:pointer;"><input type="checkbox" id="tdcCd" ${x.cd?'checked':''} style="width:22px;height:22px;"> 🃏 ${L('Convention Dealer button on BridgePlay (boards for a dealing machine, one convention each)')}</label>`,
     `<button class="btn btn-ghost" onclick="closeModal()">${L('Cancel')}</button><button class="btn btn-gold" onclick="tdcInfoSave()">${L('Save')}</button>`);
@@ -281,11 +282,12 @@ window.tdcInfoSave=async function(){
   if(document.getElementById('tdcSb')?.checked) x.sb=1;
   if(document.getElementById('tdcCd')?.checked) x.cd=1;
   if(document.getElementById('tdcDl')?.checked) x.dl=1;
+  if(document.getElementById('tdcOne')?.checked) x.one=1;
   // (the old 2-table Team match and the Online buttons are gone: one Team match button, at the club or online)   // the 🌐 Online button on BridgePlay's club card: only when the TD turns it on   // the Social Bridge button, the same way   // the Team match button on BridgePlay's club page: only when the admin turns it on
   if(x.tel&&!/^[+\d][\d\s\-()]{4,}$/.test(x.tel)){ toast('❌ '+L('Phone number')+'?'); return; }
   if(x.em&&!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(x.em)){ toast('❌ '+L('E-mail')+'?'); return; }
   try{
-    const empty=!(x.adr||x.kp||x.tel||x.em||x.sch||x.tm||x.sb||x.ol||x.cd||x.dl);
+    const empty=!(x.adr||x.kp||x.tel||x.em||x.sch||x.tm||x.sb||x.ol||x.cd||x.dl||x.one);
     if(empty&&window._tdcInfoHad&&!await confirmDialog(L('Delete all the club info?'),{title:'🗑 '+L('Delete'),confirmLabel:L('Delete'),cancelLabel:L('Cancel')})) return;   // an emptied form wipes the info only when asked
     const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/info.json'),!empty?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}:{method:'DELETE'});
     if(!r.ok) throw new Error(String(r.status));
