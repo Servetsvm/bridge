@@ -3024,6 +3024,9 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet .qaddb{display:block;width:100%;min-height:56px;font-size:19px;margin:10px 0 2px;background:var(--brass,#c9a43a)!important;color:#2a2000!important;border-color:transparent}
 .sheet .qaddn{text-align:center}
 .sheet.sbfull .qround{margin-top:10px}
+.sheet .qup{display:inline-block;margin-top:6px;background:#c0392b;color:#fff;border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.sheet .qupl{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#fdecea;color:#7a1f16;font-size:17px;line-height:1.5;border:2px solid #f3b8b0}
+:root[data-theme="dark"] .sheet .qupl{background:#3b1d1a;color:#ffd1cb;border-color:#7a2f27}
 
 </style>
 
@@ -6888,6 +6891,11 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Gets up now": "Şu an kalkıyor",
+    "Nobody gets up: no pair is waiting.": "Kimse kalkmaz: bekleyen çift yok.",
+    "Who gets up": "Kim kalkacak",
+    "If {0} wins": "{0} kazanırsa",
+    "A draw": "Berabere",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Başka bir çift gelirse oyunda ➕ Çift ekle ile eklenir; kimse gelmezse bu dört kişi devam eder.",
     "Draw ({0} IMP)": "Berabere ({0} IMP)",
     "{0} won by {1} IMP": "{0} {1} IMP farkla kazandı",
@@ -7502,6 +7510,11 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Gets up now": "Går ut nå",
+    "Nobody gets up: no pair is waiting.": "Ingen går ut: ingen par venter.",
+    "Who gets up": "Hvem går ut",
+    "If {0} wins": "Hvis {0} vinner",
+    "A draw": "Uavgjort",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Kommer et nytt par, legg det til i spillet med ➕ Legg til et par; kommer ingen, spiller disse fire videre.",
     "Draw ({0} IMP)": "Uavgjort ({0} IMP)",
     "{0} won by {1} IMP": "{0} vant med {1} IMP",
@@ -8113,6 +8126,11 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Gets up now": "Se levanta ahora",
+    "Nobody gets up: no pair is waiting.": "Nadie se levanta: no hay parejas esperando.",
+    "Who gets up": "Quién se levanta",
+    "If {0} wins": "Si gana {0}",
+    "A draw": "Empate",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Si llega otra pareja, añádela en el juego con ➕ Añadir una pareja; si no llega nadie, estos cuatro siguen.",
     "Draw ({0} IMP)": "Empate ({0} IMP)",
     "{0} won by {1} IMP": "{0} ganó por {1} IMP",
@@ -8794,6 +8812,11 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Gets up now": "Se lève maintenant",
+    "Nobody gets up: no pair is waiting.": "Personne ne se lève : aucune paire n’attend.",
+    "Who gets up": "Qui se lève",
+    "If {0} wins": "Si {0} gagne",
+    "A draw": "Égalité",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Si une autre paire arrive, ajoutez-la dans le jeu avec ➕ Ajouter une paire ; sinon, ces quatre continuent.",
     "Draw ({0} IMP)": "Égalité ({0} IMP)",
     "{0} won by {1} IMP": "{0} a gagné de {1} IMP",
@@ -9475,6 +9498,11 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Gets up now": "Si alza ora",
+    "Nobody gets up: no pair is waiting.": "Nessuno si alza: nessuna coppia in attesa.",
+    "Who gets up": "Chi si alza",
+    "If {0} wins": "Se vince {0}",
+    "A draw": "Pareggio",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Se arriva un’altra coppia, aggiungila nel gioco con ➕ Aggiungi una coppia; se non arriva nessuno, questi quattro continuano.",
     "Draw ({0} IMP)": "Pareggio ({0} IMP)",
     "{0} won by {1} IMP": "{0} ha vinto di {1} IMP",
@@ -10156,6 +10184,11 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Gets up now": "Steht jetzt auf",
+    "Nobody gets up: no pair is waiting.": "Niemand steht auf: kein Paar wartet.",
+    "Who gets up": "Wer aufsteht",
+    "If {0} wins": "Wenn {0} gewinnt",
+    "A draw": "Unentschieden",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Kommt ein weiteres Paar, im Spiel mit ➕ Paar hinzufügen ergänzen; kommt niemand, spielen diese vier weiter.",
     "Draw ({0} IMP)": "Unentschieden ({0} IMP)",
     "{0} won by {1} IMP": "{0} gewann mit {1} IMP",
@@ -10837,6 +10870,11 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Gets up now": "Сейчас встаёт",
+    "Nobody gets up: no pair is waiting.": "Никто не встаёт: никто не ждёт.",
+    "Who gets up": "Кто встаёт",
+    "If {0} wins": "Если выиграют {0}",
+    "A draw": "Ничья",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Если придёт ещё пара, добавьте её в игре кнопкой ➕ Добавить пару; если никто не придёт, эти четверо играют дальше.",
     "Draw ({0} IMP)": "Ничья ({0} IMP)",
     "{0} won by {1} IMP": "{0} выиграли {1} IMP",
@@ -11518,6 +11556,11 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Gets up now": "Teraz wstaje",
+    "Nobody gets up: no pair is waiting.": "Nikt nie wstaje: żadna para nie czeka.",
+    "Who gets up": "Kto wstaje",
+    "If {0} wins": "Jeśli wygra {0}",
+    "A draw": "Remis",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Jeśli przyjdzie kolejna para, dodaj ją w grze przyciskiem ➕ Dodaj parę; jeśli nikt nie przyjdzie, ta czwórka gra dalej.",
     "Draw ({0} IMP)": "Remis ({0} IMP)",
     "{0} won by {1} IMP": "{0} wygrali {1} IMP",
@@ -12199,6 +12242,11 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Gets up now": "现在离座",
+    "Nobody gets up: no pair is waiting.": "无人离座：没有等候的一对。",
+    "Who gets up": "谁离座",
+    "If {0} wins": "如果 {0} 赢",
+    "A draw": "平局",
     "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "如有新的一对到来，在游戏中用 ➕ 添加一对 加入；没人来则这四人继续。",
     "Draw ({0} IMP)": "平局（{0} IMP）",
     "{0} won by {1} IMP": "{0} 赢 {1} IMP",
@@ -23066,7 +23114,7 @@ const SB = (() => {
       log.push({ R, ns: n0, ew: e0, sum, win, out, inn, two });
       R++;
     }
-    return { R, ns, ew, queue, stk, P, log, cur };
+    return { R, ns, ew, queue, stk, P, log, cur, since };
   }
   // the seats of a round (the pairs' names at North-South and East-West), for the boards' records
   function qSeatsAt(R) {
@@ -23089,14 +23137,20 @@ const SB = (() => {
     const lastTxt = !last ? '' : `<div class="qlast">${T('Round {0}', last.R)}: ${last.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(last.win), Math.abs(last.sum))}${last.out != null ? `<br>${last.two ? T('{0} won twice in a row and gets up.', nm(last.out)) : T('{0} gets up.', nm(last.out))} ${T('{0} sits down.', nm(last.inn))}` : ''}</div>`;
     if (done()) return `${qRankHtml(s)}`;
     const bs = qBoards(s.R), R1 = (g.r || {});
+    // who gets up at the end of this round (the user): if a side wins, and now by the IMPs so far
+    const upIf = w => w == null ? ((s.since[s.ns] || 1) < (s.since[s.ew] || 1) ? s.ns : s.ew) : (s.stk[w] ? w : (w === s.ns ? s.ew : s.ns));
+    const upNow = upIf(s.cur > 0 ? s.ns : s.cur < 0 ? s.ew : null);
+    const upTxt = !s.queue.length ? `<div class="qupl">🚪 ${T('Nobody gets up: no pair is waiting.')}</div>`
+      : `<div class="qupl">🚪 ${T('Who gets up')}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', nm(w))} → <b>${nm(upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${nm(upIf(null))}</b></div>`;
     const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
-    const fire = i => s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '';
+    const fire = i => (s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '') + (s.queue.length && i === upNow ? `<span class="qup">🚪 ${T('Gets up now')}</span>` : '');
     const add = canManage(m) ? `<button class="btn qaddb" id="qAdd">➕ ${T('Add a pair')}</button><div class="muted qaddn">${T('The new pair waits at the end of the queue.')}</div>` : '';
     const nx = bs.find(b => !((R1[b] || {})[1]));   // the next board not entered yet
     const go = nx ? `<button class="btn new qgo" data-sbboard="${nx}">▶ ${T('Continue')} · ${T('Board {0}', nx)}</button>` : '';
     return `${lastTxt}<div class="qround"><b>${T('Round {0}', s.R)}</b> · ${T('Boards {0}–{1}', bs[0], bs[QB - 1])}${s.cur ? ` · ${SEAT_AB[0] + SEAT_AB[2]} ${signed(s.cur)} IMP` : ''}</div>
       <div class="qseats"><div><i>${SEAT[0]} – ${SEAT[2]}</i><b>${nm(s.ns)}</b>${fire(s.ns)}</div><div><i>${SEAT[1]} – ${SEAT[3]}</i><b>${nm(s.ew)}</b>${fire(s.ew)}</div></div>
       <div class="sbgrid">${tiles}</div>
+      ${upTxt}
       ${go}
       <div class="qnext">⏳ ${T('Next up')}: ${s.queue.length ? s.queue.map(nm).join(', ') : T('nobody is waiting')}</div>
       ${add}

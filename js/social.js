@@ -134,7 +134,7 @@ const SB = (() => {
       log.push({ R, ns: n0, ew: e0, sum, win, out, inn, two });
       R++;
     }
-    return { R, ns, ew, queue, stk, P, log, cur };
+    return { R, ns, ew, queue, stk, P, log, cur, since };
   }
   // the seats of a round (the pairs' names at North-South and East-West), for the boards' records
   function qSeatsAt(R) {
@@ -157,14 +157,20 @@ const SB = (() => {
     const lastTxt = !last ? '' : `<div class="qlast">${T('Round {0}', last.R)}: ${last.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(last.win), Math.abs(last.sum))}${last.out != null ? `<br>${last.two ? T('{0} won twice in a row and gets up.', nm(last.out)) : T('{0} gets up.', nm(last.out))} ${T('{0} sits down.', nm(last.inn))}` : ''}</div>`;
     if (done()) return `${qRankHtml(s)}`;
     const bs = qBoards(s.R), R1 = (g.r || {});
+    // who gets up at the end of this round (the user): if a side wins, and now by the IMPs so far
+    const upIf = w => w == null ? ((s.since[s.ns] || 1) < (s.since[s.ew] || 1) ? s.ns : s.ew) : (s.stk[w] ? w : (w === s.ns ? s.ew : s.ns));
+    const upNow = upIf(s.cur > 0 ? s.ns : s.cur < 0 ? s.ew : null);
+    const upTxt = !s.queue.length ? `<div class="qupl">🚪 ${T('Nobody gets up: no pair is waiting.')}</div>`
+      : `<div class="qupl">🚪 ${T('Who gets up')}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', nm(w))} → <b>${nm(upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${nm(upIf(null))}</b></div>`;
     const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
-    const fire = i => s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '';
+    const fire = i => (s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '') + (s.queue.length && i === upNow ? `<span class="qup">🚪 ${T('Gets up now')}</span>` : '');
     const add = canManage(m) ? `<button class="btn qaddb" id="qAdd">➕ ${T('Add a pair')}</button><div class="muted qaddn">${T('The new pair waits at the end of the queue.')}</div>` : '';
     const nx = bs.find(b => !((R1[b] || {})[1]));   // the next board not entered yet
     const go = nx ? `<button class="btn new qgo" data-sbboard="${nx}">▶ ${T('Continue')} · ${T('Board {0}', nx)}</button>` : '';
     return `${lastTxt}<div class="qround"><b>${T('Round {0}', s.R)}</b> · ${T('Boards {0}–{1}', bs[0], bs[QB - 1])}${s.cur ? ` · ${SEAT_AB[0] + SEAT_AB[2]} ${signed(s.cur)} IMP` : ''}</div>
       <div class="qseats"><div><i>${SEAT[0]} – ${SEAT[2]}</i><b>${nm(s.ns)}</b>${fire(s.ns)}</div><div><i>${SEAT[1]} – ${SEAT[3]}</i><b>${nm(s.ew)}</b>${fire(s.ew)}</div></div>
       <div class="sbgrid">${tiles}</div>
+      ${upTxt}
       ${go}
       <div class="qnext">⏳ ${T('Next up')}: ${s.queue.length ? s.queue.map(nm).join(', ') : T('nobody is waiting')}</div>
       ${add}
