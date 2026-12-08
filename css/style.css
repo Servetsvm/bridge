@@ -2968,3 +2968,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet .qlog td{vertical-align:middle}
 :root[data-theme="dark"] .sheet .qlast{background:#3a3112;color:#ffe9a8;border-color:#8a6d1c}
 :root[data-theme="dark"] .sheet .qnext{background:#173a2a;color:#bfe8cf}
+.sheet .qgo{display:block;width:100%;min-height:64px;font-size:21px;margin:12px 0 4px}
+.sheet .qaddb{display:block;width:100%;min-height:56px;font-size:19px;margin:10px 0 2px;background:var(--brass,#c9a43a)!important;color:#2a2000!important;border-color:transparent}
+.sheet .qaddn{text-align:center}
+.sheet.sbfull .qround{margin-top:10px}

@@ -3020,6 +3020,10 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet .qlog td{vertical-align:middle}
 :root[data-theme="dark"] .sheet .qlast{background:#3a3112;color:#ffe9a8;border-color:#8a6d1c}
 :root[data-theme="dark"] .sheet .qnext{background:#173a2a;color:#bfe8cf}
+.sheet .qgo{display:block;width:100%;min-height:64px;font-size:21px;margin:12px 0 4px}
+.sheet .qaddb{display:block;width:100%;min-height:56px;font-size:19px;margin:10px 0 2px;background:var(--brass,#c9a43a)!important;color:#2a2000!important;border-color:transparent}
+.sheet .qaddn{text-align:center}
+.sheet.sbfull .qround{margin-top:10px}
 
 </style>
 
@@ -23037,11 +23041,11 @@ const SB = (() => {
      a tie: the pair that has sat longer gets up. Its results are kept apart (the club's Results → Single table), never in a tournament or the rating ---- */
   const QB = 4;
   const isQ = m => isOne(m) && !!(m || (sb.g && sb.g.m) || {}).q;
-  const qName = p => [p && p.a, p && p.b].filter(Boolean).join(' – ') || '—';
+  const qName = (p, i) => [p && p.a, p && p.b].filter(Boolean).join(' – ') || T('Pair {0}', i + 1);   // no names (the user): Pair 1, Pair 2…
   const qBoards = R => [...Array(QB).keys()].map(i => (R - 1) * QB + i + 1);
   function qPlay(g) {
     g = g || sb.g; const m = g.m, PQ = m.pq || [];
-    const P = PQ.map((p, i) => ({ i, name: qName(p), imp: 0, w: 0, rd: 0 }));
+    const P = PQ.map((p, i) => ({ i, name: qName(p, i), imp: 0, w: 0, rd: 0 }));
     const res = b => { const r = ((g.r || {})[b] || {})[1]; return r && r.ok ? r : null; };
     let ns = 0, ew = 1; const since = { 0: 1, 1: 1 }, stk = { 0: 0, 1: 0 }, queue = [], inQ = new Set([0, 1]), log = [];
     let R = 1, cur = 0;
@@ -23087,10 +23091,13 @@ const SB = (() => {
     const bs = qBoards(s.R), R1 = (g.r || {});
     const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
     const fire = i => s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '';
-    const add = canManage(m) ? `<div class="grp qadd"><span>➕ ${T('Add a pair')}</span><div class="qpair"><input class="tok" maxlength="20" id="qA" data-member placeholder="${T('Player {0}', 1)}"><input class="tok" maxlength="20" id="qB" data-member placeholder="${T('Player {0}', 2)}"><button class="btn new" id="qAdd">${T('Add')}</button></div><div class="muted">${T('The new pair waits at the end of the queue.')}</div></div>` : '';
+    const add = canManage(m) ? `<button class="btn qaddb" id="qAdd">➕ ${T('Add a pair')}</button><div class="muted qaddn">${T('The new pair waits at the end of the queue.')}</div>` : '';
+    const nx = bs.find(b => !((R1[b] || {})[1]));   // the next board not entered yet
+    const go = nx ? `<button class="btn new qgo" data-sbboard="${nx}">▶ ${T('Continue')} · ${T('Board {0}', nx)}</button>` : '';
     return `${lastTxt}<div class="qround"><b>${T('Round {0}', s.R)}</b> · ${T('Boards {0}–{1}', bs[0], bs[QB - 1])}${s.cur ? ` · ${SEAT_AB[0] + SEAT_AB[2]} ${signed(s.cur)} IMP` : ''}</div>
-      <div class="qseats"><div><i>${SEAT_AB[0] + SEAT_AB[2]}</i><b>${nm(s.ns)}</b>${fire(s.ns)}</div><div><i>${SEAT_AB[1] + SEAT_AB[3]}</i><b>${nm(s.ew)}</b>${fire(s.ew)}</div></div>
+      <div class="qseats"><div><i>${SEAT[0]} – ${SEAT[2]}</i><b>${nm(s.ns)}</b>${fire(s.ns)}</div><div><i>${SEAT[1]} – ${SEAT[3]}</i><b>${nm(s.ew)}</b>${fire(s.ew)}</div></div>
       <div class="sbgrid">${tiles}</div>
+      ${go}
       <div class="qnext">⏳ ${T('Next up')}: ${s.queue.length ? s.queue.map(nm).join(', ') : T('nobody is waiting')}</div>
       ${add}
       ${L.length ? `<h3>${T('Rounds')}</h3><div class="ttwrap"><table class="ttab sbtab qlog"><tbody>${L.slice().reverse().map(x => `<tr><td class="n">${x.R}</td><td><small>${SEAT_AB[0] + SEAT_AB[2]} ${nm(x.ns)}<br>${SEAT_AB[1] + SEAT_AB[3]} ${nm(x.ew)}</small></td><td class="n"><b>${signed(x.sum)}</b></td><td><small>${x.out != null ? '↑ ' + nm(x.out) + (x.two ? ' (2×)' : '') + '<br>↓ ' + nm(x.inn) : ''}</small></td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -23101,13 +23108,13 @@ const SB = (() => {
     return `<div class="ttwrap"><table class="ttab sbtab"><thead><tr><th class="n">#</th><th>${T('Pair')}</th><th class="n">IMP</th><th class="n">${T('Rounds won')}</th><th class="n">${T('Rounds')}</th></tr></thead><tbody>${L.map((p, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(p.name)}</b></td><td class="n">${signed(p.imp)}</td><td class="n">${p.w}</td><td class="n">${p.rd}</td></tr>`).join('')}</tbody></table></div>
       <div class="row2"><button class="btn sbwa" id="sbWa">${ICON_WA} ${T('Send on WhatsApp')}</button></div>`;
   }
+  // a pair more (no names asked: the user): it waits at the end of the queue, from this round on
   async function qAdd() {
-    const a = ($('qA') || {}).value, b = ($('qB') || {}).value; const A = String(a || '').trim().slice(0, 20), B = String(b || '').trim().slice(0, 20);
-    if (!A && !B) return;
-    const s = qPlay(), pq = (sb.g.m.pq || []).concat([{ a: A, b: B, r: s.R }]);
+    if (sb.busy) return; sb.busy = true;
+    const s = qPlay(), pq = (sb.g.m.pq || []).concat([{ a: '', b: '', r: s.R }]);
     await signIn();
-    try { await C().put('sb/' + sb.id + '/m/pq', pq); sb.g.m.pq = pq; sb.err = ''; } catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
-    show();
+    try { await C().put('sb/' + sb.id + '/m/pq', pq); sb.g.m.pq = pq; sb.err = ''; if (typeof flash === 'function') flash('➕ ' + T('Pair {0}', pq.length), 2000); } catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
+    sb.busy = false; show();
   }
   // the club card's 🪑 Single table: the club's game running now, or a new one
   async function openClub(club, cname) {
@@ -23119,7 +23126,7 @@ const SB = (() => {
     // only a BridgePlay member sets one up; the game goes under the club's name (not the person's: the user)
     if (!myKey()) return openOv('sb', `<h2>🪑 ${T('Single table')}</h2><div class="muted">${esc(cname || club)}</div><div class="no">${T('Sign in with your name first.')}</div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     sb.setup = { one: true, q: true, club, cn: String(cname || club).slice(0, 40), n: String(cname || club).slice(0, 40), tb: 1, bd: 36, names: {}, tm: [], pq: [{ a: '', b: '' }, { a: '', b: '' }], fed: 'nbf' };
-    show();
+    return create();   // no form (the user): Pair 1 North-South, Pair 2 East-West, the game starts at once
   }
   // the first opening: the four at the table (the user: not a list of pairs); more pairs are added in the game when they come
   function qSetupHtml() {
@@ -23389,7 +23396,7 @@ const SB = (() => {
     openOv('sb', sb.setup ? setupHtml() : !sb.id ? (sb.entry && runningGames().length ? entryHtml() : listHtml()) : gameHtml());
     const s = document.querySelector('#ov .sheet'); if (s && top) s.scrollTop = top;
     // a player's game fills the screen (table number, players, boards, the scoring)
-    if (s) s.classList.toggle('sbfull', !!(sb.id && !sb.setup && sb.g && sb.g.m && !canManage(sb.g.m)));
+    if (s) s.classList.toggle('sbfull', !!(sb.id && !sb.setup && sb.g && sb.g.m && (!canManage(sb.g.m) || isQ())));
   }
   function listHtml() {
     const rows = (sb.list || []).filter(seen).map(g => `<tr><td><b>🃏 ${esc(g.n)}</b><small>${fmtDate(g.ts)}${g.byn ? ' · ' + esc(g.byn) : ''}</small></td>
@@ -23709,7 +23716,7 @@ const SB = (() => {
   /* ---- actions ---- */
   async function create() {
     readSetup(); const s = sb.setup; if (sb.busy) return;
-    if (s.q) s.pq = [{ a: s.pq[0].a || SEAT[0], b: s.pq[0].b || SEAT[2] }, { a: s.pq[1].a || SEAT[1], b: s.pq[1].b || SEAT[3] }];   // empty: the directions
+    if (s.q) s.pq = [{ a: '', b: '' }, { a: '', b: '' }];   // no names: Pair 1, Pair 2
     if (!C().on) { sb.err = T('Could not reach the server. Check the internet connection.'); return show(); }
     sb.busy = true; sb.err = ''; show();
     try {
