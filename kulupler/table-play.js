@@ -658,24 +658,7 @@ window.bmShowRoundOver=function(tableNo,rnd){
         <div class="ro-badge">🔔</div>
         <div class="ro-title">Round ${cr} Complete</div>
         ${bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNextTable,ewNextTable)}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;">
-          <div class="ro-move-card">
-            <div class="ro-move-label">🔵 NS Pair</div>
-            <div class="ro-move-main">${nsStays?'Stay at Table '+tableNo:'→ Table '+(nsNextTable||'?')}</div>
-            <div style="font-size:0.75rem;color:var(--text2);">${curNS.name}</div>
-          </div>
-          <div class="ro-move-card">
-            <div class="ro-move-label">🟡 EW Pair</div>
-            <div class="ro-move-main">${ewStays?'Stay at Table '+tableNo:'→ Table '+(ewNextTable||'?')}</div>
-            <div style="font-size:0.75rem;color:var(--text2);">${curEW.name}</div>
-          </div>
-        </div>
-        <div class="ro-move-card" style="margin-bottom:14px;">
-          <div class="ro-move-label">📋 ${(window.i18nText?i18nText('This table'):'This table')} · ${(window.i18nText?i18nText('Round'):'Round')} ${nextR} — ${(window.i18nText?i18nText('Boards'):'Boards')}</div>
-          <div class="ro-move-boards">B${nextM.boardStart||'?'} – B${nextM.boardEnd||'?'}</div>
-        </div>
-        ${bgStandingsHtml()}
-        <button class="btn btn-gold btn-full" onclick="bgMoveTo(${(bmSide==='ew'?ewNextTable:nsNextTable)||tableNo},${nextR},${tableNo})">OK — ${(bmSide==='ew'?ewNextTable:nsNextTable)&&(bmSide==='ew'?ewNextTable:nsNextTable)!==tableNo?'→ Table '+(bmSide==='ew'?ewNextTable:nsNextTable):'Show Waiting Screen →'}</button>
+        <button class="btn btn-gold btn-full" style="min-height:60px;font-size:1.2rem;font-weight:800" onclick="bgMoveTo(${(bmSide==='ew'?ewNextTable:nsNextTable)||tableNo},${nextR},${tableNo})">OK — ${(bmSide==='ew'?ewNextTable:nsNextTable)&&(bmSide==='ew'?ewNextTable:nsNextTable)!==tableNo?'➜ '+(window.i18nText?i18nText('Table'):'Table')+' '+(bmSide==='ew'?ewNextTable:nsNextTable):'Show Waiting Screen →'}</button>
       </div>
     </div>`;
 };
@@ -683,21 +666,22 @@ window.bmShowRoundOver=function(tableNo,rnd){
 /* the movement guide at the end of a round: for this device's pair, in large — where to go (an arrow and the table
    number), which way to sit there, the boards to take; then where this table's boards go */
 function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
+  // the user's way (2026-12-08): like the table's names screen — the table to go to, the boards (gold), the names round the table
   const L=window.i18nText?i18nText:x=>x, mv=getMovements(), mine=bmSide==='ew'?'ew':'ns', pid=curM[mine], to=mine==='ew'?ewNext:nsNext;
   if(!to) return '';
   const nm=mv[nextR+'_'+to]||{}, dir=nm.ns===pid?'ns':nm.ew===pid?'ew':mine, stay=to===tableNo;
-  const bds=nm.boardStart?(nm.boardEnd&&nm.boardEnd!==nm.boardStart?bName(nm.boardStart)+'–'+bName(nm.boardEnd):String(bName(nm.boardStart))):'?';
+  const bds=nm.boardStart?(nm.boardEnd&&nm.boardEnd!==nm.boardStart?bName(nm.boardStart)+' – '+bName(nm.boardEnd):String(bName(nm.boardStart))):'?';
   // this table's boards: the table that plays them next round
   let bTo=null; if(curM.boardStart) for(const k in mv){ if(!k.startsWith(nextR+'_')) continue; const m=mv[k]; if(m.boardStart===curM.boardStart){ bTo=+k.split('_')[1]; break; } }
   const cur=curM.boardStart?(curM.boardEnd&&curM.boardEnd!==curM.boardStart?bName(curM.boardStart)+'–'+bName(curM.boardEnd):String(bName(curM.boardStart))):'';
-  const op=getPairs()[dir==='ns'?nm.ew:nm.ns], opp=op&&!op.isPhantom?cleanData(op.name||''):op&&op.isPhantom?'—':'';
-  const seat=d=>`<div class="mg-seat"><span class="${d==='ns'?'on':''}">N</span><span class="${d==='ew'?'on':''}">W</span><i></i><span class="${d==='ew'?'on':''}">E</span><span class="${d==='ns'?'on':''}">S</span></div>`;
-  return `<div class="mg">
-    <div class="mg-to">${stay?`<div class="mg-arrow stay">⟲</div><div><small>${L('Stay at this table')}</small><b>${L('Table')} ${to}</b></div>`:`<div class="mg-arrow">➜</div><div><small>${L('Go to')}</small><b>${L('Table')} ${to}</b></div>`}</div>
-    <div class="mg-row">${seat(dir)}<div><small>${L('Sit')}</small><b>${dir==='ns'?L('North–South'):L('East–West')}</b></div></div>
-    <div class="mg-row"><div class="mg-bd">🂠</div><div><small>${L('Boards')}</small><b>${bds}</b></div></div>
-    ${opp?`<div class="mg-row"><div class="mg-bd">⚔️</div><div><small>${L('Opponents')}</small><b>${opp}</b></div></div>`:''}
-    ${bTo&&cur&&bTo!==tableNo?`<div class="mg-pass">📦 ${L('Boards')} ${cur} → ${L('Table')} ${bTo}</div>`:''}
+  const P=getPairs(), nmOf=id=>{ const q=P[id]; return q&&!q.isPhantom?splitPairName(q.name||''):['—','—']; };
+  const [n1,s1]=nmOf(nm.ns), [e1,w1]=nmOf(nm.ew), who={N:n1,S:s1,E:e1,W:w1};
+  const seat=k=>`<div class="pe-pos pe-${k}${(dir==='ns')===(k==='N'||k==='S')?' mg-me':''}"><small>${L(BG_SEATS[k])}</small><b>${who[k]?cleanData(who[k]):'—'}</b></div>`;
+  return `<div class="mg2">
+    <div class="pe-tno">${stay?`<small>${L('Stay at this table')}</small>`:`<small>➜ ${L('Go to')}</small>`}${L('Table')} ${to}<small>${L('Round')} ${nextR}</small></div>
+    <div class="pe-boards"><div><span>${L('Boards')}</span> <b>${bds}</b></div><small>${L('Take these boards to the table')}</small></div>
+    <div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">${L('Table')} ${to}</div>${seat('E')}${seat('S')}</div>
+    ${bTo&&cur&&bTo!==tableNo?`<div class="mg2-pass">📦 ${L('Boards')} ${cur} → ${L('Table')} ${bTo}</div>`:''}
   </div>`;
 }
 // the standings after this round: every pair's matchpoints (%) and IMPs so far, best first

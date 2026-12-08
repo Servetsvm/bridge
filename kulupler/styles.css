@@ -834,3 +834,9 @@ body.screen-role #topbarRole{color:#4caf7d;border-color:rgba(76,175,125,.4)}
 .bm3-others .bm3-orow{padding:20px 16px;font-size:1.45rem;border-radius:12px;gap:14px}
 .bm3-others .bm3-orow b{font-size:1.6rem}
 .bm3-others{display:grid;gap:12px}
+/* round-end guide like the names screen (2026-12-08) */
+.mg2{margin:10px 0 14px;text-align:center}
+.mg2 .pe-tno{font-size:2.6rem}.mg2 .pe-tno small:first-child{font-size:1.05rem;color:#1d5534;font-weight:700}
+.mg2 .pe-pos{cursor:default;min-height:64px}
+.mg2 .pe-pos.mg-me{border:3px solid #d4a017;background:#fff8dc}
+.mg2-pass{margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);font-size:.9rem;color:var(--text)}
