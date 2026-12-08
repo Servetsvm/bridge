@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v877`, kulüpler `kulup-v282`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v878`, kulüpler `kulup-v282`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v877`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- Dealer: TD şifresi girilince eller artık kendiliğinden gönderilmez (kullanıcı: "turnuvaya eklemediği sürece eklemesin"); yalnız 🏛 Süren turnuvaya gönder'e basıp onaylayınca. Kodda başka otomatik gönderme yolu yok (bm/hands'e yalnız dealerSend, TD'nin el dosyası yükleme ve eski otomatik board düğmesi yazar). v878.
 - Dealer → 🏛 Süren turnuvaya gönder yalnız TD (kullanıcı; Oslo'da eller Dealer'dan gelmişti): `dealerTdOk` (kulüp sahibi `info.owner` ya da yönetici hemen), diğerlerine kulüp şifresi kutusu (`.dl2pw`) → `csess/<uid>` {club,pw} (DB şifreyi kontrol eder; yanlışsa "Yanlış şifre"). 4 yazı 10 dil, kılavuz TR/EN/NO. Oslo'nun 8.12 turnuvası incelendi (DB okunabildi): 5. turda yalnız Masa 1 skor girdi → bgQuickFinish bitirdi (v282'de düzeldi); 2. ve 6. çift aynı isim. v877.
 - Oslo Bridge Club'da bir masa hiç oynamadan turnuva bitti (kullanıcı): `bgQuickFinish` (core.js) skoru olmayan masayı hiç saymıyordu (Sosyal Bridge'in 10 masası için yazılmıştı) → artık Howell/Mitchell'de her masa sayılır (hayalet çiftin masası hariç), Sosyal Bridge'de bu turda alınmış (kilitli) masa da sayılır. Kullanıcının ikinci sorusu (el dosyası yüklenmeden sonuçlarda eller): DB okunamadı, neden kesin değil; `adminSetup` artık eski turnuvanın ellerini silmeden önce state'i yeniden okur (eski eller yeni turnuvada kalmasın). Ekran görüntüsü istendi. kulup-v282.
 - "Masanız" ekranında yanlış masa çıkınca (kullanıcının ekranı: Masa 2) altında "Yanlış masa mı? Masanı seç:" + bütün masa numaraları (boş yeşil, alınmış kırmızı 📱 ad; `keysHtml`): boş masaya basınca şifresiz `bgSwitchTable` — bu telefonun bu turdaki kilidi silinir, `bg_seat` unutulur, `_bgFree` → isim ekranı. 🔑 TD: başka masa seç altta duruyor. 10 dil. kulup-v281.

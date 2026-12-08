@@ -6961,6 +6961,7 @@ const I18N = {
     "Club password (TD)": "Kulüp şifresi (TD)",
     "Only the TD sends boards to the tournament: enter the club password.": "Board'ları turnuvaya yalnız TD gönderir: kulüp şifresini gir.",
     "Wrong password": "Yanlış şifre",
+    "TD: the boards are sent only when you press Send to the running tournament.": "TD: board'lar yalnız Süren turnuvaya gönder'e basınca gönderilir.",
     "Send": "Gönder",
     "Could not send — check the connection and try again": "Gönderilemedi — bağlantıyı kontrol edip tekrar deneyin",
     "All the boards are dealt.": "Bütün board'lar dağıtıldı.",
@@ -7557,6 +7558,7 @@ const I18N = {
     "Club password (TD)": "Klubbpassord (TL)",
     "Only the TD sends boards to the tournament: enter the club password.": "Bare turneringslederen sender spill til turneringen: skriv klubbpassordet.",
     "Wrong password": "Feil passord",
+    "TD: the boards are sent only when you press Send to the running tournament.": "TL: spillene sendes bare når du trykker Send til turneringen som pågår.",
     "Send": "Send",
     "Could not send — check the connection and try again": "Kunne ikke sende — sjekk forbindelsen og prøv igjen",
     "All the boards are dealt.": "Alle spillene er delt.",
@@ -8207,6 +8209,7 @@ const I18N = {
     "Club password (TD)": "Contraseña del club (director)",
     "Only the TD sends boards to the tournament: enter the club password.": "Solo el director envía los boards al torneo: escribe la contraseña del club.",
     "Wrong password": "Contraseña incorrecta",
+    "TD: the boards are sent only when you press Send to the running tournament.": "Director: los boards solo se envían al pulsar Enviar al torneo en curso.",
     "Send": "Enviar",
     "Could not send — check the connection and try again": "No se pudo enviar — compruebe la conexión e inténtelo de nuevo",
     "All the boards are dealt.": "Todos los boards están repartidos.",
@@ -8870,6 +8873,7 @@ const I18N = {
     "Club password (TD)": "Mot de passe du club (arbitre)",
     "Only the TD sends boards to the tournament: enter the club password.": "Seul l'arbitre envoie les donnes au tournoi : saisis le mot de passe du club.",
     "Wrong password": "Mot de passe incorrect",
+    "TD: the boards are sent only when you press Send to the running tournament.": "Arbitre : les donnes ne sont envoyées que si tu appuies sur Envoyer au tournoi en cours.",
     "Send": "Envoyer",
     "Could not send — check the connection and try again": "Envoi impossible — vérifiez la connexion et réessayez",
     "All the boards are dealt.": "Toutes les donnes sont distribuées.",
@@ -9533,6 +9537,7 @@ const I18N = {
     "Club password (TD)": "Password del club (arbitro)",
     "Only the TD sends boards to the tournament: enter the club password.": "Solo l'arbitro invia i board al torneo: inserisci la password del club.",
     "Wrong password": "Password errata",
+    "TD: the boards are sent only when you press Send to the running tournament.": "Arbitro: i board vengono inviati solo quando premi Invia al torneo in corso.",
     "Send": "Invia",
     "Could not send — check the connection and try again": "Invio non riuscito — controlla la connessione e riprova",
     "All the boards are dealt.": "Tutti i board sono distribuiti.",
@@ -10196,6 +10201,7 @@ const I18N = {
     "Club password (TD)": "Clubpasswort (Turnierleiter)",
     "Only the TD sends boards to the tournament: enter the club password.": "Nur der Turnierleiter sendet Boards an das Turnier: gib das Clubpasswort ein.",
     "Wrong password": "Falsches Passwort",
+    "TD: the boards are sent only when you press Send to the running tournament.": "Turnierleiter: Die Boards werden nur gesendet, wenn du auf An das laufende Turnier senden drückst.",
     "Send": "Senden",
     "Could not send — check the connection and try again": "Senden fehlgeschlagen — Verbindung prüfen und erneut versuchen",
     "All the boards are dealt.": "Alle Boards sind ausgeteilt.",
@@ -10859,6 +10865,7 @@ const I18N = {
     "Club password (TD)": "Пароль клуба (судья)",
     "Only the TD sends boards to the tournament: enter the club password.": "Только судья отправляет сдачи в турнир: введите пароль клуба.",
     "Wrong password": "Неверный пароль",
+    "TD: the boards are sent only when you press Send to the running tournament.": "Судья: сдачи отправляются только после нажатия «Отправить в текущий турнир».",
     "Send": "Отправить",
     "Could not send — check the connection and try again": "Не удалось отправить — проверьте связь и попробуйте снова",
     "All the boards are dealt.": "Все сдачи разложены.",
@@ -11522,6 +11529,7 @@ const I18N = {
     "Club password (TD)": "Hasło klubu (sędzia)",
     "Only the TD sends boards to the tournament: enter the club password.": "Tylko sędzia wysyła rozdania do turnieju: wpisz hasło klubu.",
     "Wrong password": "Błędne hasło",
+    "TD: the boards are sent only when you press Send to the running tournament.": "Sędzia: rozdania są wysyłane tylko po naciśnięciu Wyślij do trwającego turnieju.",
     "Send": "Wyślij",
     "Could not send — check the connection and try again": "Nie udało się wysłać — sprawdź połączenie i spróbuj ponownie",
     "All the boards are dealt.": "Wszystkie rozdania są rozłożone.",
@@ -12185,6 +12193,7 @@ const I18N = {
     "Club password (TD)": "俱乐部密码（裁判）",
     "Only the TD sends boards to the tournament: enter the club password.": "只有裁判可以把牌局发送到比赛：请输入俱乐部密码。",
     "Wrong password": "密码错误",
+    "TD: the boards are sent only when you press Send to the running tournament.": "裁判：只有按下“发送到进行中的比赛”后牌局才会发送。",
     "Send": "发送",
     "Could not send — check the connection and try again": "无法发送 — 请检查网络后重试",
     "All the boards are dealt.": "所有牌都已放好。",
@@ -17147,7 +17156,7 @@ async function dealerTdOk() {
 }
 async function dealerPw() {
   const pw = String(($('dlrPw') || {}).value || '').trim(); if (!pw) return;
-  try { const uid = await Net.Cloud.uid(); await Net.Cloud.put('csess/' + uid, { club: String(DLR.club), pw }); DLR.tdOk = DLR.club; DLR.askPw = 0; dealerSend(); }
+  try { const uid = await Net.Cloud.uid(); await Net.Cloud.put('csess/' + uid, { club: String(DLR.club), pw }); DLR.tdOk = DLR.club; DLR.askPw = 0; dealerDraw('🔑 ' + T('TD: the boards are sent only when you press Send to the running tournament.')); }
   catch (e) { const el = $('dlrMsg'); if (el) { el.textContent = '❌ ' + T(/40[13]/.test(e.message) ? 'Wrong password' : 'Could not send — check the connection and try again'); el.classList.remove('empty'); } }
 }
 async function dealerSend() {

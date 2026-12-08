@@ -3619,7 +3619,7 @@ async function dealerTdOk() {
 }
 async function dealerPw() {
   const pw = String(($('dlrPw') || {}).value || '').trim(); if (!pw) return;
-  try { const uid = await Net.Cloud.uid(); await Net.Cloud.put('csess/' + uid, { club: String(DLR.club), pw }); DLR.tdOk = DLR.club; DLR.askPw = 0; dealerSend(); }
+  try { const uid = await Net.Cloud.uid(); await Net.Cloud.put('csess/' + uid, { club: String(DLR.club), pw }); DLR.tdOk = DLR.club; DLR.askPw = 0; dealerDraw('🔑 ' + T('TD: the boards are sent only when you press Send to the running tournament.')); }
   catch (e) { const el = $('dlrMsg'); if (el) { el.textContent = '❌ ' + T(/40[13]/.test(e.message) ? 'Wrong password' : 'Could not send — check the connection and try again'); el.classList.remove('empty'); } }
 }
 async function dealerSend() {
