@@ -611,6 +611,17 @@ const SB = (() => {
     for (let l = 1; l <= 7; l++) for (let st = 0; st <= 4; st++) for (let x = 0; x <= 2; x++) for (let t = 0; t <= 13; t++) { const v = E.scoreOf(l, st, x, vul, t); if (made ? v > 0 : v < 0) S.add(Math.abs(v)); }
     return (SCV[k] = S); };
   const scoreFits = (b, side, v) => !b || scSet(true, E.vulOf(pb(b), side)).has(v) || scSet(false, E.vulOf(pb(b), 1 - side)).has(v);
+  // what the table expects (the user: "normally it should be this"): the stronger side, its points, the vulnerability, the expected score, and the IMPs of the score entered
+  const expTxt = (b, f) => {
+    if (!b || !f || !validH(f.h)) return '';
+    const AB = [SEAT_AB[0] + SEAT_AB[2], SEAT_AB[1] + SEAT_AB[3]];
+    const ns = f.od === 2 ? 0 : (f.od === 0 || f.od === 1) && Number.isInteger(f.score) ? (f.od === 1 ? -1 : 1) * f.score : null;
+    if (f.h === 20) return `📊 ${T('By the table')}: 20–20 → ${T('normal score {0}', 0)}` + (ns != null ? ` · ${T('This score')}: ${ns ? AB[ns > 0 ? 0 : 1] + ' +' + E.imps(Math.abs(ns)) : 0} IMP` : '');
+    const side = f.h > 20 ? 0 : 1, pts = side ? 40 - f.h : f.h, vul = E.vulOf(pb(b), side), exp = EXP[Math.min(pts, 37)][vul ? 1 : 0];
+    let t = `📊 ${T('By the table')}: ${AB[side]} ${pts} HCP (${vul ? T('Vul') : T('Not vul')}) → ${T('normal score {0}', AB[side] + ' +' + exp)}`;
+    if (ns != null) { const imp = E.imps((side ? -ns : ns) - exp); t += ` · ${T('This score')}: ${imp === 0 ? '0' : AB[imp > 0 ? side : 1 - side] + ' +' + Math.abs(imp)} IMP`; }
+    return t;
+  };
   const oneOk = f => !!f && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600 && scoreFits(sb.board, f.od, f.score)));
   const scHint = f => f && (f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && !scoreFits(sb.board, f.od, f.score) ? T('{0} cannot be scored here: check the vulnerability.', f.score) : '';
   function oneFormHtml(b) {
@@ -631,7 +642,7 @@ const SB = (() => {
       ${keys('od', 'k3', [[0, SEAT_AB[0] + SEAT_AB[2]], [1, SEAT_AB[1] + SEAT_AB[3]], [2, T('Pass'), 'pass']], f.od)}
       ${side ? `<div class="bm3-step">${T('Score')}</div>
       <input class="bm3-hcp" id="sbScore" type="number" inputmode="numeric" min="10" max="7600" step="10" value="${f.score ?? ''}" placeholder="${T('e.g. 420')}"><div class="no schint" id="sbScHint">${scHint(f)}</div>` : ''}
-      ${f.od != null ? `<div class="bm3-step">${T('North-South’s points (0–40)')}</div><input class="bm3-hcp" id="sbHcp" type="number" inputmode="numeric" min="0" max="40" value="${f.h ?? ''}" placeholder="${T('High-card points')}">` : ''}
+      ${f.od != null ? `<div class="bm3-step">${T('North-South’s points (0–40)')}</div><input class="bm3-hcp" id="sbHcp" type="number" inputmode="numeric" min="0" max="40" value="${f.h ?? ''}" placeholder="${T('High-card points')}"><div class="qexp" id="sbExp">${expTxt(b, f)}</div>` : ''}
       <div class="bm3-actions"${old ? '' : ' style="grid-template-columns:1fr"'}>${old ? `<button class="bm3-cancel" id="sbCancel">✕ ${T('Cancel')}</button>` : ''}<button class="bm3-ok" id="sbSave"${ok && !sb.busy ? '' : ' disabled'}>✓ ${T('Save')}</button></div>
     </div></div>`;
   }
@@ -760,6 +771,7 @@ const SB = (() => {
     else { const h = /^\d{1,2}$/.test(v) ? +v : null; sb.form.h = validH(h) ? h : null; }
     const b = $('sbSave'); if (b) b.disabled = !oneOk(sb.form) || sb.busy;
     const hn = $('sbScHint'); if (hn) hn.textContent = scHint(sb.form);
+    const xe = $('sbExp'); if (xe) xe.textContent = expTxt(sb.board, sb.form);
   });
   async function seatOk() {
     const inp = $('sbSeatIn'); if (!inp || !sb.seats || !sb.seatK) return;

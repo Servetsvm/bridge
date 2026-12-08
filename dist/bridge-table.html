@@ -3011,6 +3011,8 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dl2pw input{flex:1;min-width:0;background:#fff!important;color:#111!important;font-size:18px;padding:10px 12px;border:2px solid #2b5f9e;border-radius:10px}
 .sheet[data-ov="dealer"] .dl2pw .btn{margin:0;flex:0 0 auto}
 /* the single table in turns (social.js q mode) */
+.sheet .qexp{font-size:16px;line-height:1.4;margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:#eef6f0;color:#1f5e3a}.sheet .qexp:empty{display:none}
+:root[data-theme="dark"] .sheet .qexp{background:#1e2a22;color:#9fe0b4}
 .sheet .qend{background:#fff;border:3px solid #c0392b;border-radius:16px;padding:16px;margin:6px 0;text-align:center}
 .sheet .qeh{font-size:24px;font-weight:800;color:#1f5e3a}
 .sheet .qeres{font-size:19px;margin:8px 0 12px}
@@ -6906,6 +6908,9 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "By the table": "Tabloya göre",
+    "normal score {0}": "normalde {0} olmalı",
+    "This score": "Bu skor",
     "{0} cannot be scored here: check the vulnerability.": "{0} bu elde olamaz: zonu kontrol edin.",
     "After board {0}, who gets up": "Bord {0} bitince kim kalkacak",
     "Gets up now": "Şu an kalkıyor",
@@ -7527,6 +7532,9 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "By the table": "Etter tabellen",
+    "normal score {0}": "normalt {0}",
+    "This score": "Denne scoren",
     "{0} cannot be scored here: check the vulnerability.": "{0} er ikke mulig her: sjekk sonen.",
     "After board {0}, who gets up": "Hvem går ut etter spill {0}",
     "Gets up now": "Går ut nå",
@@ -8145,6 +8153,9 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "By the table": "Según la tabla",
+    "normal score {0}": "lo normal: {0}",
+    "This score": "Esta puntuación",
     "{0} cannot be scored here: check the vulnerability.": "{0} no es posible aquí: revisa la vulnerabilidad.",
     "After board {0}, who gets up": "Tras la mano {0}, quién se levanta",
     "Gets up now": "Se levanta ahora",
@@ -8833,6 +8844,9 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "By the table": "Selon la table",
+    "normal score {0}": "normalement {0}",
+    "This score": "Ce score",
     "{0} cannot be scored here: check the vulnerability.": "{0} n’est pas possible ici : vérifiez la vulnérabilité.",
     "After board {0}, who gets up": "Après la donne {0}, qui se lève",
     "Gets up now": "Se lève maintenant",
@@ -9521,6 +9535,9 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "By the table": "Secondo la tabella",
+    "normal score {0}": "normalmente {0}",
+    "This score": "Questo punteggio",
     "{0} cannot be scored here: check the vulnerability.": "{0} non è possibile qui: controlla la zona.",
     "After board {0}, who gets up": "Dopo la smazzata {0}, chi si alza",
     "Gets up now": "Si alza ora",
@@ -10209,6 +10226,9 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "By the table": "Laut Tabelle",
+    "normal score {0}": "normal wäre {0}",
+    "This score": "Dieses Ergebnis",
     "{0} cannot be scored here: check the vulnerability.": "{0} ist hier nicht möglich: Gefahrenlage prüfen.",
     "After board {0}, who gets up": "Nach Board {0}: wer aufsteht",
     "Gets up now": "Steht jetzt auf",
@@ -10897,6 +10917,9 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "By the table": "По таблице",
+    "normal score {0}": "обычно {0}",
+    "This score": "Этот результат",
     "{0} cannot be scored here: check the vulnerability.": "{0} здесь невозможно: проверьте зону.",
     "After board {0}, who gets up": "После сдачи {0} встаёт",
     "Gets up now": "Сейчас встаёт",
@@ -11585,6 +11608,9 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "By the table": "Według tabeli",
+    "normal score {0}": "normalnie {0}",
+    "This score": "Ten wynik",
     "{0} cannot be scored here: check the vulnerability.": "{0} jest tu niemożliwe: sprawdź założenia.",
     "After board {0}, who gets up": "Po rozdaniu {0} wstaje",
     "Gets up now": "Teraz wstaje",
@@ -12273,6 +12299,9 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "By the table": "按表格",
+    "normal score {0}": "正常应为 {0}",
+    "This score": "此成绩",
     "{0} cannot be scored here: check the vulnerability.": "{0} 在此不可能：请检查局况。",
     "After board {0}, who gets up": "第 {0} 副后谁离座",
     "Gets up now": "现在离座",
@@ -23624,6 +23653,17 @@ const SB = (() => {
     for (let l = 1; l <= 7; l++) for (let st = 0; st <= 4; st++) for (let x = 0; x <= 2; x++) for (let t = 0; t <= 13; t++) { const v = E.scoreOf(l, st, x, vul, t); if (made ? v > 0 : v < 0) S.add(Math.abs(v)); }
     return (SCV[k] = S); };
   const scoreFits = (b, side, v) => !b || scSet(true, E.vulOf(pb(b), side)).has(v) || scSet(false, E.vulOf(pb(b), 1 - side)).has(v);
+  // what the table expects (the user: "normally it should be this"): the stronger side, its points, the vulnerability, the expected score, and the IMPs of the score entered
+  const expTxt = (b, f) => {
+    if (!b || !f || !validH(f.h)) return '';
+    const AB = [SEAT_AB[0] + SEAT_AB[2], SEAT_AB[1] + SEAT_AB[3]];
+    const ns = f.od === 2 ? 0 : (f.od === 0 || f.od === 1) && Number.isInteger(f.score) ? (f.od === 1 ? -1 : 1) * f.score : null;
+    if (f.h === 20) return `📊 ${T('By the table')}: 20–20 → ${T('normal score {0}', 0)}` + (ns != null ? ` · ${T('This score')}: ${ns ? AB[ns > 0 ? 0 : 1] + ' +' + E.imps(Math.abs(ns)) : 0} IMP` : '');
+    const side = f.h > 20 ? 0 : 1, pts = side ? 40 - f.h : f.h, vul = E.vulOf(pb(b), side), exp = EXP[Math.min(pts, 37)][vul ? 1 : 0];
+    let t = `📊 ${T('By the table')}: ${AB[side]} ${pts} HCP (${vul ? T('Vul') : T('Not vul')}) → ${T('normal score {0}', AB[side] + ' +' + exp)}`;
+    if (ns != null) { const imp = E.imps((side ? -ns : ns) - exp); t += ` · ${T('This score')}: ${imp === 0 ? '0' : AB[imp > 0 ? side : 1 - side] + ' +' + Math.abs(imp)} IMP`; }
+    return t;
+  };
   const oneOk = f => !!f && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600 && scoreFits(sb.board, f.od, f.score)));
   const scHint = f => f && (f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && !scoreFits(sb.board, f.od, f.score) ? T('{0} cannot be scored here: check the vulnerability.', f.score) : '';
   function oneFormHtml(b) {
@@ -23644,7 +23684,7 @@ const SB = (() => {
       ${keys('od', 'k3', [[0, SEAT_AB[0] + SEAT_AB[2]], [1, SEAT_AB[1] + SEAT_AB[3]], [2, T('Pass'), 'pass']], f.od)}
       ${side ? `<div class="bm3-step">${T('Score')}</div>
       <input class="bm3-hcp" id="sbScore" type="number" inputmode="numeric" min="10" max="7600" step="10" value="${f.score ?? ''}" placeholder="${T('e.g. 420')}"><div class="no schint" id="sbScHint">${scHint(f)}</div>` : ''}
-      ${f.od != null ? `<div class="bm3-step">${T('North-South’s points (0–40)')}</div><input class="bm3-hcp" id="sbHcp" type="number" inputmode="numeric" min="0" max="40" value="${f.h ?? ''}" placeholder="${T('High-card points')}">` : ''}
+      ${f.od != null ? `<div class="bm3-step">${T('North-South’s points (0–40)')}</div><input class="bm3-hcp" id="sbHcp" type="number" inputmode="numeric" min="0" max="40" value="${f.h ?? ''}" placeholder="${T('High-card points')}"><div class="qexp" id="sbExp">${expTxt(b, f)}</div>` : ''}
       <div class="bm3-actions"${old ? '' : ' style="grid-template-columns:1fr"'}>${old ? `<button class="bm3-cancel" id="sbCancel">✕ ${T('Cancel')}</button>` : ''}<button class="bm3-ok" id="sbSave"${ok && !sb.busy ? '' : ' disabled'}>✓ ${T('Save')}</button></div>
     </div></div>`;
   }
@@ -23773,6 +23813,7 @@ const SB = (() => {
     else { const h = /^\d{1,2}$/.test(v) ? +v : null; sb.form.h = validH(h) ? h : null; }
     const b = $('sbSave'); if (b) b.disabled = !oneOk(sb.form) || sb.busy;
     const hn = $('sbScHint'); if (hn) hn.textContent = scHint(sb.form);
+    const xe = $('sbExp'); if (xe) xe.textContent = expTxt(sb.board, sb.form);
   });
   async function seatOk() {
     const inp = $('sbSeatIn'); if (!inp || !sb.seats || !sb.seatK) return;

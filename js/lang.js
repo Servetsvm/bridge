@@ -3,6 +3,9 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "By the table": "Tabloya göre",
+    "normal score {0}": "normalde {0} olmalı",
+    "This score": "Bu skor",
     "{0} cannot be scored here: check the vulnerability.": "{0} bu elde olamaz: zonu kontrol edin.",
     "After board {0}, who gets up": "Bord {0} bitince kim kalkacak",
     "Gets up now": "Şu an kalkıyor",
@@ -624,6 +627,9 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "By the table": "Etter tabellen",
+    "normal score {0}": "normalt {0}",
+    "This score": "Denne scoren",
     "{0} cannot be scored here: check the vulnerability.": "{0} er ikke mulig her: sjekk sonen.",
     "After board {0}, who gets up": "Hvem går ut etter spill {0}",
     "Gets up now": "Går ut nå",
@@ -1242,6 +1248,9 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "By the table": "Según la tabla",
+    "normal score {0}": "lo normal: {0}",
+    "This score": "Esta puntuación",
     "{0} cannot be scored here: check the vulnerability.": "{0} no es posible aquí: revisa la vulnerabilidad.",
     "After board {0}, who gets up": "Tras la mano {0}, quién se levanta",
     "Gets up now": "Se levanta ahora",
@@ -1930,6 +1939,9 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "By the table": "Selon la table",
+    "normal score {0}": "normalement {0}",
+    "This score": "Ce score",
     "{0} cannot be scored here: check the vulnerability.": "{0} n’est pas possible ici : vérifiez la vulnérabilité.",
     "After board {0}, who gets up": "Après la donne {0}, qui se lève",
     "Gets up now": "Se lève maintenant",
@@ -2618,6 +2630,9 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "By the table": "Secondo la tabella",
+    "normal score {0}": "normalmente {0}",
+    "This score": "Questo punteggio",
     "{0} cannot be scored here: check the vulnerability.": "{0} non è possibile qui: controlla la zona.",
     "After board {0}, who gets up": "Dopo la smazzata {0}, chi si alza",
     "Gets up now": "Si alza ora",
@@ -3306,6 +3321,9 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "By the table": "Laut Tabelle",
+    "normal score {0}": "normal wäre {0}",
+    "This score": "Dieses Ergebnis",
     "{0} cannot be scored here: check the vulnerability.": "{0} ist hier nicht möglich: Gefahrenlage prüfen.",
     "After board {0}, who gets up": "Nach Board {0}: wer aufsteht",
     "Gets up now": "Steht jetzt auf",
@@ -3994,6 +4012,9 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "By the table": "По таблице",
+    "normal score {0}": "обычно {0}",
+    "This score": "Этот результат",
     "{0} cannot be scored here: check the vulnerability.": "{0} здесь невозможно: проверьте зону.",
     "After board {0}, who gets up": "После сдачи {0} встаёт",
     "Gets up now": "Сейчас встаёт",
@@ -4682,6 +4703,9 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "By the table": "Według tabeli",
+    "normal score {0}": "normalnie {0}",
+    "This score": "Ten wynik",
     "{0} cannot be scored here: check the vulnerability.": "{0} jest tu niemożliwe: sprawdź założenia.",
     "After board {0}, who gets up": "Po rozdaniu {0} wstaje",
     "Gets up now": "Teraz wstaje",
@@ -5370,6 +5394,9 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "By the table": "按表格",
+    "normal score {0}": "正常应为 {0}",
+    "This score": "此成绩",
     "{0} cannot be scored here: check the vulnerability.": "{0} 在此不可能：请检查局况。",
     "After board {0}, who gets up": "第 {0} 副后谁离座",
     "Gets up now": "现在离座",

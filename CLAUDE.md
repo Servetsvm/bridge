@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v892`, kulüpler `kulup-v284`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v893`, kulüpler `kulup-v284`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v892`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- Tek masa skor ekranında normal skor (kullanıcı: "soran olursa normalde bu olmalı"): puan girilince yeşil kutu `#sbExp` (`expTxt`): "📊 Tabloya göre: KG 26 HCP (Zonsuz) → normalde KG +350 olmalı · Bu skor: KG +3 IMP" (EXP tablosu, bordun zonu). 3 yazı 10 dil. v893.
 - 🪑 Tek masa düğmesi kulüp kartında artık yalnız TD açarsa (kullanıcı): TD → Kulüp bilgisi → "BridgePlay'de Tek masa düğmesi" (`bm/info/one:1`, `#tdcOne`; app.js `ui.clubInfo[club].one`). Şu an hiçbir kulüpte açık değil. v892 / kulup-v284.
 - Kulüp günü kartı/bildirimi yalnız o kulüpte oynamış oyunculara (kullanıcı): `myClubIds` = masa aldığı (`bg_seat:<kulüp>`) + Tek masa skoru girdiği (`bp-played`, social.js save); kulübü BridgePlay'den açmak artık sayılmaz (`bp-myclubs` okunmaz). Kılavuz 10 dil. v891.
 - Kulüp günü bildirimi artık başlamadan 3 saat önce (kullanıcı): Worker cron penceresi 165–180 dk (TTL 3 saat), uygulamanın kendi bildirimi 3 saat; o kulüpte masa almış/kulübü açmış, bildirim izni veren oyunculara. Kılavuz 10 dil. v890.
