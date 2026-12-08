@@ -2934,3 +2934,18 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .plhead #plMsg{flex:none;font-size:13px;padding:7px 8px;white-space:nowrap}
 .sheet[data-ov="players"] .pllist{flex:1 1 auto;max-height:none;min-height:120px}
 .sheet[data-ov="plmsg"] textarea.pmbig{flex:1 1 auto;min-height:200px;font-size:18px;resize:none}
+/* iPhone install guide: a big bouncing arrow at the browser's Share button (bottom in Safari on iPhone, top right in Chrome / on iPad) */
+#ov:has(.sheet[data-ov="inst"]){padding-bottom:120px}
+.sheet[data-ov="inst"] .inststeps.big{font-size:18px;line-height:1.5;margin:10px 0}
+.sheet[data-ov="inst"] .inststeps.big li{margin:8px 0}
+.sheet[data-ov="inst"] .inststeps small{display:block;font-size:14px;color:#6b6656}
+.instwa{background:#e7f6ea;border:1px solid #9fd3aa;border-radius:10px;padding:10px 12px;font-size:16px;margin:6px 0 4px}
+.instwarn{background:#fff3cd;border:1px solid #e0c060;border-radius:10px;padding:10px 12px}
+.instarrow{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);animation:instbob 1s ease-in-out infinite}
+.instarrow span{font-size:64px;line-height:1}
+.instarrow b{font-size:18px;background:#c0392b;padding:4px 12px;border-radius:20px}
+.instarrow.bottom{bottom:4px;left:50%;margin-left:-60px;width:120px}
+.instarrow.top{top:4px;right:10px}
+@keyframes instbob{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+.instarrow.top{animation-name:instbobup}
+@keyframes instbobup{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}

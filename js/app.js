@@ -4253,6 +4253,7 @@ document.addEventListener('click', ev_ => {
     const txt = (e ? boardText(e) + '\n\n' : '') + `Robot table ${ui.fIdx + 1}\n` + rt.join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2500)).catch(() => prompt(T('Copy'), txt)); return; }
   if (ri) { const i = +ri.dataset.ri; showReview(ui.revId, ui.revSel === i ? null : i); ui.revSel = ui.revSel === i ? null : i; return; }
+  if (ev_.target.closest('#instCopy')) { const u = ui.instUrl || location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => flash(T("Copied: paste it into Safari's address bar."), 3500)).catch(() => prompt(T('Copy the link'), u)); return; }
   if (ev_.target.closest('#oRevCopy')) { const e = HIST.find(h => h.id === ui.revId); if (e) { const txt = boardText(e); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2500)).catch(() => { ui.copyTxt = txt; openOv('copy', `<h2>${T('Copy for analysis')}</h2><textarea class="tok copytxt" rows="12" readonly>${esc(txt)}</textarea><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`); }); } return; }
   if (ev_.target.closest('#oRevBack')) { stopRev(); if (ui.revFrom === 'hist') showHist(); else { ui.resTab = 'list'; showResults(); } return; }
   const t = ev_.target.closest('button,[data-c],[data-ai],#toast,#dExpl'); if (!t) return;
@@ -5788,10 +5789,35 @@ async function instGo() {
     return;
   }
   if (INST) { const p = INST; INST = null; p.prompt(); try { const r = await p.userChoice; if (r && r.outcome === 'accepted') { SET.instNo = 1; Store.saveSettings(SET); } } catch (e) {} render(); return; }
-  openOv('inst', `<h2>📲 ${T('Install BridgePlay as an app')}</h2>
-    <ol class="inststeps"><li>${T('Tap the Share button {0} at the bottom (on iPad at the top) of Safari.', '<b>⬆︎</b>')}</li><li>${T('Choose {0}.', `<b>${T('Add to Home Screen')}</b>`)}</li><li>${T('Tap {0}: BridgePlay appears on your home screen.', `<b>${T('Add')}</b>`)}</li></ol>
-    <div class="muted">${T('In another browser on iPhone, open this page in Safari first.')}</div>
+  // iPhone / iPad: no page can install itself, the browser's Share menu does it. Which browser it is decides where that button is
+  const ua = navigator.userAgent, ipad = /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|Twitter|LinkedInApp|MicroMessenger|GSA\//i.test(ua),
+    chrome = /CriOS|EdgiOS|FxiOS|OPiOS/i.test(ua), url = location.origin + location.pathname;
+  const b = x => `<b>${x}</b>`, add = T('Add to Home Screen');
+  let body, arrow = '';
+  if (inApp) {
+    body = `<div class="big instwarn">⚠️ ${T('This page is open inside another app, where it cannot be added to the home screen.')}</div>
+      <ol class="inststeps big"><li>${T('Tap {0} at the top and choose Open in Safari — or copy the link and paste it into Safari.', b('⋯'))}</li></ol>
+      <div class="row2"><button class="btn new" id="instCopy">📋 ${T('Copy the link')}</button></div>`;
+  } else if (chrome) {
+    body = `<ol class="inststeps big"><li>${T('Tap the Share button {0} at the top right, beside the address.', b('⬆︎'))}</li><li>${T('Choose {0}.', b(add))}</li><li>${T('Tap {0}: BridgePlay appears on your home screen.', b(T('Add')))}</li></ol>`;
+    arrow = 'top';
+  } else {
+    body = `${ipad ? '' : `<div class="instwa">💬 ${T('Opened from WhatsApp? First tap {0} at the bottom right: the page opens in Safari.', b('🧭'))}</div>`}
+      <ol class="inststeps big"><li>${T('Tap the Share button {0} at the bottom (on iPad at the top) of Safari.', b('⬆︎'))} <small>${T('On newer iPhones the Share button is under {0}.', b('⋯'))}</small></li><li>${T('Choose {0}.', b(add))}</li><li>${T('Tap {0}: BridgePlay appears on your home screen.', b(T('Add')))}</li></ol>`;
+    arrow = ipad ? 'top' : 'bottom';
+  }
+  ui.instUrl = url;
+  openOv('inst', `<h2>📲 ${T('Install BridgePlay as an app')}</h2>${body}
     <div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
+  // a big bouncing arrow outside the window, pointing at the browser's own button (it goes when the window closes)
+  document.querySelectorAll('.instarrow').forEach(x => x.remove());
+  if (arrow) {
+    const el = document.createElement('div'); el.className = 'instarrow ' + arrow;
+    el.innerHTML = arrow === 'top' ? `<span>⬆︎</span><b>${T('Tap here')}</b>` : `<b>${T('Tap here')}</b><span>⬇︎</span>`;
+    document.body.appendChild(el);
+    const t = setInterval(() => { if (ui.overlay !== 'inst') { el.remove(); clearInterval(t); } }, 400);
+  }
 }
 
 // a player's own card (a new player, and everyone once): step 1 the base system (each with a few words), then step 2
