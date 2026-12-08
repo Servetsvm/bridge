@@ -156,6 +156,14 @@ const SB = (() => {
     const last = L[L.length - 1];
     const lastTxt = !last ? '' : `<div class="qlast">${T('Round {0}', last.R)}: ${last.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(last.win), Math.abs(last.sum))}${last.out != null ? `<br>${last.two ? T('{0} won twice in a row and gets up.', nm(last.out)) : T('{0} gets up.', nm(last.out))} ${T('{0} sits down.', nm(last.inn))}` : ''}</div>`;
     if (done()) return `${qRankHtml(s)}`;
+    const E1 = sb.qEnd && L.find(x => x.R === sb.qEnd);
+    if (E1) {   // the round has just ended (the user: who gets up must be shown): one big box, then OK
+      const res = E1.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(E1.win), Math.abs(E1.sum));
+      const mv = E1.out != null ? `<div class="qeout">🚪 ${E1.two ? T('{0} won twice in a row and gets up.', nm(E1.out)) : T('{0} gets up.', nm(E1.out))}</div><div class="qein">🪑 ${T('{0} sits down.', nm(E1.inn))}</div>` : `<div class="qein">${T('Nobody gets up: no pair is waiting.')}</div>`;
+      return `<div class="qend"><div class="qeh">🔔 ${T('Round {0}', E1.R)} ✓</div><div class="qeres">${res}</div>${mv}
+        <div class="qseats"><div><i>${SEAT[0]} – ${SEAT[2]}</i><b>${nm(s.ns)}</b></div><div><i>${SEAT[1]} – ${SEAT[3]}</i><b>${nm(s.ew)}</b></div></div>
+        <button class="btn new qgo" id="qEndOk">OK</button></div>`;
+    }
     const bs = qBoards(s.R), R1 = (g.r || {});
     // who gets up at the end of this round (the user): if a side wins, and now by the IMPs so far
     const upIf = w => w == null ? ((s.since[s.ns] || 1) < (s.since[s.ew] || 1) ? s.ns : s.ew) : (s.stk[w] ? w : (w === s.ns ? s.ew : s.ns));
@@ -614,7 +622,7 @@ const SB = (() => {
     const keys = (name, cls, opts, cur) => `<div class="bm3-keys ${cls}" data-sbseg="${name}">${opts.map(([v, l, c]) => `<button data-v="${v}" class="bm3-key ${c || ''}${String(cur) === String(v) ? ' active' : ''}">${l}</button>`).join('')}</div>`;
     const side = f.od === 0 || f.od === 1;
     return `<div class="bm3"><div class="bm3-screen">
-      <div class="bm3-head"><div class="bm3-board"><small>${T('Board')}</small><b>${b}</b><span class="bm3-vul ${vc}">${vt}</span></div>${old ? `<div class="bm3-edit">✎</div>` : ''}</div>
+      <div class="bm3-head"><div class="bm3-board"><small>${T('Board')}</small><b>${b}</b><span class="bm3-vul ${vc}">${vt}</span></div>${old ? `<div class="bm3-edit">✎</div>` : ''}</div>${isQ() ? (() => { const p = qPlay(), R = Math.ceil(b / QB), w = R === p.R ? [p.ns, p.ew] : null; return w ? `<div class="qfs">${SEAT_AB[0] + SEAT_AB[2]}: <b>${esc(p.P[w[0]] ? p.P[w[0]].name : '')}</b> · ${SEAT_AB[1] + SEAT_AB[3]}: <b>${esc(p.P[w[1]] ? p.P[w[1]].name : '')}</b></div>` : ''; })() : ''}
       <div class="bm3-step">${T('Who scored')}</div>
       ${keys('od', 'k3', [[0, SEAT_AB[0] + SEAT_AB[2]], [1, SEAT_AB[1] + SEAT_AB[3]], [2, T('Pass'), 'pass']], f.od)}
       ${side ? `<div class="bm3-step">${T('Score')}</div>
@@ -843,7 +851,9 @@ const SB = (() => {
     try { await C().put('sb/' + sb.id + '/r/' + b + '/' + t, r); ((sb.g.r = sb.g.r || {})[b] = sb.g.r[b] || {})[t] = r; sb.form = null; sb.formT = 0; sb.err = '';
       if (isQ()) { const o = oneOf(b, r); sb.board = 0; sb.view = 'boards'; if (o && typeof flash === 'function') flash(`${T('Board {0}', b)}: ${o.imp === 0 ? '0 IMP' : (o.imp > 0 ? SEAT_AB[0] + SEAT_AB[2] : SEAT_AB[1] + SEAT_AB[3]) + ' +' + Math.abs(o.imp) + ' IMP'}`, 2500); } }
     catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
-    sb.busy = false; try { await loadGame(sb.id); } catch (e) {} show(); if (isQ()) qSaveSummary();
+    sb.busy = false; try { await loadGame(sb.id); } catch (e) {}
+    if (isQ() && !sb.err && b % QB === 0 && qRounds().some(x => x.R === b / QB)) sb.qEnd = b / QB;   // the round is over: who gets up
+    show(); if (isQ()) qSaveSummary();
   }
   /* a test game: each board's deal (the same at every table, from the game's code), bid by robots of a little more or
      less daring at each table, with the tricks double dummy give or take one: the other tables' scores, confirmed */
@@ -972,6 +982,7 @@ const SB = (() => {
       return;
     }
     if (id === 'qAdd') return qAdd();
+    if (id === 'qEndOk') { sb.qEnd = 0; return show(); }
     if (id === 'qMore') { readSetup(); sb.setup.pq.push({ a: '', b: '' }); return show(); }
     if (id === 'sbBack') { sb.setup = null; return show(); }
     if (id === 'sbCreate') return create();
