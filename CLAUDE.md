@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v876`, kulüpler `kulup-v277`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v876`, kulüpler `kulup-v278`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v876`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- BridgeScore'da yalnız ilk ad (kullanıcı: isimler çok uzun): `bgFirst` / `bgPairFirst` (table-play.js) — isim ekranı (oyuncu ve TD), tur sonu pusulası, oynayan seçimi, masa ekranındaki KG/DB satırı, bekleme ekranındaki rakip, sonraki tur satırı. Kayıtlı adlar (pairs, sonuçlar) tam kalır. kulup-v278.
 - Tur sonu ekranında kim skor girecek (kullanıcı: "o masaya gidince BridgeScore'u kim kullanacak?"): rehberde 📱 satırı (`.mg2-bs`) — bu telefonun çifti masada kalıyorsa "bu telefonda kalır", yeni masada kalan başka çift varsa "o masada kalan çiftin telefonu", yoksa "o masayı ilk açan telefon" (kural değişmedi: kalan çiftin telefonu masayı hemen kilitler, yoksa ilk açan alır). 3 yazı 10 dil. kulup-v277.
 - Tur sonu ekranı sadeleşti (kullanıcı: çok karışıktı; masadaki isim ekranı gibi olsun): `bgMoveGuideHtml` → üstte 🔔 Tur n Tamamlandı!, büyük "➜ Git / Bu masada kal · Masa n · Tur r" (`.pe-tno`), altın Boardlar kutusu (`.pe-boards`), yeni masanın dört oyuncusu pusulada (`.pe-table`, ortada yeşil Masa n; kendi çiftin altın çerçeve `.mg-me`), küçük "📦 Boardlar → Masa m" satırı, büyük OK. KG/DB çift kartları, "Bu masa" kutusu ve sıralama bu ekrandan kalktı. Sahte veriyle 412px denendi. kulup-v277.
 - iPhone'da kurulum kolaylaştı (kullanıcı; Apple tek dokunuşla kurmaya izin vermiyor, App Store önerilmedi): `instGo` tarayıcıya göre — Safari: "WhatsApp'tan mı açtın? önce sağ alttaki 🧭" kutusu + 3 büyük adım (yeni iPhone'da Paylaş ⋯ içinde) + ekranın altında zıplayan büyük ok "Buraya dokun" (`.instarrow.bottom`; iPad'de üstte); Chrome/Edge/Firefox (CriOS/EdgiOS/FxiOS): sağ üstteki Paylaş + üstte ok (eski "önce Safari'de aç" uyarısı kalktı); Instagram/Facebook vb. uygulama içi tarayıcı: uyarı + ⋯ → Safari'de aç + 📋 Bağlantıyı kopyala (`#instCopy`). 8 yeni yazı 10 dil. iPhone UA ile ekran görüntüsü; gerçek iPhone'da denenmedi. v876.

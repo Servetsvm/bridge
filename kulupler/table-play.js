@@ -192,7 +192,7 @@ window.bgPlayerEntry=async function(prefix){
         pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${mine.wait}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${L('Your table')}</div></div>
           <button id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgWaitTap('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small><small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>
           ${(()=>{ const m=(getMovements()||{})[mine.wait+'_'+mine.t]||{}, P=getPairs()||{}, op=P[mine.sd==='ew'?m.ns:m.ew], bd=m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?m.boardStart+'–'+m.boardEnd:m.boardStart):'';
-            return `<div class="bm3-note" style="margin:12px 2px 0;text-align:center;font-size:1.15rem;line-height:1.5">${bd?`🂠 ${L('Boards')}: <b>${bd}</b>`:''}${op?`<br>⚔️ ${L('Opponents')}: <b>${op.isPhantom?'—':cleanData(op.name||'')}</b>`:''}</div>`; })()}
+            return `<div class="bm3-note" style="margin:12px 2px 0;text-align:center;font-size:1.15rem;line-height:1.5">${bd?`🂠 ${L('Boards')}: <b>${bd}</b>`:''}${op?`<br>⚔️ ${L('Opponents')}: <b>${op.isPhantom?'—':cleanData(bgPairFirst(op.name))}</b>`:''}</div>`; })()}
           <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('The round starts when the other tables have finished.')}</div>
           <button class="btn-primary" style="width:100%" onclick="bgPlayerEntry('${prefix}')">↻ ${L('Try again')}</button>
           <button class="btn" style="width:100%;margin-top:10px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
@@ -227,6 +227,9 @@ window.bgTakenTap=async function(prefix,n){
 };
 // the four players at the chosen table, drawn as the table: North at the top, South at the bottom, West and East at the sides
 const BG_SEATS={N:'North',S:'South',E:'East',W:'West'};
+// only the first name on the BridgeScore's screens (the user, 2026-12-08: the full names were too long)
+const bgFirst=x=>String(x||'').trim().split(/\s+/)[0]||'';
+const bgPairFirst=n=>{ const [a,b]=splitPairName(n||''); return [bgFirst(a),bgFirst(b)].filter(Boolean).join(' & ')||cleanData(n||''); };
 // a table someone else sat at this round (its lock is newer than the tournament's start): not this phone's player's
 window.bgTableTaken=async function(n){
   try{ const [st,lk]=await Promise.all([DB.get('state'),DB.get('tableLocks')]); const s=st||{}, l=(lk||{})[s.currentRound+'_'+n], t0=Date.parse(s._startedAt||0)||0;
@@ -273,7 +276,7 @@ window.bgPlayerNames=function(prefix,n){
   if(!window._bgEntry.pre){ const s1=getState(), m1=getMovements()[s1.currentRound+'_'+n], P=getPairs();
     if(m1&&P&&Object.keys(P).length){ window._bgEntry.pre=1; if(!st.N&&!st.S&&!st.E&&!st.W){ const [a,b]=splitPairName((P[m1.ns]||{}).name||''), [c,d]=splitPairName((P[m1.ew]||{}).name||''); st.N=a; st.S=b; st.E=c; st.W=d; } }
     else if(!window._bgPairLoad){ window._bgPairLoad=1; Promise.all([DB.get('pairs'),DB.get('movements'),DB.get('state')]).then(()=>{ window._bgPairLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&!window._bgEntry.pre){ window._bgEntry.pre=1; bgPlayerNames(prefix,n); } }).catch(()=>{ window._bgPairLoad=0; }); } }
-  const seat=k=>`<button class="pe-pos pe-${k}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(st[k]):'＋'}</b></button>`;
+  const seat=k=>`<button class="pe-pos pe-${k}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), mv=getMovements()[s0.currentRound+'_'+n];
   if(!mv&&!window._bgMovLoad){ window._bgMovLoad=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
@@ -483,7 +486,7 @@ function renderTableDetail(tableNo){
   }).join('');
   document.getElementById('panelContent').innerHTML=`
     <div class="bm3t">
-      <div class="bm3t-pairs"><div><i>NS ${nsNum}</i><b>${[pN,pS].filter(Boolean).map(cleanData).join(' – ')||'—'}</b></div><div><i>EW ${ewNum}</i><b>${[pE,pW].filter(Boolean).map(cleanData).join(' – ')||'—'}</b></div></div>
+      <div class="bm3t-pairs"><div><i>NS ${nsNum}</i><b>${[pN,pS].filter(Boolean).map(x=>cleanData(bgFirst(x))).join(' – ')||'—'}</b></div><div><i>EW ${ewNum}</i><b>${[pE,pW].filter(Boolean).map(x=>cleanData(bgFirst(x))).join(' – ')||'—'}</b></div></div>
       ${isPhantom?`<div class="bm3t-note">👻 Phantom pair — sit out</div>`:''}
       ${allDone?`<div class="bm3-step">All Boards Complete ✓</div>`:''}
       <div class="sbgrid">${tiles}</div>
@@ -676,7 +679,7 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   const cur=curM.boardStart?(curM.boardEnd&&curM.boardEnd!==curM.boardStart?bName(curM.boardStart)+'–'+bName(curM.boardEnd):String(bName(curM.boardStart))):'';
   const P=getPairs(), nmOf=id=>{ const q=P[id]; return q&&!q.isPhantom?splitPairName(q.name||''):['—','—']; };
   const [n1,s1]=nmOf(nm.ns), [e1,w1]=nmOf(nm.ew), who={N:n1,S:s1,E:e1,W:w1};
-  const seat=k=>`<div class="pe-pos pe-${k}${(dir==='ns')===(k==='N'||k==='S')?' mg-me':''}"><small>${L(BG_SEATS[k])}</small><b>${who[k]?cleanData(who[k]):'—'}</b></div>`;
+  const seat=k=>`<div class="pe-pos pe-${k}${(dir==='ns')===(k==='N'||k==='S')?' mg-me':''}"><small>${L(BG_SEATS[k])}</small><b>${who[k]?cleanData(bgFirst(who[k])):'—'}</b></div>`;
   // who enters the scores there: a pair staying at that table keeps its phone's BridgeScore; else the first phone to open it
   const cm=mv[cr+'_'+to]||{}, stays=[nm.ns,nm.ew].find(id=>id&&(id===cm.ns||id===cm.ew));
   const bs=stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table');
@@ -795,7 +798,7 @@ window.bmShowWaiting=function(tableNo,nextR){
       <div class="bm-lcd">
         <div class="bm-lcd-row inv">Table ${String(tableNo).padStart(2,' ')}  ·  Round ${String(nextR).padStart(2,' ')}</div>
         <div class="bm-lcd-row">Waiting for Players</div>
-        <div class="bm-lcd-row blink">🔵 ${(nextNS.name||'').slice(0,12)}  🟡 ${(nextEW.name||'').slice(0,12)}</div>
+        <div class="bm-lcd-row blink">🔵 ${cleanData(bgPairFirst(nextNS.name))}  🟡 ${cleanData(bgPairFirst(nextEW.name))}</div>
         <div class="bm-lcd-row">Boards ${nextM.boardStart||'?'} – ${nextM.boardEnd||'?'}</div>
       </div>
       <div class="waiting-screen">
@@ -1004,7 +1007,7 @@ function bm3Draw() {
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.isPass || f.notPlayed || (f.level && f.suit) ? '' : ' disabled'}>${L('Next')} ›</button>`;
   } else if (bmStepNo === 'decl') {
     const [n1, s1] = bmNames(P[m.ns]), [e1, w1] = bmNames(P[m.ew]), nm = { N: n1, S: s1, E: e1, W: w1 };
-    const seat = d => `<button class="bm3-seat ${d === 'N' || d === 'S' ? 'ns' : 'ew'}${f.declarer === d ? ' active' : ''}" onclick="bmSet('decl','${d}')"><b>${d}</b><small>${cleanData(nm[d] || '')}</small></button>`;
+    const seat = d => `<button class="bm3-seat ${d === 'N' || d === 'S' ? 'ns' : 'ew'}${f.declarer === d ? ' active' : ''}" onclick="bmSet('decl','${d}')"><b>${d}</b><small>${cleanData(bgFirst(nm[d]))}</small></button>`;
     body = `<div class="bm3-step">${L('Who played the contract?')}</div>
       <div class="bm3-compass"><span></span>${seat('N')}<span></span>${seat('W')}<div class="bm3-tbl">${contr}</div>${seat('E')}<span></span>${seat('S')}<span></span></div>`;
     back = `<button class="bm3-cancel" onclick="bmGo(-1)">‹ ${L('Back')}</button>`;
@@ -1425,7 +1428,7 @@ window.tdNames=function(t,r,back,arc){
   _tdN={t,r,ns:m.ns,ew:m.ew,back,arc,seats:{N,S,E,W}}; tdNamesDraw();
 };
 function tdNamesDraw(){
-  const e=_tdN, st=e.seats, seat=k=>`<button class="pe-pos pe-${k}" onclick="tdSeatEdit('${k}')"><small>${BM_L(BG_SEATS[k])}</small><b>${st[k]?cleanData(st[k]):'＋'}</b></button>`;
+  const e=_tdN, st=e.seats, seat=k=>`<button class="pe-pos pe-${k}" onclick="tdSeatEdit('${k}')"><small>${BM_L(BG_SEATS[k])}</small><b>${st[k]?cleanData(bgFirst(st[k])):'＋'}</b></button>`;
   document.getElementById('panelContent').innerHTML=`<div class="bm3t tdnames"><div class="sbchg"><span class="sbtno">👥 ${BM_L('Table')} ${e.t}</span></div><div class="bm3t-info">${BM_L('Round')} ${e.r}</div>
     <div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">${BM_L('Table')} ${e.t}</div>${seat('E')}${seat('S')}</div>
     <div class="bm3-actions"><button class="bm3-cancel" onclick="tdNamesBack()">✕ ${BM_L('Cancel')}</button><button class="bm3-ok" onclick="tdNamesSave()">✓ OK</button></div></div>`;
