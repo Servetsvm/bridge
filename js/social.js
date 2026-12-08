@@ -153,13 +153,14 @@ const SB = (() => {
   }
   function qTableHtml() {
     const g = sb.g, m = g.m, s = qPlay(), L = qRounds(), nm = i => esc(s.P[i] ? s.P[i].name : '—');
+    const sd = (x, i) => i === x.ns ? `${SEAT[0]} – ${SEAT[2]}` : `${SEAT[1]} – ${SEAT[3]}`;   // the user: the side gets up, not the pair's number
     const last = L[L.length - 1];
-    const lastTxt = !last ? '' : `<div class="qlast">${T('Round {0}', last.R)}: ${last.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(last.win), Math.abs(last.sum))}${last.out != null ? `<br>${last.two ? T('{0} won twice in a row and gets up.', nm(last.out)) : T('{0} gets up.', nm(last.out))} ${T('{0} sits down.', nm(last.inn))}` : ''}</div>`;
+    const lastTxt = !last ? '' : `<div class="qlast">${T('Round {0}', last.R)}: ${last.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(last.win), Math.abs(last.sum))}${last.out != null ? `<br>${last.two ? T('{0} won twice in a row and gets up.', sd(last, last.out)) : T('{0} gets up.', sd(last, last.out))} ${T('{0} sits down.', nm(last.inn))}` : ''}</div>`;
     if (done()) return `${qRankHtml(s)}`;
     const E1 = sb.qEnd && L.find(x => x.R === sb.qEnd);
     if (E1) {   // the round has just ended (the user: who gets up must be shown): one big box, then OK
       const res = E1.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(E1.win), Math.abs(E1.sum));
-      const mv = E1.out != null ? `<div class="qeout">🚪 ${E1.two ? T('{0} won twice in a row and gets up.', nm(E1.out)) : T('{0} gets up.', nm(E1.out))}</div><div class="qein">🪑 ${T('{0} sits down.', nm(E1.inn))}</div>` : `<div class="qein">${T('Nobody gets up: no pair is waiting.')}</div>`;
+      const mv = E1.out != null ? `<div class="qeout">🚪 ${E1.two ? T('{0} won twice in a row and gets up.', sd(E1, E1.out)) : T('{0} gets up.', sd(E1, E1.out))}</div><div class="qein">🪑 ${T('{0} sits down.', nm(E1.inn))}</div>` : `<div class="qein">${T('Nobody gets up: no pair is waiting.')}</div>`;
       return `<div class="qend"><div class="qeh">🔔 ${T('Round {0}', E1.R)} ✓</div><div class="qeres">${res}</div>${mv}
         <div class="qseats"><div><i>${SEAT[0]} – ${SEAT[2]}</i><b>${nm(s.ns)}</b></div><div><i>${SEAT[1]} – ${SEAT[3]}</i><b>${nm(s.ew)}</b></div></div>
         <button class="btn new qgo" id="qEndOk">OK</button></div>`;
@@ -168,7 +169,7 @@ const SB = (() => {
     // who gets up at the end of this round (the user): if a side wins, and now by the IMPs so far
     const upIf = w => w == null ? ((s.since[s.ns] || 1) < (s.since[s.ew] || 1) ? s.ns : s.ew) : (s.stk[w] ? w : (w === s.ns ? s.ew : s.ns));
     const upTxt = !s.queue.length ? `<div class="qupl">🚪 ${T('Nobody gets up: no pair is waiting.')}</div>`
-      : `<div class="qupl">🚪 ${T('After board {0}, who gets up', bs[QB - 1])}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', nm(w))} → <b>${nm(upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${nm(upIf(null))}</b></div>`;
+      : `<div class="qupl">🚪 ${T('After board {0}, who gets up', bs[QB - 1])}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', sd(s, w))} → <b>${sd(s, upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${sd(s, upIf(null))}</b></div>`;
     const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
     const fire = i => (s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '') ;
     const add = canManage(m) ? `<button class="btn qaddb" id="qAdd">➕ ${T('Add a pair')}</button><div class="muted qaddn">${T('The new pair waits at the end of the queue.')}</div>` : '';
