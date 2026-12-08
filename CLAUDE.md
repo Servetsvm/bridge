@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v876`, kulüpler `kulup-v281`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v876`, kulüpler `kulup-v282`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v876`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- Oslo Bridge Club'da bir masa hiç oynamadan turnuva bitti (kullanıcı): `bgQuickFinish` (core.js) skoru olmayan masayı hiç saymıyordu (Sosyal Bridge'in 10 masası için yazılmıştı) → artık Howell/Mitchell'de her masa sayılır (hayalet çiftin masası hariç), Sosyal Bridge'de bu turda alınmış (kilitli) masa da sayılır. Kullanıcının ikinci sorusu (el dosyası yüklenmeden sonuçlarda eller): DB okunamadı, neden kesin değil; `adminSetup` artık eski turnuvanın ellerini silmeden önce state'i yeniden okur (eski eller yeni turnuvada kalmasın). Ekran görüntüsü istendi. kulup-v282.
 - "Masanız" ekranında yanlış masa çıkınca (kullanıcının ekranı: Masa 2) altında "Yanlış masa mı? Masanı seç:" + bütün masa numaraları (boş yeşil, alınmış kırmızı 📱 ad; `keysHtml`): boş masaya basınca şifresiz `bgSwitchTable` — bu telefonun bu turdaki kilidi silinir, `bg_seat` unutulur, `_bgFree` → isim ekranı. 🔑 TD: başka masa seç altta duruyor. 10 dil. kulup-v281.
 - Masa numaraları renkli (kullanıcı): boş masa yeşil (`.bm3-key.tfree`), alınmış masa kırmızı + "📱 ad" (`.tbusy`) — kulübe giriş ekranı (`renderEntry`) ve masa no ekranı (`bgPlayerEntry`), bütün kulüplerde. kulup-v280.
 - Kulübe girişte "MASA NO" altı boştu, yalnız 🧑‍⚖️ TD vardı (kullanıcının ekranı, Oslo Bridge Club): `renderEntry` (club-auth.js) alınmış masaları gizliyordu ve masa sayısı yalnız `gate/live` `tb`'den geliyordu. Artık alınmış masalar da gri kare + "📱 ilk ad" (basınca masa sayfası → `bgTakenTap`/"başka telefonda"), `tb` yoksa turnuvanın `tableCount`'u. Asıl neden (tb boş mu, hepsi alınmış mı) DB okunamadığı için bilinmiyor. kulup-v279.

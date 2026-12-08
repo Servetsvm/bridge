@@ -456,6 +456,7 @@ window.adminSetup=async function(){
   const totalBoards=mov==='social'?window._socialBoards:(mov==='mitchell'||mov==='howell'||mov==='barometer')&&result.totalBoards?result.totalBoards:rounds*bpr*(result.sets||1);   // the boards dealt (a Howell or Mitchell stopped early needs more than one pair plays)
   // the last tournament's hands and double-dummy analysis go with it (they are kept in its archive); a tournament set up
   // again before it starts keeps the hand file already loaded for it
+  try{ await DB.get('state'); }catch(e){}   // the latest state: an old tournament's hands must not stay on the new one
   if(getState().status&&getState().status!=='setup'){ _cache['hands']=[]; DB.set('hands',[]); _cache['dd']={}; DB.set('dd',{}); }
   setMovements(result.movements);setPairs(result.pairs);setBoards({});setApprovals({});
   setTableLocks({}); DB.set('ready',{}); DB.set('kicks',{}); DB.set('boardLocks',{});   // no table taken in a new tournament

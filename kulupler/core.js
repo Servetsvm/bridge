@@ -772,9 +772,17 @@ async function bgQuickFinish(){
   try{
     const s=await DB.get('state'); if(!s||s.status!=='running'||s.online||s.currentRound<s.roundCount) return;
     if(!s._quickTeam&&typeof bgTestOn==='function'&&bgTestOn()) return;
-    // every board played at every table that has played (a table nobody sat at is left out): the tournament is over
-    const B=await DB.get('boards')||{}, mv=await DB.get('movements')||{}; let total=0,done=0;
-    for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[s.currentRound+'_'+t]; if(!m) continue; let n=0,d=0; for(let b=m.boardStart||1;b<=(m.boardEnd||0);b++){ n++; if((B[t+'_'+s.currentRound+'_'+b]||{}).status==='done') d++; } if(d){ total+=n; done+=d; } }
+    // every board played at every table: the tournament is over. Only in Social Bridge (set up for 10 tables) a table nobody
+    // sat at is left out — a table taken this round (its BridgeScore open) counts there too. A Howell/Mitchell table is never
+    // left out (the user, 2026-12-08: Oslo, one table had not played yet and the tournament finished)
+    const B=await DB.get('boards')||{}, mv=await DB.get('movements')||{}, P=await DB.get('pairs')||{}; let total=0,done=0;
+    let lk={}; try{ lk=await DB.get('tableLocks')||{}; }catch(e){}
+    const t0=Date.parse(s._startedAt||0)||0, soc=s.movement==='social';
+    for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[s.currentRound+'_'+t]; if(!m) continue;
+      if((P[m.ns]||{}).isPhantom||(P[m.ew]||{}).isPhantom) continue;   // a pair sits out: nothing is played there
+      let n=0,d=0; for(let b=m.boardStart||1;b<=(m.boardEnd||0);b++){ n++; if((B[t+'_'+s.currentRound+'_'+b]||{}).status==='done') d++; }
+      const l=lk[s.currentRound+'_'+t], sat=l&&(l.lockedAt||0)>=t0;
+      if(d||!soc||sat){ total+=n; done+=d; } }
     if(!total||done<total) return;
     s.status='finished'; s._finishedAt=new Date().toISOString();
     let P0=await DB.get('pairs')||{}, B0=B, M0=mv; const tr=socialTrim(s,B,P0,mv); if(tr){ Object.assign(s,tr.state); B0=tr.boards; P0=tr.pairs; M0=tr.movements; await DB.set('boards',B0); await setPairs(P0); await setMovements(M0); }
