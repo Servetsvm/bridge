@@ -853,6 +853,7 @@ const SB = (() => {
     sb.busy = true; show();
     if (sb.formT) await signIn();   // a correction: the organiser is known by name
     try { await C().put('sb/' + sb.id + '/r/' + b + '/' + t, r); ((sb.g.r = sb.g.r || {})[b] = sb.g.r[b] || {})[t] = r; sb.form = null; sb.formT = 0; sb.err = '';
+      if (isQ() && sb.g.m.club && typeof myClubsAdd === 'function') myClubsAdd(sb.g.m.club);   // this player played at the club: its tournament-day reminder
       if (isQ()) { const o = oneOf(b, r); sb.board = 0; sb.view = 'boards'; if (o && typeof flash === 'function') flash(`${T('Board {0}', pb(b))}: ${o.imp === 0 ? '0 IMP' : (o.imp > 0 ? SEAT_AB[0] + SEAT_AB[2] : SEAT_AB[1] + SEAT_AB[3]) + ' +' + Math.abs(o.imp) + ' IMP'}`, 2500); } }
     catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
     sb.busy = false; try { await loadGame(sb.id); } catch (e) {}

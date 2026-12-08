@@ -5339,17 +5339,18 @@ function clubNext(x) {
   const when = best.a === 0 ? T('Today') : best.a === 1 ? T('Tomorrow') : cap(best.at.toLocaleDateString(SET.lang || undefined, { weekday: 'long' }));
   return `${when} ${best.r.t}${CLUB_KIND[best.r.k] ? ' · ' + T(CLUB_KIND[best.r.k]) : ''}`;
 }
-/* the clubs this player plays at (a table taken there: bg_seat:<club>, or the club opened in BridgePlay: bp-myclubs {id: time}):
+/* the clubs this player has played at (a table taken there: bg_seat:<club>, or a Single table score there: bp-played {id: time}):
    on such a club's tournament day the home page says "Bridge tonight at 18:00 – <club>" (the time from the TD's Club info),
-   and two hours before the start a notification (when allowed), once a day; "Not today" hides it until tomorrow */
+   and three hours before the start a notification (when allowed), once a day; "Not today" hides it until tomorrow */
 function myClubIds() {
-  const m = {}; try { Object.assign(m, JSON.parse(localStorage.getItem('bp-myclubs') || '{}') || {}); } catch (e) {}
+  // only clubs this player has played at (the user): a table taken there (bg_seat) or a Single table score entered (bp-played); opening the club is not enough
+  const m = {}; try { Object.assign(m, JSON.parse(localStorage.getItem('bp-played') || '{}') || {}); } catch (e) {}
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || '', r = /^bg_seat:(.+)$/.exec(k); if (r) { let at = 0; try { at = (JSON.parse(localStorage.getItem(k)) || {}).at || 1; } catch (e) {} m[r[1]] = Math.max(m[r[1]] || 0, at || 1); } } } catch (e) {}
   return Object.entries(m).filter(([id]) => /^[\w-]{1,40}$/.test(id)).sort((a, b) => b[1] - a[1]).slice(0, 6).map(e => e[0]);
 }
-function myClubsAdd(id) {
+function myClubsAdd(id) {   // a club played at (a Single table score)
   if (!/^[\w-]{1,40}$/.test(id || '')) return;
-  try { const m = JSON.parse(localStorage.getItem('bp-myclubs') || '{}') || {}; m[id] = Date.now(); localStorage.setItem('bp-myclubs', JSON.stringify(m)); } catch (e) {}
+  try { const m = JSON.parse(localStorage.getItem('bp-played') || '{}') || {}; m[id] = Date.now(); localStorage.setItem('bp-played', JSON.stringify(m)); } catch (e) {}
 }
 // today's tournament of a club's schedule that has not ended yet (3 hours after its start): { r, at }
 function clubToday(x) {
@@ -5496,7 +5497,6 @@ window.addEventListener('message', e => { if (e.source !== ($('cvFrame') || {}).
   const bar = document.querySelector('#clubView .cvbar'); if (!bar) return; let b = $('cvLive'); if (!b) { b = document.createElement('span'); b.id = 'cvLive'; bar.appendChild(b); }
   b.innerHTML = `<i></i>${esc(e.data.bpLive.slice(0, 20))}`; });
 function openClubs(q) {
-  { const id = new URLSearchParams(String(q || '').replace(/^\?/, '')).get('club'); if (id) myClubsAdd(id); }   // the clubs this player goes to: their tournament days on the home page
   let v = $('clubView');
   if (!v) {
     v = document.createElement('div'); v.id = 'clubView';

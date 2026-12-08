@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v890`, kulüpler `kulup-v283`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v891`, kulüpler `kulup-v283`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v890`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- Kulüp günü kartı/bildirimi yalnız o kulüpte oynamış oyunculara (kullanıcı): `myClubIds` = masa aldığı (`bg_seat:<kulüp>`) + Tek masa skoru girdiği (`bp-played`, social.js save); kulübü BridgePlay'den açmak artık sayılmaz (`bp-myclubs` okunmaz). Kılavuz 10 dil. v891.
 - Kulüp günü bildirimi artık başlamadan 3 saat önce (kullanıcı): Worker cron penceresi 165–180 dk (TTL 3 saat), uygulamanın kendi bildirimi 3 saat; o kulüpte masa almış/kulübü açmış, bildirim izni veren oyunculara. Kılavuz 10 dil. v890.
 - Sosyal Bridge listesi (Takım maçı / Tek masa / oyunlar) ve yeni oyun kurulumu tam sayfa (`.sbpage`, büyük düğmeler, Kapat altta; kullanıcının ekranı). v889.
 - Tek masa: her tur aynı 4 bord (kullanıcı: döngü 1'den başlasın): ekranda Bord 1–4 (`pb(b)` = (b−1)%4+1; içeride kayıt yine 5, 6…), zon/dağıtan ve beklenen skor da o bordun (5 = bord 1 gibi zonsuz). v888.
