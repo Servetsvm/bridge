@@ -5537,11 +5537,10 @@ async function showPlayers() {
   const rows = L.filter(x => !q || x.name.toLowerCase().includes(q)).map(x => `<label class="plrow${sel.has(x.k) ? ' on' : ''}">
       <input type="checkbox" data-plk="${esc(x.k)}" ${sel.has(x.k) ? 'checked' : ''} ${x.me ? 'disabled' : ''}>
       <b><button type="button" class="plname" data-plshow="${esc(x.name)}">${esc(x.name)}</button>${(c => c ? ` <span class="plctry" title="${c}">${flagOf(c)} ${c}</span>` : '')(((x.hist || []).find(h => h.c) || {}).c)}</b><small>${T('Made')}: ${when(x.ts)} · ${T('Last seen')}: ${x.hist && x.hist[0] ? when(x.hist[0].out || x.hist[0].in) : '–'} · ${T('{0} days', x.days)}</small><button class="pldet" data-pldet="${esc(x.k)}">${ui.plOpen === x.k ? '▾' : '▸'}</button></label>${ui.plOpen === x.k ? plDays(x) : ''}`).join('');
-  openOv('players', `<h2>👥 ${T('All players')} <small>(${L.length})</small></h2>
+  openOv('players', `<div class="plhead"><h2>👥 ${T('All players')} <small>(${L.length})</small></h2><button class="btn new" id="plMsg">✉️ ${sel.size ? T('Message to the ticked ({0})', sel.size) : T('Message to everyone ({0})', L.filter(x => !x.me).length)}</button></div>
     <input id="plQ" class="tok wide" placeholder="🔍 ${T('Search a name…')}" value="${esc(ui.plQ || '')}">
     <div class="pllist">${rows || `<div class="muted">${T('Nobody yet.')}</div>`}</div>
     <div class="muted">${T('Removing a name deletes it for good with its results, settings, logins and messages; the name becomes free again.')}</div>
-    <button class="btn new" id="plMsg">✉️ ${sel.size ? T('Message to the ticked ({0})', sel.size) : T('Message to everyone ({0})', L.filter(x => !x.me).length)}</button>
     <div class="row2"><button class="btn bad" id="plDel" ${sel.size ? '' : 'disabled'}>🗑 ${T('Remove the ticked ({0})', sel.size)}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
   const i = $('plQ'); if (i && ui.plFocus) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
@@ -5552,7 +5551,7 @@ function playersMsg() {
   if (!to.length) return;
   openOv('plmsg', `<h2>✉️ ${sel.size ? T('Message to the ticked ({0})', to.length) : T('Message to everyone ({0})', to.length)}</h2>
     <div class="muted">${T('Each player finds it in their messages from the administrator, and can answer there.')}</div>
-    <textarea id="pmTxt" class="tok wide" rows="5" maxlength="5000" placeholder="${T('Your message…')}" style="width:100%;box-sizing:border-box;"></textarea>
+    <textarea id="pmTxt" class="tok wide pmbig" rows="5" maxlength="5000" placeholder="${T('Your message…')}" style="width:100%;box-sizing:border-box;"></textarea>
     <div class="err" id="pmErr"></div>
     <div class="row2"><button class="btn new" id="pmGo">✉️ ${T('Send')}</button><button class="btn" id="pmBack">${T('Cancel')}</button></div>`);
   setTimeout(() => { const a = $('pmTxt'); if (a) a.focus(); }, 60);

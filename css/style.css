@@ -2928,3 +2928,9 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .row2.yesrow{display:flex;gap:12px;margin-top:14px}
 .row2.yesrow .btn{flex:1;min-height:64px;font-size:22px;font-weight:700;border-radius:12px}
 .row2.yesrow #oClose{background:#c0392b !important;color:#fff !important;border-color:#962d22 !important}
+/* Admin → All players: "Message to everyone" beside the title, the list fills the page; the message page's box fills the page too */
+.plhead{display:flex;align-items:center;gap:8px}
+.sheet .plhead h2{font-size:21px;flex:1 1 auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plhead #plMsg{flex:none;font-size:13px;padding:7px 8px;white-space:nowrap}
+.sheet[data-ov="players"] .pllist{flex:1 1 auto;max-height:none;min-height:120px}
+.sheet[data-ov="plmsg"] textarea.pmbig{flex:1 1 auto;min-height:200px;font-size:18px;resize:none}
