@@ -480,6 +480,7 @@ const SB = (() => {
     openOv('sb', sb.setup ? setupHtml() : !sb.id ? (sb.entry && runningGames().length ? entryHtml() : listHtml()) : gameHtml());
     const s = document.querySelector('#ov .sheet'); if (s && top) s.scrollTop = top;
     // a player's game fills the screen (table number, players, boards, the scoring)
+    if (s) s.classList.toggle('sbpage', !sb.id || !!sb.setup);   // the list and the new game: the whole screen too (the user)
     if (s) s.classList.toggle('sbfull', !!(sb.id && !sb.setup && sb.g && sb.g.m && (!canManage(sb.g.m) || isQ())));
   }
   function listHtml() {
