@@ -1,6 +1,6 @@
 // BridgeGate interface in zh (loaded by i18n.js when this language is chosen): English text → zh, and the patterns in the order of i18n.js PATTERNS ({1}, {2} … are the matched parts)
 window.BG_LANG=window.BG_LANG||{};
-window.BG_LANG["zh"]={"d":{"Bring in a tournament":"导入比赛",
+window.BG_LANG["zh"]={"d":{"The BridgeScore stays on this phone":"BridgeScore 留在这部手机上","The BridgeScore is used by the phone of the pair that stays at that table":"BridgeScore 由留在那张桌的搭档的手机使用","The BridgeScore is used by the first phone that opens that table":"BridgeScore 由第一个打开那张桌的手机使用","Bring in a tournament":"导入比赛",
 "A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club's results.":"用其他程序进行的比赛：成绩文件 (.txt) 和牌例文件 (PBN、LIN、DLM…)。它会加入俱乐部的成绩。",
 "Results file":"成绩文件",
 "Hand file":"牌例文件",

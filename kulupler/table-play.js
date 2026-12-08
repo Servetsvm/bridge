@@ -677,10 +677,14 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   const P=getPairs(), nmOf=id=>{ const q=P[id]; return q&&!q.isPhantom?splitPairName(q.name||''):['—','—']; };
   const [n1,s1]=nmOf(nm.ns), [e1,w1]=nmOf(nm.ew), who={N:n1,S:s1,E:e1,W:w1};
   const seat=k=>`<div class="pe-pos pe-${k}${(dir==='ns')===(k==='N'||k==='S')?' mg-me':''}"><small>${L(BG_SEATS[k])}</small><b>${who[k]?cleanData(who[k]):'—'}</b></div>`;
+  // who enters the scores there: a pair staying at that table keeps its phone's BridgeScore; else the first phone to open it
+  const cm=mv[cr+'_'+to]||{}, stays=[nm.ns,nm.ew].find(id=>id&&(id===cm.ns||id===cm.ew));
+  const bs=stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table');
   return `<div class="mg2">
     <div class="pe-tno">${stay?`<small>${L('Stay at this table')}</small>`:`<small>➜ ${L('Go to')}</small>`}${L('Table')} ${to}<small>${L('Round')} ${nextR}</small></div>
     <div class="pe-boards"><div><span>${L('Boards')}</span> <b>${bds}</b></div><small>${L('Take these boards to the table')}</small></div>
     <div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">${L('Table')} ${to}</div>${seat('E')}${seat('S')}</div>
+    <div class="mg2-bs">📱 ${bs}</div>
     ${bTo&&cur&&bTo!==tableNo?`<div class="mg2-pass">📦 ${L('Boards')} ${cur} → ${L('Table')} ${bTo}</div>`:''}
   </div>`;
 }

@@ -1,6 +1,6 @@
 // BridgeGate interface in fr (loaded by i18n.js when this language is chosen): English text → fr, and the patterns in the order of i18n.js PATTERNS ({1}, {2} … are the matched parts)
 window.BG_LANG=window.BG_LANG||{};
-window.BG_LANG["fr"]={"d":{"Bring in a tournament":"Importer un tournoi",
+window.BG_LANG["fr"]={"d":{"The BridgeScore stays on this phone":"Le BridgeScore reste sur ce téléphone","The BridgeScore is used by the phone of the pair that stays at that table":"Le BridgeScore est utilisé par le téléphone de la paire qui reste à cette table","The BridgeScore is used by the first phone that opens that table":"Le BridgeScore est utilisé par le premier téléphone qui ouvre cette table","Bring in a tournament":"Importer un tournoi",
 "A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club's results.":"Un tournoi joué avec un autre programme : son fichier de résultats (.txt) et son fichier de donnes (PBN, LIN, DLM…). Il est ajouté aux résultats du club.",
 "Results file":"Fichier de résultats",
 "Hand file":"Fichier de donnes",

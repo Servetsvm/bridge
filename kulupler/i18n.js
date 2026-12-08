@@ -367,7 +367,7 @@
     "Team match":"Takım maçı",
     "This table":"Bu masa",
     "Sit":"Otur",
-    "Go to":"Git",
+    "Go to":"Git","The BridgeScore stays on this phone":"BridgeScore bu telefonda kalır","The BridgeScore is used by the phone of the pair that stays at that table":"BridgeScore'u o masada kalan çiftin telefonu kullanır","The BridgeScore is used by the first phone that opens that table":"BridgeScore'u o masayı ilk açan telefon kullanır",
     "Stay at this table":"Bu masada kal",
     "Sent":"Gönderildi",
     "Waiting for the connection: {0} to send":"Bağlantı bekleniyor: {0} gönderilecek",

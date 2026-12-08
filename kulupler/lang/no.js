@@ -1,6 +1,6 @@
 // BridgeGate interface in no (loaded by i18n.js when this language is chosen): English text → no, and the patterns in the order of i18n.js PATTERNS ({1}, {2} … are the matched parts)
 window.BG_LANG=window.BG_LANG||{};
-window.BG_LANG["no"]={"d":{"Bring in a tournament":"Hent inn en turnering",
+window.BG_LANG["no"]={"d":{"The BridgeScore stays on this phone":"BridgeScore blir på denne telefonen","The BridgeScore is used by the phone of the pair that stays at that table":"BridgeScore brukes av telefonen til paret som blir sittende ved det bordet","The BridgeScore is used by the first phone that opens that table":"BridgeScore brukes av den første telefonen som åpner det bordet","Bring in a tournament":"Hent inn en turnering",
 "A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club's results.":"En turnering spilt med et annet program: resultatfilen (.txt) og spillfilen (PBN, LIN, DLM…). Den legges til klubbens resultater.",
 "Results file":"Resultatfil",
 "Hand file":"Spillfil",

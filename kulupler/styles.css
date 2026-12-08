@@ -840,3 +840,4 @@ body.screen-role #topbarRole{color:#4caf7d;border-color:rgba(76,175,125,.4)}
 .mg2 .pe-pos{cursor:default;min-height:64px}
 .mg2 .pe-pos.mg-me{border:3px solid #d4a017;background:#fff8dc}
 .mg2-pass{margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);font-size:.9rem;color:var(--text)}
+.mg2-bs{margin-top:12px;padding:10px 12px;border-radius:12px;background:#e8f3ec;border:2px solid #1f5d36;color:#1d5534;font-weight:700;font-size:1rem}
