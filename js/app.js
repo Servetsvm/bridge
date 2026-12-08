@@ -5379,9 +5379,9 @@ async function clubDayCheck() {
   out.sort((a, b) => a.at - b.at);
   ui.clubDay = out.filter(c => x !== dayKey() + ':' + c.id);
   if (!ui.overlay && typeof renderHome === 'function') renderHome();
-  // the notification: from two hours before the start until it begins, once a day for each club
+  // the notification: from three hours before the start until it begins (the user), once a day for each club
   for (const c of out) {
-    const lead = c.at - Date.now(); if (lead > 2 * 3600e3 || lead < -15 * 60e3) continue;
+    const lead = c.at - Date.now(); if (lead > 3 * 3600e3 || lead < -15 * 60e3) continue;
     const k = 'bp-clubday-n:' + dayKey() + ':' + c.id; let done = null; try { done = localStorage.getItem(k); } catch (e) {}
     if (done || SET.notify === false || !('Notification' in window) || Notification.permission !== 'granted') continue;
     try { localStorage.setItem(k, '1'); } catch (e) {}

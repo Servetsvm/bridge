@@ -245,7 +245,7 @@ function clubDayMeta(b) {
   const m = { c, z }; while (JSON.stringify(m).length > 900 && m.c.length) m.c.pop();
   return m;
 }
-// a club tournament between 105 and 120 minutes from now (the check runs every 15 minutes): each such phone is woken once
+// a club tournament between 165 and 180 minutes from now (three hours before, the user) (the check runs every 15 minutes): each such phone is woken once
 async function clubDayPush(env) {
   if (!env.PUSH || !vapidJwk(env)) return;
   const now = Date.now(), subs = []; let cursor;
@@ -257,12 +257,12 @@ async function clubDayPush(env) {
     const m = k.metadata, L = local(m.z || 'Europe/Oslo');
     for (const c of m.c) {
       const r = c.s.find(([d, t]) => { if (!(d === 0 || (d === 8 && L.iso <= 5) || (d === 9 && L.iso >= 6) || d === L.iso)) return false;
-        const lead = +t.slice(0, 2) * 60 + +t.slice(3) - L.min; return lead > 105 && lead <= 120; });
+        const lead = +t.slice(0, 2) * 60 + +t.slice(3) - L.min; return lead > 165 && lead <= 180; });
       if (!r) continue;
       try {
         const v = JSON.parse(await env.PUSH.get(k.name) || 'null'); if (!v || !v.ep) continue;
         await env.PUSH.put('last:' + k.name.split(':').pop(), JSON.stringify({ kind: 'clubday', n: c.n, t: r[1], a: c.a, c: c.i, t0: now }), { expirationTtl: 86400 * 2 });
-        const res = await fetch(v.ep, { method: 'POST', headers: { Authorization: await vapidAuth(env, v.ep), TTL: '7200', Urgency: 'high', 'Content-Length': '0' } });
+        const res = await fetch(v.ep, { method: 'POST', headers: { Authorization: await vapidAuth(env, v.ep), TTL: '10800', Urgency: 'high', 'Content-Length': '0' } });
         if (res.status === 404 || res.status === 410) await pushDel(env, v.ep);
         sent++;
       } catch (e) { console.log('clubday', String(e).slice(0, 120)); }
