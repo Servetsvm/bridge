@@ -1,0 +1,28 @@
+# Deletes one club's tournament data (the running/finished tournament, its hands, double dummy, logs and the archived results),
+# when the administrator asks for it (the user, 2026-12-08: Oslo's old hands and results). The club itself (info, logo,
+# password, members) is kept. Run by hand: Actions → Club: delete tournament data → club id.
+name: "Club: delete tournament data"
+on:
+  workflow_dispatch:
+    inputs:
+      club:
+        description: club id (e.g. oslo-bridge-club-mj3j)
+        required: true
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+      DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+      C: ${{ github.event.inputs.club }}
+    steps:
+      - name: Delete
+        run: |
+          echo "$C" | grep -Eq '^[a-z0-9-]+$' || { echo "bad club id"; exit 1; }
+          curl -s "$DB/gate/clubs/$C/info/name.json?auth=$SECRET"; echo
+          for k in state pairs boards movements logs approvals hands dd ready kicks tdcalls tableLocks boardLocks archives teamArch; do
+            curl -s -o /dev/null -w "$k %{http_code}\n" -X DELETE "$DB/gate/clubs/$C/bm/$k.json?auth=$SECRET"
+          done
+          curl -s -o /dev/null -w "live %{http_code}\n" -X DELETE "$DB/gate/live/$C.json?auth=$SECRET"
+          curl -s "$DB/gate/clubs/$C/bm.json?auth=$SECRET&shallow=true"; echo
