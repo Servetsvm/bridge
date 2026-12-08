@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v881`, kulüpler `kulup-v283`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v882`, kulüpler `kulup-v283`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v881`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- Tek masa'da onay yok (kullanıcı): skor kaydedilince `ok:true`, kısa yazı "Board n: KG +x IMP", hemen masa ekranına (sıradaki el); kayıtlı skoru artık yalnız kuran kişi düzeltir (Firebase kuralı). v882.
 - Tek masa ilk açılış (kullanıcının ekranı: çift listesi istemedi): yalnız dört kişi Kuzey/Güney/Doğu/Batı (boşsa yön adı), çift 1 = KG, çift 2 = DB; başka çift gelirse oyunda ➕ Çift ekle, gelmezse dördü devam eder. v881.
 - Tek masa anonim (kullanıcı): oyun kulübün adıyla görünür (ad kutusu yok, `m.n` = kulüp adı, `byn` boş; başlık "Tek masa · kulüp · tarih"), kuran kişinin adı hiçbir yerde yok; yeni oyunu yalnız BridgePlay üyesi kurar (`myKey()` yoksa "Önce isminle giriş yap"). Skoru herkes girer. v880.
 - **🪑 Tek masa (sırayla)** (kullanıcı; Paşabahçe'deki tablo): her kulüp kartında Kulüp bilgisinin üstünde, herkes kullanır (`SB.openClub`, social.js `m.q`, `m.pq` çiftler {a,b,r}). 4 el bir tur, puan eski Tek masa hesabı (`EXP`/`oneOf`, 21+ puanlı taraftan beklenen skor). Tur bitince (`qPlay` tekrar oynatır): IMP'si düşük çift kalkar, sıradaki oturur; üst üste 2 kez kazanan da kalkar (kural B); berabere: daha uzun oturan kalkar; bekleyen yoksa (2 çift) aynı çiftler sürer. Ekranda son tur sonucu, KG/DB, 🔥 seri, "Sırada:", ➕ Çift ekle (düzenleyen; sıranın sonuna), Turlar, Sıralama (IMP, kazanılan tur, tur), 🏁 Bitir. Özet `sbi/<id>/{res,nr,club,q}` (düzenleyenin telefonu her turda yazar) → kulüp Sonuçlar'da ayrı 🪑 Tek masa sekmesi (`oneLoad`, results-page.js); turnuva arşivine/reytinge girmez. Sahte DB ile 3 tur + ekleme denendi. v879 / kulup-v283.

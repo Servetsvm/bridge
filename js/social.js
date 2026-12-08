@@ -820,12 +820,13 @@ const SB = (() => {
     if (f.l && f.ls != null && f.ls >= 0 && f.lr != null && f.lr >= 0) r.ld = SUITS[f.ls] + RANKS[f.lr];   // an opening lead entered before (it is no longer asked)
     r.sc = isOne() ? (f.od === 2 ? 0 : (f.od === 1 ? -1 : 1) * f.score) : nsScore(b, r); r.ts = Date.now();
     if (isOne()) { if (!validH(f.h)) return; r.h = f.h; const p = isQ() ? qSeatsAt(Math.ceil(b / QB)) : (sb.g.t || {})[1] || {}; r.p = { n: p.n || '', s: p.s || '', e: p.e || '', w: p.w || '' }; }   // the points, and who sat where
-    if (sb.formT) r.ok = true;   // the administrator's correction needs no confirmation
+    if (sb.formT || isQ()) r.ok = true;   // the administrator's correction needs no confirmation; the single table in turns neither (the user: the IMPs at once)
     sb.busy = true; show();
     if (sb.formT) await signIn();   // a correction: the organiser is known by name
-    try { await C().put('sb/' + sb.id + '/r/' + b + '/' + t, r); ((sb.g.r = sb.g.r || {})[b] = sb.g.r[b] || {})[t] = r; sb.form = null; sb.formT = 0; sb.err = ''; }
+    try { await C().put('sb/' + sb.id + '/r/' + b + '/' + t, r); ((sb.g.r = sb.g.r || {})[b] = sb.g.r[b] || {})[t] = r; sb.form = null; sb.formT = 0; sb.err = '';
+      if (isQ()) { const o = oneOf(b, r); sb.board = 0; sb.view = 'boards'; if (o && typeof flash === 'function') flash(`${T('Board {0}', b)}: ${o.imp === 0 ? '0 IMP' : (o.imp > 0 ? SEAT_AB[0] + SEAT_AB[2] : SEAT_AB[1] + SEAT_AB[3]) + ' +' + Math.abs(o.imp) + ' IMP'}`, 2500); } }
     catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
-    sb.busy = false; try { await loadGame(sb.id); } catch (e) {} show();
+    sb.busy = false; try { await loadGame(sb.id); } catch (e) {} show(); if (isQ()) qSaveSummary();
   }
   /* a test game: each board's deal (the same at every table, from the game's code), bid by robots of a little more or
      less daring at each table, with the tricks double dummy give or take one: the other tables' scores, confirmed */
