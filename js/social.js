@@ -188,14 +188,15 @@ const SB = (() => {
     await loadList();
     const g = (sb.list || []).filter(x => x.q && x.club === club && x.st !== 'done' && !x.test && Date.now() - x.ts < 24 * 3600e3).sort((a, b) => b.ts - a.ts)[0];
     if (g) return openGame(g.id);
-    sb.setup = { one: true, q: true, club, cn: String(cname || club).slice(0, 40), n: T('Single table') + ' ' + new Date().toLocaleDateString(), tb: 1, bd: 36, names: {}, tm: [], pq: [{ a: '', b: '' }, { a: '', b: '' }, { a: '', b: '' }], fed: 'nbf' };
+    // only a BridgePlay member sets one up; the game goes under the club's name (not the person's: the user)
+    if (!myKey()) return openOv('sb', `<h2>🪑 ${T('Single table')}</h2><div class="muted">${esc(cname || club)}</div><div class="no">${T('Sign in with your name first.')}</div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+    sb.setup = { one: true, q: true, club, cn: String(cname || club).slice(0, 40), n: String(cname || club).slice(0, 40), tb: 1, bd: 36, names: {}, tm: [], pq: [{ a: '', b: '' }, { a: '', b: '' }, { a: '', b: '' }], fed: 'nbf' };
     show();
   }
   function qSetupHtml() {
     const s = sb.setup;
     return `<h2>🪑 ${T('Single table')}</h2><div class="muted">${esc(s.cn)}</div>
       <div class="muted">${T('4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.')}</div>
-      <div class="grp"><span>${T('Name')}</span><input class="tok wide" id="sbName" maxlength="40" value="${esc(s.n)}"></div>
       <div class="grp"><span>${T('Pairs')}</span><div class="muted">${T('In the order they play: the first pair North-South, the second East-West, the others wait.')}</div>
       ${s.pq.map((p, i) => `<div class="qpair"><b>${i + 1}</b><input class="tok" maxlength="20" data-qp="${i}:a" data-member placeholder="${T('Player {0}', 1)}" value="${esc(p.a)}"><input class="tok" maxlength="20" data-qp="${i}:b" data-member placeholder="${T('Player {0}', 2)}" value="${esc(p.b)}"></div>`).join('')}
       <div class="row2"><button class="btn" id="qMore">➕ ${T('Add a pair')}</button></div></div>
@@ -206,7 +207,7 @@ const SB = (() => {
     const m = sb.g.m;
     const tabs = `<div class="seg ttabs">${[['boards', T('Table')], ['rank', T('Standings')]].map(([v, l]) => `<button data-sbview="${v}" class="${sb.view === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const body = sb.board ? boardHtml(sb.board) : sb.view === 'rank' ? qRankHtml() : qTableHtml();
-    return `<div class="sbbar"><span class="td">🪑</span><div class="ev"><b>${esc(m.n)}</b>${esc(m.cn || '')}${done() ? ' · ' + T('Finished') : ''}</div></div>
+    return `<div class="sbbar"><span class="td">🪑</span><div class="ev"><b>${T('Single table')}</b>${esc(m.cn || m.n)} · ${new Date(m.ts).toLocaleDateString()}${done() ? ' · ' + T('Finished') : ''}</div></div>
       ${sb.board ? '' : tabs}${body}
       ${sb.err ? `<div class="no">${esc(sb.err)}</div>` : ''}
       <div class="row2">${pending() ? '' : sb.board ? `<button class="btn gold" id="sbBoards">← ${T('Table')}</button>` : ''}
@@ -679,7 +680,7 @@ const SB = (() => {
   }
   // the standings as a plain message (as on the screen: MP % and IMP)
   function standingsText() {
-    if (isQ()) { const m = sb.g.m; return [`🪑 ${m.n}${m.cn ? ' · ' + m.cn : ''} — ${new Date(m.ts).toLocaleDateString()}`, ...qStand(qPlay()).map((p, i) => `${i + 1}. ${p.name} ${p.imp > 0 ? '+' : ''}${p.imp} IMP · ${T('Rounds won')} ${p.w}/${p.rd}`)].join('\n'); }
+    if (isQ()) { const m = sb.g.m; return [`🪑 ${T('Single table')} · ${m.cn || m.n} — ${new Date(m.ts).toLocaleDateString()}`, ...qStand(qPlay()).map((p, i) => `${i + 1}. ${p.name} ${p.imp > 0 ? '+' : ''}${p.imp} IMP · ${T('Rounds won')} ${p.w}/${p.rd}`)].join('\n'); }
     if (isOne()) {
       const m = sb.g.m, { Q } = oneStand();
       return [`🪑 ${m.n} — ${new Date(m.ts).toLocaleDateString()}`, ...Q.map((r, i) => `${i + 1}. ${r.name} ${r.imp > 0 ? '+' : ''}${r.imp} IMP (${T('{0} boards', r.n)})`)].join('\n');
@@ -796,7 +797,7 @@ const SB = (() => {
       if (fmt === 'rr') Object.assign(m, { fmt, nt: s.nt, bpr: s.bpr, tb: 2 * Math.floor(s.nt / 2), bd: rounds(s.nt).length * s.bpr });
       if (fmt === 'howell') Object.assign(m, { fmt, fix1: 1, np: s.np, bpr: s.bpr, tb: Math.floor(s.np / 2), bd: rounds(s.np).length * s.bpr, pn: [...Array(s.np).keys()].map(i => test ? (fake(2 * i + 1) + ' – ' + fake(2 * i + 2)).slice(0, 40) : (s.pn[i] || '')) });
       if (test) m.test = 1;
-      if (s.q) Object.assign(m, { q: 1, club: String(s.club), cn: s.cn, bpr: QB, pq: s.pq.map(p => ({ a: p.a, b: p.b, r: 1 })) });
+      if (s.q) Object.assign(m, { byn: '', q: 1, club: String(s.club), cn: s.cn, bpr: QB, pq: s.pq.map(p => ({ a: p.a, b: p.b, r: 1 })) });
       m.n = m.n.slice(0, 40);
       const up = { ['sb/' + id + '/m']: m, ['sbi/' + id]: { n: m.n, ts, tb: m.tb, bd: m.bd, st: 'open', by: uid, byn: m.byn, bk: m.bk, type, tm, fed, ...(m.fmt ? { fmt: m.fmt } : {}), ...(m.q ? { q: 1, club: m.club, cn: m.cn } : {}), ...(test ? { test: 1 } : {}) } };
       // a test game's tables: fake players (a moving game's players are its pairs and teams)
