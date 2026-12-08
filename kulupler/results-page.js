@@ -285,6 +285,8 @@ function indexHtml(){
   // the team matches are listed apart (their own tab), with the teams' score
   const all=resArc().map((a,i)=>({i,a,team:!!(a.state&&a.state.movement==='team'),name:(a.state&&a.state.name)||L('Tournament'),d:new Date(a.finished||(a.state&&a.state._finishedAt)||0)})).filter(x=>x.d.getTime()>0).sort((a,b)=>b.d-a.d);
   const hasTeam=all.some(x=>x.team); if(IDXT==='team'&&!hasTeam) IDXT='res';
+  const hasOne=!!(ONE&&ONE.length); if(IDXT==='one'&&!hasOne) IDXT='res';
+  if(IDXT==='one') return oneIdxHtml(L,loc,hasTeam);
   const list=all.filter(x=>IDXT==='team'?x.team:!x.team);
   for(const x of list) if(x.team){ const t=teamScoreOf(x.a); x.name=`${t.ta} ${t.a} – ${t.b} ${t.tb}`; }
   const years=[...new Set(list.map(x=>x.d.getFullYear()))];
@@ -293,13 +295,33 @@ function indexHtml(){
   const dd=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
-    <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
+    <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
     ${years.length?`<div class="ytabs">${years.map(y=>`<a class="${y===IDXY?'on':''}" onclick="ccResultsYear(${y})">${y}</a>`).join('')}</div>
     ${months.map(m=>`<div class="imon">${esc(m.t)}</div><div>${m.rows.map(x=>`<div class="ir" onclick="ccResultsPage(${x.i})"><span>${dd(x.d)}</span><a href="#" onclick="return false">${esc(x.name)}</a></div>`).join('')}</div>`).join('')}`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
+// the single table in turns (BridgePlay, a club card's 🪑 Single table): kept apart in sbi/<id> (res = pairs' IMP, rounds won, rounds);
+// never an archived tournament, never in the club rating
+let ONE=null, ONEI=null;
+async function oneLoad(){
+  try{ const r=await fetchT(String(window.GATE_BASE||'').replace(/\/gate$/,'')+'/sbi.json'); const v=r.ok?await r.json():null;
+    ONE=Object.entries(v||{}).map(([id,g])=>({id,...g})).filter(g=>g&&g.q&&String(g.club)===String(CLUB_ID)&&!g.test&&Array.isArray(g.res)&&g.res.length&&g.nr).sort((a,b)=>b.ts-a.ts);
+  }catch(e){ ONE=ONE||[]; }
+}
+function oneIdxHtml(L,loc,hasTeam){
+  const sg=v=>(v>0?'+':'')+v;
+  const g=ONEI!=null&&ONE.find(x=>x.id===ONEI);
+  const tabs=`<div class="rtabs"><a onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasTeam?`<a onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}<a class="on" onclick="ccOneOpen(null)">🪑 ${L('Single table')}</a><a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>`;
+  const head=`<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div><div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>${tabs}`;
+  const when=ts=>new Date(ts).toLocaleDateString(loc,{day:'2-digit',month:'2-digit',year:'numeric'});
+  if(g) return head+`<h2 class="tt">🪑 ${esc(g.n)}</h2><div class="iclub">${when(g.ts)} · ${L('Rounds')+': '+g.nr}${g.st!=='done'?' · 🟢':''}</div>
+    <div class="resw"><table class="res"><tr><th>#</th><th>${L('Pair')}</th><th>IMP</th><th>${L('Rounds won')}</th><th>${L('Rounds')}</th></tr>${g.res.map((p,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(p.n)}</td><td><b>${sg(p.imp)}</b></td><td>${p.w}</td><td>${p.rd}</td></tr>`).join('')}</table></div>
+    <p class="inone">${L('4 boards a round; the pair with fewer IMPs gets up. Not part of the tournaments or the club rating.')}</p><div class="bar"><button class="btn btn-ghost" onclick="ccOneOpen(null)">‹ ${L('Back')}</button></div></div>`;
+  return head+`<div>${ONE.map(x=>`<div class="ir" onclick="ccOneOpen('${esc(x.id)}')"><span>${when(x.ts)}</span><a href="#" onclick="return false">🪑 ${esc(x.n)}${x.res[0]?` · 🥇 ${esc(x.res[0].n)}`:''}</a></div>`).join('')}</div></div>`;
+}
+window.ccOneOpen=function(id){ ONEI=id; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; el.scrollTop=0; };
 window.ccResultsYear=function(y){ IDXY=y; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; };
 window.ccResultsIndex=async function(){
-  try{ await Promise.all([DB.get('archives'),DB.get('teamArch')]); }catch(e){}
+  try{ await Promise.all([DB.get('archives'),DB.get('teamArch'),oneLoad()]); }catch(e){}
   const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; el.scrollTop=0;
 };
 // the movement: for each round, at each table the North-South and East-West pairs (number and names) and the boards;

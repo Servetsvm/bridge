@@ -2953,3 +2953,18 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dl2pw{display:flex;gap:8px;margin-top:8px}
 .sheet[data-ov="dealer"] .dl2pw input{flex:1;min-width:0;background:#fff!important;color:#111!important;font-size:18px;padding:10px 12px;border:2px solid #2b5f9e;border-radius:10px}
 .sheet[data-ov="dealer"] .dl2pw .btn{margin:0;flex:0 0 auto}
+/* the single table in turns (social.js q mode) */
+.sheet .qlast{background:#fff8e1;border:2px solid #f0c75e;border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:16px;line-height:1.4;color:#5a4300}
+.sheet .qround{font-size:20px;margin:6px 0;text-align:center}
+.sheet .qseats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.sheet .qseats>div{background:#1f6b45;color:#fff;border-radius:12px;padding:10px;text-align:center}
+.sheet .qseats i{display:block;font-style:normal;font-size:13px;opacity:.8}
+.sheet .qseats b{display:block;font-size:18px}
+.sheet .qfire{display:block;font-size:12px;color:#ffe08a;margin-top:4px}
+.sheet .qnext{font-size:17px;font-weight:700;margin:10px 0;padding:8px 10px;border-radius:10px;background:#eef6f0;color:#1f6b45}
+.sheet .qpair{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin:4px 0}
+.sheet .qadd .qpair{grid-template-columns:1fr 1fr auto}
+.sheet .qpair input{min-width:0;width:100%}
+.sheet .qlog td{vertical-align:middle}
+:root[data-theme="dark"] .sheet .qlast{background:#3a3112;color:#ffe9a8;border-color:#8a6d1c}
+:root[data-theme="dark"] .sheet .qnext{background:#173a2a;color:#bfe8cf}

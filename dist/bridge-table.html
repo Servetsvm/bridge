@@ -3005,6 +3005,21 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dl2pw{display:flex;gap:8px;margin-top:8px}
 .sheet[data-ov="dealer"] .dl2pw input{flex:1;min-width:0;background:#fff!important;color:#111!important;font-size:18px;padding:10px 12px;border:2px solid #2b5f9e;border-radius:10px}
 .sheet[data-ov="dealer"] .dl2pw .btn{margin:0;flex:0 0 auto}
+/* the single table in turns (social.js q mode) */
+.sheet .qlast{background:#fff8e1;border:2px solid #f0c75e;border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:16px;line-height:1.4;color:#5a4300}
+.sheet .qround{font-size:20px;margin:6px 0;text-align:center}
+.sheet .qseats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+.sheet .qseats>div{background:#1f6b45;color:#fff;border-radius:12px;padding:10px;text-align:center}
+.sheet .qseats i{display:block;font-style:normal;font-size:13px;opacity:.8}
+.sheet .qseats b{display:block;font-size:18px}
+.sheet .qfire{display:block;font-size:12px;color:#ffe08a;margin-top:4px}
+.sheet .qnext{font-size:17px;font-weight:700;margin:10px 0;padding:8px 10px;border-radius:10px;background:#eef6f0;color:#1f6b45}
+.sheet .qpair{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin:4px 0}
+.sheet .qadd .qpair{grid-template-columns:1fr 1fr auto}
+.sheet .qpair input{min-width:0;width:100%}
+.sheet .qlog td{vertical-align:middle}
+:root[data-theme="dark"] .sheet .qlast{background:#3a3112;color:#ffe9a8;border-color:#8a6d1c}
+:root[data-theme="dark"] .sheet .qnext{background:#173a2a;color:#bfe8cf}
 
 </style>
 
@@ -6869,6 +6884,22 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Draw ({0} IMP)": "Berabere ({0} IMP)",
+    "{0} won by {1} IMP": "{0} {1} IMP farkla kazandı",
+    "{0} won twice in a row and gets up.": "{0} üst üste iki kez kazandı, kalkıyor.",
+    "{0} gets up.": "{0} kalkıyor.",
+    "{0} sits down.": "{0} oturuyor.",
+    "1 win: one more and they get up": "1 galibiyet: bir daha kazanırsa kalkar",
+    "Add a pair": "Çift ekle",
+    "Player {0}": "{0}. oyuncu",
+    "The new pair waits at the end of the queue.": "Yeni çift sıranın sonunda bekler.",
+    "Next up": "Sırada",
+    "nobody is waiting": "bekleyen yok",
+    "Rounds": "Turlar",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "Her tur 4 el. IMP'si düşük olan çift kalkar, sıradaki çift oturur; üst üste iki kez kazanan çift de kalkar. Berabere: daha uzun süredir oturan çift kalkar.",
+    "Rounds won": "Kazanılan tur",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "Oynama sırasıyla: ilk çift Kuzey-Güney, ikinci Doğu-Batı, diğerleri bekler.",
+    "At least two pairs are needed.": "En az iki çift gerekli.",
     "Sit as an opponent": "Rakip olarak otur",
     "Show the auction": "Deklarasyonu göster",
     "More": "Diğer",
@@ -7466,6 +7497,22 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Draw ({0} IMP)": "Uavgjort ({0} IMP)",
+    "{0} won by {1} IMP": "{0} vant med {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} vant to ganger på rad og går ut.",
+    "{0} gets up.": "{0} går ut.",
+    "{0} sits down.": "{0} setter seg.",
+    "1 win: one more and they get up": "1 seier: én til, så går de ut",
+    "Add a pair": "Legg til et par",
+    "Player {0}": "Spiller {0}",
+    "The new pair waits at the end of the queue.": "Det nye paret venter sist i køen.",
+    "Next up": "Neste",
+    "nobody is waiting": "ingen venter",
+    "Rounds": "Runder",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 spill per runde. Paret med færrest IMP går ut og neste par i køen setter seg; et par som vinner to ganger på rad går også ut. Uavgjort: paret som har sittet lengst går ut.",
+    "Rounds won": "Vunne runder",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "I spillerekkefølge: første par Nord-Syd, andre Øst-Vest, de andre venter.",
+    "At least two pairs are needed.": "Minst to par trengs.",
     "Sit as an opponent": "Sitt som motstander",
     "Show the auction": "Vis meldingene",
     "More": "Flere",
@@ -8060,6 +8107,22 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Draw ({0} IMP)": "Empate ({0} IMP)",
+    "{0} won by {1} IMP": "{0} ganó por {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} ganó dos veces seguidas y se levanta.",
+    "{0} gets up.": "{0} se levanta.",
+    "{0} sits down.": "{0} se sienta.",
+    "1 win: one more and they get up": "1 victoria: una más y se levantan",
+    "Add a pair": "Añadir una pareja",
+    "Player {0}": "Jugador {0}",
+    "The new pair waits at the end of the queue.": "La nueva pareja espera al final de la cola.",
+    "Next up": "Siguiente",
+    "nobody is waiting": "nadie espera",
+    "Rounds": "Rondas",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 manos por ronda. La pareja con menos IMP se levanta y se sienta la siguiente en espera; una pareja que gana dos veces seguidas también se levanta. Empate: se levanta la pareja que lleva más tiempo sentada.",
+    "Rounds won": "Rondas ganadas",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "En el orden de juego: la primera pareja Norte-Sur, la segunda Este-Oeste, las demás esperan.",
+    "At least two pairs are needed.": "Se necesitan al menos dos parejas.",
     "Sit as an opponent": "Sentarse como rival",
     "The right card in the suit: {0}, not {1}.": "La carta correcta del palo: {0}, no {1}.",
     "A trump lead was better: it cuts down the ruffs.": "Una salida de triunfo era mejor: reduce los fallos.",
@@ -8724,6 +8787,22 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Draw ({0} IMP)": "Égalité ({0} IMP)",
+    "{0} won by {1} IMP": "{0} a gagné de {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} a gagné deux fois de suite et se lève.",
+    "{0} gets up.": "{0} se lève.",
+    "{0} sits down.": "{0} s’assoit.",
+    "1 win: one more and they get up": "1 victoire : encore une et ils se lèvent",
+    "Add a pair": "Ajouter une paire",
+    "Player {0}": "Joueur {0}",
+    "The new pair waits at the end of the queue.": "La nouvelle paire attend en fin de file.",
+    "Next up": "Ensuite",
+    "nobody is waiting": "personne n’attend",
+    "Rounds": "Tours",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 donnes par tour. La paire avec le moins d’IMP se lève et la paire suivante s’assoit ; une paire qui gagne deux fois de suite se lève aussi. Égalité : la paire assise depuis le plus longtemps se lève.",
+    "Rounds won": "Tours gagnés",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "Dans l’ordre de jeu : la première paire Nord-Sud, la deuxième Est-Ouest, les autres attendent.",
+    "At least two pairs are needed.": "Il faut au moins deux paires.",
     "Sit as an opponent": "S’asseoir en adversaire",
     "The right card in the suit: {0}, not {1}.": "La bonne carte dans la couleur : {0}, pas {1}.",
     "A trump lead was better: it cuts down the ruffs.": "Une entame atout était meilleure : elle réduit les coupes.",
@@ -9388,6 +9467,22 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Draw ({0} IMP)": "Pareggio ({0} IMP)",
+    "{0} won by {1} IMP": "{0} ha vinto di {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} ha vinto due volte di fila e si alza.",
+    "{0} gets up.": "{0} si alza.",
+    "{0} sits down.": "{0} si siede.",
+    "1 win: one more and they get up": "1 vittoria: ancora una e si alzano",
+    "Add a pair": "Aggiungi una coppia",
+    "Player {0}": "Giocatore {0}",
+    "The new pair waits at the end of the queue.": "La nuova coppia aspetta in fondo alla coda.",
+    "Next up": "Prossimi",
+    "nobody is waiting": "nessuno in attesa",
+    "Rounds": "Turni",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 smazzate a turno. La coppia con meno IMP si alza e si siede la successiva in attesa; anche una coppia che vince due volte di fila si alza. Pareggio: si alza la coppia seduta da più tempo.",
+    "Rounds won": "Turni vinti",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "Nell’ordine di gioco: la prima coppia Nord-Sud, la seconda Est-Ovest, le altre aspettano.",
+    "At least two pairs are needed.": "Servono almeno due coppie.",
     "Sit as an opponent": "Siediti come avversario",
     "The right card in the suit: {0}, not {1}.": "La carta giusta nel seme: {0}, non {1}.",
     "A trump lead was better: it cuts down the ruffs.": "Un attacco in atout era meglio: riduce i tagli.",
@@ -10052,6 +10147,22 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Draw ({0} IMP)": "Unentschieden ({0} IMP)",
+    "{0} won by {1} IMP": "{0} gewann mit {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} gewann zweimal in Folge und steht auf.",
+    "{0} gets up.": "{0} steht auf.",
+    "{0} sits down.": "{0} setzt sich.",
+    "1 win: one more and they get up": "1 Sieg: noch einer, dann stehen sie auf",
+    "Add a pair": "Paar hinzufügen",
+    "Player {0}": "Spieler {0}",
+    "The new pair waits at the end of the queue.": "Das neue Paar wartet am Ende der Schlange.",
+    "Next up": "Als Nächstes",
+    "nobody is waiting": "niemand wartet",
+    "Rounds": "Runden",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 Boards pro Runde. Das Paar mit weniger IMP steht auf, das nächste wartende Paar setzt sich; ein Paar, das zweimal in Folge gewinnt, steht ebenfalls auf. Unentschieden: das Paar, das länger sitzt, steht auf.",
+    "Rounds won": "Gewonnene Runden",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "In Spielreihenfolge: erstes Paar Nord-Süd, zweites Ost-West, die anderen warten.",
+    "At least two pairs are needed.": "Mindestens zwei Paare nötig.",
     "Sit as an opponent": "Als Gegner setzen",
     "The right card in the suit: {0}, not {1}.": "Die richtige Karte in der Farbe: {0}, nicht {1}.",
     "A trump lead was better: it cuts down the ruffs.": "Ein Trumpfausspiel war besser: es verringert die Schnapper.",
@@ -10716,6 +10827,22 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Draw ({0} IMP)": "Ничья ({0} IMP)",
+    "{0} won by {1} IMP": "{0} выиграли {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} выиграли дважды подряд и встают.",
+    "{0} gets up.": "{0} встают.",
+    "{0} sits down.": "{0} садятся.",
+    "1 win: one more and they get up": "1 победа: ещё одна — и они встают",
+    "Add a pair": "Добавить пару",
+    "Player {0}": "Игрок {0}",
+    "The new pair waits at the end of the queue.": "Новая пара ждёт в конце очереди.",
+    "Next up": "Следующие",
+    "nobody is waiting": "никто не ждёт",
+    "Rounds": "Туры",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 сдачи за тур. Пара с меньшим числом IMP встаёт, садится следующая ожидающая пара; пара, выигравшая дважды подряд, тоже встаёт. Ничья: встаёт пара, которая сидит дольше.",
+    "Rounds won": "Выиграно туров",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "В порядке игры: первая пара Север-Юг, вторая Восток-Запад, остальные ждут.",
+    "At least two pairs are needed.": "Нужно хотя бы две пары.",
     "Sit as an opponent": "Сесть соперником",
     "The right card in the suit: {0}, not {1}.": "Правильная карта в масти: {0}, а не {1}.",
     "A trump lead was better: it cuts down the ruffs.": "Лучше было ходить в козырь: это сокращает перебитки.",
@@ -11380,6 +11507,22 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Draw ({0} IMP)": "Remis ({0} IMP)",
+    "{0} won by {1} IMP": "{0} wygrali {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} wygrali dwa razy z rzędu i wstają.",
+    "{0} gets up.": "{0} wstają.",
+    "{0} sits down.": "{0} siadają.",
+    "1 win: one more and they get up": "1 wygrana: jeszcze jedna i wstają",
+    "Add a pair": "Dodaj parę",
+    "Player {0}": "Gracz {0}",
+    "The new pair waits at the end of the queue.": "Nowa para czeka na końcu kolejki.",
+    "Next up": "Następni",
+    "nobody is waiting": "nikt nie czeka",
+    "Rounds": "Rundy",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "4 rozdania na rundę. Para z mniejszą liczbą IMP wstaje, siada następna czekająca para; para, która wygra dwa razy z rzędu, też wstaje. Remis: wstaje para, która siedzi dłużej.",
+    "Rounds won": "Wygrane rundy",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "W kolejności gry: pierwsza para Północ-Południe, druga Wschód-Zachód, pozostałe czekają.",
+    "At least two pairs are needed.": "Potrzebne są co najmniej dwie pary.",
     "Sit as an opponent": "Usiądź jako przeciwnik",
     "The right card in the suit: {0}, not {1}.": "Właściwa karta w kolorze: {0}, nie {1}.",
     "A trump lead was better: it cuts down the ruffs.": "Wyjście w atu było lepsze: ogranicza przebitki.",
@@ -12044,6 +12187,22 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Draw ({0} IMP)": "平局（{0} IMP）",
+    "{0} won by {1} IMP": "{0} 赢 {1} IMP",
+    "{0} won twice in a row and gets up.": "{0} 连赢两次，离座。",
+    "{0} gets up.": "{0} 离座。",
+    "{0} sits down.": "{0} 入座。",
+    "1 win: one more and they get up": "已赢 1 次：再赢一次就离座",
+    "Add a pair": "添加一对",
+    "Player {0}": "玩家 {0}",
+    "The new pair waits at the end of the queue.": "新的一对排在队尾等候。",
+    "Next up": "下一对",
+    "nobody is waiting": "没有人等候",
+    "Rounds": "轮次",
+    "4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.": "每轮 4 副牌。IMP 少的一对离座，下一对等候者入座；连赢两次的一对也离座。平局：坐得更久的一对离座。",
+    "Rounds won": "赢的轮数",
+    "In the order they play: the first pair North-South, the second East-West, the others wait.": "按上场顺序：第一对南北，第二对东西，其余等候。",
+    "At least two pairs are needed.": "至少需要两对。",
     "Sit as an opponent": "作为对手入座",
     "The right card in the suit: {0}, not {1}.": "该花色中正确的牌：{0}，而不是{1}。",
     "A trump lead was better: it cuts down the ruffs.": "首攻将牌更好：可以减少对方的将吃。",
@@ -17890,6 +18049,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'chGo') { startChamp(); return; }
   if (t.id === 'hClubs') { ui.clubOpen = null; showClubs(); return; }
   // the club's info in a window of its own; Back returns to the club
+  if (t.dataset.sbone && typeof SB !== 'undefined') { SB.openClub(t.dataset.sbone, t.dataset.sbonename); return; }
   if (t.dataset.clubinfo) {   // full screen on the green felt, with the club's logo
     const row = t.closest('.clubrow'), lg = row && row.querySelector('.clogo');
     openOv('clubinfo', `<div class="clubsfs one ciPage"><div class="row2 clubstop"><button class="btn" data-clubback="1">‹ ${esc(t.dataset.clubname || T('Back'))}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>
@@ -18972,6 +19132,7 @@ async function showClubs() {
         + (t.tb || !(((ui.clubInfo || {})[t.club] || {}).tm || ((ui.clubInfo || {})[t.club] || {}).sb) ? '' : `<button class="btn clubinfob clubteamb" data-clubtm="${esc(t.club)}">🤝 ${T('Social Bridge')}</button>`)   // one Team match: at the club (scores at the tables) or online (in BridgePlay)   // Social Bridge: the same way, when the club's admin turned it on
         + ((((ui.clubInfo || {})[t.club] || {}).dl) ? `<button class="btn clubinfob" data-dealer="${esc(t.club)}" data-dealername="${esc(t.c || t.club)}" data-dealerlive="${t.tb ? 1 : 0}">🃏 Dealer</button>` : '')   // the phone as a dealing machine: only when the club's TD turned it on (Club info; the user, 2026-12-06)
         + ((((ui.clubInfo || {})[t.club] || {}).cd) ? `<button class="btn clubinfob" data-pracfile="1">🃏 Convention Dealer</button>` : '')   // boards for a dealing machine: only when the club's TD turned it on (Club info)
+        + `<button class="btn clubinfob clubone" data-sbone="${esc(t.club)}" data-sbonename="${esc(t.c || t.club)}">🪑 ${T('Single table')}</button>`   // pairs take turns at one table (the user, 2026-12-08): every club, everyone
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')) + `</div>`).join('');
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
@@ -22862,6 +23023,117 @@ const SB = (() => {
     const srt = O => Object.values(O).sort((a, b) => b.imp - a.imp);
     return { P: srt(P), Q: srt(Q) };
   }
+  /* ---- the single table in turns (the user, 2026-12-08): pairs take turns at one table, 4 boards a round;
+     the pair with fewer IMPs gets up and the next waiting pair sits in its place; a pair that wins twice in a row gets up too;
+     a tie: the pair that has sat longer gets up. Its results are kept apart (the club's Results → Single table), never in a tournament or the rating ---- */
+  const QB = 4;
+  const isQ = m => isOne(m) && !!(m || (sb.g && sb.g.m) || {}).q;
+  const qName = p => [p && p.a, p && p.b].filter(Boolean).join(' – ') || '—';
+  const qBoards = R => [...Array(QB).keys()].map(i => (R - 1) * QB + i + 1);
+  function qPlay(g) {
+    g = g || sb.g; const m = g.m, PQ = m.pq || [];
+    const P = PQ.map((p, i) => ({ i, name: qName(p), imp: 0, w: 0, rd: 0 }));
+    const res = b => { const r = ((g.r || {})[b] || {})[1]; return r && r.ok ? r : null; };
+    let ns = 0, ew = 1; const since = { 0: 1, 1: 1 }, stk = { 0: 0, 1: 0 }, queue = [], inQ = new Set([0, 1]), log = [];
+    let R = 1, cur = 0;
+    for (;;) {
+      PQ.forEach((p, i) => { if (!inQ.has(i) && (+p.r || 1) <= R) { inQ.add(i); queue.push(i); } });
+      if (P.length < 2) break;
+      const bs = qBoards(R), rs = bs.map(res);
+      let sum = 0; for (let k = 0; k < QB; k++) { const o = rs[k] && oneOf(bs[k], rs[k]); if (o) sum += o.imp; }
+      if (rs.some(r => !r)) { cur = sum; break; }
+      P[ns].imp += sum; P[ew].imp -= sum; P[ns].rd++; P[ew].rd++;
+      let win = null, out;
+      if (sum > 0) win = ns; else if (sum < 0) win = ew;
+      if (win == null) { out = since[ns] < since[ew] ? ns : ew; stk[ns] = stk[ew] = 0; }
+      else { const lose = win === ns ? ew : ns; P[win].w++; stk[win] = (stk[win] || 0) + 1; stk[lose] = 0; out = stk[win] >= 2 ? win : lose; }
+      const n0 = ns, e0 = ew; let inn = null; const two = win != null && out === win;
+      if (queue.length) { inn = queue.shift(); queue.push(out); stk[out] = 0; stk[inn] = 0; since[inn] = R + 1; if (out === ns) ns = inn; else ew = inn; }
+      else { out = null; if (two) stk[win] = 0; }
+      log.push({ R, ns: n0, ew: e0, sum, win, out, inn, two });
+      R++;
+    }
+    return { R, ns, ew, queue, stk, P, log, cur };
+  }
+  // the seats of a round (the pairs' names at North-South and East-West), for the boards' records
+  function qSeatsAt(R) {
+    const PQ = sb.g.m.pq || [], s = qPlay(), x = R < s.R ? s.log[R - 1] : s;
+    const a = PQ[x.ns] || {}, b = PQ[x.ew] || {};
+    return { n: a.a || '', s: a.b || '', e: b.a || '', w: b.b || '' };
+  }
+  const qRounds = () => qPlay().log;
+  const qStand = s => s.P.slice().sort((a, b) => b.imp - a.imp || b.w - a.w || a.i - b.i);
+  // the summary the club's Results page shows (written by the organiser's phone after each round and at the end)
+  const qSummary = () => { const s = qPlay(); return { res: qStand(s).map(p => ({ n: p.name.slice(0, 60), imp: p.imp, w: p.w, rd: p.rd })), nr: s.R - 1 }; };
+  async function qSaveSummary(force) {
+    if (!isQ() || !canManage(sb.g.m)) return;
+    const x = qSummary(), k = JSON.stringify(x); if (!force && sb.qSum === k) return;
+    try { await signIn(); await C().patch('sbi/' + sb.id, x); sb.qSum = k; } catch (e) {}
+  }
+  function qTableHtml() {
+    const g = sb.g, m = g.m, s = qPlay(), L = qRounds(), nm = i => esc(s.P[i] ? s.P[i].name : '—');
+    const last = L[L.length - 1];
+    const lastTxt = !last ? '' : `<div class="qlast">${T('Round {0}', last.R)}: ${last.win == null ? T('Draw ({0} IMP)', 0) : T('{0} won by {1} IMP', nm(last.win), Math.abs(last.sum))}${last.out != null ? `<br>${last.two ? T('{0} won twice in a row and gets up.', nm(last.out)) : T('{0} gets up.', nm(last.out))} ${T('{0} sits down.', nm(last.inn))}` : ''}</div>`;
+    if (done()) return `${qRankHtml(s)}`;
+    const bs = qBoards(s.R), R1 = (g.r || {});
+    const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
+    const fire = i => s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '';
+    const add = canManage(m) ? `<div class="grp qadd"><span>➕ ${T('Add a pair')}</span><div class="qpair"><input class="tok" maxlength="20" id="qA" data-member placeholder="${T('Player {0}', 1)}"><input class="tok" maxlength="20" id="qB" data-member placeholder="${T('Player {0}', 2)}"><button class="btn new" id="qAdd">${T('Add')}</button></div><div class="muted">${T('The new pair waits at the end of the queue.')}</div></div>` : '';
+    return `${lastTxt}<div class="qround"><b>${T('Round {0}', s.R)}</b> · ${T('Boards {0}–{1}', bs[0], bs[QB - 1])}${s.cur ? ` · ${SEAT_AB[0] + SEAT_AB[2]} ${signed(s.cur)} IMP` : ''}</div>
+      <div class="qseats"><div><i>${SEAT_AB[0] + SEAT_AB[2]}</i><b>${nm(s.ns)}</b>${fire(s.ns)}</div><div><i>${SEAT_AB[1] + SEAT_AB[3]}</i><b>${nm(s.ew)}</b>${fire(s.ew)}</div></div>
+      <div class="sbgrid">${tiles}</div>
+      <div class="qnext">⏳ ${T('Next up')}: ${s.queue.length ? s.queue.map(nm).join(', ') : T('nobody is waiting')}</div>
+      ${add}
+      ${L.length ? `<h3>${T('Rounds')}</h3><div class="ttwrap"><table class="ttab sbtab qlog"><tbody>${L.slice().reverse().map(x => `<tr><td class="n">${x.R}</td><td><small>${SEAT_AB[0] + SEAT_AB[2]} ${nm(x.ns)}<br>${SEAT_AB[1] + SEAT_AB[3]} ${nm(x.ew)}</small></td><td class="n"><b>${signed(x.sum)}</b></td><td><small>${x.out != null ? '↑ ' + nm(x.out) + (x.two ? ' (2×)' : '') + '<br>↓ ' + nm(x.inn) : ''}</small></td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="muted">${T('4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.')}</div>`;
+  }
+  function qRankHtml(s) {
+    s = s || qPlay(); const L = qStand(s);
+    return `<div class="ttwrap"><table class="ttab sbtab"><thead><tr><th class="n">#</th><th>${T('Pair')}</th><th class="n">IMP</th><th class="n">${T('Rounds won')}</th><th class="n">${T('Rounds')}</th></tr></thead><tbody>${L.map((p, i) => `<tr><td class="n">${i + 1}</td><td><b>${esc(p.name)}</b></td><td class="n">${signed(p.imp)}</td><td class="n">${p.w}</td><td class="n">${p.rd}</td></tr>`).join('')}</tbody></table></div>
+      <div class="row2"><button class="btn sbwa" id="sbWa">${ICON_WA} ${T('Send on WhatsApp')}</button></div>`;
+  }
+  async function qAdd() {
+    const a = ($('qA') || {}).value, b = ($('qB') || {}).value; const A = String(a || '').trim().slice(0, 20), B = String(b || '').trim().slice(0, 20);
+    if (!A && !B) return;
+    const s = qPlay(), pq = (sb.g.m.pq || []).concat([{ a: A, b: B, r: s.R }]);
+    await signIn();
+    try { await C().put('sb/' + sb.id + '/m/pq', pq); sb.g.m.pq = pq; sb.err = ''; } catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
+    show();
+  }
+  // the club card's 🪑 Single table: the club's game running now, or a new one
+  async function openClub(club, cname) {
+    sb.id = null; sb.g = null; sb.setup = null; sb.err = ''; sb.entry = false;
+    openOv('sb', `<div class="muted">${T('Loading…')}</div>`);
+    await loadList();
+    const g = (sb.list || []).filter(x => x.q && x.club === club && x.st !== 'done' && !x.test && Date.now() - x.ts < 24 * 3600e3).sort((a, b) => b.ts - a.ts)[0];
+    if (g) return openGame(g.id);
+    sb.setup = { one: true, q: true, club, cn: String(cname || club).slice(0, 40), n: T('Single table') + ' ' + new Date().toLocaleDateString(), tb: 1, bd: 36, names: {}, tm: [], pq: [{ a: '', b: '' }, { a: '', b: '' }, { a: '', b: '' }], fed: 'nbf' };
+    show();
+  }
+  function qSetupHtml() {
+    const s = sb.setup;
+    return `<h2>🪑 ${T('Single table')}</h2><div class="muted">${esc(s.cn)}</div>
+      <div class="muted">${T('4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.')}</div>
+      <div class="grp"><span>${T('Name')}</span><input class="tok wide" id="sbName" maxlength="40" value="${esc(s.n)}"></div>
+      <div class="grp"><span>${T('Pairs')}</span><div class="muted">${T('In the order they play: the first pair North-South, the second East-West, the others wait.')}</div>
+      ${s.pq.map((p, i) => `<div class="qpair"><b>${i + 1}</b><input class="tok" maxlength="20" data-qp="${i}:a" data-member placeholder="${T('Player {0}', 1)}" value="${esc(p.a)}"><input class="tok" maxlength="20" data-qp="${i}:b" data-member placeholder="${T('Player {0}', 2)}" value="${esc(p.b)}"></div>`).join('')}
+      <div class="row2"><button class="btn" id="qMore">➕ ${T('Add a pair')}</button></div></div>
+      ${sb.err ? `<div class="no">${esc(sb.err)}</div>` : ''}
+      <div class="row2"><button class="btn new" id="sbCreate"${sb.busy ? ' disabled' : ''}>▶ ${T('Start the game')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`;
+  }
+  function qGameHtml() {
+    const m = sb.g.m;
+    const tabs = `<div class="seg ttabs">${[['boards', T('Table')], ['rank', T('Standings')]].map(([v, l]) => `<button data-sbview="${v}" class="${sb.view === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    const body = sb.board ? boardHtml(sb.board) : sb.view === 'rank' ? qRankHtml() : qTableHtml();
+    return `<div class="sbbar"><span class="td">🪑</span><div class="ev"><b>${esc(m.n)}</b>${esc(m.cn || '')}${done() ? ' · ' + T('Finished') : ''}</div></div>
+      ${sb.board ? '' : tabs}${body}
+      ${sb.err ? `<div class="no">${esc(sb.err)}</div>` : ''}
+      <div class="row2">${pending() ? '' : sb.board ? `<button class="btn gold" id="sbBoards">← ${T('Table')}</button>` : ''}
+        ${!sb.board && !done() && canManage(m) ? `<button class="btn" id="sbEnd">🏁 ${T('Finish the game')}</button>` : ''}
+        ${!sb.board && done() && canManage(m) ? `<button class="btn new" id="sbReopen">↺ ${T('Open the game again')}</button>` : ''}
+        ${!sb.board && canManage(m) ? `<button class="btn tdel" data-sbdel="${sb.id}">✕ ${T('Delete')}</button>` : ''}
+        ${sb.board ? '' : `<button class="btn closeb" id="oClose">${T('Close')}</button>`}</div>`;
+  }
   const partnerT = t => +t % 2 ? +t + 1 : +t - 1;
   const teamName = (i, m) => (((m || sb.g.m).tm || [])[i - 1]) || T('Team {0}', i);
   const roomName = t => t % 2 ? T('Open room') : T('Closed room');
@@ -22999,6 +23271,7 @@ const SB = (() => {
     return L.sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || b.imp - a.imp);
   }
   function pairName(t, dir, b) {
+    if (isQ()) { const x = qSeatsAt(Math.ceil((b || sb.board || 1) / QB)), a = dir === 'ns' ? [x.n, x.s] : [x.e, x.w]; return a.filter(Boolean).join(' – ') || (dir === 'ns' ? SEAT_AB[0] + SEAT_AB[2] : SEAT_AB[1] + SEAT_AB[3]); }
     if (moving()) { const x = seatsAt(roundOf(b || sb.board) || curRound(), t); if (!x) return '—'; return isHow() ? pairLabel(x[dir]) : teamName(x[dir]); }
     const p = ((sb.g.t || {})[t]) || {}, a = dir === 'ns' ? [p.n, p.s] : [p.e, p.w];
     const s = a.filter(Boolean).join(' – ');
@@ -23028,7 +23301,7 @@ const SB = (() => {
     sb.timer = setInterval(async () => {
       if (ui.overlay !== 'sb' || !sb.id) { clearInterval(sb.timer); return; }
       const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;   // not while typing
-      try { const old = JSON.stringify(sb.g); if (await loadGame(sb.id) && JSON.stringify(sb.g) !== old) show(); } catch (e) {}
+      try { const old = JSON.stringify(sb.g); if (await loadGame(sb.id) && JSON.stringify(sb.g) !== old) { show(); qSaveSummary(); } } catch (e) {}
     }, 8000);
   }
 
@@ -23126,6 +23399,7 @@ const SB = (() => {
   const fedSeg = s => `<div class="grp"><span>${T('Member numbers')}</span>${seg('fed', [['nbf', '🇳🇴 NBF'], ['tbf', '🇹🇷 TBF']], s.fed || 'nbf')}</div>`;
   function setupHtml() {
     const s = sb.setup;
+    if (s.q) return qSetupHtml();
     if (s.one) { const p = s.names[1] || {};
       return `<h2>${s.test ? '🧪 ' : ''}🪑 ${T('Single table')}</h2>
       <div class="muted">${T('Four players, real cards. Each board is entered with its contract and North-South’s points: the side with 21 or more points is expected the score of the table, and the difference is counted in IMPs for both partners.')}</div>
@@ -23166,9 +23440,11 @@ const SB = (() => {
     const n = $('sbName'); if (n) s.n = n.value.trim().slice(0, 40);
     for (const i of document.querySelectorAll('[data-sbteam]')) s.tm[+i.dataset.sbteam] = i.value.trim().slice(0, 20);
     for (const i of document.querySelectorAll('[data-sbpair]')) (s.pn = s.pn || [])[+i.dataset.sbpair] = i.value.trim().slice(0, 40);
+    for (const i of document.querySelectorAll('[data-qp]')) { const [k, f] = i.dataset.qp.split(':'); if (s.pq && s.pq[+k]) s.pq[+k][f] = i.value.trim().slice(0, 20); }
     for (const i of document.querySelectorAll('[data-sbpl]')) (s.names[1] = s.names[1] || {})[i.dataset.sbpl] = i.value.trim().slice(0, 20);
   }
   function gameHtml() {
+    if (isQ()) return qGameHtml();
     const g = sb.g, m = g.m, mt = myTable();
     const tabs = `<div class="seg ttabs">${[['boards', T('Board list')], ['rank', T('Standings')], ...(isOne() ? [] : [['tables', T('Tables')]])].map(([v, l]) => `<button data-sbview="${v}" class="${sb.view === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     // the organiser sends the players one link; a player chooses the table on a screen of its own
@@ -23322,6 +23598,7 @@ const SB = (() => {
   }
   // the standings as a plain message (as on the screen: MP % and IMP)
   function standingsText() {
+    if (isQ()) { const m = sb.g.m; return [`🪑 ${m.n}${m.cn ? ' · ' + m.cn : ''} — ${new Date(m.ts).toLocaleDateString()}`, ...qStand(qPlay()).map((p, i) => `${i + 1}. ${p.name} ${p.imp > 0 ? '+' : ''}${p.imp} IMP · ${T('Rounds won')} ${p.w}/${p.rd}`)].join('\n'); }
     if (isOne()) {
       const m = sb.g.m, { Q } = oneStand();
       return [`🪑 ${m.n} — ${new Date(m.ts).toLocaleDateString()}`, ...Q.map((r, i) => `${i + 1}. ${r.name} ${r.imp > 0 ? '+' : ''}${r.imp} IMP (${T('{0} boards', r.n)})`)].join('\n');
@@ -23423,6 +23700,7 @@ const SB = (() => {
   /* ---- actions ---- */
   async function create() {
     readSetup(); const s = sb.setup; if (sb.busy) return;
+    if (s.q) { s.pq = s.pq.filter(p => p.a || p.b); if (s.pq.length < 2) { while (s.pq.length < 2) s.pq.push({ a: '', b: '' }); sb.err = T('At least two pairs are needed.'); return show(); } }
     if (!C().on) { sb.err = T('Could not reach the server. Check the internet connection.'); return show(); }
     sb.busy = true; sb.err = ''; show();
     try {
@@ -23437,8 +23715,9 @@ const SB = (() => {
       if (fmt === 'rr') Object.assign(m, { fmt, nt: s.nt, bpr: s.bpr, tb: 2 * Math.floor(s.nt / 2), bd: rounds(s.nt).length * s.bpr });
       if (fmt === 'howell') Object.assign(m, { fmt, fix1: 1, np: s.np, bpr: s.bpr, tb: Math.floor(s.np / 2), bd: rounds(s.np).length * s.bpr, pn: [...Array(s.np).keys()].map(i => test ? (fake(2 * i + 1) + ' – ' + fake(2 * i + 2)).slice(0, 40) : (s.pn[i] || '')) });
       if (test) m.test = 1;
+      if (s.q) Object.assign(m, { q: 1, club: String(s.club), cn: s.cn, bpr: QB, pq: s.pq.map(p => ({ a: p.a, b: p.b, r: 1 })) });
       m.n = m.n.slice(0, 40);
-      const up = { ['sb/' + id + '/m']: m, ['sbi/' + id]: { n: m.n, ts, tb: m.tb, bd: m.bd, st: 'open', by: uid, byn: m.byn, bk: m.bk, type, tm, fed, ...(m.fmt ? { fmt: m.fmt } : {}), ...(test ? { test: 1 } : {}) } };
+      const up = { ['sb/' + id + '/m']: m, ['sbi/' + id]: { n: m.n, ts, tb: m.tb, bd: m.bd, st: 'open', by: uid, byn: m.byn, bk: m.bk, type, tm, fed, ...(m.fmt ? { fmt: m.fmt } : {}), ...(m.q ? { q: 1, club: m.club, cn: m.cn } : {}), ...(test ? { test: 1 } : {}) } };
       // a test game's tables: fake players (a moving game's players are its pairs and teams)
       for (let t = 1; t <= m.tb; t++) { const p = s.names[t] || {}, k = 4 * (t - 1); up['sb/' + id + '/t/' + t] = test && !m.fmt && (type === 'team' || type === 'one') ? { n: fake(k + 1), s: fake(k + 2), e: fake(k + 3), w: fake(k + 4) } : { n: p.n || '', s: p.s || '', e: p.e || '', w: p.w || '' }; }
       await C().patch('', up);
@@ -23446,7 +23725,7 @@ const SB = (() => {
     } catch (e) { sb.busy = false; sb.err = T('Could not save. Check the internet connection and try again.'); show(); }
   }
   async function openGame(id) {
-    sb.err = '';
+    sb.err = ''; sb.qSum = null;
     try { if (!(await loadGame(id))) { sb.err = T('No game with this code.'); return show(); } }
     catch (e) { sb.err = T('Could not reach the server. Check the internet connection.'); return show(); }
     if (isOne() && !myTable() && !done()) setMyTable(1);   // the single table: everyone sits at it
@@ -23459,7 +23738,7 @@ const SB = (() => {
     const r = isOne() ? { l: 0, s: 0, x: 0, d: f.od === 1 ? 1 : 0, k: 0, m: 1, pa: f.od === 2 ? 1 : 0 } : f.l ? { l: f.l, s: f.s, x: f.x || 0, d: f.d, k: f.k } : { l: 0, s: 0, x: 0, d: 0, k: 0 };
     if (f.l && f.ls != null && f.ls >= 0 && f.lr != null && f.lr >= 0) r.ld = SUITS[f.ls] + RANKS[f.lr];   // an opening lead entered before (it is no longer asked)
     r.sc = isOne() ? (f.od === 2 ? 0 : (f.od === 1 ? -1 : 1) * f.score) : nsScore(b, r); r.ts = Date.now();
-    if (isOne()) { if (!validH(f.h)) return; r.h = f.h; const p = (sb.g.t || {})[1] || {}; r.p = { n: p.n || '', s: p.s || '', e: p.e || '', w: p.w || '' }; }   // the points, and who sat where
+    if (isOne()) { if (!validH(f.h)) return; r.h = f.h; const p = isQ() ? qSeatsAt(Math.ceil(b / QB)) : (sb.g.t || {})[1] || {}; r.p = { n: p.n || '', s: p.s || '', e: p.e || '', w: p.w || '' }; }   // the points, and who sat where
     if (sb.formT) r.ok = true;   // the administrator's correction needs no confirmation
     sb.busy = true; show();
     if (sb.formT) await signIn();   // a correction: the organiser is known by name
@@ -23532,9 +23811,9 @@ const SB = (() => {
   async function confirmScore() {
     const b = sb.board, mt = myTable(); if (!b || !mt || sb.busy) return;
     sb.busy = true;
-    try { await C().put('sb/' + sb.id + '/r/' + b + '/' + mt + '/ok', true); sb.g.r[b][mt].ok = true; sb.err = ''; if (isOne()) { sb.board = 0; sb.view = 'rank'; } }   // the single table: on to the table of the boards
+    try { await C().put('sb/' + sb.id + '/r/' + b + '/' + mt + '/ok', true); sb.g.r[b][mt].ok = true; sb.err = ''; if (isOne()) { sb.board = 0; sb.view = isQ() ? 'boards' : 'rank'; } }   // the single table: on to the table of the boards
     catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
-    sb.busy = false; try { await loadGame(sb.id); } catch (e) {} show();
+    sb.busy = false; try { await loadGame(sb.id); } catch (e) {} show(); qSaveSummary();
   }
   // the organiser (only) opens a finished game again, e.g. after finishing it by mistake
   // the database knows the organiser by the name signed in on this device
@@ -23546,7 +23825,7 @@ const SB = (() => {
     show();
   }
   async function finish() {
-    await signIn();
+    await signIn(); await qSaveSummary(true);
     try { await C().put('sb/' + sb.id + '/m/st', 'done'); await C().put('sbi/' + sb.id + '/st', 'done'); sb.g.m.st = 'done'; }
     catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
     show();
@@ -23593,6 +23872,8 @@ const SB = (() => {
       fedDefault().then(f => { if (sb.setup === s0 && f !== s0.fed) { readSetup(); s0.fed = f; show(); } });   // the federation offered first
       return;
     }
+    if (id === 'qAdd') return qAdd();
+    if (id === 'qMore') { readSetup(); sb.setup.pq.push({ a: '', b: '' }); return show(); }
     if (id === 'sbBack') { sb.setup = null; return show(); }
     if (id === 'sbCreate') return create();
     if (d.sbopen) return openGame(d.sbopen);
@@ -23635,7 +23916,7 @@ const SB = (() => {
     await openGame(id);
     if (t && sb.g && canManage(sb.g.m)) { setMyTable(t); sb.reqT = 0; show(); }   // the organiser sits at once
   }
-  return { open, openLink, locked, vpOf };
+  return { open, openLink, openClub, locked, vpOf };
 })();
 
 </script>
