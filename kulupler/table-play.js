@@ -166,6 +166,16 @@ window.bgWaitTap=async function(prefix,t){
   if(mine&&!mine.wait&&mine.t){ bgPlayerNames(prefix,mine.t); return; }
   toast('⏳ '+(window.i18nText?i18nText('The round starts when the other tables have finished.'):'')); bgPlayerEntry(prefix);
 };
+// the user, 2026-12-08: the phone showed the wrong table ("Masanız: 2"); the player taps the right free table and sits there,
+// no TD password. This phone's own lock this round is released (that table is free again) and its seat record forgotten.
+window.bgSwitchTable=async function(prefix,n){
+  let lk={}; try{ lk=await DB.get('tableLocks')||{}; }catch(e){}
+  const s=getState(); let ch=0;
+  Object.keys(lk).forEach(x=>{ if(x.startsWith(s.currentRound+'_')&&+x.split('_')[1]!==+n&&lk[x]&&lk[x].by===BM_DEV){ delete lk[x]; ch=1; } });
+  if(ch){ _cache['tableLocks']=lk; try{ await DB.set('tableLocks',lk); }catch(e){} }
+  try{ localStorage.removeItem('bg_seat:'+CLUB_ID); }catch(e){}
+  window._bgFree=1; bgPlayerNames(prefix,n);
+};
 window.bgEntryTd=async function(prefix){ if(!await bmTdAuth()) return; window._bgFree=1; bgPlayerEntry(prefix); };
 // the tournament now running: its table numbers; a tap asks for the four players at that table
 window.bgPlayerEntry=async function(prefix){
@@ -180,6 +190,12 @@ window.bgPlayerEntry=async function(prefix){
   { const sv=bmSeatOf(CLUB_ID); if(sv&&sv.sid&&sv.sid===s._startedAt) taken.delete(+sv.t); }   // this phone's own table (it was closed): offered again
   if(s.status!=='running'){ pe.innerHTML=`<div class="empty-state"><div class="empty-icon">⏳</div><div style="font-weight:600;margin-bottom:4px;">Tournament not started</div><div style="font-size:0.82rem;">Ask the director to start the tournament</div></div><button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`; return; }
   try{ await Promise.all([DB.get('pairs'),DB.get('boards')]); }catch(e){}
+  // the table numbers: free green, taken red with the first name of the phone holding its BridgeScore
+  const keysHtml=(skip,free)=>Array.from({length:s.tableCount||0},(_,i)=>i+1).filter(n=>n!==skip).map(n=>{
+      // a taken table shows whose phone holds its BridgeScore (the user, 2026-12-05: Nora had table 1, it was not shown at all)
+      if(!taken.has(n)) return `<button class="bm3-key tfree" onclick="${free}('${prefix}',${n})">${n}</button>`;
+      const l=lk[s.currentRound+'_'+n]||{};
+      return `<button class="bm3-key tbusy" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData(String(l.n||'').split(' ')[0]||'🔒')}</small></button>`; }).join('');
   { let mine=window._bgFree?null:bgMine(s,await DB.get('movements')||{}); const L=window.i18nText?i18nText:x=>x;
     // this phone already took a table this round (chose it, maybe gave no names; the user 2026-12-05: Nora's phone closed and
     // reopened sat at another table): that table is its own, no other
@@ -199,15 +215,12 @@ window.bgPlayerEntry=async function(prefix){
         return; }
       pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${s.currentRound}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${mine.t?L('Your table'):L('Your pair sits out this round')}</div></div>
         ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}${mine.sd?`<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small>`:''}<small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
-        <div class="bm3-note" style="margin:14px 2px 8px;text-align:center">${L('A mix-up? The TD chooses the table with the club password.')}</div>
-        <button class="btn" style="width:100%" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
+        ${(s.tableCount||0)>1?`<div class="bm3-note" style="margin:16px 2px 8px;text-align:center;font-size:1.1rem;font-weight:700">${L('Wrong table? Choose your table:')}</div>
+        <div class="bm3-keys k4" style="padding:0;">${keysHtml(+mine.t||0,'bgSwitchTable')}</div>`:''}
+        <button class="btn" style="width:100%;margin-top:14px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
       return; } }
   pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${s.name||'BridgeGate'}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">Select your table number</div></div>
-    <div class="bm3-keys k4" style="padding:0;">${Array.from({length:s.tableCount||0},(_,i)=>i+1).map(n=>{
-      // a taken table shows whose phone holds its BridgeScore (the user, 2026-12-05: Nora had table 1, it was not shown at all)
-      if(!taken.has(n)) return `<button class="bm3-key tfree" onclick="bgPlayerNames('${prefix}',${n})">${n}</button>`;
-      const l=lk[s.currentRound+'_'+n]||{};
-      return `<button class="bm3-key tbusy" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData(String(l.n||'').split(' ')[0]||'🔒')}</small></button>`; }).join('')}</div>`;
+    <div class="bm3-keys k4" style="padding:0;">${keysHtml(0,'bgPlayerNames')}</div>`;
 };
 // a taken table tapped: the player whose name is on it (their phone closed, or another phone of theirs) takes its BridgeScore here;
 // anyone else is told the BridgeScore is on that phone

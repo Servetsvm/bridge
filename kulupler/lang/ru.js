@@ -1,6 +1,6 @@
 // BridgeGate interface in ru (loaded by i18n.js when this language is chosen): English text → ru, and the patterns in the order of i18n.js PATTERNS ({1}, {2} … are the matched parts)
 window.BG_LANG=window.BG_LANG||{};
-window.BG_LANG["ru"]={"d":{"The BridgeScore stays on this phone":"BridgeScore остаётся на этом телефоне","The BridgeScore is used by the phone of the pair that stays at that table":"BridgeScore ведёт телефон пары, которая остаётся за тем столом","The BridgeScore is used by the first phone that opens that table":"BridgeScore ведёт первый телефон, открывший тот стол","Bring in a tournament":"Загрузить турнир",
+window.BG_LANG["ru"]={"d":{"Wrong table? Choose your table:":"Не тот стол? Выберите свой стол:","The BridgeScore stays on this phone":"BridgeScore остаётся на этом телефоне","The BridgeScore is used by the phone of the pair that stays at that table":"BridgeScore ведёт телефон пары, которая остаётся за тем столом","The BridgeScore is used by the first phone that opens that table":"BridgeScore ведёт первый телефон, открывший тот стол","Bring in a tournament":"Загрузить турнир",
 "A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club's results.":"Турнир, сыгранный в другой программе: файл результатов (.txt) и файл сдач (PBN, LIN, DLM…). Он добавляется в результаты клуба.",
 "Results file":"Файл результатов",
 "Hand file":"Файл сдач",
