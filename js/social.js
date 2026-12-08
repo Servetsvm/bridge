@@ -190,16 +190,15 @@ const SB = (() => {
     if (g) return openGame(g.id);
     // only a BridgePlay member sets one up; the game goes under the club's name (not the person's: the user)
     if (!myKey()) return openOv('sb', `<h2>🪑 ${T('Single table')}</h2><div class="muted">${esc(cname || club)}</div><div class="no">${T('Sign in with your name first.')}</div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-    sb.setup = { one: true, q: true, club, cn: String(cname || club).slice(0, 40), n: String(cname || club).slice(0, 40), tb: 1, bd: 36, names: {}, tm: [], pq: [{ a: '', b: '' }, { a: '', b: '' }, { a: '', b: '' }], fed: 'nbf' };
+    sb.setup = { one: true, q: true, club, cn: String(cname || club).slice(0, 40), n: String(cname || club).slice(0, 40), tb: 1, bd: 36, names: {}, tm: [], pq: [{ a: '', b: '' }, { a: '', b: '' }], fed: 'nbf' };
     show();
   }
+  // the first opening: the four at the table (the user: not a list of pairs); more pairs are added in the game when they come
   function qSetupHtml() {
-    const s = sb.setup;
+    const s = sb.setup, inp = (i, f, k) => `<label><small>${SEAT[k]}</small><input class="tok" maxlength="20" data-qp="${i}:${f}" data-member placeholder="${SEAT[k]}" value="${esc(s.pq[i][f])}"></label>`;
     return `<h2>🪑 ${T('Single table')}</h2><div class="muted">${esc(s.cn)}</div>
-      <div class="muted">${T('4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.')}</div>
-      <div class="grp"><span>${T('Pairs')}</span><div class="muted">${T('In the order they play: the first pair North-South, the second East-West, the others wait.')}</div>
-      ${s.pq.map((p, i) => `<div class="qpair"><b>${i + 1}</b><input class="tok" maxlength="20" data-qp="${i}:a" data-member placeholder="${T('Player {0}', 1)}" value="${esc(p.a)}"><input class="tok" maxlength="20" data-qp="${i}:b" data-member placeholder="${T('Player {0}', 2)}" value="${esc(p.b)}"></div>`).join('')}
-      <div class="row2"><button class="btn" id="qMore">➕ ${T('Add a pair')}</button></div></div>
+      <div class="grp"><span>${T('Players')}</span><div class="tsetrow sbrow">${inp(0, 'a', 0)}${inp(0, 'b', 2)}${inp(1, 'a', 1)}${inp(1, 'b', 3)}</div><div class="muted">${T('Not required: the directions are used.')}</div></div>
+      <div class="muted">${T('If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.')} ${T('4 boards a round. The pair with fewer IMPs gets up and the next waiting pair sits down; a pair that wins twice in a row gets up too. A draw: the pair that has sat longer gets up.')}</div>
       ${sb.err ? `<div class="no">${esc(sb.err)}</div>` : ''}
       <div class="row2"><button class="btn new" id="sbCreate"${sb.busy ? ' disabled' : ''}>▶ ${T('Start the game')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`;
   }
@@ -782,7 +781,7 @@ const SB = (() => {
   /* ---- actions ---- */
   async function create() {
     readSetup(); const s = sb.setup; if (sb.busy) return;
-    if (s.q) { s.pq = s.pq.filter(p => p.a || p.b); if (s.pq.length < 2) { while (s.pq.length < 2) s.pq.push({ a: '', b: '' }); sb.err = T('At least two pairs are needed.'); return show(); } }
+    if (s.q) s.pq = [{ a: s.pq[0].a || SEAT[0], b: s.pq[0].b || SEAT[2] }, { a: s.pq[1].a || SEAT[1], b: s.pq[1].b || SEAT[3] }];   // empty: the directions
     if (!C().on) { sb.err = T('Could not reach the server. Check the internet connection.'); return show(); }
     sb.busy = true; sb.err = ''; show();
     try {

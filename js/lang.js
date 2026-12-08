@@ -3,6 +3,7 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Başka bir çift gelirse oyunda ➕ Çift ekle ile eklenir; kimse gelmezse bu dört kişi devam eder.",
     "Draw ({0} IMP)": "Berabere ({0} IMP)",
     "{0} won by {1} IMP": "{0} {1} IMP farkla kazandı",
     "{0} won twice in a row and gets up.": "{0} üst üste iki kez kazandı, kalkıyor.",
@@ -616,6 +617,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Kommer et nytt par, legg det til i spillet med ➕ Legg til et par; kommer ingen, spiller disse fire videre.",
     "Draw ({0} IMP)": "Uavgjort ({0} IMP)",
     "{0} won by {1} IMP": "{0} vant med {1} IMP",
     "{0} won twice in a row and gets up.": "{0} vant to ganger på rad og går ut.",
@@ -1226,6 +1228,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Si llega otra pareja, añádela en el juego con ➕ Añadir una pareja; si no llega nadie, estos cuatro siguen.",
     "Draw ({0} IMP)": "Empate ({0} IMP)",
     "{0} won by {1} IMP": "{0} ganó por {1} IMP",
     "{0} won twice in a row and gets up.": "{0} ganó dos veces seguidas y se levanta.",
@@ -1906,6 +1909,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Si une autre paire arrive, ajoutez-la dans le jeu avec ➕ Ajouter une paire ; sinon, ces quatre continuent.",
     "Draw ({0} IMP)": "Égalité ({0} IMP)",
     "{0} won by {1} IMP": "{0} a gagné de {1} IMP",
     "{0} won twice in a row and gets up.": "{0} a gagné deux fois de suite et se lève.",
@@ -2586,6 +2590,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Se arriva un’altra coppia, aggiungila nel gioco con ➕ Aggiungi una coppia; se non arriva nessuno, questi quattro continuano.",
     "Draw ({0} IMP)": "Pareggio ({0} IMP)",
     "{0} won by {1} IMP": "{0} ha vinto di {1} IMP",
     "{0} won twice in a row and gets up.": "{0} ha vinto due volte di fila e si alza.",
@@ -3266,6 +3271,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Kommt ein weiteres Paar, im Spiel mit ➕ Paar hinzufügen ergänzen; kommt niemand, spielen diese vier weiter.",
     "Draw ({0} IMP)": "Unentschieden ({0} IMP)",
     "{0} won by {1} IMP": "{0} gewann mit {1} IMP",
     "{0} won twice in a row and gets up.": "{0} gewann zweimal in Folge und steht auf.",
@@ -3946,6 +3952,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Если придёт ещё пара, добавьте её в игре кнопкой ➕ Добавить пару; если никто не придёт, эти четверо играют дальше.",
     "Draw ({0} IMP)": "Ничья ({0} IMP)",
     "{0} won by {1} IMP": "{0} выиграли {1} IMP",
     "{0} won twice in a row and gets up.": "{0} выиграли дважды подряд и встают.",
@@ -4626,6 +4633,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "Jeśli przyjdzie kolejna para, dodaj ją w grze przyciskiem ➕ Dodaj parę; jeśli nikt nie przyjdzie, ta czwórka gra dalej.",
     "Draw ({0} IMP)": "Remis ({0} IMP)",
     "{0} won by {1} IMP": "{0} wygrali {1} IMP",
     "{0} won twice in a row and gets up.": "{0} wygrali dwa razy z rzędu i wstają.",
@@ -5306,6 +5314,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "If another pair comes, add it in the game with ➕ Add a pair; if nobody comes, these four play on.": "如有新的一对到来，在游戏中用 ➕ 添加一对 加入；没人来则这四人继续。",
     "Draw ({0} IMP)": "平局（{0} IMP）",
     "{0} won by {1} IMP": "{0} 赢 {1} IMP",
     "{0} won twice in a row and gets up.": "{0} 连赢两次，离座。",
