@@ -23095,7 +23095,7 @@ const SB = (() => {
     if (!r || !validH(r.h)) return null;
     const ns = nsScore(b, r);
     if (r.h === 20) return { side: null, exp: 0, imp: E.imps(ns) };
-    const side = r.h > 20 ? 0 : 1, pts = side ? 40 - r.h : r.h, exp = EXP[Math.min(pts, 37)][E.vulOf(b, side) ? 1 : 0];
+    const side = r.h > 20 ? 0 : 1, pts = side ? 40 - r.h : r.h, exp = EXP[Math.min(pts, 37)][E.vulOf(pb(b), side) ? 1 : 0];
     const imp = E.imps((side ? -ns : ns) - exp);
     return { side, exp, imp: side ? -imp : imp };
   }
@@ -23119,6 +23119,8 @@ const SB = (() => {
   const isQ = m => isOne(m) && !!(m || (sb.g && sb.g.m) || {}).q;
   const qName = (p, i) => [p && p.a, p && p.b].filter(Boolean).join(' – ') || T('Pair {0}', i + 1);   // no names (the user): Pair 1, Pair 2…
   const qBoards = R => [...Array(QB).keys()].map(i => (R - 1) * QB + i + 1);
+  // the single table plays the same 4 boards every round (the user): board 5 is board 1 again, its dealer and vulnerability too
+  const pb = b => isQ() ? (b - 1) % QB + 1 : b;
   function qPlay(g) {
     g = g || sb.g; const m = g.m, PQ = m.pq || [];
     const P = PQ.map((p, i) => ({ i, name: qName(p, i), imp: 0, w: 0, rd: 0 }));
@@ -23177,13 +23179,13 @@ const SB = (() => {
     // who gets up at the end of this round (the user): if a side wins, and now by the IMPs so far
     const upIf = w => w == null ? ((s.since[s.ns] || 1) < (s.since[s.ew] || 1) ? s.ns : s.ew) : (s.stk[w] ? w : (w === s.ns ? s.ew : s.ns));
     const upTxt = !s.queue.length ? `<div class="qupl">🚪 ${T('Nobody gets up: no pair is waiting.')}</div>`
-      : `<div class="qupl">🚪 ${T('After board {0}, who gets up', bs[QB - 1])}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', sd(s, w))} → <b>${sd(s, upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${sd(s, upIf(null))}</b></div>`;
-    const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
+      : `<div class="qupl">🚪 ${T('After board {0}, who gets up', QB)}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', sd(s, w))} → <b>${sd(s, upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${sd(s, upIf(null))}</b></div>`;
+    const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${pb(b)}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
     const fire = i => (s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '') ;
     const add = canManage(m) ? `<button class="btn qaddb" id="qAdd">➕ ${T('Add a pair')}</button><div class="muted qaddn">${T('The new pair waits at the end of the queue.')}</div>` : '';
     const nx = bs.find(b => !((R1[b] || {})[1]));   // the next board not entered yet
-    const go = nx ? `<button class="btn new qgo" data-sbboard="${nx}">▶ ${T('Continue')} · ${T('Board {0}', nx)}</button>` : '';
-    return `${lastTxt}<div class="qround"><b>${T('Round {0}', s.R)}</b> · ${T('Boards {0}–{1}', bs[0], bs[QB - 1])}${s.cur ? ` · ${SEAT_AB[0] + SEAT_AB[2]} ${signed(s.cur)} IMP` : ''}</div>
+    const go = nx ? `<button class="btn new qgo" data-sbboard="${nx}">▶ ${T('Continue')} · ${T('Board {0}', pb(nx))}</button>` : '';
+    return `${lastTxt}<div class="qround"><b>${T('Round {0}', s.R)}</b> · ${T('Boards {0}–{1}', 1, QB)}${s.cur ? ` · ${SEAT_AB[0] + SEAT_AB[2]} ${signed(s.cur)} IMP` : ''}</div>
       <div class="qseats"><div><i>${SEAT[0]} – ${SEAT[2]}</i><b>${nm(s.ns)}</b>${fire(s.ns)}</div><div><i>${SEAT[1]} – ${SEAT[3]}</i><b>${nm(s.ew)}</b>${fire(s.ew)}</div></div>
       <div class="sbgrid">${tiles}</div>
       ${upTxt}
@@ -23615,7 +23617,7 @@ const SB = (() => {
   const scSet = (made, vul) => { const k = (made ? 'm' : 'd') + (vul ? 1 : 0); if (SCV[k]) return SCV[k]; const S = new Set();
     for (let l = 1; l <= 7; l++) for (let st = 0; st <= 4; st++) for (let x = 0; x <= 2; x++) for (let t = 0; t <= 13; t++) { const v = E.scoreOf(l, st, x, vul, t); if (made ? v > 0 : v < 0) S.add(Math.abs(v)); }
     return (SCV[k] = S); };
-  const scoreFits = (b, side, v) => !b || scSet(true, E.vulOf(b, side)).has(v) || scSet(false, E.vulOf(b, 1 - side)).has(v);
+  const scoreFits = (b, side, v) => !b || scSet(true, E.vulOf(pb(b), side)).has(v) || scSet(false, E.vulOf(pb(b), 1 - side)).has(v);
   const oneOk = f => !!f && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600 && scoreFits(sb.board, f.od, f.score)));
   const scHint = f => f && (f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && !scoreFits(sb.board, f.od, f.score) ? T('{0} cannot be scored here: check the vulnerability.', f.score) : '';
   function oneFormHtml(b) {
@@ -23626,12 +23628,12 @@ const SB = (() => {
       sb.form = { od, score: old && od !== 2 ? Math.abs(ns) : null, h: old ? old.h : null };
     }
     const f = sb.form, ok = oneOk(f);
-    const vul = [E.vulOf(b, 0), E.vulOf(b, 1)], vc = vul[0] && vul[1] ? 'both' : vul[0] ? 'ns' : vul[1] ? 'ew' : 'none';
+    const vul = [E.vulOf(pb(b), 0), E.vulOf(pb(b), 1)], vc = vul[0] && vul[1] ? 'both' : vul[0] ? 'ns' : vul[1] ? 'ew' : 'none';
     const vt = vul[0] && vul[1] ? T('All vulnerable') : vul[0] ? T('{0} vulnerable', SEAT_AB[0] + SEAT_AB[2]) : vul[1] ? T('{0} vulnerable', SEAT_AB[1] + SEAT_AB[3]) : T('None vulnerable');
     const keys = (name, cls, opts, cur) => `<div class="bm3-keys ${cls}" data-sbseg="${name}">${opts.map(([v, l, c]) => `<button data-v="${v}" class="bm3-key ${c || ''}${String(cur) === String(v) ? ' active' : ''}">${l}</button>`).join('')}</div>`;
     const side = f.od === 0 || f.od === 1;
     return `<div class="bm3"><div class="bm3-screen">
-      <div class="bm3-head"><div class="bm3-board"><small>${T('Board')}</small><b>${b}</b><span class="bm3-vul ${vc}">${vt}</span></div>${old ? `<div class="bm3-edit">✎</div>` : ''}</div>${isQ() ? (() => { const p = qPlay(), R = Math.ceil(b / QB), w = R === p.R ? [p.ns, p.ew] : null; return w ? `<div class="qfs">${SEAT_AB[0] + SEAT_AB[2]}: <b>${esc(p.P[w[0]] ? p.P[w[0]].name : '')}</b> · ${SEAT_AB[1] + SEAT_AB[3]}: <b>${esc(p.P[w[1]] ? p.P[w[1]].name : '')}</b></div>` : ''; })() : ''}
+      <div class="bm3-head"><div class="bm3-board"><small>${T('Board')}</small><b>${pb(b)}</b><span class="bm3-vul ${vc}">${vt}</span></div>${old ? `<div class="bm3-edit">✎</div>` : ''}</div>${isQ() ? (() => { const p = qPlay(), R = Math.ceil(b / QB), w = R === p.R ? [p.ns, p.ew] : null; return w ? `<div class="qfs">${SEAT_AB[0] + SEAT_AB[2]}: <b>${esc(p.P[w[0]] ? p.P[w[0]].name : '')}</b> · ${SEAT_AB[1] + SEAT_AB[3]}: <b>${esc(p.P[w[1]] ? p.P[w[1]].name : '')}</b></div>` : ''; })() : ''}
       <div class="bm3-step">${T('Who scored')}</div>
       ${keys('od', 'k3', [[0, SEAT_AB[0] + SEAT_AB[2]], [1, SEAT_AB[1] + SEAT_AB[3]], [2, T('Pass'), 'pass']], f.od)}
       ${side ? `<div class="bm3-step">${T('Score')}</div>
@@ -23858,7 +23860,7 @@ const SB = (() => {
     sb.busy = true; show();
     if (sb.formT) await signIn();   // a correction: the organiser is known by name
     try { await C().put('sb/' + sb.id + '/r/' + b + '/' + t, r); ((sb.g.r = sb.g.r || {})[b] = sb.g.r[b] || {})[t] = r; sb.form = null; sb.formT = 0; sb.err = '';
-      if (isQ()) { const o = oneOf(b, r); sb.board = 0; sb.view = 'boards'; if (o && typeof flash === 'function') flash(`${T('Board {0}', b)}: ${o.imp === 0 ? '0 IMP' : (o.imp > 0 ? SEAT_AB[0] + SEAT_AB[2] : SEAT_AB[1] + SEAT_AB[3]) + ' +' + Math.abs(o.imp) + ' IMP'}`, 2500); } }
+      if (isQ()) { const o = oneOf(b, r); sb.board = 0; sb.view = 'boards'; if (o && typeof flash === 'function') flash(`${T('Board {0}', pb(b))}: ${o.imp === 0 ? '0 IMP' : (o.imp > 0 ? SEAT_AB[0] + SEAT_AB[2] : SEAT_AB[1] + SEAT_AB[3]) + ' +' + Math.abs(o.imp) + ' IMP'}`, 2500); } }
     catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
     sb.busy = false; try { await loadGame(sb.id); } catch (e) {}
     if (isQ() && !sb.err && b % QB === 0 && qRounds().some(x => x.R === b / QB)) sb.qEnd = b / QB;   // the round is over: who gets up
