@@ -159,11 +159,10 @@ const SB = (() => {
     const bs = qBoards(s.R), R1 = (g.r || {});
     // who gets up at the end of this round (the user): if a side wins, and now by the IMPs so far
     const upIf = w => w == null ? ((s.since[s.ns] || 1) < (s.since[s.ew] || 1) ? s.ns : s.ew) : (s.stk[w] ? w : (w === s.ns ? s.ew : s.ns));
-    const upNow = upIf(s.cur > 0 ? s.ns : s.cur < 0 ? s.ew : null);
     const upTxt = !s.queue.length ? `<div class="qupl">🚪 ${T('Nobody gets up: no pair is waiting.')}</div>`
-      : `<div class="qupl">🚪 ${T('Who gets up')}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', nm(w))} → <b>${nm(upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${nm(upIf(null))}</b></div>`;
+      : `<div class="qupl">🚪 ${T('After board {0}, who gets up', bs[QB - 1])}:<br>${[s.ns, s.ew].map(w => `${T('If {0} wins', nm(w))} → <b>${nm(upIf(w))}</b>`).join('<br>')}<br>${T('A draw')} → <b>${nm(upIf(null))}</b></div>`;
     const tiles = bs.map(b => { const me = (R1[b] || {})[1]; return `<button class="sbb${me ? ' me' : ''}" data-sbboard="${b}"><b>${b}</b><small>${me ? (me.ok ? '✓ ' : '⏳ ') : ''}${oneTile(b, me)}</small></button>`; }).join('');
-    const fire = i => (s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '') + (s.queue.length && i === upNow ? `<span class="qup">🚪 ${T('Gets up now')}</span>` : '');
+    const fire = i => (s.stk[i] ? ` <span class="qfire">🔥 ${T('1 win: one more and they get up')}</span>` : '') ;
     const add = canManage(m) ? `<button class="btn qaddb" id="qAdd">➕ ${T('Add a pair')}</button><div class="muted qaddn">${T('The new pair waits at the end of the queue.')}</div>` : '';
     const nx = bs.find(b => !((R1[b] || {})[1]));   // the next board not entered yet
     const go = nx ? `<button class="btn new qgo" data-sbboard="${nx}">▶ ${T('Continue')} · ${T('Board {0}', nx)}</button>` : '';
@@ -593,7 +592,15 @@ const SB = (() => {
   const oneLine = (b, r) => { const o = oneOf(b, r); return o ? `<small>${T('N-S {0} points', r.h)} · ${o.side == null ? T('20–20: nothing expected') : T('{0} expected {1}', o.side ? SEAT_AB[1] + SEAT_AB[3] : SEAT_AB[0] + SEAT_AB[2], o.exp)}</small>` : ''; };
   const scoreTxt = (b, r) => { const ns = nsScore(b, r), ew = r.l && E.sideOf(r.d) === 1; return `${ew ? SEAT_AB[1] + SEAT_AB[3] : SEAT_AB[0] + SEAT_AB[2]} ${signed(ew ? -ns : ns)}`; };
   // the single table's form: the side that scored and its points, North-South's points
-  const oneOk = f => !!f && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600));
+  // the scores a side can get on a board (the user: a score that cannot be at this vulnerability is not saved):
+  // its own contract made (its vulnerability) or the other side's contract down (their vulnerability)
+  const SCV = {};
+  const scSet = (made, vul) => { const k = (made ? 'm' : 'd') + (vul ? 1 : 0); if (SCV[k]) return SCV[k]; const S = new Set();
+    for (let l = 1; l <= 7; l++) for (let st = 0; st <= 4; st++) for (let x = 0; x <= 2; x++) for (let t = 0; t <= 13; t++) { const v = E.scoreOf(l, st, x, vul, t); if (made ? v > 0 : v < 0) S.add(Math.abs(v)); }
+    return (SCV[k] = S); };
+  const scoreFits = (b, side, v) => !b || scSet(true, E.vulOf(b, side)).has(v) || scSet(false, E.vulOf(b, 1 - side)).has(v);
+  const oneOk = f => !!f && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600 && scoreFits(sb.board, f.od, f.score)));
+  const scHint = f => f && (f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && !scoreFits(sb.board, f.od, f.score) ? T('{0} cannot be scored here: check the vulnerability.', f.score) : '';
   function oneFormHtml(b) {
     const mt = sb.formT || myTable(), R = (sb.g.r || {})[b] || {}, old = R[mt];
     if (!sb.form) {   // a board entered before: its side and score (a contract kept before: worked out)
@@ -611,7 +618,7 @@ const SB = (() => {
       <div class="bm3-step">${T('Who scored')}</div>
       ${keys('od', 'k3', [[0, SEAT_AB[0] + SEAT_AB[2]], [1, SEAT_AB[1] + SEAT_AB[3]], [2, T('Pass'), 'pass']], f.od)}
       ${side ? `<div class="bm3-step">${T('Score')}</div>
-      <input class="bm3-hcp" id="sbScore" type="number" inputmode="numeric" min="10" max="7600" step="10" value="${f.score ?? ''}" placeholder="${T('e.g. 420')}">` : ''}
+      <input class="bm3-hcp" id="sbScore" type="number" inputmode="numeric" min="10" max="7600" step="10" value="${f.score ?? ''}" placeholder="${T('e.g. 420')}"><div class="no schint" id="sbScHint">${scHint(f)}</div>` : ''}
       ${f.od != null ? `<div class="bm3-step">${T('North-South’s points (0–40)')}</div><input class="bm3-hcp" id="sbHcp" type="number" inputmode="numeric" min="0" max="40" value="${f.h ?? ''}" placeholder="${T('High-card points')}">` : ''}
       <div class="bm3-actions"${old ? '' : ' style="grid-template-columns:1fr"'}>${old ? `<button class="bm3-cancel" id="sbCancel">✕ ${T('Cancel')}</button>` : ''}<button class="bm3-ok" id="sbSave"${ok && !sb.busy ? '' : ' disabled'}>✓ ${T('Save')}</button></div>
     </div></div>`;
@@ -740,6 +747,7 @@ const SB = (() => {
     if (e.target.id === 'sbScore') sb.form.score = /^\d{1,4}$/.test(v) ? +v : null;
     else { const h = /^\d{1,2}$/.test(v) ? +v : null; sb.form.h = validH(h) ? h : null; }
     const b = $('sbSave'); if (b) b.disabled = !oneOk(sb.form) || sb.busy;
+    const hn = $('sbScHint'); if (hn) hn.textContent = scHint(sb.form);
   });
   async function seatOk() {
     const inp = $('sbSeatIn'); if (!inp || !sb.seats || !sb.seatK) return;

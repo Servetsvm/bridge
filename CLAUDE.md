@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v884`, kulüpler `kulup-v283`.
+_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v885`, kulüpler `kulup-v283`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v884`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-08
+- Tek masa (kullanıcının ekranı: 2 bordda "Şu an kalkıyor" çıktı): tur ortasındaki rozet kalktı, kutu "Bord n bitince kim kalkacak" (kalkış yalnız 4 bord bitince). Skor zona göre denetlenir (`scoreFits`: puanı alan tarafın kendi kontratı yapılmış — kendi zonu — ya da rakibin batışı — rakibin zonu; bütün seviye/renk/X/XX/löve `E.scoreOf`'tan); olmayan skorda Kaydet kapalı + "620 bu elde olamaz: zonu kontrol edin" (`scHint`). Bütün Tek masa oyunlarında. v885.
 - Tek masa: kim kalkacak gösterilir (kullanıcı): kırmızı kutu "🚪 Kim kalkacak: Çift 1 kazanırsa → …, Çift 3 kazanırsa → …, Berabere → …" (`upIf`), bu turun şimdiki IMP'sine göre kalkacak çiftin kutusunda "🚪 Şu an kalkıyor"; bekleyen yoksa "Kimse kalkmaz". v884.
 - Tek masa'da isim yok (kullanıcının ekranı: Ekle isimsiz çalışmıyordu): düğmeye basınca form açılmadan oyun kurulur (Çift 1 Kuzey–Güney, Çift 2 Doğu–Batı; `qName` boşsa "Çift n"); ➕ Çift ekle oyunun ortasında büyük düğme, isimsiz, her an (yeni çift o turdan itibaren sıranın sonunda); büyük ▶ Devam et · Board n (sıradaki girilmemiş el); ekran tam sayfa (`sbfull`). v883.
 - Tek masa'da onay yok (kullanıcı): skor kaydedilince `ok:true`, kısa yazı "Board n: KG +x IMP", hemen masa ekranına (sıradaki el); kayıtlı skoru artık yalnız kuran kişi düzeltir (Firebase kuralı). v882.
