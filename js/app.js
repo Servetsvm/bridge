@@ -3542,7 +3542,7 @@ function dealerDraw(msg) {
         <div class="dl2h"><span class="dl2ic">📥</span>${T('Save as files')}</div>
         <div class="dl2chips">${PF_FMT.map(([k, l, d]) => `<label class="dl2chip"><input type="checkbox" data-dlrf="${k}"${D.fm.includes(k) ? ' checked' : ''}><b>${l}</b>${d ? `<small>${esc(T(d))}</small>` : '<small>&nbsp;</small>'}</label>`).join('')}</div>
         <button class="btn dl2sec" id="dlrSave">📥 ${T('Save the files')}</button>
-        ${D.club && D.live ? `<button class="btn dl2sec dl2t" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>` : ''}
+        ${D.club && D.live ? (D.askPw ? `<div class="dl2pw"><input id="dlrPw" type="password" inputmode="numeric" autocomplete="off" placeholder="${T('Club password (TD)')}"><button class="btn dl2sec dl2t" id="dlrPwOk">🔑 ${T('Send')}</button></div>` : `<button class="btn dl2sec dl2t" id="dlrSend">🏛 ${T('Send to the running tournament (results and double dummy)')}</button>`) : ''}
       </section>
       ${msgHtml(msg)}
       <div class="row2 pfbar"><button class="btn" id="dlrBack">‹ ${T('New boards')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
@@ -3609,8 +3609,22 @@ function dealerSave() {
   dealerDraw(T('{0} boards: the files are saved ({1}).', out.length, fm.map(f => f.toUpperCase()).join(', ')));
 }
 // the club's running tournament gets these boards as its hand records (as the TD's Load hands does); the TD's screen works out the double dummy
+/* only the TD sends boards to the running tournament (the user, 2026-12-08: at Oslo someone's Dealer boards replaced the
+   tournament's hands): the club's owner and the administrator at once, anyone else with the club password (as the TD's login,
+   csess: the database checks the password) */
+async function dealerTdOk() {
+  if (DLR.tdOk === DLR.club || Net.isAdmin()) return true;
+  try { const i = await Net.Cloud.get('gate/clubs/' + DLR.club + '/info'); if (i && i.owner && i.owner === Net.nameKey(myNm())) { DLR.tdOk = DLR.club; return true; } } catch (e) {}
+  return false;
+}
+async function dealerPw() {
+  const pw = String(($('dlrPw') || {}).value || '').trim(); if (!pw) return;
+  try { const uid = await Net.Cloud.uid(); await Net.Cloud.put('csess/' + uid, { club: String(DLR.club), pw }); DLR.tdOk = DLR.club; DLR.askPw = 0; dealerSend(); }
+  catch (e) { const el = $('dlrMsg'); if (el) { el.textContent = '❌ ' + T(/40[13]/.test(e.message) ? 'Wrong password' : 'Could not send — check the connection and try again'); el.classList.remove('empty'); } }
+}
 async function dealerSend() {
   if (!DLR.club || !Net.Cloud.on) return;
+  if (!await dealerTdOk()) { DLR.askPw = 1; dealerDraw(T('Only the TD sends boards to the tournament: enter the club password.')); setTimeout(() => { const i = $('dlrPw'); if (i) i.focus(); }, 50); return; }
   const hands = DLR.boards.map(o => ({ board: String(o.b), deal: 'N:' + pfHands(o.deal).map(h => h.join('.')).join(' '), vulnerable: ({ None: 'None', NS: 'NS', EW: 'EW', All: 'Both' })[vulTag(o.b)], dealer: 'NESW'[dealerOf(o.b)] }));
   if (!confirm(T('Send {0} boards to the running tournament? Hand records already there are replaced.', hands.length))) return;
   try {
@@ -4380,6 +4394,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrBack') { DLR.view = 'src'; dealerDraw(); return; }
   if (t.id === 'dlrSave') { dealerSave(); return; }
   if (t.id === 'dlrSend') { dealerSend(); return; }
+  if (t.id === 'dlrPwOk') { dealerPw(); return; }
   if (t.id === 'pfGo') { pracFileGo(); return; }
   if (t.dataset.clubtm) { openClubs('?club=' + encodeURIComponent(t.dataset.clubtm) + '&role=admin&quick=social'); return; }   // Social Bridge: at the club, started at once (2026-12-05)
   if (t.dataset.clubtmon) { if (typeof ctQuickPick === 'function') ctQuickPick(t.dataset.clubtmon); return; }

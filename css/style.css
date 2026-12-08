@@ -2949,3 +2949,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 @keyframes instbob{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
 .instarrow.top{animation-name:instbobup}
 @keyframes instbobup{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* the Dealer's send to the tournament: the club password first (TD only, 2026-12-08) */
+.sheet[data-ov="dealer"] .dl2pw{display:flex;gap:8px;margin-top:8px}
+.sheet[data-ov="dealer"] .dl2pw input{flex:1;min-width:0;background:#fff!important;color:#111!important;font-size:18px;padding:10px 12px;border:2px solid #2b5f9e;border-radius:10px}
+.sheet[data-ov="dealer"] .dl2pw .btn{margin:0;flex:0 0 auto}
