@@ -421,7 +421,7 @@ const SB = (() => {
   const runningGames = () => (sb.list || []).filter(g => seen(g) && g.st !== 'done' && Date.now() - g.ts < 24 * 3600e3);
   function entryHtml() {
     const R = runningGames();
-    return `<h2>🃏 ${T('Social Bridge')}</h2>` + R.map(g => `<div class="sbentry"><b>🃏 ${esc(g.n)}</b><small>${T('{0} tables', g.tb)} · ${T('{0} boards', g.bd)}</small>
+    return `<h2>🃏 ${T('Social Bridge')}</h2>` + R.map(g => `<div class="sbentry"><b>${g.q ? "🪑" : "🃏"} ${esc(g.n)}</b><small>${T('{0} tables', g.tb)} · ${T('{0} boards', g.bd)}</small>
       ${g.fmt === 'rr' || g.type === 'howell' ? `<div class="row2"><button class="btn new" data-sbent="${g.id}:0">▶ ${T('Open')}</button></div>` : `<div class="grp"><span>${T('Table No')}</span><div class="bm3-keys k4 sbpick">${[...Array(g.tb).keys()].map(i => `<button class="bm3-key" data-sbent="${g.id}:${i + 1}">${i + 1}</button>`).join('')}</div></div>${legend(g)}`}
       ${canManage(g) ? `<button class="btn gold sbadmin" data-sbmng="${g.id}">⚙️ ${T('Admin')}</button>` : ''}</div>`).join('')
       + `<div class="row2"><button class="btn gold" id="sbNew">🃏 ${T('Team match')}</button><button class="btn new" id="sbOne">🪑 ${T('Single table')}</button><button class="btn" id="sbList">${T('All games')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`;
@@ -484,15 +484,19 @@ const SB = (() => {
     if (s) s.classList.toggle('sbfull', !!(sb.id && !sb.setup && sb.g && sb.g.m && (!canManage(sb.g.m) || isQ())));
   }
   function listHtml() {
-    const rows = (sb.list || []).filter(seen).map(g => `<tr><td><b>🃏 ${esc(g.n)}</b><small>${fmtDate(g.ts)}${g.byn ? ' · ' + esc(g.byn) : ''}</small></td>
+    // a game still "running" a day after it was started is old (a test left open): hidden behind a button
+    const old = g => g.st === 'done' ? Date.now() - g.ts > 7 * 864e5 : Date.now() - g.ts > 864e5;
+    const all = (sb.list || []).filter(seen), olds = all.filter(old);
+    const rows = all.filter(g => sb.showOld || !old(g)).map(g => `<tr><td><b>${g.q ? '🪑' : '🃏'} ${esc(g.n)}</b><small>${g.q ? T('Single table') : T('Team match')} · ${fmtDate(g.ts)}${g.byn ? ' · ' + esc(g.byn) : ''}</small></td>
       <td data-l="${T('Tables')}" class="n">${g.tb}${isTeam(g) ? `<small>${T('{0} teams', g.tb)}</small>` : ''}</td><td data-l="${T('Boards')}" class="n">${g.bd}</td>
       <td data-l="${T('Status')}">${g.st === 'done' ? `<span class="tst">${T('Finished')}</span>` : `<span class="tst run">${T('Running')}</span>`}</td>
       <td class="tact"><button class="btn new" data-sbopen="${g.id}">${T('Open')}</button>${canManage(g) ? `<button class="btn tdel" data-sbdel="${g.id}" title="${T('Delete')}">✕</button>` : ''}</td></tr>`).join('');
     return `<h2>🃏 ${T('Social Bridge')}</h2>
-      <div class="muted">${T('Teams meet two by two with real cards: one pair of each team in the Open room, the other in the Closed room, on the same boards. The app compares the rooms in IMPs and gives the match its VPs. Anyone at a table enters the boards that table played, in any order.')} ${T('A round robin of teams or a Howell pairs game can be chosen too.')}</div>
+      <div class="muted">${T('Start a team match or a single table with real cards. Below: the games started.')}</div>
       <div class="row2"><button class="btn gold" id="sbNew">🃏 ${T('Team match')}</button><button class="btn new" id="sbOne">🪑 ${T('Single table')}</button></div>
       ${sb.err ? `<div class="no">${esc(sb.err)}</div>` : ''}
       ${sb.list == null ? `<div class="muted">${T('Loading…')}</div>` : rows ? `<div class="ttwrap"><table class="ttab sbtab"><thead><tr><th>${T('Game')}</th><th class="n">${T('Tables')}</th><th class="n">${T('Boards')}</th><th>${T('Status')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="muted">${T('No games yet.')}</div>`}
+      ${olds.length ? `<button class="btn" id="sbOld">${sb.showOld ? T('Hide old games') : T('Old games ({0})', olds.length)}</button>` : ''}
       <div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`;
   }
   const seg = (name, opts, cur) => `<div class="seg" data-sbseg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -990,6 +994,7 @@ const SB = (() => {
       else if (sb.form) { sb.form[k] = +v; if (k === 'l') { if (+v === 0) { sb.form.s = sb.form.d = sb.form.k = null; } else if (sb.form.k == null || sb.form.k < 0) sb.form.k = null; } }
       return show();
     }
+    if (id === 'sbOld') { sb.showOld = !sb.showOld; show(); return; }
     if (id === 'sbDelTests') { const L = tests(); askYes(T('Delete all {0} test games?', L.length), async () => { await signIn(); const up = {}; for (const g of L) { up['sb/' + g.id] = null; up['sbi/' + g.id] = null; } try { await C().patch('', up); } catch (e) {} await loadList(); show(); }); return; }
     if (id === 'sbOneTest' || id === 'sbNewTest') { const one = id === 'sbOneTest'; sb.setup = one ? { one: true, test: true, n: T('Single table') + ' ' + new Date().toLocaleDateString(), tb: 1, bd: 8, names: {}, tm: [], fed: 'tbf' } : { test: true, n: T('Team match') + ' ' + new Date().toLocaleDateString(), tb: 2, bd: 16, names: {}, tm: [], fed: 'tbf', fmt: 'team', nt: 4, np: 8, bpr: 4, pn: [] }; sb.err = ''; return show(); }
     if (id === 'sbOne' || id === 'sbNew') {

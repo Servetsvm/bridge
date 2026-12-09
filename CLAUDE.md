@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v896`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v897`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v896`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-09
+- Sosyal Bridge listesi sadeleşti (kullanıcı: "anlamadım"): üstte kısa yazı (eski uzun Açık/Kapalı salon metni kalktı), her oyunda tür (🪑 Tek masa / 🃏 Takım maçı, `g.q`), 1 günden eski "Oynanıyor" ve 7 günden eski bitmiş oyunlar gizli → "Eski oyunlar (n)" düğmesi (`sb.showOld`). 3 yazı 10 dil. v897.
 - Sabit masa telefonunun bekleme ekranında 🔑 TD düğmesi tablette görünmüyordu (kullanıcının tableti, Oslo testi: turnuva kapanınca "Turnuva bekleniyor"da kaldı, çıkış yok gibi): `.tp-screen` min-height 100dvh−110px düğmeyi kutunun dışına itiyordu → min-height kalktı, düğme durum kutusunun hemen altında. Sabit telefon turnuva bitince bilerek bekler (sonraki turnuvada masayı kendisi açar); çıkmak: 🔑 TD → şifre → üstteki 🚶 Gezer yap. kulup-v289.
 - Dealer → dağıtma ekranında üstte 🎤 Sesli / 👁 Görsel seçimi (kullanıcı): Görsel'de pusuladaki her yönde o elin 13 kartı (renk renk, `dcamSeeHtml`), board'a konan karta dokununca gri/üstü çizili (`dcamTap`, tekrar dokununca geri), n/13 sayılır, 52'de "✓ Board n" sesli; mikrofon kapalı. Seçim telefonda (`bp-dcmode`). Kart adlarını tanıt hep sesli açılır. 412×860'ta kaydırmasız. 3 yazı 10 dil, kılavuz 10 dil. v896.
 - Alanya Briç'e iki eski sonuç yüklendi (kullanıcının ACBLscore fotoğrafları: 5 Aralık 8 çift, 9 Aralık 6 çift): yalnız sıralama + % (her çifte tek özet board `sum:1`, `xmp:[mp,0,top]`, top 84 / 50); el ayrıntısı yok. Sonuç sayfası `sum` board'ları el listesinde göstermez. kulup-v288.
