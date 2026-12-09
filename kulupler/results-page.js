@@ -52,7 +52,7 @@ function collect(){
     .sort((a,b)=>sh.byImp?b.imp-a.imp:(b.pct-a.pct||b.mp-a.mp));
   // each board: its results, each with the match points of both sides on that board
   const by={};
-  for(const [k,b] of Object.entries(boards)){ if(!b||b.status!=='done'||b.notPlayed) continue; const [t,r,bn]=k.split('_'); const m=mv[r+'_'+t]||{}; (by[bn]=by[bn]||[]).push({t:+t,r:+r,ns:m.ns,ew:m.ew,b}); }
+  for(const [k,b] of Object.entries(boards)){ if(!b||b.status!=='done'||b.notPlayed||b.sum) continue; const [t,r,bn]=k.split('_'); const m=mv[r+'_'+t]||{}; (by[bn]=by[bn]||[]).push({t:+t,r:+r,ns:m.ns,ew:m.ew,b}); }
   for(const L of Object.values(by)){
     const sc=L.filter(x=>typeof x.b.nsScore==='number'), top=Math.max(0,(sc.length-1)*2);
     for(const x of L){
