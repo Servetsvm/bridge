@@ -3016,3 +3016,10 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcc{min-width:25px;height:30px;padding:0 2px;font-size:17px}
 .sheet[data-ov="dealer"] .dcsu{gap:2px}.sheet[data-ov="dealer"] .dcsu em{font-size:19px;width:18px}
 .sheet[data-ov="dealer"] .dcbig.see .dcv{margin:1px 0 3px}
+/* phones: every window fills the screen (the user: "genelde tam ekran olsun"); only a short question (Yes/No, a request,
+   a claim) stays a small box in the middle. The Close row goes to the bottom of the screen. */
+@media (max-width:760px){
+  #ov:not(.float):not(:has(>.sheet.ovsmall)){padding:0}
+  #ov:not(.float)>.sheet:not(.ovsmall){width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box}
+  #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:auto}
+}

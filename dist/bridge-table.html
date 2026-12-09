@@ -3068,6 +3068,13 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 .sheet[data-ov="dealer"] .dcc{min-width:25px;height:30px;padding:0 2px;font-size:17px}
 .sheet[data-ov="dealer"] .dcsu{gap:2px}.sheet[data-ov="dealer"] .dcsu em{font-size:19px;width:18px}
 .sheet[data-ov="dealer"] .dcbig.see .dcv{margin:1px 0 3px}
+/* phones: every window fills the screen (the user: "genelde tam ekran olsun"); only a short question (Yes/No, a request,
+   a claim) stays a small box in the middle. The Close row goes to the bottom of the screen. */
+@media (max-width:760px){
+  #ov:not(.float):not(:has(>.sheet.ovsmall)){padding:0}
+  #ov:not(.float)>.sheet:not(.ovsmall){width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box}
+  #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:auto}
+}
 
 </style>
 
@@ -16445,7 +16452,7 @@ function openOv(name, html) {
   const typed = keep ? [...ov.querySelectorAll('textarea[id],input[id]:not([type=checkbox]):not([type=radio]):not([type=file])')].map(x => [x.id, x.value, document.activeElement === x ? [x.selectionStart, x.selectionEnd] : null]) : [];
   ui.overlay = name; ov.classList.toggle("float", fl);
   const bar = fl || (name !== "gate" && innerWidth >= 900 && matchMedia("(pointer:fine)").matches);   // on a computer every window can be dragged by its top bar
-  ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
+  ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv"].includes(name) ? " ovsmall" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
   ov.hidden = false;
   if (keep) { ov.firstChild.scrollTop = keep[0]; ov.scrollTop = keep[1]; }
   for (const [id, v, sel] of typed) { const x = document.getElementById(id); if (!x || !ov.contains(x)) continue; if (v && !x.value) x.value = v; if (sel) { x.focus({ preventScroll: true }); try { x.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
@@ -24097,7 +24104,7 @@ const SB = (() => {
     try { await C().patch('', { ['sb/' + id]: null, ['sbi/' + id]: null }); }
     catch (e) { sb.err = T('Could not delete.'); }
     if (sb.id === id) { sb.id = null; sb.g = null; }
-    await loadList(); openOv('sb', listHtml());
+    await loadList(); show();
   }
   async function saveTable() {
     await signIn();

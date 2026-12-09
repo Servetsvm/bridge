@@ -2566,7 +2566,7 @@ function openOv(name, html) {
   const typed = keep ? [...ov.querySelectorAll('textarea[id],input[id]:not([type=checkbox]):not([type=radio]):not([type=file])')].map(x => [x.id, x.value, document.activeElement === x ? [x.selectionStart, x.selectionEnd] : null]) : [];
   ui.overlay = name; ov.classList.toggle("float", fl);
   const bar = fl || (name !== "gate" && innerWidth >= 900 && matchMedia("(pointer:fine)").matches);   // on a computer every window can be dragged by its top bar
-  ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
+  ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv"].includes(name) ? " ovsmall" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
   ov.hidden = false;
   if (keep) { ov.firstChild.scrollTop = keep[0]; ov.scrollTop = keep[1]; }
   for (const [id, v, sel] of typed) { const x = document.getElementById(id); if (!x || !ov.contains(x)) continue; if (v && !x.value) x.value = v; if (sel) { x.focus({ preventScroll: true }); try { x.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }

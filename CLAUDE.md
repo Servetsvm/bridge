@@ -36,12 +36,13 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - Commit mesajları İngilizce, tek satır, kullanıcının gözünden ne değiştiğini anlatır
   ("Home: …", "Robots: …", "Admin → …: …"). Robot düzeltmelerinde test sonucu yazılır
   (ör. "6000 deals: 24 contracts changed, +52 IMP") ve lesson entry sürümü / robot fix tarihi güncellenir.
+- **Telefonda pencereler tam ekran** (kullanıcının kalıcı isteği, 2026-12-09; sormadan böyle yap): css sonundaki `@media (max-width:760px)` kuralı her `#ov .sheet`'i tam ekran yapar; küçük kalan yalnız kısa sorular (`ovsmall`: yes, ask, claim, handq, convask, instask, copy, req, out, tinv — openOv'da liste). Yeni küçük soru penceresi eklenirse oraya ekle.
 - Arayüz metni değişirse en az EN / TR / NO çevirileri güncellenir.
 - Sırlar (GEMINI_KEY vb.) asla depoya girmez; Cloudflare secret olarak tutulur.
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v898`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v899`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v898`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-09
+- Telefonda bütün pencereler tam ekran (kullanıcı: "genelde tam ekran olsun"; Sosyal Bridge listesi oyun silindikten sonra küçük açılıyordu: `del` → `show()`). Evet/Hayır vb. kısa sorular ortada kutu (`ovsmall`), son düğme satırı ekranın altında. v899.
 - Tek masa kurulunca hemen "Oynanıyor" görünüyordu (kullanıcı: bakan herkes açmış gibi görünür): yeni oyunun `sbi` kaydında `pre:1` → listede/girişte görünmez (`seen`), kulüp kartından açan yine aynı oyuna girer (`openClub`); ilk bord kaydedilince kuranın telefonu `qSaveSummary` ile `pre`'yi siler (skoru yoksa özet yazılmaz). Firebase kuralı değişmedi (sbi yalnız kuran yazar → kuranın telefonu kapalıysa oyun o açana dek gizli kalır). v898.
 - Sosyal Bridge listesi sadeleşti (kullanıcı: "anlamadım"): üstte kısa yazı (eski uzun Açık/Kapalı salon metni kalktı), her oyunda tür (🪑 Tek masa / 🃏 Takım maçı, `g.q`), 1 günden eski "Oynanıyor" ve 7 günden eski bitmiş oyunlar gizli → "Eski oyunlar (n)" düğmesi (`sb.showOld`). 3 yazı 10 dil. v897.
 - Sabit masa telefonunun bekleme ekranında 🔑 TD düğmesi tablette görünmüyordu (kullanıcının tableti, Oslo testi: turnuva kapanınca "Turnuva bekleniyor"da kaldı, çıkış yok gibi): `.tp-screen` min-height 100dvh−110px düğmeyi kutunun dışına itiyordu → min-height kalktı, düğme durum kutusunun hemen altında. Sabit telefon turnuva bitince bilerek bekler (sonraki turnuvada masayı kendisi açar); çıkmak: 🔑 TD → şifre → üstteki 🚶 Gezer yap. kulup-v289.

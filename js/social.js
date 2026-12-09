@@ -966,7 +966,7 @@ const SB = (() => {
     try { await C().patch('', { ['sb/' + id]: null, ['sbi/' + id]: null }); }
     catch (e) { sb.err = T('Could not delete.'); }
     if (sb.id === id) { sb.id = null; sb.g = null; }
-    await loadList(); openOv('sb', listHtml());
+    await loadList(); show();
   }
   async function saveTable() {
     await signIn();
