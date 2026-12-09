@@ -150,8 +150,9 @@ const SB = (() => {
   const qSummary = () => { const s = qPlay(); return { res: qStand(s).map(p => ({ n: p.name.slice(0, 60), imp: p.imp, w: p.w, rd: p.rd })), nr: s.R - 1 }; };
   async function qSaveSummary(force) {
     if (!isQ() || !canManage(sb.g.m)) return;
+    if (!Object.keys(sb.g.r || {}).length) return;   // not started yet: the game stays out of the list (pre) until its first board (the user)
     const x = qSummary(), k = JSON.stringify(x); if (!force && sb.qSum === k) return;
-    try { await signIn(); await C().patch('sbi/' + sb.id, x); sb.qSum = k; } catch (e) {}
+    try { await signIn(); await C().patch('sbi/' + sb.id, { ...x, pre: null }); sb.qSum = k; } catch (e) {}
   }
   function qTableHtml() {
     const g = sb.g, m = g.m, s = qPlay(), L = qRounds(), nm = i => esc(s.P[i] ? s.P[i].name : '—');
@@ -416,7 +417,7 @@ const SB = (() => {
     openOv('sb', `<div class="muted">${T('Loading…')}</div>`);
     await loadList(); if (ui.overlay === 'sb' && !sb.id && !sb.setup) show();
   }
-  const seen = g => !g.test;
+  const seen = g => !g.test && !g.pre;   // a single table not started yet (no board entered) is not shown
   const tests = () => isAdm() ? (sb.list || []).filter(g => g.test).sort((a, b) => b.ts - a.ts) : [];
   const runningGames = () => (sb.list || []).filter(g => seen(g) && g.st !== 'done' && Date.now() - g.ts < 24 * 3600e3);
   function entryHtml() {
@@ -843,7 +844,7 @@ const SB = (() => {
       if (test) m.test = 1;
       if (s.q) Object.assign(m, { byn: '', q: 1, club: String(s.club), cn: s.cn, bpr: QB, pq: s.pq.map(p => ({ a: p.a, b: p.b, r: 1 })) });
       m.n = m.n.slice(0, 40);
-      const up = { ['sb/' + id + '/m']: m, ['sbi/' + id]: { n: m.n, ts, tb: m.tb, bd: m.bd, st: 'open', by: uid, byn: m.byn, bk: m.bk, type, tm, fed, ...(m.fmt ? { fmt: m.fmt } : {}), ...(m.q ? { q: 1, club: m.club, cn: m.cn } : {}), ...(test ? { test: 1 } : {}) } };
+      const up = { ['sb/' + id + '/m']: m, ['sbi/' + id]: { n: m.n, ts, tb: m.tb, bd: m.bd, st: 'open', by: uid, byn: m.byn, bk: m.bk, type, tm, fed, ...(m.fmt ? { fmt: m.fmt } : {}), ...(m.q ? { q: 1, club: m.club, cn: m.cn, pre: 1 } : {}), ...(test ? { test: 1 } : {}) } };
       // a test game's tables: fake players (a moving game's players are its pairs and teams)
       for (let t = 1; t <= m.tb; t++) { const p = s.names[t] || {}, k = 4 * (t - 1); up['sb/' + id + '/t/' + t] = test && !m.fmt && (type === 'team' || type === 'one') ? { n: fake(k + 1), s: fake(k + 2), e: fake(k + 3), w: fake(k + 4) } : { n: p.n || '', s: p.s || '', e: p.e || '', w: p.w || '' }; }
       await C().patch('', up);
