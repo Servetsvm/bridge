@@ -296,7 +296,7 @@ window.bgPlayerNames=function(prefix,n){
   const brd=mv?`<div class="pe-boards"><div><span>Boards</span> <b>${bName(mv.boardStart)}${mv.boardEnd!==mv.boardStart?' – '+bName(mv.boardEnd):''}</b></div><small>Take these boards to the table</small></div>`:'';
   const Lt=window.i18nText?i18nText:x=>x;
   pe.innerHTML=`<div class="pe-tno">${Lt('Table')} ${n}<small>${Lt('Round')} ${s0.currentRound||1}</small></div>${brd}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
-    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;"><button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button><button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;">${tpHere()?`<button class="btn btn-ghost" onclick="tpTd()">🔑 TD</button>`:`<button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button>`}<button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
 };
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
 window.bgSeatEdit=function(k){
@@ -473,6 +473,9 @@ function renderTableDetail(tableNo){
   if(allDone&&s.currentRound<s.roundCount) bgAutoNextRound();
   if(allDone&&s.currentRound>=s.roundCount) bgQuickFinish();   // the last round's boards all played: the tournament ends by itself (results archived)
   let actionHTML='';
+  // a table phone: the round's end (where the pairs go) comes by itself a little after the last board
+  if(allDone&&typeof tpHere==='function'&&tpHere()) tpEndMark(s._startedAt,s.currentRound);
+  if(allDone&&typeof tpHere==='function'&&tpHere()&&!window._tpEndT) window._tpEndT=setTimeout(()=>{ window._tpEndT=null; if(document.getElementById('app').style.display==='flex') tpGo(); },25000);
   if(allDone){
     if(s.currentRound<s.roundCount){
       actionHTML=`<button class="btn btn-gold btn-full" style="margin-top:10px;" onclick="bmShowRoundOver(${tableNo},${s.currentRound})">▶ Round Complete — Continue</button>`;
@@ -613,6 +616,7 @@ window.bmCancelApproval=function(apk){
 };
 
 window.bmShowRoundOver=function(tableNo,rnd){
+  if(typeof tpHere==='function'&&tpHere()){ tpGo(); return; }   // a table phone: its own round-end screen (every pair's way)
   if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
   const s=getState(), cr=rnd||s.currentRound;
   window._bgEndOf=cr;
@@ -720,6 +724,7 @@ window.bgLeaveEntry=function(prefix){
 };
 // the director took this device off its table: back to BridgePlay's Clubs (no question asked)
 window.bgKicked=async function(){
+  if(tpHere()){ tpGo(); return; }   // a table phone stays at its table
   if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
   bmTableNo=null; window.bmCodeTable=null; window._bgSatAt=null;
   try{ await endSession(); }catch(e){}
@@ -728,6 +733,7 @@ window.bgKicked=async function(){
 };
 // the wrong table chosen: it is free again, and the player chooses again in BridgePlay's Clubs
 window.bgLeaveTable=async function(){
+  if(tpHere()){ tpTd(); return; }
   const L=window.i18nText?i18nText:x=>x;
   if(!await confirmDialog(L('Leave this table? It becomes free again and you choose your table again.'),{title:'🚪',confirmLabel:L('Leave the table'),danger:false})) return;
   const t=bmTableNo; bmSeatForget(); if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
@@ -1046,7 +1052,7 @@ function bm3Draw() {
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w">
       <div class="bm3-screen">
-        <div class="bm3-bar"><span class="td">${CLUB_NAME ? '🏛' : '♠'}</span><div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${bmRound()}</div>${bmBarBtns()}</div>
+        <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${bmRound()}</div>${bmBarBtns()}</div>
         <div class="bm3-head">
           <div class="bm3-board"><small>${L('Board')}</small><b>${bName(boardNo,s)}</b><span class="bm3-vul ${vulCls}">${vulTxt}</span></div>
           ${f._editing ? `<div class="bm3-edit">${L('editing')}</div>` : ''}
@@ -1092,7 +1098,7 @@ window.bmShowOthers = function (boardNo, back) {
   const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span>${cleanData(c || '')}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}</b></div>`;
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
-      <div class="bm3-bar"><span class="td">${CLUB_NAME ? '🏛' : '♠'}</span><div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${s.currentRound}</div>${bmBarBtns()}</div>
+      <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${s.currentRound}</div>${bmBarBtns()}</div>
       <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${bName(boardNo)} ✓</div><div class="bm3-sub"><span>${L('Other tables on this board')}</span></div></div>
       <div class="bm3-body"><div class="bm3-others">${mine ? row(bmTableNo, mine.contract, mine.nsScore, true) : ''}${o.map(x => row(x.table, x.contract, x.nsScore)).join('') || `<div class="bm3-note">${L('No other table has finished this board yet.')}</div>`}</div></div>
       ${typeof ccShowDD === 'function' && (_cache['hands'] || []).some(h => String(h.board) === String(boardNo)) ? `<div class="bm3-tdtools" style="grid-template-columns:1fr"><button class="btn" onclick="ccShowDD('${boardNo}')">🎯 ${L('Double dummy')}</button></div>` : ''}
@@ -1106,7 +1112,7 @@ window.bmAskNext = function () {
   if (!left.length) { renderTableDetail(bmTableNo); return; }
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
-      <div class="bm3-bar"><span class="td">${CLUB_NAME ? '🏛' : '♠'}</span><div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${s.currentRound}</div>${bmBarBtns()}</div>
+      <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${s.currentRound}</div>${bmBarBtns()}</div>
       <div class="bm3-display"><div class="bm3-contract">${L('Next board number?')}</div></div>
       <div class="bm3-body"><div class="bm3-keys k4">${left.map(b => `<button class="bm3-key" onclick="bmEnterBoard(${b})">${b}</button>`).join('')}</div></div>
       <div class="bm3-actions"><button class="bm3-cancel" onclick="renderTableDetail(${bmTableNo})">${L('Table')}</button><span></span></div>
@@ -1484,3 +1490,138 @@ function bmFitScreen(){
 }
 bm3Draw=(o=>function(){ const r=o.apply(this,arguments); try{ bmFitScreen(); }catch(e){} return r; })(bm3Draw);
 window.addEventListener('resize',()=>{ try{ bmFitScreen(); }catch(e){} });
+
+/* ══════════════════════════════════════════════════════
+   📱 TABLE PHONE (the user, 2026-12-09): a phone the club leaves on a table. It is made one in TD → Club settings →
+   Table phones (the club's password), kept on this device (localStorage bg_tp {c: club, t: table}); BridgePlay then always
+   opens it at that club and table, whatever the tournament (a new one too). It holds the table's BridgeScore (its lock;
+   a player's phone that opens the table only follows it), the players only give their names (round 1) and enter scores.
+   At the end of a round it tells every pair where to go and waits; the next round opens by itself. The club's TD turns it
+   on or off for the club (bm/opt/tp). Every minute it writes bm/ready/tp<n> (time, battery) for the TD's screen.
+   Nothing here is kept in its state: each screen is worked out from the tournament as it is now (a phone restarted
+   anywhere comes back to the right screen).
+   ══════════════════════════════════════════════════════ */
+// tpOf, tpHere, tpSet, tpClear, tpUrl: club-auth.js (the sign-in needs them first)
+window.tpGo=()=>{ clearTimeout(window._tpT); location.replace(tpUrl()); };
+// the TD from the table phone: the club's password, then the TD's screen (Club settings → Table phones to undo it)
+window.tpTd=()=>{ const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',CLUB_ID); o.set('role','admin'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); }); location.replace(location.pathname+'?'+o.toString()); };
+const TPL=x=>window.i18nText?i18nText(x):x;
+/* the round this table phone last finished (bg_tp_end {sid, R, ok}): its round-end screen stays until the next pairs sit
+   down and tap Continue — the next round may start at once (this table was the last to finish) */
+const tpEndOf=()=>{ try{ return JSON.parse(localStorage.getItem('bg_tp_end')||'null')||{}; }catch(e){ return {}; } };
+window.tpEndMark=(sid,R)=>{ const e=tpEndOf(); if(e.sid===sid&&e.R===R) return; try{ localStorage.setItem('bg_tp_end',JSON.stringify({sid,R})); }catch(e){} };
+window.tpEndOk=()=>{ const e=tpEndOf(); e.ok=1; try{ localStorage.setItem('bg_tp_end',JSON.stringify(e)); }catch(x){} clearTimeout(window._tpT); tpRun(); };
+// the screen stays on (it lies on the table all evening)
+let _tpWake=null;
+async function tpWake(){ try{ if(document.visibilityState!=='visible'||!navigator.wakeLock||(_tpWake&&!_tpWake.released)) return; _tpWake=await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.body.classList.contains('tp-on')) tpWake(); });
+// its battery (Android; an iPhone tells nothing): a red strip below 20% while not charging, and the TD sees it
+let _tpBat=null;
+async function tpBattery(){ try{ if(!_tpBat&&navigator.getBattery){ _tpBat=await navigator.getBattery(); _tpBat.addEventListener('levelchange',tpBatShow); _tpBat.addEventListener('chargingchange',tpBatShow); } }catch(e){} tpBatShow(); return _tpBat; }
+function tpBatShow(){
+  let el=document.getElementById('tpBat'); const b=_tpBat, low=b&&!b.charging&&b.level<0.2;
+  if(!low){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='tpBat'; document.body.appendChild(el); }
+  el.textContent='🔋 '+Math.round(b.level*100)+'% — '+TPL('Plug in the charger');
+}
+// every minute: this table phone is alive (the TD's screen shows it)
+async function tpBeat(){
+  const tp=tpHere(); if(!tp) return;
+  const b=await tpBattery(), x={at:Date.now(),d:BM_DEV,n:String(((typeof me==='function'&&me())||{}).name||'').slice(0,30)};
+  if(b){ x.b=Math.round(b.level*100); x.c=b.charging?1:0; }
+  try{ x.q=(typeof _writeQueue!=='undefined'&&_writeQueue.length)||0; }catch(e){}
+  try{ await fetch(await fbUrl('/ready/tp'+tp.t+'.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); }catch(e){}
+}
+function tpStart(){
+  const tp=tpHere(); if(!tp) return;
+  document.body.classList.add('bg-device','tp-on');
+  tpWake();
+  try{ window.parent.document.body.classList.add('tpphone'); }catch(e){}   // BridgePlay's bar (Home, Clubs) goes
+  if(!window._tpBeatT){ tpBeat(); window._tpBeatT=setInterval(tpBeat,60000); }
+  // at the table (the BridgeScore open): a tournament deleted, finished or started anew sends it back to its own screen
+  if(!window._tpWatchT) window._tpWatchT=setInterval(()=>{ if(document.getElementById('app').style.display!=='flex'||role!=='table') return;
+    const s=getState(); if(s&&window._tpSid&&(s._startedAt!==window._tpSid||s.status!=='running')&&s.status!=='finished') tpGo(); },8000);
+}
+// a big table number for the screens of the table phone
+const tpNoBig=t=>`<div class="tp-big"><small>${TPL('Table')}</small>${t}</div>`;
+function tpBox(){
+  document.body.classList.add('bg-device');
+  const box=document.querySelector('#loginScreen .login-box'); if(!box) return null;
+  document.getElementById('app').style.display='none'; document.getElementById('loginScreen').style.display='flex';
+  ['clubGate','loginForm'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  let pe=document.getElementById('playerEntry'); if(!pe){ pe=document.createElement('div'); pe.id='playerEntry'; box.appendChild(pe); }
+  pe.style.display=''; return pe;
+}
+// a screen of the table phone with nothing to do yet: looked at again by itself
+function tpWait(pe,t,icon,title,sub,ms){
+  pe.innerHTML=`<div class="tp-screen">${tpNoBig(t)}<div class="tp-club">${cleanData(CLUB_NAME||'')}</div>
+    <div class="tp-state"><div class="tp-icon">${icon}</div><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div>
+    <button class="btn tp-td" onclick="tpTd()">🔑 TD</button></div>`;
+  clearTimeout(window._tpT); window._tpT=setTimeout(tpRun,ms||10000);
+}
+window.tpRun=async function(){
+  const tp=tpHere(); if(!tp) return;
+  tpStart();
+  const pe=tpBox(); if(!pe) return;
+  const n=+tp.t;
+  if(!(typeof me==='function'&&me())){ tpWait(pe,n,'👤',TPL('Sign in to BridgePlay first (name and PIN), then come back here.'),'',30000); return; }
+  let s=null, opt={};
+  try{ s=await DB.get('state'); const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{cache:'no-store'}); opt=(r.ok&&await r.json())||{}; }
+  catch(e){ tpWait(pe,n,'📶',TPL('No connection'),TPL('Trying again…'),5000); return; }
+  if(!opt.tp){ tpWait(pe,n,'📱',TPL('Table phones are off'),TPL('TD → Club settings → Table phones'),20000); return; }
+  if(!s||s.status!=='running'||s.online){ tpWait(pe,n,s&&s.status==='finished'?'🏁':'⏳',s&&s.status==='finished'?TPL('The tournament has finished. Thank you!'):TPL('Waiting for the tournament'),TPL('This phone opens the table by itself when the TD starts the tournament.'),10000); return; }
+  if(n>(s.tableCount||0)){ tpWait(pe,n,'🚫',TPL('This table is not played tonight'),'',20000); return; }
+  try{ await Promise.all(['movements','pairs','boards','tableLocks'].map(k=>DB.get(k))); }catch(e){}
+  window._tpSid=s._startedAt||'';
+  const R=+s.currentRound||1, mv=getMovements(), m=mv[R+'_'+n];
+  if(!m){ tpWait(pe,n,'☕',TPL('No game at this table this round'),'',8000); return; }
+  const B=getBoards(), bl=bmOrder(m,m.boardEnd||m.boardStart), done=bl.length&&bl.every(b=>{ const x=B[n+'_'+R+'_'+b]; return x&&x.status==='done'; });
+  if(done){
+    if(R>=(s.roundCount||0)){ tpWait(pe,n,'🏁',TPL('This table has finished'),TPL('The results appear when every table has finished.'),10000); return; }
+    tpEndMark(s._startedAt||'',R);
+    pe.innerHTML=tpRoundEndHtml(s,R,n);
+    // the round over here: this phone starts the next one too once every table has played (no one need be at it)
+    clearTimeout(window._tpT); window._tpT=setTimeout(async()=>{ try{ if(s.movement==='swiss') await maybeAdvanceSwissRound(); await bgAutoNextRound(); }catch(e){} tpRun(); },4000);
+    return;
+  }
+  // the round before ended here and the next one started: the way of every pair stays until the new pairs tap Continue
+  { const e=tpEndOf(); if(e.sid===(s._startedAt||'')&&e.R===R-1&&!e.ok&&!bl.some(x=>B[n+'_'+R+'_'+x])){ clearTimeout(window._tpT); pe.innerHTML=tpRoundEndHtml(s,R-1,n,true); window._tpT=setTimeout(tpRun,15000); return; } }
+  // the table plays: this phone holds its BridgeScore. Another phone that took it is sent off (it only follows the table)
+  { const lk=getTableLocks(), k=R+'_'+n, l=lk[k], t0=Date.parse(s._startedAt||0)||0;
+    if(!l||l.by!==BM_DEV||(l.lockedAt||0)<t0){
+      if(l&&l.by&&l.by!==BM_DEV&&(l.lockedAt||0)>=t0){ try{ const kk=(await DB.get('kicks'))||{}; kk[k]=Date.now(); await DB.set('kicks',kk); }catch(e){} }
+      lockTable(n,R); } }
+  window._bgSatAt=Date.now()+1;
+  // names: the first round asks them; later rounds (or a board already played) go on with the names the movement brings
+  const P=getPairs(), nm=id=>splitPairName((P[id]||{}).name||''), [a,b]=nm(m.ns), [c,d]=nm(m.ew);
+  const played=bl.some(x=>B[n+'_'+R+'_'+x]);
+  window._bgEntry={prefix:'00',n,pre:1,seats:{N:a||'',S:b||'',E:c||'',W:d||''}};
+  if(played) bgPlayerSit(); else bgPlayerNames('00',n);
+};
+// the end of a round at a table phone: where every pair goes, where the boards go, who comes here next
+function tpRoundEndHtml(s,R,n,go){
+  const L=TPL, mv=getMovements(), P=getPairs(), m=mv[R+'_'+n]||{}, nr=R+1, nx=mv[nr+'_'+n];
+  const next=pid=>{ for(const k in mv){ if(!k.startsWith(nr+'_')) continue; const x=mv[k]; if(x.ns===pid||x.ew===pid) return +k.split('_')[1]; } return 0; };
+  const pn=id=>{ const p=P[id]; return p&&!p.isPhantom?cleanData(bgPairFirst(p.name||'')):''; };
+  const ready=!!mv[nr+'_1'];
+  const row=(side,lbl)=>{ const id=m[side]; if(!id||(P[id]&&P[id].isPhantom)) return ''; const to=ready?next(id):-1;
+    return `<div class="tp-mv"><div><small>${lbl}</small><b>${pn(id)||L('Pair')+' '+String(id).replace(/[^0-9]/g,'')}</b></div><i>${to<0?'…':to===n?'🪑 '+L('Stay at this table'):to?'➜ '+L('Table')+' '+to:'☕ '+L('Sits out')}</i></div>`; };
+  const rng=x=>x&&x.boardStart?(x.boardEnd&&x.boardEnd!==x.boardStart?bName(x.boardStart)+'–'+bName(x.boardEnd):String(bName(x.boardStart))):'';
+  let bTo=0; if(ready&&m.boardStart) for(const k in mv){ if(k.startsWith(nr+'_')&&mv[k].boardStart===m.boardStart){ bTo=+k.split('_')[1]; break; } }
+  const cur=rng(m);
+  return `<div class="tp-screen">${tpNoBig(n)}
+    <div class="tp-end"><b>🔔 ${L('Round')} ${R} ✓</b><span>${L('The pairs move: leave this phone on the table')}</span></div>
+    ${row('ns',L('North–South'))}${row('ew',L('East–West'))}
+    ${cur&&ready?`<div class="tp-pass">📦 ${L('Boards')} ${cur} → ${bTo&&bTo!==n?L('Table')+' '+bTo:L('they stay at this table')}</div>`:''}
+    ${ready&&nx?`<div class="tp-next"><small>🪑 ${L('Next round at this table')} · ${L('Round')} ${nr}</small><div>${L('North–South')}: <b>${pn(nx.ns)||'—'}</b></div><div>${L('East–West')}: <b>${pn(nx.ew)||'—'}</b></div>${rng(nx)?`<div>🂠 ${L('Boards')}: <b>${rng(nx)}</b></div>`:''}</div>`:''}
+    ${go?`<button class="btn btn-gold tp-go" onclick="tpEndOk()">▶ ${L('Round')} ${nr}: ${L('Continue')}</button>`:`<div class="tp-note">⏳ ${ready?L('The next round starts by itself when every table has finished.'):L('Waiting for the other tables…')}</div>`}
+    <button class="btn tp-td" onclick="tpTd()">🔑 TD</button></div>`;
+}
+// the TD's screen: each table phone, alive or not, and its battery (bm/ready/tp<n>)
+window.tpStripHtml=function(){
+  const r=_cache['ready']||{}, now=Date.now(), L=TPL;
+  const ks=Object.keys(r).filter(k=>/^tp\d+$/.test(k)&&r[k]&&now-(r[k].at||0)<12*3600e3).sort((a,b)=>+a.slice(2)-+b.slice(2));
+  if(!ks.length) return '';
+  return `<div class="tp-strip"><b>📱 ${L('Table phones')}</b>${ks.map(k=>{ const x=r[k], ok=now-(x.at||0)<3*60e3, lo=x.b!=null&&x.b<20&&!x.c;
+    return `<span class="${ok?(lo?'lo':'ok'):'off'}">${k.slice(2)} ${ok?'✓':'⚠️'}${x.b!=null?` 🔋${x.b}%${x.c?'⚡':''}`:''}${x.q?` ⏳${x.q}`:''}</span>`; }).join('')}</div>`;
+};

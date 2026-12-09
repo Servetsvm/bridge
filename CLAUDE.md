@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v893`, kulüpler `kulup-v284`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v894`, kulüpler `kulup-v285`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -57,6 +57,9 @@ _(2026-11-26 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v893`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-09
+- **📱 Masa telefonu** (kullanıcı; her masada kulübün telefonu): TD → ⚙️ Kulüp ayarları → 📱 Masa telefonları: Var/Yok (`bm/opt/tp`) + "Bu telefonu masa telefonu yap" → masa no (localStorage `bg_tp` {c,t}; ilkiyle tp kendiliğinden açılır) / 🚫 çıkar. kulupler `tpRun` (table-play.js sonu, durumsuz: her ekran turnuvanın o anki halinden): turnuva yok/bitti/masa yok ("Bu akşam bu masa yok") bekleme ekranları, dev masa no (`.tp-big`); masa oynuyorsa kilidi alır (başka telefonun kilidi varsa `kicks` → o telefon yalnız izler), 1. turda isim ekranı, sonra isimler hareketten (oynanmış board varsa doğrudan masa). Tur sonu (`tpRoundEndHtml`): her çiftin gideceği masa, board'lar → masa n, bu masaya gelecek çiftler; tur hemen başlamışsa ekran yeni çiftler ▶ Devam'a basana dek kalır (`bg_tp_end`); son board'dan 25 sn sonra kendiliğinden. Ekran kapanmaz (Wake Lock), dakikada bir `bm/ready/tp<n>` {at,b pil,c şarj,q bekleyen} → TD ekranlarının üstünde 📱 şerit (`tpStripHtml`: ✓ / ⚠️ / 🔋); pil <%20 kırmızı "Şarja takın" (`#tpBat`). Kilit: çıkış düğmeleri yerine 🔑 TD (`tpTd` → kulüp şifresi); app.js `tpPhone()` → açılışta doğrudan kulüp, üst çubuk (⌂/Kulüpler) gizli (`body.tpphone`), `closeClubs` (Geri tuşu dahil) masayı yeniden açar. Firebase kuralı değişmedi (`bm/ready` zaten üye yazar). Sahte DB ile Howell 3 masa 2 tur denendi; gerçek telefonda denenmedi. Kılavuz 10 dil. v894 / kulup-v285.
 
 ### 2026-12-08
 - Tek masa skor ekranında normal skor (kullanıcı: "soran olursa normalde bu olmalı"): puan girilince yeşil kutu `#sbExp` (`expTxt`): "📊 Tabloya göre: KG 26 HCP (Zonsuz) → normalde KG +350 olmalı · Bu skor: KG +3 IMP" (EXP tablosu, bordun zonu). 3 yazı 10 dil. v893.

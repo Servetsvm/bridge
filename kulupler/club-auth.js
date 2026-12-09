@@ -56,12 +56,20 @@ const tdSaved=()=>null;
 // the table this phone sits at (its code, number, round): opened again it comes back there
 // this phone's seat: only for the player who sat there (another player signed in on the same phone chooses their own table)
 const bmSeatOf=club=>{ try{ const v=JSON.parse(localStorage.getItem('bg_seat:'+club)||'null'), u=me(); if(v&&v.u&&(!u||v.u!==u.key)) return null; if(v&&!v.u&&/^Q/.test(v.c||'')) return null; return v; }catch(e){ return null; } };
+// 📱 the table phone kept on this device (table-play.js): {c: club, t: table}
+window.tpOf=()=>{ try{ const x=JSON.parse(localStorage.getItem('bg_tp')||'null'); return x&&x.c&&+x.t>0?x:null; }catch(e){ return null; } };
+window.tpHere=()=>{ const x=tpOf(); return x&&typeof CLUB_ID!=='undefined'&&x.c===CLUB_ID?x:null; };
+window.tpSet=t=>{ try{ localStorage.setItem('bg_tp',JSON.stringify({c:CLUB_ID,t:+t,n:String(CLUB_NAME||'').slice(0,40),at:Date.now()})); }catch(e){} };
+window.tpClear=()=>{ try{ localStorage.removeItem('bg_tp'); }catch(e){} };
+// this page again at the table phone's screen (BridgePlay's language kept)
+window.tpUrl=c=>{ const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',c||CLUB_ID); o.set('tp','1'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); }); return location.pathname+'?'+o.toString(); };
 window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,sd:(typeof bmSide!=='undefined'&&bmSide==='ew')?'ew':'ns',r:getState().currentRound,sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
 window.bmSeatForget=()=>{ try{ localStorage.removeItem('bg_seat:'+CLUB_ID); }catch(e){} };
 // the TD's screen hears the tables' calls (once)
 window.tdCallsWatch=()=>{ if(window._tdWatch) return; window._tdWatch=true; DB.subscribe('tdcalls',v=>{ if(typeof tdCallsShow==='function') tdCallsShow(v); }); };
 // the club's picture on the BridgeScore: BridgePlay's Clubs page with this club open (its Table No, TD, results)
 window.bgToClubs=function(){
+  if(typeof tpHere==='function'&&tpHere()){ tpGo(); return; }   // a table phone never leaves its table
   try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ const id=CLUB_ID; P.setTimeout(()=>{ if(typeof P.openClubCard==='function') P.openClubCard(id); else { P.closeClubs(); if(typeof P.showClubs==='function') P.showClubs(); } },0); return; } }catch(e){}
   location.href='../';
 };
@@ -139,6 +147,9 @@ async function initClubGate(){
   if(!id){ try{ id=localStorage.getItem('bg_clubId'); }catch(e){} }
   const u=me();
   if(u) await window.bridgeSession();
+  // 📱 a table phone (TD → Club settings → Table phones): always at its club and table, whatever is asked (only the TD's sign-in passes)
+  { const tp=tpOf(); if(tp&&roleParam!=='admin'&&roleParam!=='screen'&&(!id||id===tp.c||params.get('tp'))){
+      const info=await checkClubExists(tp.c); if(info){ CLUB_INFO=info; setClub(tp.c); CLUB_NAME=info.name||CLUB_NAME; try{ history.replaceState(null,'',tpUrl(tp.c)); }catch(e){} document.getElementById('clubGate').style.display='none'; const go=()=>typeof window.tpRun==='function'?tpRun():setTimeout(go,50); go(); return; } } }
   // the tournaments running now: their entry screen (table number, or Admin); ?admin=1 goes past it to the club's sign-in
   if(u&&!roleParam&&params.get('admin')!=='1'){
     // this phone's table in a tournament still running (it slept or was closed): straight back to it
@@ -603,6 +614,7 @@ window.doLogout=function(){
   performLogout();
 };
 window.showTableFinalResults=function(tableNo){
+  if(role!=='admin'&&typeof tpHere==='function'&&tpHere()){ tpGo(); return; }
   if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
   const s=getState();
   // the other tables may still be playing: the results show when the director finishes the tournament
@@ -646,6 +658,7 @@ window.showTableFinalResults=function(tableNo){
     </div>`;
 };
 window.performLogout=async function(){
+  if(role==='table'&&typeof tpHere==='function'&&tpHere()){ tpGo(); return; }
   document.body.classList.remove('bg-device');
   if(role==='table'){ try{ await unlockAllMyTables(); }catch(e){} }
   if(role==='admin'){
@@ -698,7 +711,7 @@ function refreshTopbar(){
   // a table's device bar: the club and the tournament, the table and the round
   const bar=document.getElementById('bmDevBar');
   const MV={mitchell:'Mitchell',howell:'Howell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match'}, mvn=s.movement&&MV[s.movement]?(window.i18nText?i18nText(MV[s.movement]):MV[s.movement]):'';
-  if(bar) bar.innerHTML=`<button type="button" class="td bg-toclub" onclick="bgToClubs()" title="${window.i18nText?i18nText('Clubs'):'Clubs'}">🏛</button><div class="ev"><b>${cleanData(CLUB_NAME||'')}${s.name?' · '+cleanData(s.name):''}${mvn?' · '+mvn:''}</b>${bmTableNo?'Table '+bmTableNo:''}${bmTableNo&&s.currentRound?' – ':''}${s.currentRound?'Round '+s.currentRound:''}</div>${typeof bmBarBtns==='function'?bmBarBtns():''}`;
+  if(bar) bar.innerHTML=`${typeof tpHere==='function'&&tpHere()&&role==='table'?`<span class="td tp-no">${bmTableNo||tpHere().t}</span>`:`<button type="button" class="td bg-toclub" onclick="bgToClubs()" title="${window.i18nText?i18nText('Clubs'):'Clubs'}">🏛</button>`}<div class="ev"><b>${cleanData(CLUB_NAME||'')}${s.name?' · '+cleanData(s.name):''}${mvn?' · '+mvn:''}</b>${bmTableNo?'Table '+bmTableNo:''}${bmTableNo&&s.currentRound?' – ':''}${s.currentRound?'Round '+s.currentRound:''}</div>${typeof bmBarBtns==='function'?bmBarBtns():''}`;
 }
 
 // ══════════════════════════════════════════════════════

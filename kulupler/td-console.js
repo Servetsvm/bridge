@@ -39,13 +39,14 @@ function frame(title,body,actions,sub){
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w tdc"><div class="bm3-screen">
     <div class="bm3-bar">${qtMember()?'<span class="td tdbtn">🧑‍⚖️ TD</span>':`<button class="td tdbtn" onclick="tdcClub()" title="${L('Club settings')}">🧑‍⚖️ TD ⚙️</button>`}<div class="ev"><b>${cleanData(CLUB_NAME||'')}${td?' · '+cleanData(td):''}</b>${cleanData(title||'')}</div><span class="td" style="visibility:hidden" aria-hidden="true">🧑‍⚖️ TD ⚙️</span></div>
     ${sub||''}
-    <div class="bm3-body">${body}</div>
+    <div class="bm3-body">${qtMember()||typeof tpStripHtml!=='function'?'':tpStripHtml()}${body}</div>
     <div class="bm3-actions">${actions||''}</div></div></div>`;
   if(TDC.v!=='tab') tdcFill(false);   // the menu's chosen section, drawn into its box
 }
 window.tdcGo=(v,o)=>{ Object.assign(TDC,{v},o||{}); tdcDraw(); tdcFill(false); };
 function tdcDraw(){
   const s=getState();
+  if(!window._tdcReady){ window._tdcReady=1; DB.subscribe('ready',()=>tdcLive()); }   // the table phones' signs of life (📱 strip)
   if(qtMember()){
     // the tables taken now (shown 🔒, not offered): fetched again every few seconds while this screen is open
     if(!TDC.lkT) TDC.lkT=setInterval(()=>{ if(!qtMember()||!document.querySelector('.tdc-tiles')||getState().status!=='running') return; const before=JSON.stringify(_cache['tableLocks']||{});
@@ -230,6 +231,7 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🃏','Opening lead card','tdcOpt(\'nl\')'),
     b('🏳️','Federation','tdcOpt(\'fed\')'),
     b('⏭','Next round','tdcOpt(\'nr\')'),
+    b('📱','Table phones','tdcOpt(\'tp\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
@@ -293,6 +295,25 @@ window.tdcInfoSave=async function(){
     if(!r.ok) throw new Error(String(r.status));
   }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
   closeModal(); toast('✅ '+L('Saved'));
+  if(k==='tp') tdcOpt('tp');
+};
+// this phone made a table phone: its table number (kept on this device), then its table's screen at once
+window.tdcTpPick=function(){
+  const n=Math.max(getState().tableCount||0,12);
+  openModal('📱 '+L('Which table is this phone on?'),`<div class="bm3-keys k4" style="padding:0;">${Array.from({length:Math.min(n,30)},(_,i)=>i+1).map(t=>`<button class="bm3-key" onclick="tdcTpSet(${t})">${t}</button>`).join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+};
+window.tdcTpSet=async function(t){
+  tpSet(t); closeModal();
+  // the club's table phones turned on with the first one
+  try{ const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{cache:'no-store'}); const x=(r.ok&&await r.json())||{}; if(!x.tp){ x.tp=1; await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); } }catch(e){}
+  addLog('ok','Table phone',L('Table')+' '+t);
+  toast('✅ 📱 '+L('Table')+' '+t); setTimeout(()=>{ try{ endSession(); }catch(e){} tpGo(); },900);
+};
+window.tdcTpOff=async function(){
+  const tp=tpHere(); tpClear(); closeModal();
+  try{ window.parent.document.body.classList.remove('tpphone'); }catch(e){}
+  if(tp){ try{ await fetch(await fbUrl('/ready/tp'+tp.t+'.json'),{method:'DELETE'}); }catch(e){} }
+  toast('✅ '+L('Saved'));
 };
 // the club's own settings (gate/clubs/<id>/bm/opt): whether the tables are asked the opening lead (nl:1 = not asked)
 // and the federation (member numbers from its list, the auto start's clock). Read first, one choice per window
@@ -300,6 +321,12 @@ window.tdcOpt=async function(k){
   let x={}; try{ const r=await fetchT(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); x=(await r.json())||{}; }catch(e){ toast('❌ '+L('Could not read the club info — check the connection and try again'),6000); return; }
   window._tdcOptX=x;
   const big=(v,on,txt)=>`<button class="btn ${on?'btn-gold':'btn-ghost'}" style="width:100%;min-height:58px;font-size:1.05rem;margin-bottom:8px;" onclick="tdcOptSave('${k}','${v}')">${on?'✔ ':''}${txt}</button>`;
+  if(k==='tp'){ const me1=tpHere();
+    openModal('📱 '+L('Table phones'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('A phone that stays on a table: it always opens at that table, the players only enter the scores.')}</div>
+    ${big('on',!!x.tp,L('Yes — the table phones hold their tables'))}${big('off',!x.tp,L('No — the players use their own phones'))}
+    <div style="border-top:1px solid var(--border);margin:8px 0 10px;"></div>
+    ${me1?`<div style="font-size:1rem;font-weight:700;text-align:center;margin-bottom:8px;">📱 ${L('This phone is a table phone')}: ${L('Table')} ${me1.t}</div><button class="btn" style="width:100%;min-height:54px;background:#c0392b;color:#fff;border:0;font-weight:700;" onclick="tdcTpOff()">🚫 ${L('Stop being a table phone')}</button>`
+      :`<button class="btn btn-green" style="width:100%;min-height:58px;font-size:1.05rem;" onclick="tdcTpPick()">📱 ${L('Make this phone a table phone')}</button>`}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); return; }
   if(k==='nl') openModal('🃏 '+L('Opening lead card'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Do the tables enter the opening lead card with each result?')}</div>
     ${big('ask',!x.nl,L('Yes — ask the opening lead'))}${big('no',!!x.nl,L('No — the opening lead is not asked'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   else if(k==='nr') openModal('⏭ '+L('Next round'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('When every table has finished a round:')}</div>
@@ -310,7 +337,7 @@ window.tdcOpt=async function(k){
 };
 window.tdcOptSave=async function(k,v){
   const x=Object.assign({},window._tdcOptX||{});
-  if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else x.fed=v==='tbf'?'tbf':'nbf';
+  if(k==='tp'){ if(v==='on') x.tp=1; else delete x.tp; } else if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else x.fed=v==='tbf'?'tbf':'nbf';
   try{ const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); if(!r.ok) throw new Error(String(r.status)); }
   catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
   if(typeof CLUB_INFO!=='undefined'&&CLUB_INFO){ if(k==='nl'){ if(x.nl) CLUB_INFO.nl=1; else delete CLUB_INFO.nl; } else CLUB_INFO.fed=x.fed; }

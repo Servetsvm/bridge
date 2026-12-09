@@ -4675,7 +4675,7 @@ function start(data) {
     if (ks && E.SYSTEMS.some(y => y.k === ks)) { setSys(ks); Store.saveSettings(SET); }   // a link that chooses the system 
     if (ks || kf) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     if (kq != null) { try { history.replaceState(null, '', location.pathname); } catch (e) {} openClubs(kq); }
-    const go = () => { if (typeof Net === "undefined") { setTimeout(go, 50); return; } if (kq != null) return; if (needGate()) { if (kf) ui.fbLater = kf; showGate(); } else if (kf) fbOpen(kf); else checkSharedDeal(); }; setTimeout(go, 0); }   // once net.js is loaded too
+    const go = () => { if (typeof Net === "undefined") { setTimeout(go, 50); return; } if (kq != null) return; if (needGate()) { if (kf) ui.fbLater = kf; showGate(); } else if (tpPhone()) openClubs('?club=' + encodeURIComponent(tpPhone().c)); else if (kf) fbOpen(kf); else checkSharedDeal(); }; setTimeout(go, 0); }   // once net.js is loaded too
   Store.initCloud(mergeCloud);
   // installable/offline app when served from a normal web address
   if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]') && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) {
@@ -5496,6 +5496,9 @@ const myTournSnooze = () => { const x = ui.myTourn; if (!x) return; x.snooze = D
 window.addEventListener('message', e => { if (e.source !== ($('cvFrame') || {}).contentWindow || !e.data || typeof e.data.bpLive !== 'string') return;
   const bar = document.querySelector('#clubView .cvbar'); if (!bar) return; let b = $('cvLive'); if (!b) { b = document.createElement('span'); b.id = 'cvLive'; bar.appendChild(b); }
   b.innerHTML = `<i></i>${esc(e.data.bpLive.slice(0, 20))}`; });
+/* 📱 a table phone (kulupler TD → Club settings → Table phones; localStorage bg_tp {c, t}): BridgePlay opens straight at its
+   club's table, with no way out of it (no Home or Clubs bar; Back and the clubs program's exits bring the table back) */
+function tpPhone() { try { const x = JSON.parse(localStorage.getItem('bg_tp') || 'null'); return x && x.c && +x.t > 0 ? x : null; } catch (e) { return null; } }
 function openClubs(q) {
   let v = $('clubView');
   if (!v) {
@@ -5510,12 +5513,12 @@ function openClubs(q) {
   const p = new URLSearchParams(String(q || '').replace(/^\?/, '')); p.set('embed', '1'); p.set('lang', SET.lang || 'en');   // the clubs program in BridgePlay's language
   const fr = document.createElement('iframe'); fr.id = 'cvFrame'; fr.title = T('Clubs'); fr.src = 'kulupler/index.html?' + p.toString();   // a new frame: its first page adds no step to Back
   $('cvFrame').replaceWith(fr);
-  v.hidden = false; document.body.classList.add('clubsopen');
+  v.hidden = false; document.body.classList.add('clubsopen'); document.body.classList.toggle('tpphone', !!tpPhone());
   try { if (!(history.state && history.state.clubs)) history.pushState({ clubs: 1 }, ''); } catch (e) {}
 }
 // the clubs program's club picture: back to the Clubs page with that club open
 window.openClubCard = id => { closeClubs(); ui.clubOpen = id || null; showClubs(); };
-function closeClubs() { const v = $('clubView'); if (!v || v.hidden) return; v.hidden = true; { const lv = $('cvLive'); if (lv) lv.remove(); } $('cvFrame').replaceWith(Object.assign(document.createElement('iframe'), { id: 'cvFrame' })); document.body.classList.remove('clubsopen'); if (typeof needGate === 'function' && needGate()) showGate(); }
+function closeClubs() { const v = $('clubView'); if (!v || v.hidden) return; { const tp = tpPhone(); if (tp) { openClubs('?club=' + encodeURIComponent(tp.c)); return; } } v.hidden = true; { const lv = $('cvLive'); if (lv) lv.remove(); } $('cvFrame').replaceWith(Object.assign(document.createElement('iframe'), { id: 'cvFrame' })); document.body.classList.remove('clubsopen'); if (typeof needGate === 'function' && needGate()) showGate(); }
 window.addEventListener('popstate', () => { if (!(history.state && history.state.clubs)) closeClubs(); });
 /* the administrator deletes score history: the players listed (himself too), the ticked ones' boards removed */
 async function showWipe() {
