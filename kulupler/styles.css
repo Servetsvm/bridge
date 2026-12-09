@@ -846,13 +846,13 @@ body.screen-role #topbarRole{color:#4caf7d;border-color:rgba(76,175,125,.4)}
 .bm3-key.tbusy,body.bg-device .bm3-key.tbusy{background:#c0392b!important;color:#fff!important;border-color:#962d22!important}
 .bm3-key.tbusy small{color:#fff!important;opacity:.95}
 /* 📱 table phone (table-play.js tpRun): a huge table number, its state, the round's end (every pair's way) */
-.tp-screen{display:flex;flex-direction:column;gap:12px;padding-top:12px;min-height:calc(100dvh - 110px)}
+.tp-screen{display:flex;flex-direction:column;gap:12px;padding-top:12px}
 .tp-big{margin:0 auto;background:#1f5d36;color:#fff;border-radius:22px;min-width:170px;padding:6px 26px 14px;text-align:center;font-size:7rem;font-weight:900;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .tp-big small{display:block;font-size:1.3rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:8px 0 2px;opacity:.9}
 .tp-club{text-align:center;font-weight:700;font-size:1.15rem;color:#1d5534}
 .tp-state{background:#fff;border-radius:16px;padding:22px 14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:8px}
 .tp-state .tp-icon{font-size:3rem;line-height:1}.tp-state b{font-size:1.35rem;color:#1b1b1b}.tp-state span{font-size:1.05rem;color:#4a5a50;line-height:1.4}
-.tp-td{margin-top:auto!important;width:100%;min-height:48px;opacity:.85}
+.tp-td{margin-top:10px!important;width:100%;min-height:48px;opacity:.85}
 .tp-end{background:#c0392b;color:#fff;border-radius:16px;padding:14px;text-align:center}.tp-end b{display:block;font-size:1.7rem}.tp-end span{display:block;font-size:1.15rem;font-weight:700;margin-top:4px;line-height:1.35}
 .tp-mv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .tp-mv small{display:block;font-size:.85rem;color:#5b6b61;font-weight:700}.tp-mv b{font-size:1.2rem;color:#1b1b1b}
