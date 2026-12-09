@@ -2432,6 +2432,7 @@ body.homev2 .h2tile.h2sys .rtchip .rtemo{font-style:normal;font-size:13px;opacit
 
 /* Admin: what the robots learned, a scrolling list */
 .learnlist{max-height:65vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sheet[data-ov="learned"] .learnlist{max-height:none;overflow:visible}   /* the page fills the screen: the list is not cut in the middle (the user) */
 .learnlist small{opacity:.6;font-size:11px}
 
 /* Admin: the country a player logged in from */

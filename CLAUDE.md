@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v899`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v900`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v899`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-09
+- Yönetici → Robotun öğrendikleri: liste ekranın ortasında kesiliyordu (`.learnlist` max-height 65vh) → tam sayfada sınırsız. Kullanıcı sordu: bu notlar oyuncuların değil, robot düzeltmelerinin özeti (`ROBOT_LEARNED`, her düzeltmede yazılır). v900.
 - Telefonda bütün pencereler tam ekran (kullanıcı: "genelde tam ekran olsun"; Sosyal Bridge listesi oyun silindikten sonra küçük açılıyordu: `del` → `show()`). Evet/Hayır vb. kısa sorular ortada kutu (`ovsmall`), son düğme satırı ekranın altında. v899.
 - Tek masa kurulunca hemen "Oynanıyor" görünüyordu (kullanıcı: bakan herkes açmış gibi görünür): yeni oyunun `sbi` kaydında `pre:1` → listede/girişte görünmez (`seen`), kulüp kartından açan yine aynı oyuna girer (`openClub`); ilk bord kaydedilince kuranın telefonu `qSaveSummary` ile `pre`'yi siler (skoru yoksa özet yazılmaz). Firebase kuralı değişmedi (sbi yalnız kuran yazar → kuranın telefonu kapalıysa oyun o açana dek gizli kalır). v898.
 - Sosyal Bridge listesi sadeleşti (kullanıcı: "anlamadım"): üstte kısa yazı (eski uzun Açık/Kapalı salon metni kalktı), her oyunda tür (🪑 Tek masa / 🃏 Takım maçı, `g.q`), 1 günden eski "Oynanıyor" ve 7 günden eski bitmiş oyunlar gizli → "Eski oyunlar (n)" düğmesi (`sb.showOld`). 3 yazı 10 dil. v897.
