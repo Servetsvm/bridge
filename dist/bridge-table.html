@@ -3045,6 +3045,29 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 :root[data-theme="dark"] .sheet .qupl{background:#3b1d1a;color:#ffd1cb;border-color:#7a2f27}
 .sheet .schint:empty{display:none}
 .sheet .schint{margin-top:6px;font-size:16px}
+/* 👁 Dealer by sight: each hand shows its cards on the compass, a tap marks a card as put in the board */
+.sheet[data-ov="dealer"] .dcmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.sheet[data-ov="dealer"] .dcmode .btn{min-height:44px;font-size:17px;font-weight:800;background:#fff!important;color:#2b6b45!important;border:2px solid #2b6b45}
+.sheet[data-ov="dealer"] .dcmode .btn.on{background:#2b6b45!important;color:#fff!important}
+.sheet[data-ov="dealer"] .dcbig.see{flex:1 0 auto;grid-template-columns:1fr 1fr;grid-template-areas:"n n" "w e" "s s";grid-template-rows:auto;padding:8px;gap:8px}
+.sheet[data-ov="dealer"] .dcbig.see .dcmid{display:none}
+.sheet[data-ov="dealer"] .dcbig.see .dcs{justify-content:flex-start;align-items:stretch;padding:6px 8px;min-height:0}
+.sheet[data-ov="dealer"] .dcbig.see .dcs0,.sheet[data-ov="dealer"] .dcbig.see .dcs2{justify-self:center;width:min(100%,300px)}
+.sheet[data-ov="dealer"] .dcbig.see .dcs>b{font-size:19px;text-align:center}.sheet[data-ov="dealer"] .dcbig.see .dcs>b small{font-size:13px}
+.sheet[data-ov="dealer"] .dcbig.see .dcv{align-self:center;margin:2px 0 4px}
+.sheet[data-ov="dealer"] .dchand{display:flex;flex-direction:column;gap:3px}
+.sheet[data-ov="dealer"] .dcsu{display:flex;flex-wrap:wrap;align-items:center;gap:3px;color:#111}
+.sheet[data-ov="dealer"] .dcsu em{font-style:normal;font-size:22px;width:22px;text-align:center;line-height:1}
+.sheet[data-ov="dealer"] .dcsu.red em,.sheet[data-ov="dealer"] .dcsu.red .dcc{color:#c62828}
+.sheet[data-ov="dealer"] .dcc{min-width:30px;height:34px;padding:0 4px;border:1.5px solid #bbb;border-radius:6px;background:#fff;color:#111;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer}
+.sheet[data-ov="dealer"] .dcc.got{background:#e0e0e0;color:#9e9e9e!important;border-color:#e0e0e0;text-decoration:line-through}
+.sheet[data-ov="dealer"] .dcvoid{color:#999;font-weight:700}
+.sheet[data-ov="dealer"] .dcbig.see .dcs0 .dchand,.sheet[data-ov="dealer"] .dcbig.see .dcs2 .dchand{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+.sheet[data-ov="dealer"] .dcbig.see .dcs0,.sheet[data-ov="dealer"] .dcbig.see .dcs2{width:100%}
+.sheet[data-ov="dealer"] .dcbig.see .dcs{padding:4px 5px}
+.sheet[data-ov="dealer"] .dcc{min-width:25px;height:30px;padding:0 2px;font-size:17px}
+.sheet[data-ov="dealer"] .dcsu{gap:2px}.sheet[data-ov="dealer"] .dcsu em{font-size:19px;width:18px}
+.sheet[data-ov="dealer"] .dcbig.see .dcv{margin:1px 0 3px}
 
 </style>
 
@@ -6971,6 +6994,9 @@ const I18N = {
     "Deal by voice": "Sesli dağıt",
     "say each card aloud: the phone shows it on its hand and says the hand": "her kartı yüksek sesle söyleyin: telefon kartı elinin üstünde gösterir ve eli söyler",
     "Say a card aloud": "Bir kartı yüksek sesle söyleyin",
+    "By voice": "Sesli",
+    "By sight": "Görsel",
+    "Each hand shows its cards: tap a card when it is in the board.": "Her elin kartları görünüyor: kartı board'a koyunca ona dokunun.",
     "Teach the card names": "Kart adlarını tanıt",
     "Teach the card names again": "Kart adlarını yeniden tanıt",
     "Say the suit and the card, e.g.": "Önce rengi sonra kartı söyleyin, ör.",
@@ -7595,6 +7621,9 @@ const I18N = {
     "Deal by voice": "Del ut med stemmen",
     "say each card aloud: the phone shows it on its hand and says the hand": "si hvert kort høyt: telefonen viser det på hånden og sier hånden",
     "Say a card aloud": "Si et kort høyt",
+    "By voice": "Med stemme",
+    "By sight": "Med øynene",
+    "Each hand shows its cards: tap a card when it is in the board.": "Hver hånd viser kortene sine: trykk på et kort når det ligger i brettet.",
     "Teach the card names": "Lær opp kortnavnene",
     "Teach the card names again": "Lær opp kortnavnene på nytt",
     "Say the suit and the card, e.g.": "Si fargen og kortet, f.eks.",
@@ -8273,6 +8302,9 @@ const I18N = {
     "Deal by voice": "Repartir con la voz",
     "say each card aloud: the phone shows it on its hand and says the hand": "diga cada carta en voz alta: el teléfono la muestra en su mano y dice la mano",
     "Say a card aloud": "Diga una carta en voz alta",
+    "By voice": "Por voz",
+    "By sight": "A la vista",
+    "Each hand shows its cards: tap a card when it is in the board.": "Cada mano muestra sus cartas: toque una carta cuando esté en el board.",
     "Teach the card names": "Enseñar los nombres de las cartas",
     "Teach the card names again": "Enseñar de nuevo los nombres",
     "Say the suit and the card, e.g.": "Diga el palo y la carta, p. ej.",
@@ -8964,6 +8996,9 @@ const I18N = {
     "Deal by voice": "Distribuer à la voix",
     "say each card aloud: the phone shows it on its hand and says the hand": "dites chaque carte à voix haute : le téléphone la montre sur sa main et annonce la main",
     "Say a card aloud": "Dites une carte à voix haute",
+    "By voice": "À la voix",
+    "By sight": "À la vue",
+    "Each hand shows its cards: tap a card when it is in the board.": "Chaque main montre ses cartes : touchez une carte quand elle est dans l'étui.",
     "Teach the card names": "Apprendre les noms des cartes",
     "Teach the card names again": "Réapprendre les noms des cartes",
     "Say the suit and the card, e.g.": "Dites la couleur puis la carte, p. ex.",
@@ -9655,6 +9690,9 @@ const I18N = {
     "Deal by voice": "Distribuisci con la voce",
     "say each card aloud: the phone shows it on its hand and says the hand": "di' ogni carta ad alta voce: il telefono la mostra sulla sua mano e dice la mano",
     "Say a card aloud": "Di' una carta ad alta voce",
+    "By voice": "A voce",
+    "By sight": "A vista",
+    "Each hand shows its cards: tap a card when it is in the board.": "Ogni mano mostra le sue carte: tocca una carta quando è nel board.",
     "Teach the card names": "Insegna i nomi delle carte",
     "Teach the card names again": "Insegna di nuovo i nomi",
     "Say the suit and the card, e.g.": "Di' il seme e la carta, es.",
@@ -10346,6 +10384,9 @@ const I18N = {
     "Deal by voice": "Mit der Stimme austeilen",
     "say each card aloud: the phone shows it on its hand and says the hand": "jede Karte laut sagen: das Handy zeigt sie auf ihrer Hand und sagt die Hand",
     "Say a card aloud": "Eine Karte laut sagen",
+    "By voice": "Per Stimme",
+    "By sight": "Nach Sicht",
+    "Each hand shows its cards: tap a card when it is in the board.": "Jede Hand zeigt ihre Karten: tippen Sie eine Karte an, wenn sie im Board liegt.",
     "Teach the card names": "Kartennamen beibringen",
     "Teach the card names again": "Kartennamen neu beibringen",
     "Say the suit and the card, e.g.": "Farbe und Karte sagen, z. B.",
@@ -11037,6 +11078,9 @@ const I18N = {
     "Deal by voice": "Раздать голосом",
     "say each card aloud: the phone shows it on its hand and says the hand": "называйте каждую карту вслух: телефон покажет её на руке и назовёт руку",
     "Say a card aloud": "Назовите карту вслух",
+    "By voice": "Голосом",
+    "By sight": "Глазами",
+    "Each hand shows its cards: tap a card when it is in the board.": "Каждая рука показывает свои карты: нажмите на карту, когда она в коробке.",
     "Teach the card names": "Обучить названиям карт",
     "Teach the card names again": "Заново обучить названиям",
     "Say the suit and the card, e.g.": "Назовите масть и карту, напр.",
@@ -11728,6 +11772,9 @@ const I18N = {
     "Deal by voice": "Rozdaj głosem",
     "say each card aloud: the phone shows it on its hand and says the hand": "mów każdą kartę na głos: telefon pokaże ją na jej ręce i powie rękę",
     "Say a card aloud": "Powiedz kartę na głos",
+    "By voice": "Głosem",
+    "By sight": "Wzrokowo",
+    "Each hand shows its cards: tap a card when it is in the board.": "Każda ręka pokazuje swoje karty: dotknij karty, gdy jest w pudełku.",
     "Teach the card names": "Naucz nazw kart",
     "Teach the card names again": "Naucz nazw kart od nowa",
     "Say the suit and the card, e.g.": "Powiedz kolor i kartę, np.",
@@ -12419,6 +12466,9 @@ const I18N = {
     "Deal by voice": "语音发牌",
     "say each card aloud: the phone shows it on its hand and says the hand": "大声说出每张牌：手机在对应的一手牌上显示并说出是哪一家",
     "Say a card aloud": "大声说出一张牌",
+    "By voice": "语音",
+    "By sight": "看牌",
+    "Each hand shows its cards: tap a card when it is in the board.": "每家显示自己的牌：牌放进牌套后点一下。",
     "Teach the card names": "教会牌名",
     "Teach the card names again": "重新教牌名",
     "Say the suit and the card, e.g.": "先说花色再说牌，例如",
@@ -17508,7 +17558,8 @@ function dcamInfo(c, again) {
   const on = c != null ? dcamSeat(c) : -1, bd = DLR.boards[DLR.i].b, vt = vulTag(bd), dl = dealerOf(bd);
   const vul = k => vt === 'All' || (vt === 'NS' && k % 2 === 0) || (vt === 'EW' && k % 2 === 1);
   // the table as it lies: North at the top, East right, South at the bottom, West left; the hand this card goes to lights up in its place
-  if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}">${k === on && DCAM && DCAM.voice ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : ''}<b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i></div>`).join('')
+  if (big && DCAM && !DCAM.voice) { big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}" style="--sc:${DLR_COL[k]}"><b>${esc(SEAT[k])} <small>${n[k]}/13</small></b><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i>${dcamSeeHtml(k)}</div>`).join('') + `<div class="dcmid"></div>`; }
+  else if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}">${k === on && DCAM && DCAM.voice ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : ''}<b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i></div>`).join('')
     + `<div class="dcmid">${DCAM && DCAM.voice ? `<div id="dcHeard" class="dcwait">${DCAM.heard || '🎤 ' + T('Say a card aloud')}</div>` : c != null ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : `<div class="dcwait">${T(DCAM && DCAM.noCam ? 'Tap a card' : 'Show a card to the camera')}</div>`}</div>`;
   const done = $('dcDone'); if (done) done.hidden = !(DCAM && DCAM.placed.size === 52);
 }
@@ -17522,21 +17573,44 @@ function dcamPlace(c) {
 }
 function dcamDraw() {
   const D = DLR, o = D.boards[D.i], n = D.boards.length, dl = dealerOf(o.b), last = D.i === n - 1;
-  const voice = true;
-  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>🎤 ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
+  const voice = !!(DCAM && DCAM.voice), teach = !!(DCAM && DCAM.vteach);
+  const seg = teach ? '' : `<div class="dcmode"><button class="btn${voice ? ' on' : ''}" id="dcModeV">🎤 ${T('By voice')}</button><button class="btn${voice ? '' : ' on'}" id="dcModeS">👁 ${T('By sight')}</button></div>`;
+  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${voice || teach ? '🎤' : '👁'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
-    ${voice && !(DCAM && DCAM.vteach) ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
-    <div id="dcBig" class="dcbig${voice ? ' voice' : ''}"></div>
+    ${seg}
+    ${voice && !teach ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
+    ${!voice && !teach ? `<div class="dchint">👆 ${T('Each hand shows its cards: tap a card when it is in the board.')}</div>` : ''}
+    <div id="dcBig" class="dcbig${voice || teach ? ' voice' : ' see'}"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
-    <div class="row2 dlrnav"${DCAM && DCAM.vteach ? ' hidden' : ''}><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
+    <div class="row2 dlrnav"${teach ? ' hidden' : ''}><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
   dcamInfo(DCAM ? DCAM.shown : null, true);
+}
+/* 👁 By sight (the user, 2026-12-09): besides dealing by voice, each hand on the compass shows its 13 cards; a tap marks a card as put
+   in the board (again to unmark); the microphone is off. The choice is kept on the phone (bp-dcmode) */
+const DC_MODE = 'bp-dcmode';
+function dcamMode(m) {
+  if (!DCAM) return; try { localStorage.setItem(DC_MODE, m); } catch (e) {}
+  if (m === 'see') { vrecStop(DCAM); DCAM.voice = false; DCAM.vteach = null; } else { DCAM.voice = true; DCAM.recOff = 0; }
+  dcamDraw(); if (m !== 'see') vrecStart();
+}
+function dcamTap(c) {
+  if (!DCAM || DCAM.voice) return;
+  if (DCAM.placed.has(c)) DCAM.placed.delete(c); else { DCAM.placed.add(c); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
+  dcamInfo(null, true);
+  if (DCAM.placed.size === 52) dcamSay('✓ ' + T('Board') + ' ' + DLR.boards[DLR.i].b);
+}
+function dcamSeeHtml(k) {
+  const h = DLR.boards[DLR.i].deal[k];
+  return '<div class="dchand">' + [3, 2, 1, 0].map(su => { const cs = h.filter(c => S(c) === su).sort((a, b) => R(b) - R(a));
+    return `<div class="dcsu${su === 1 || su === 2 ? ' red' : ''}"><em>${SUIT[su]}</em>${cs.length ? cs.map(c => `<button class="dcc${DCAM.placed.has(c) ? ' got' : ''}" data-dcc="${c}">${RK_R[R(c)]}</button>`).join('') : '<span class="dcvoid">—</span>'}</div>`; }).join('') + '</div>';
 }
 function dcamOpen(i) {   // 🎤 by voice only (camera dealing and tapping the cards were removed, the user, 2026-12-06)
   if (DCAM) { clearTimeout(DCAM.timer); vrecStop(DCAM); }
-  const voice = true;
+  let voice = true; try { voice = localStorage.getItem(DC_MODE) !== 'see'; } catch (e) {}
+  if (i === 'teach') { i = 0; voice = true; }
   DLR.i = i; DLR.view = 'cam';
   DCAM = { timer: 0, placed: new Set(), last: null, shown: null, noCam: true, voice };
-  if (!vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
+  if (voice && !vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
   dcamDraw(); dcamWake(true);
   vrecStart();   // nothing is said aloud while teaching: the microphone would hear the phone
 }
@@ -18203,7 +18277,9 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrMenu') { dcamStop(); DLR.view = 'menu'; dealerDraw(); return; }
   if (/^(dlr|dc)/.test(t.id || '')) dcamSpeechUnlock();
   if (t.id === 'dlrVoice') { dcamOpen(0, 'voice'); return; }
-  if (t.id === 'dlrVTeach') { dcamOpen(0); if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
+  if (t.id === 'dlrVTeach') { dcamOpen('teach'); if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
+  if (t.dataset.dcc != null) { dcamTap(+t.dataset.dcc); return; }
+  if (t.id === 'dcModeV' || t.id === 'dcModeS') { dcamMode(t.id === 'dcModeS' ? 'see' : 'voice'); return; }
   if (t.id === 'dcVTeach') { if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
   if (t.id === 'dcVOk') { vteachAnswer(true); return; }
   if (t.id === 'dcVRedo') { vteachAnswer(false); return; }

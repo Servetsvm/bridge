@@ -3688,7 +3688,8 @@ function dcamInfo(c, again) {
   const on = c != null ? dcamSeat(c) : -1, bd = DLR.boards[DLR.i].b, vt = vulTag(bd), dl = dealerOf(bd);
   const vul = k => vt === 'All' || (vt === 'NS' && k % 2 === 0) || (vt === 'EW' && k % 2 === 1);
   // the table as it lies: North at the top, East right, South at the bottom, West left; the hand this card goes to lights up in its place
-  if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}">${k === on && DCAM && DCAM.voice ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : ''}<b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i></div>`).join('')
+  if (big && DCAM && !DCAM.voice) { big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}" style="--sc:${DLR_COL[k]}"><b>${esc(SEAT[k])} <small>${n[k]}/13</small></b><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i>${dcamSeeHtml(k)}</div>`).join('') + `<div class="dcmid"></div>`; }
+  else if (big) big.innerHTML = [0, 1, 2, 3].map(k => `<div class="dcs dcs${k}${k === on ? ' on' : ''}" style="--sc:${DLR_COL[k]}">${k === on && DCAM && DCAM.voice ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : ''}<b>${k === on ? '➜ ' : ''}${esc(SEAT[k])}${k === on && again ? ' ✓' : ''}</b><small>${n[k]}/13</small><i class="dcv${vul(k) ? ' v' : ''}">${vul(k) ? T('Vul') : T('Not vul')}${k === dl ? ' · ' + T('Dealer') : ''}</i></div>`).join('')
     + `<div class="dcmid">${DCAM && DCAM.voice ? `<div id="dcHeard" class="dcwait">${DCAM.heard || '🎤 ' + T('Say a card aloud')}</div>` : c != null ? `<div class="dccard${S(c) === 1 || S(c) === 2 ? ' red' : ''}">${dcamName(c)}</div>` : `<div class="dcwait">${T(DCAM && DCAM.noCam ? 'Tap a card' : 'Show a card to the camera')}</div>`}</div>`;
   const done = $('dcDone'); if (done) done.hidden = !(DCAM && DCAM.placed.size === 52);
 }
@@ -3702,21 +3703,44 @@ function dcamPlace(c) {
 }
 function dcamDraw() {
   const D = DLR, o = D.boards[D.i], n = D.boards.length, dl = dealerOf(o.b), last = D.i === n - 1;
-  const voice = true;
-  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>🎤 ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
+  const voice = !!(DCAM && DCAM.voice), teach = !!(DCAM && DCAM.vteach);
+  const seg = teach ? '' : `<div class="dcmode"><button class="btn${voice ? ' on' : ''}" id="dcModeV">🎤 ${T('By voice')}</button><button class="btn${voice ? '' : ' on'}" id="dcModeS">👁 ${T('By sight')}</button></div>`;
+  openOv('dealer', `<div class="dlrtop"><button class="btn" id="dlrMenu">‹ ${T('Board list')}</button><b>${voice || teach ? '🎤' : '👁'} ${T('Board')} ${o.b}</b><small>${D.i + 1}/${n}</small></div>
     <small class="muted">${T('Dealer')}: ${SEAT[dl]} · ${T('Vulnerable')}: ${dlrVulTxt(o.b)}</small>
-    ${voice && !(DCAM && DCAM.vteach) ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
-    <div id="dcBig" class="dcbig${voice ? ' voice' : ''}"></div>
+    ${seg}
+    ${voice && !teach ? `<div class="dchint">💡 ${esc(vExample())} <button class="btn dcteachbtn" id="dcVTeach">🎓 ${T(vocab() ? 'Teach the card names again' : 'Teach the card names')}</button></div>` : ''}
+    ${!voice && !teach ? `<div class="dchint">👆 ${T('Each hand shows its cards: tap a card when it is in the board.')}</div>` : ''}
+    <div id="dcBig" class="dcbig${voice || teach ? ' voice' : ' see'}"></div>
     <div id="dcDone" class="dcdone" hidden>✅ ${T('Board {0} is dealt.', o.b)}${last ? '' : ` <button class="btn gold" id="dcNext">${T('Board')} ${D.boards[D.i + 1].b} ›</button>`}</div>
-    <div class="row2 dlrnav"${DCAM && DCAM.vteach ? ' hidden' : ''}><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
+    <div class="row2 dlrnav"${teach ? ' hidden' : ''}><button class="btn" id="dcPrev"${D.i === 0 ? ' disabled' : ''}>‹ ${T('Back')}</button><button class="btn" id="dcNext2"${last ? ' disabled' : ''}>${T('Next')} ›</button></div>`);
   dcamInfo(DCAM ? DCAM.shown : null, true);
+}
+/* 👁 By sight (the user, 2026-12-09): besides dealing by voice, each hand on the compass shows its 13 cards; a tap marks a card as put
+   in the board (again to unmark); the microphone is off. The choice is kept on the phone (bp-dcmode) */
+const DC_MODE = 'bp-dcmode';
+function dcamMode(m) {
+  if (!DCAM) return; try { localStorage.setItem(DC_MODE, m); } catch (e) {}
+  if (m === 'see') { vrecStop(DCAM); DCAM.voice = false; DCAM.vteach = null; } else { DCAM.voice = true; DCAM.recOff = 0; }
+  dcamDraw(); if (m !== 'see') vrecStart();
+}
+function dcamTap(c) {
+  if (!DCAM || DCAM.voice) return;
+  if (DCAM.placed.has(c)) DCAM.placed.delete(c); else { DCAM.placed.add(c); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
+  dcamInfo(null, true);
+  if (DCAM.placed.size === 52) dcamSay('✓ ' + T('Board') + ' ' + DLR.boards[DLR.i].b);
+}
+function dcamSeeHtml(k) {
+  const h = DLR.boards[DLR.i].deal[k];
+  return '<div class="dchand">' + [3, 2, 1, 0].map(su => { const cs = h.filter(c => S(c) === su).sort((a, b) => R(b) - R(a));
+    return `<div class="dcsu${su === 1 || su === 2 ? ' red' : ''}"><em>${SUIT[su]}</em>${cs.length ? cs.map(c => `<button class="dcc${DCAM.placed.has(c) ? ' got' : ''}" data-dcc="${c}">${RK_R[R(c)]}</button>`).join('') : '<span class="dcvoid">—</span>'}</div>`; }).join('') + '</div>';
 }
 function dcamOpen(i) {   // 🎤 by voice only (camera dealing and tapping the cards were removed, the user, 2026-12-06)
   if (DCAM) { clearTimeout(DCAM.timer); vrecStop(DCAM); }
-  const voice = true;
+  let voice = true; try { voice = localStorage.getItem(DC_MODE) !== 'see'; } catch (e) {}
+  if (i === 'teach') { i = 0; voice = true; }
   DLR.i = i; DLR.view = 'cam';
   DCAM = { timer: 0, placed: new Set(), last: null, shown: null, noCam: true, voice };
-  if (!vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
+  if (voice && !vocab() && !VDEF[SET.lang]) DCAM.vteach = { i: 0, got: {}, pend: null };   // the names of the cards in this language first (a language without its own names here: zh)
   dcamDraw(); dcamWake(true);
   vrecStart();   // nothing is said aloud while teaching: the microphone would hear the phone
 }
@@ -4383,7 +4407,9 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'dlrMenu') { dcamStop(); DLR.view = 'menu'; dealerDraw(); return; }
   if (/^(dlr|dc)/.test(t.id || '')) dcamSpeechUnlock();
   if (t.id === 'dlrVoice') { dcamOpen(0, 'voice'); return; }
-  if (t.id === 'dlrVTeach') { dcamOpen(0); if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
+  if (t.id === 'dlrVTeach') { dcamOpen('teach'); if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
+  if (t.dataset.dcc != null) { dcamTap(+t.dataset.dcc); return; }
+  if (t.id === 'dcModeV' || t.id === 'dcModeS') { dcamMode(t.id === 'dcModeS' ? 'see' : 'voice'); return; }
   if (t.id === 'dcVTeach') { if (DCAM) { DCAM.vteach = { i: 0, got: {}, pend: null }; DCAM.heard = ''; dcamDraw(); } return; }
   if (t.id === 'dcVOk') { vteachAnswer(true); return; }
   if (t.id === 'dcVRedo') { vteachAnswer(false); return; }
