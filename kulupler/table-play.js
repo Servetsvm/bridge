@@ -283,6 +283,8 @@ window.bgPlayerNames=function(prefix,n){
   document.body.classList.add('bg-device');
   let pe=document.getElementById('playerEntry');
   if(!pe){ const box=document.querySelector('#loginScreen .login-box'); if(!box) return; ['clubGate','loginForm'].forEach(id=>{const el=document.getElementById(id); if(el) el.style.display='none';}); pe=document.createElement('div'); pe.id='playerEntry'; box.appendChild(pe); }
+  // BridgeScore: Fixed / Roaming (the user, 2026-12-09): asked once per tournament, on the first table chosen; Fixed = a table phone
+  if((!window._bgEntry||window._bgEntry.n!==n)&&!tpHere()&&!bsmAsked()){ bsmAsk(pe,prefix,n); return; }
   if(!window._bgEntry||window._bgEntry.n!==n){ window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; bgClaim(prefix,n); }
   const st=window._bgEntry.seats;
   // the pairs' names known from an earlier round: already in their seats (the players only check them)
@@ -1568,7 +1570,6 @@ window.tpRun=async function(){
   let s=null, opt={};
   try{ s=await DB.get('state'); const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{cache:'no-store'}); opt=(r.ok&&await r.json())||{}; }
   catch(e){ tpWait(pe,n,'📶',TPL('No connection'),TPL('Trying again…'),5000); return; }
-  if(!opt.tp){ tpWait(pe,n,'📱',TPL('Table phones are off'),TPL('TD → Club settings → Table phones'),20000); return; }
   if(!s||s.status!=='running'||s.online){ tpWait(pe,n,s&&s.status==='finished'?'🏁':'⏳',s&&s.status==='finished'?TPL('The tournament has finished. Thank you!'):TPL('Waiting for the tournament'),TPL('This phone opens the table by itself when the TD starts the tournament.'),10000); return; }
   if(n>(s.tableCount||0)){ tpWait(pe,n,'🚫',TPL('This table is not played tonight'),'',20000); return; }
   try{ await Promise.all(['movements','pairs','boards','tableLocks'].map(k=>DB.get(k))); }catch(e){}
@@ -1624,4 +1625,24 @@ window.tpStripHtml=function(){
   if(!ks.length) return '';
   return `<div class="tp-strip"><b>📱 ${L('Table phones')}</b>${ks.map(k=>{ const x=r[k], ok=now-(x.at||0)<3*60e3, lo=x.b!=null&&x.b<20&&!x.c;
     return `<span class="${ok?(lo?'lo':'ok'):'off'}">${k.slice(2)} ${ok?'✓':'⚠️'}${x.b!=null?` 🔋${x.b}%${x.c?'⚡':''}`:''}${x.q?` ⏳${x.q}`:''}</span>`; }).join('')}</div>`;
+};
+
+// BridgeScore: Fixed / Roaming — the question on the first table tap of a tournament (the user, 2026-12-09; it replaced
+// TD → Club settings → Table phones). Roaming: remembered for this tournament (bg_bsm:<club> = its _startedAt), the phone goes on as
+// before. Fixed: the club password, then this phone is the table phone of that table (bg_tp) until the TD makes it roaming again.
+const bsmKey=()=>'bg_bsm:'+CLUB_ID;
+window.bsmAsked=()=>{ try{ return localStorage.getItem(bsmKey())===String(getState()._startedAt||''); }catch(e){ return true; } };
+window.bsmAsk=function(pe,prefix,n){ const L=window.i18nText?i18nText:x=>x;
+  pe.innerHTML=`<div class="bsm"><div class="bsm-h">📱 BridgeScore: ${L('Fixed')} / ${L('Roaming')}</div>
+    <div class="bsm-t"><small>${L('Table')}</small>${n}</div>
+    <button class="bsm-b fix" onclick="bsmFixed(${n})"><b>📌 ${L('Fixed')}</b><span>${L('This phone always stays at this table')}</span></button>
+    <button class="bsm-b roam" onclick="bsmRoaming('${prefix}',${n})"><b>🚶 ${L('Roaming')}</b><span>${L('The phone moves with the players')}</span></button>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="bgPlayerEntry('${prefix}')">‹ ${L('Back')}</button></div>`;
+};
+window.bsmRoaming=(prefix,n)=>{ try{ localStorage.setItem(bsmKey(),String(getState()._startedAt||'')); }catch(e){} bgPlayerNames(prefix,n); };
+window.bsmFixed=async function(n){
+  if(!await bmTdAuth()) return;
+  const L=window.i18nText?i18nText:x=>x;
+  tpSet(n); try{ addLog('ok','Table phone',L('Table')+' '+n); }catch(e){}
+  toast('✅ 📌 '+L('Table')+' '+n); setTimeout(()=>tpGo(),700);
 };

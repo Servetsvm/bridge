@@ -39,7 +39,7 @@ function frame(title,body,actions,sub){
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w tdc"><div class="bm3-screen">
     <div class="bm3-bar">${qtMember()?'<span class="td tdbtn">🧑‍⚖️ TD</span>':`<button class="td tdbtn" onclick="tdcClub()" title="${L('Club settings')}">🧑‍⚖️ TD ⚙️</button>`}<div class="ev"><b>${cleanData(CLUB_NAME||'')}${td?' · '+cleanData(td):''}</b>${cleanData(title||'')}</div><span class="td" style="visibility:hidden" aria-hidden="true">🧑‍⚖️ TD ⚙️</span></div>
     ${sub||''}
-    <div class="bm3-body">${qtMember()||typeof tpStripHtml!=='function'?'':tpStripHtml()}${body}</div>
+    <div class="bm3-body">${typeof tpHere==='function'&&tpHere()?`<div class="bsm-me" id="bsmMe"><span>📌 ${L('This phone')}: BridgeScore ${L('Fixed')} · ${L('Table')} ${tpHere().t}</span><button class="btn" onclick="tdcTpOff()">🚶 ${L('Make it roaming')}</button></div>`:''}${qtMember()||typeof tpStripHtml!=='function'?'':tpStripHtml()}${body}</div>
     <div class="bm3-actions">${actions||''}</div></div></div>`;
   if(TDC.v!=='tab') tdcFill(false);   // the menu's chosen section, drawn into its box
 }
@@ -231,7 +231,6 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🃏','Opening lead card','tdcOpt(\'nl\')'),
     b('🏳️','Federation','tdcOpt(\'fed\')'),
     b('⏭','Next round','tdcOpt(\'nr\')'),
-    b('📱','Table phones','tdcOpt(\'tp\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   document.getElementById('modalBox').classList.add('tdc-full');
 };
@@ -314,6 +313,7 @@ window.tdcTpOff=async function(){
   const tp=tpHere(); tpClear(); closeModal();
   try{ window.parent.document.body.classList.remove('tpphone'); }catch(e){}
   if(tp){ try{ await fetch(await fbUrl('/ready/tp'+tp.t+'.json'),{method:'DELETE'}); }catch(e){} }
+  document.getElementById('bsmMe')?.remove();
   toast('✅ '+L('Saved'));
 };
 // the club's own settings (gate/clubs/<id>/bm/opt): whether the tables are asked the opening lead (nl:1 = not asked)

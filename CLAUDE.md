@@ -41,7 +41,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v894`, kulüpler `kulup-v286`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v895`, kulüpler `kulup-v287`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v894`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-09
+- **📱 BridgeScore: Sabit / Gezer** (kullanıcı): bir turnuvada masa numarasına ilk basışta (`bgPlayerNames` başı → `bsmAsk`, table-play.js sonu) iki büyük düğme: 🚶 Gezer (eskisi gibi; localStorage `bg_bsm:<kulüp>` = `_startedAt`, o turnuvada bir daha sorulmaz) / 📌 Sabit (kulüp şifresi `bmTdAuth` → `tpSet(n)` → masa telefonu). TD → Kulüp ayarları'ndan 📱 Masa telefonları kalktı; Var/Yok (`bm/opt/tp`) artık aranmaz (tpRun). Sabit telefon TD ekranında üstte "📌 Bu telefon: BridgeScore Sabit · Masa n" + 🚶 Gezer yap (`tdcTpOff`). 6 yazı 10 dil, kılavuz 10 dil. v895 / kulup-v287.
 - TD → ⚙️ Kulüp ayarları tam ekran (kullanıcı): `tdcClub` modal'a `tdc-full` sınıfı (openModal her açılışta siler), düğmeler ekranı doldurur, Kapat altta. kulup-v286.
 - **📱 Masa telefonu** (kullanıcı; her masada kulübün telefonu): TD → ⚙️ Kulüp ayarları → 📱 Masa telefonları: Var/Yok (`bm/opt/tp`) + "Bu telefonu masa telefonu yap" → masa no (localStorage `bg_tp` {c,t}; ilkiyle tp kendiliğinden açılır) / 🚫 çıkar. kulupler `tpRun` (table-play.js sonu, durumsuz: her ekran turnuvanın o anki halinden): turnuva yok/bitti/masa yok ("Bu akşam bu masa yok") bekleme ekranları, dev masa no (`.tp-big`); masa oynuyorsa kilidi alır (başka telefonun kilidi varsa `kicks` → o telefon yalnız izler), 1. turda isim ekranı, sonra isimler hareketten (oynanmış board varsa doğrudan masa). Tur sonu (`tpRoundEndHtml`): her çiftin gideceği masa, board'lar → masa n, bu masaya gelecek çiftler; tur hemen başlamışsa ekran yeni çiftler ▶ Devam'a basana dek kalır (`bg_tp_end`); son board'dan 25 sn sonra kendiliğinden. Ekran kapanmaz (Wake Lock), dakikada bir `bm/ready/tp<n>` {at,b pil,c şarj,q bekleyen} → TD ekranlarının üstünde 📱 şerit (`tpStripHtml`: ✓ / ⚠️ / 🔋); pil <%20 kırmızı "Şarja takın" (`#tpBat`). Kilit: çıkış düğmeleri yerine 🔑 TD (`tpTd` → kulüp şifresi); app.js `tpPhone()` → açılışta doğrudan kulüp, üst çubuk (⌂/Kulüpler) gizli (`body.tpphone`), `closeClubs` (Geri tuşu dahil) masayı yeniden açar. Firebase kuralı değişmedi (`bm/ready` zaten üye yazar). Sahte DB ile Howell 3 masa 2 tur denendi; gerçek telefonda denenmedi. Kılavuz 10 dil. v894 / kulup-v285.
 

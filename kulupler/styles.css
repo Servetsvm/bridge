@@ -876,3 +876,15 @@ body.dark .tp-state,body.dark .tp-mv,body.dark .tp-strip{background:#1e2a22;colo
 .modal.tdc-full .tdc-set{font-size:1.25rem;padding:10px 18px;min-height:52px}
 .modal.tdc-full .modal-actions{margin-top:12px}
 .modal.tdc-full .modal-actions .btn{width:100%;min-height:56px;font-size:1.2rem}
+/* BridgeScore: Sabit / Gezer */
+.bsm{display:flex;flex-direction:column;gap:12px}
+.bsm-h{font-size:1.3rem;font-weight:800;text-align:center;color:#1f5d36}
+.bsm-t{align-self:center;display:flex;flex-direction:column;align-items:center;background:#1f5d36;color:#fff;border-radius:16px;padding:8px 34px;font-size:3rem;font-weight:800;line-height:1}
+.bsm-t small{font-size:1rem;font-weight:600;margin-bottom:4px}
+.bsm-b{font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:110px;border-radius:16px;border:0;padding:14px;cursor:pointer;color:#fff}
+.bsm-b b{font-size:1.6rem}
+.bsm-b span{font-size:1rem;opacity:.95}
+.bsm-b.fix{background:#b8860b}
+.bsm-b.roam{background:#23824a}
+.bsm-me{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff7e0;border:2px solid #b8860b;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-weight:700}
+.bsm-me .btn{background:#23824a!important;color:#fff!important;border:0;min-height:44px}
