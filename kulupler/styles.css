@@ -867,3 +867,12 @@ body.screen-role #topbarRole{color:#4caf7d;border-color:rgba(76,175,125,.4)}
 .tp-strip span{border-radius:8px;padding:3px 8px;font-weight:700}.tp-strip .ok{background:#d7efdd}.tp-strip .lo{background:#fde2c4}.tp-strip .off{background:#f6cfcb}
 body.dark .tp-state,body.dark .tp-mv,body.dark .tp-strip{background:#1e2a22;color:#eee}body.dark .tp-state b,body.dark .tp-mv b,body.dark .tp-next{color:#eee}body.dark .tp-next{background:#16301f}
 .tp-go{width:100%;min-height:70px;font-size:1.4rem!important;font-weight:900!important;border-radius:16px!important}
+/* TD Kulüp ayarları tam ekran */
+.modal-bg:has(.modal.tdc-full){padding:0}
+.modal.tdc-full{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;display:flex;flex-direction:column;padding:18px 14px calc(14px + env(safe-area-inset-bottom))}
+.modal.tdc-full h3{color:#fff;font-size:1.35rem;text-align:center;margin-bottom:12px}
+.modal.tdc-full #modalBody{flex:1;display:flex;min-height:0}
+.modal.tdc-full .tdc-setlist{flex:1;grid-auto-rows:1fr;gap:10px}
+.modal.tdc-full .tdc-set{font-size:1.25rem;padding:10px 18px;min-height:52px}
+.modal.tdc-full .modal-actions{margin-top:12px}
+.modal.tdc-full .modal-actions .btn{width:100%;min-height:56px;font-size:1.2rem}

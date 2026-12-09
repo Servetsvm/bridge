@@ -233,6 +233,7 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('⏭','Next round','tdcOpt(\'nr\')'),
     b('📱','Table phones','tdcOpt(\'tp\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+  document.getElementById('modalBox').classList.add('tdc-full');
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
 // Kept in the club's own data (gate/clubs/<id>/bm/info), like the logo
