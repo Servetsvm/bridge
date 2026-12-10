@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v900`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v901`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -58,6 +58,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v900`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-10
+- Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.
 
 ### 2026-12-09
 - Yönetici → Robotun öğrendikleri: liste ekranın ortasında kesiliyordu (`.learnlist` max-height 65vh) → tam sayfada sınırsız. Kullanıcı sordu: bu notlar oyuncuların değil, robot düzeltmelerinin özeti (`ROBOT_LEARNED`, her düzeltmede yazılır). v900.

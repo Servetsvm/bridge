@@ -3076,6 +3076,20 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
   #ov:not(.float)>.sheet:not(.ovsmall){width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box}
   #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:auto}
 }
+/* Clubs bar: the Home button as a brass pill with a round house badge (the user: "biraz daha güzel") */
+#clubView .cvhome{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 16px 4px 5px;border:1px solid #f3d98f;border-radius:999px;
+  background:linear-gradient(180deg,#f3d98f,#c9a227);color:#14281d;font:inherit;font-size:16px;font-weight:800;letter-spacing:.2px;cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55);-webkit-tap-highlight-color:transparent}
+#clubView .cvhome .cvhi{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#1f6b45;font-size:17px;box-shadow:inset 0 0 0 2px rgba(243,217,143,.7)}
+#clubView .cvhome:active{transform:translateY(1px);box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+@media (hover:hover){ #clubView .cvhome:hover{filter:brightness(1.06)} }
+/* the game bar's Home button: the same brass with a green round house badge as the Clubs bar (the user) */
+#bar #bHome.hbtn{background:linear-gradient(180deg,#f3d98f,#c9a227)!important;color:#14281d!important;border:1px solid #f3d98f!important;border-radius:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.55)!important;gap:3px;padding:4px 8px}
+#bar #bHome.hbtn b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#1f6b45;font-size:17px;line-height:1;box-shadow:inset 0 0 0 2px rgba(243,217,143,.7)}
+#bar #bHome.hbtn small{font-size:11px;font-weight:800;color:#14281d}
+#bar #bHome.hbtn:active{transform:translateY(1px)}
+@media (max-width:600px){ #bar #bHome.hbtn b{width:28px;height:28px;font-size:16px} #bar #bHome.hbtn small{font-size:10px} }
 
 </style>
 
@@ -19416,7 +19430,7 @@ function openClubs(q) {
   let v = $('clubView');
   if (!v) {
     v = document.createElement('div'); v.id = 'clubView';
-    v.innerHTML = `<div class="cvbar"><button class="btn" id="cvHome">⌂ ${T('Home')}</button><button class="cvclubs" id="cvClubs">🏛 ${T('Clubs')}</button></div><iframe id="cvFrame" allow="web-share; clipboard-write"></iframe>`;
+    v.innerHTML = `<div class="cvbar"><button class="cvhome" id="cvHome"><span class="cvhi" aria-hidden="true">🏠</span>${T('Home')}</button><button class="cvclubs" id="cvClubs">🏛 ${T('Clubs')}</button></div><iframe id="cvFrame" allow="web-share; clipboard-write"></iframe>`;
     document.body.appendChild(v);
     v.querySelector('#cvHome').addEventListener('click', () => history.state && history.state.clubs ? history.back() : closeClubs());
     // the Clubs list again (the clubs program closes)
