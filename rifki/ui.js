@@ -13,7 +13,7 @@
       took: 'aldığı: {0}', tricks: '{0} el', handEnd: 'El {0} bitti', next: '▶ Sonraki el', over: 'Oyun bitti', newGame: '🔁 Yeni oyun', winner: '🏆 {0} kazandı',
       used: 'Kim neyi kaç kez seçti', koz: 'Koz', cezalar: 'Cezalar', rot: '20 el: seçen sırayla değişir. Herkes 2 koz + 3 ceza seçer; her ceza oyunu en çok 2 kez oynanır.',
       chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat', exit: 'Çıkış', backT: '‹ Masama dön', newT: '➕ Yeni masa aç',
-      hintPlay: '💡 Robot olsam: {0}', mustHeart: 'Kupa kırılmadan kupa açamazsın', mustKoz: 'Koz kırılmadan kozla açamazsın', rkForce: '♥K’yi atmak zorundasın', mustUp: 'Kozda büyütmek zorundasın',
+      hintPlay: '💡 Önerim: {0}', mustHeart: 'Kupa kırılmadan kupa açamazsın', mustKoz: 'Koz kırılmadan kozla açamazsın', rkForce: '♥K’yi atmak zorundasın', mustUp: 'Kozda büyütmek zorundasın',
       g: { el: 'El almaz', kupa: 'Kupa almaz', erkek: 'Erkek almaz', kiz: 'Kız almaz', rifki: 'Rıfkı', son2: 'Son iki', koz: 'Koz {0}' },
       r: { el: 'her el −50', kupa: 'her kupa −30', erkek: 'K, J: her biri −60', kiz: 'her kız −100', rifki: '♥K −320', son2: 'son 2 elin her biri −180', koz: 'her el +50' },
       it: { el: 'el', kupa: 'kupa', erkek: 'erkek', kiz: 'kız', rifki: '♥K', son2: 'el', koz: 'el' },
@@ -27,7 +27,7 @@
       took: 'took: {0}', tricks: '{0} tricks', handEnd: 'Hand {0} is over', next: '▶ Next hand', over: 'Game over', newGame: '🔁 New game', winner: '🏆 {0} won',
       used: 'Who chose what', koz: 'Trumps', cezalar: 'Penalties', rot: '20 hands; the chooser goes round. Everyone chooses 2 trump games and 3 penalties; each penalty game is played at most twice.',
       chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close', exit: 'Exit', backT: '‹ Back to my table', newT: '➕ Open a new table',
-      hintPlay: '💡 A robot would play: {0}', mustHeart: 'No heart lead until hearts are broken', mustKoz: 'No trump lead until trumps are broken', rkForce: 'You must play ♥K', mustUp: 'In trumps you must go higher',
+      hintPlay: '💡 Suggested: {0}', mustHeart: 'No heart lead until hearts are broken', mustKoz: 'No trump lead until trumps are broken', rkForce: 'You must play ♥K', mustUp: 'In trumps you must go higher',
       g: { el: 'No tricks', kupa: 'No hearts', erkek: 'No kings or jacks', kiz: 'No queens', rifki: 'King of hearts', son2: 'Last two', koz: 'Trumps {0}' },
       r: { el: 'each trick −50', kupa: 'each heart −30', erkek: 'each K, J −60', kiz: 'each queen −100', rifki: '♥K −320', son2: 'each of the last 2 tricks −180', koz: 'each trick +50' },
       it: { el: 'tricks', kupa: 'hearts', erkek: 'K/J', kiz: 'queens', rifki: '♥K', son2: 'tricks', koz: 'tricks' },
@@ -41,7 +41,7 @@
       took: 'tok: {0}', tricks: '{0} stikk', handEnd: 'Spill {0} er ferdig', next: '▶ Neste spill', over: 'Spillet er ferdig', newGame: '🔁 Nytt spill', winner: '🏆 {0} vant',
       used: 'Hvem valgte hva', koz: 'Trumf', cezalar: 'Straff', rot: '20 spill; den som velger går rundt. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.',
       chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk', exit: 'Avslutt', backT: '‹ Tilbake til mitt bord', newT: '➕ Åpne nytt bord',
-      hintPlay: '💡 En robot ville spilt: {0}', mustHeart: 'Ikke hjerter ut før hjerter er brutt', mustKoz: 'Ikke trumf ut før trumf er brutt', rkForce: 'Du må spille ♥K', mustUp: 'I trumf må du gå over',
+      hintPlay: '💡 Forslag: {0}', mustHeart: 'Ikke hjerter ut før hjerter er brutt', mustKoz: 'Ikke trumf ut før trumf er brutt', rkForce: 'Du må spille ♥K', mustUp: 'I trumf må du gå over',
       g: { el: 'Ingen stikk', kupa: 'Ingen hjerter', erkek: 'Ingen konger/knekter', kiz: 'Ingen damer', rifki: 'Hjerter konge', son2: 'De to siste', koz: 'Trumf {0}' },
       r: { el: 'hvert stikk −50', kupa: 'hvert hjerter −30', erkek: 'hver K, kn −60', kiz: 'hver dame −100', rifki: '♥K −320', son2: 'hvert av de 2 siste stikkene −180', koz: 'hvert stikk +50' },
       it: { el: 'stikk', kupa: 'hjerter', erkek: 'K/kn', kiz: 'damer', rifki: '♥K', son2: 'stikk', koz: 'stikk' },
@@ -53,28 +53,28 @@
   const ICON = { el: '✋', kupa: '♥', erkek: '🤴', kiz: '👸', rifki: '👑', son2: '⏬', koz: '⭐' };
   // the online words (added to each language above)
   const OX = {
-    tr: { goOnline: '🌐 Online masaya bağlan', player: 'Oyuncu', robots: '🤖 Robotlarla oyna', cont: 'Kaldığın yerden: el {0} / 20', openT: '🌐 Online masa aç', openSub: 'Arkadaşların gelene dek robotlar oynar', tables: 'Açık masalar', none: 'Şu an açık masa yok.', tableOf: '{0} masası', people: '{0} kişi', sit: '🪑 Otur', watch: '👁 İzle',
+    tr: { goOnline: '🌐 Online masaya bağlan', player: 'Oyuncu', robots: '💻 Bilgisayarla oyna', cont: 'Kaldığın yerden: el {0} / 20', openT: '🌐 Online masa aç', openSub: 'Arkadaşların gelene dek bilgisayar oynar', tables: 'Açık masalar', none: 'Şu an açık masa yok.', tableOf: '{0} masası', people: '{0} kişi', sit: '🪑 Otur', watch: '👁 İzle',
       watching: '👁 İzliyorsun', ask: '{0} oturmak istiyor. Yeni oyun başlasın mı?', waitOk: 'Masadakilerin onayı bekleniyor…', refused: 'Şimdi olmadı: oyun bitince oturabilirsin.', leave: '🚪 Kalk', connecting: 'Bağlanıyor…',
       netErr: 'Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.', full: 'Masa dolu: izleyebilirsin.', invite: '📨 Davet et', inviteTxt: 'Rıfkı masama gel', refresh: '↻ Yenile', gone: 'Bu masa artık yok.', startScr: '‹ Rıfkı giriş ekranı', restarted: '{0} oturdu: yeni oyun başladı.', online: 'Online', you: 'Sen' },
-    en: { goOnline: '🌐 Connect to an online table', player: 'Player', robots: '🤖 Play with robots', cont: 'Go on: hand {0} / 20', openT: '🌐 Open an online table', openSub: 'Robots play until your friends come', tables: 'Open tables', none: 'No open tables right now.', tableOf: '{0}’s table', people: '{0} players', sit: '🪑 Sit down', watch: '👁 Watch',
+    en: { goOnline: '🌐 Connect to an online table', player: 'Player', robots: '💻 Play with the computer', cont: 'Go on: hand {0} / 20', openT: '🌐 Open an online table', openSub: 'The computer plays until your friends come', tables: 'Open tables', none: 'No open tables right now.', tableOf: '{0}’s table', people: '{0} players', sit: '🪑 Sit down', watch: '👁 Watch',
       watching: '👁 You are watching', ask: '{0} wants to sit down. Start a new game?', waitOk: 'Waiting for the players at the table…', refused: 'Not now: you can sit down when the game is over.', leave: '🚪 Leave', connecting: 'Connecting…',
       netErr: 'Could not connect. Check the internet and try again.', full: 'The table is full: you can watch.', invite: '📨 Invite', inviteTxt: 'Come to my King table', refresh: '↻ Refresh', gone: 'This table is gone.', startScr: '‹ King start screen', restarted: '{0} sat down: a new game started.', online: 'Online' },
-    no: { goOnline: '🌐 Koble til et nettbord', player: 'Spiller', robots: '🤖 Spill mot roboter', cont: 'Fortsett: spill {0} / 20', openT: '🌐 Åpne et nettbord', openSub: 'Robotene spiller til vennene dine kommer', tables: 'Åpne bord', none: 'Ingen åpne bord nå.', tableOf: '{0} sitt bord', people: '{0} spillere', sit: '🪑 Sett deg', watch: '👁 Se på',
+    no: { goOnline: '🌐 Koble til et nettbord', player: 'Spiller', robots: '💻 Spill mot datamaskinen', cont: 'Fortsett: spill {0} / 20', openT: '🌐 Åpne et nettbord', openSub: 'Datamaskinen spiller til vennene dine kommer', tables: 'Åpne bord', none: 'Ingen åpne bord nå.', tableOf: '{0} sitt bord', people: '{0} spillere', sit: '🪑 Sett deg', watch: '👁 Se på',
       watching: '👁 Du ser på', ask: '{0} vil sette seg. Starte et nytt spill?', waitOk: 'Venter på spillerne ved bordet…', refused: 'Ikke nå: du kan sette deg når spillet er ferdig.', leave: '🚪 Gå fra bordet', connecting: 'Kobler til…',
       netErr: 'Fikk ikke kontakt. Sjekk internett og prøv igjen.', full: 'Bordet er fullt: du kan se på.', invite: '📨 Inviter', inviteTxt: 'Kom til King-bordet mitt', refresh: '↻ Oppdater', gone: 'Dette bordet finnes ikke lenger.', startScr: '‹ King-startsiden', restarted: '{0} satte seg: nytt spill startet.', online: 'Nett' }
   };
   // the players' records: my statistics, the ranking, the admin's list
   const SX = {
-    tr: { onl: '👥 Kimler online', onlN: '👥 Şu an online ({0})', stPlay: '{0} masasında oynuyor', stWatch: '{0} masasını izliyor', stLobby: 'Masalara bakıyor', stRob: 'Robotlarla oynuyor', youT: '(sen)', noOne: 'Şu an senden başka kimse yok.', adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
-      vsRob: 'Robotlarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
+    tr: { onl: '👥 Kimler online', onlN: '👥 Şu an online ({0})', stPlay: '{0} masasında oynuyor', stWatch: '{0} masasını izliyor', stLobby: 'Masalara bakıyor', stRob: 'Bilgisayarla oynuyor', youT: '(sen)', noOne: 'Şu an senden başka kimse yok.', adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
+      vsRob: 'Bilgisayarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
       ate: '♥K’yi {0} kez yedin', noGames: 'Henüz bitmiş oyun yok. 20 eli bitirdiğin her oyun burada sayılır.', rankNote: 'En az {0} oyun bitirenler, oyun başına ortalama puana göre.', youNeed: 'Sıralamaya girmek için {0} oyun daha bitir.',
       games: 'Oyun', avgS: 'Ort.', first1: '1.', nobody: 'Henüz sıralamaya giren yok.', loading: 'Yükleniyor…', plCount: '{0} oyuncu · bugün {1} · bu hafta {2}', entries: 'Giriş', st2: 'Başladı', fin2: 'Bitti', hands2: 'El', last2: 'Son giriş', name: 'Ad' },
-    en: { onl: '👥 Who is online', onlN: '👥 Online now ({0})', stPlay: 'Playing at {0}’s table', stWatch: 'Watching {0}’s table', stLobby: 'Looking at the tables', stRob: 'Playing with robots', youT: '(you)', noOne: 'Nobody else is here right now.', adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
-      vsRob: 'With robots', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
+    en: { onl: '👥 Who is online', onlN: '👥 Online now ({0})', stPlay: 'Playing at {0}’s table', stWatch: 'Watching {0}’s table', stLobby: 'Looking at the tables', stRob: 'Playing with the computer', youT: '(you)', noOne: 'Nobody else is here right now.', adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
+      vsRob: 'With the computer', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
       ate: 'You took ♥K {0} times', noGames: 'No finished games yet. Every game you play to the 20th hand counts here.', rankNote: 'Players with at least {0} finished games, by average points a game.', youNeed: 'Finish {0} more games to enter the ranking.',
       games: 'Games', avgS: 'Avg', first1: '1st', nobody: 'Nobody in the ranking yet.', loading: 'Loading…', plCount: '{0} players · today {1} · this week {2}', entries: 'Visits', st2: 'Started', fin2: 'Finished', hands2: 'Hands', last2: 'Last seen', name: 'Name' },
-    no: { onl: '👥 Hvem er pålogget', onlN: '👥 Pålogget nå ({0})', stPlay: 'Spiller ved {0} sitt bord', stWatch: 'Ser på {0} sitt bord', stLobby: 'Ser på bordene', stRob: 'Spiller mot roboter', youT: '(deg)', noOne: 'Ingen andre er her nå.', adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
-      vsRob: 'Mot roboter', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
+    no: { onl: '👥 Hvem er pålogget', onlN: '👥 Pålogget nå ({0})', stPlay: 'Spiller ved {0} sitt bord', stWatch: 'Ser på {0} sitt bord', stLobby: 'Ser på bordene', stRob: 'Spiller mot datamaskinen', youT: '(deg)', noOne: 'Ingen andre er her nå.', adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
+      vsRob: 'Mot datamaskinen', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
       ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
   };
@@ -388,7 +388,7 @@
     if (!ON || ME < 0) return;
     NET().put(tp() + '/seats/' + ME + '/hb', { '.sv': 'timestamp' }).catch(() => {});
     // the first player at the table keeps the open tables' list up to date
-    if (runnerSeat() === ME && ON.tree && ON.tree.info) NET().put('rk/idx/' + ON.tid, { n: String(ON.tree.info.n || '').slice(0, 40), c: [0, 1, 2, 3].filter(present).length, h: G ? G.n : 1, at: { '.sv': 'timestamp' } }).catch(() => {});
+    if (runnerSeat() === ME && ON.tree && ON.tree.info) NET().put('rk/idx/' + ON.tid, { n: String(myNet() || ON.tree.info.n || '').slice(0, 40), c: [0, 1, 2, 3].filter(present).length, h: G ? G.n : 1, at: { '.sv': 'timestamp' } }).catch(() => {});
   }
   const runnerSeat = () => [0, 1, 2, 3].find(p => isHuman(p));
   async function send(mv) {
@@ -451,7 +451,8 @@
   async function loadLobby() {
     LOBBY = null;
     try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); const v = await NET().get('rk/idx'); const now = NET().serverNow();
-      LOBBY = Object.entries(v || {}).filter(([, x]) => x && now - x.at < 120000).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at);
+      LOBBY = Object.entries(v || {}).filter(([, x]) => x && now - x.at < 120000).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at)
+        .filter((x, i, a) => !x.n || a.findIndex(y => y.n === x.n) === i);
       const o = await NET().get('rk/on').catch(() => null), uid = NET().uid();
       ONL = Object.entries(o || {}).filter(([, x]) => x && typeof x === 'object' && now - x.at < 75000).map(([k, x]) => ({ k, ...x })).sort((a, b) => (b.k === uid) - (a.k === uid) || String(a.n).localeCompare(String(b.n)));
     } catch (e) { LOBBY = 'err'; }
@@ -598,6 +599,22 @@
     return `${head(G ? t('hand', G.n) : '')}<div class="rksheet"><h2>${esc(t('quit'))}</h2><div class="rkmut" style="font-size:18px">${esc(t('quitAsk'))}</div><div class="rkgo"><button data-a="back">${esc(t('no'))}</button><button class="no" data-a="quitYes">${esc(t('yes'))}</button></div></div>`;
   }
   // leave for good (the user): my seat is freed (a robot plays it), the table forgotten on this phone, the robots' game deleted
+  // a new table: my old one goes (the user: the same player had two open tables) — my seat is freed, and the table
+  // leaves the list if no one else is at it
+  async function dropMine() {
+    const tid = myT(); if (!tid) return;
+    try {
+      const uid = NET().uid(), seats = (await NET().get('rk/t/' + tid + '/seats')) || {}, now = NET().serverNow();
+      let others = 0;
+      for (const [s, x] of Object.entries(seats)) {
+        if (!x) continue;
+        if (x.k === uid) await NET().del('rk/t/' + tid + '/seats/' + s).catch(() => {});
+        else if (x.k && x.hb && now - x.hb < STALE) others++;
+      }
+      if (!others) await NET().del('rk/idx/' + tid).catch(() => {});
+    } catch (e) {}
+    myT('');
+  }
   function quitAll() {
     if (ON) {
       const o = ON, uid = NET().uid(), seats = (o.tree && o.tree.seats) || {};
@@ -708,7 +725,7 @@
     if (a === 'mine' && ON) { screen = 'game'; view = 'table'; draw(); pres(); return; }
     if (a === 'mine' && !ON && !myT() && G) { screen = 'game'; view = 'table'; msg = ''; draw(); tick(); return; }
     if (a === 'newT') { if (ON) leaveTable(); screen = 'game'; G = null; ME = -1; view = 'table'; msg = t('connecting'); draw();
-      (async () => { try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); await createTable(); } catch (e) { playOffline(); } })(); return; }
+      (async () => { try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); await dropMine(); await createTable(); } catch (e) { playOffline(); } })(); return; }
     if (a === 'retry' || a === 'mine') { view = 'table'; msg = ''; return autoOnline(); }
     if (a === 'lobby') { view = 'table'; return toStart(); }
     if (a === 'refresh') { LOBBY = null; draw(); return loadLobby(); }
