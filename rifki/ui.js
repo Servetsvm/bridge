@@ -12,7 +12,7 @@
       total: 'Toplam', game: 'Oyun', willChoose: '{0} seçecek', playing: 'oynanıyor…', yourTurn: 'Sıra sende', turnOf: 'Sıra {0}’de', thinking: '⏳ düşünüyor…',
       took: 'aldığı: {0}', tricks: '{0} el', handEnd: 'El {0} bitti', next: '▶ Sonraki el', over: 'Oyun bitti', newGame: '🔁 Yeni oyun', winner: '🏆 {0} kazandı',
       used: 'Kim neyi kaç kez seçti', koz: 'Koz', cezalar: 'Cezalar', rot: '20 el: seçen sırayla değişir. Herkes 2 koz + 3 ceza seçer; her ceza oyunu en çok 2 kez oynanır.',
-      chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat', exit: 'Çıkış', backT: '‹ Masama dön', newT: '➕ Yeni masa aç',
+      chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat', exit: 'Çıkış', closeT: '✖ Masamı kapat', closeAsk: 'Masan kapansın mı? Yerin boşalır; masada başka oyuncu yoksa masa listeden kalkar.', backT: '‹ Masama dön', newT: '➕ Yeni masa aç',
       hintPlay: '💡 Önerim: {0}', mustHeart: 'Kupa kırılmadan kupa açamazsın', mustKoz: 'Koz kırılmadan kozla açamazsın', rkForce: '♥K’yi atmak zorundasın', mustUp: 'Kozda büyütmek zorundasın',
       g: { el: 'El almaz', kupa: 'Kupa almaz', erkek: 'Erkek almaz', kiz: 'Kız almaz', rifki: 'Rıfkı', son2: 'Son iki', koz: 'Koz {0}' },
       r: { el: 'her el −50', kupa: 'her kupa −30', erkek: 'K, J: her biri −60', kiz: 'her kız −100', rifki: '♥K −320', son2: 'son 2 elin her biri −180', koz: 'her el +50' },
@@ -26,7 +26,7 @@
       total: 'Total', game: 'Game', willChoose: '{0} chooses', playing: 'playing…', yourTurn: 'Your turn', turnOf: '{0} to play', thinking: '⏳ thinking…',
       took: 'took: {0}', tricks: '{0} tricks', handEnd: 'Hand {0} is over', next: '▶ Next hand', over: 'Game over', newGame: '🔁 New game', winner: '🏆 {0} won',
       used: 'Who chose what', koz: 'Trumps', cezalar: 'Penalties', rot: '20 hands; the chooser goes round. Everyone chooses 2 trump games and 3 penalties; each penalty game is played at most twice.',
-      chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close', exit: 'Exit', backT: '‹ Back to my table', newT: '➕ Open a new table',
+      chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close', exit: 'Exit', closeT: '✖ Close my table', closeAsk: 'Close your table? Your seat is freed; with no one else there the table leaves the list.', backT: '‹ Back to my table', newT: '➕ Open a new table',
       hintPlay: '💡 Suggested: {0}', mustHeart: 'No heart lead until hearts are broken', mustKoz: 'No trump lead until trumps are broken', rkForce: 'You must play ♥K', mustUp: 'In trumps you must go higher',
       g: { el: 'No tricks', kupa: 'No hearts', erkek: 'No kings or jacks', kiz: 'No queens', rifki: 'King of hearts', son2: 'Last two', koz: 'Trumps {0}' },
       r: { el: 'each trick −50', kupa: 'each heart −30', erkek: 'each K, J −60', kiz: 'each queen −100', rifki: '♥K −320', son2: 'each of the last 2 tricks −180', koz: 'each trick +50' },
@@ -40,7 +40,7 @@
       total: 'Sum', game: 'Spill', willChoose: '{0} velger', playing: 'spilles…', yourTurn: 'Din tur', turnOf: '{0} sin tur', thinking: '⏳ tenker…',
       took: 'tok: {0}', tricks: '{0} stikk', handEnd: 'Spill {0} er ferdig', next: '▶ Neste spill', over: 'Spillet er ferdig', newGame: '🔁 Nytt spill', winner: '🏆 {0} vant',
       used: 'Hvem valgte hva', koz: 'Trumf', cezalar: 'Straff', rot: '20 spill; den som velger går rundt. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.',
-      chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk', exit: 'Avslutt', backT: '‹ Tilbake til mitt bord', newT: '➕ Åpne nytt bord',
+      chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk', exit: 'Avslutt', closeT: '✖ Lukk bordet mitt', closeAsk: 'Lukke bordet ditt? Plassen din blir ledig; er ingen andre der, forsvinner bordet fra lista.', backT: '‹ Tilbake til mitt bord', newT: '➕ Åpne nytt bord',
       hintPlay: '💡 Forslag: {0}', mustHeart: 'Ikke hjerter ut før hjerter er brutt', mustKoz: 'Ikke trumf ut før trumf er brutt', rkForce: 'Du må spille ♥K', mustUp: 'I trumf må du gå over',
       g: { el: 'Ingen stikk', kupa: 'Ingen hjerter', erkek: 'Ingen konger/knekter', kiz: 'Ingen damer', rifki: 'Hjerter konge', son2: 'De to siste', koz: 'Trumf {0}' },
       r: { el: 'hvert stikk −50', kupa: 'hvert hjerter −30', erkek: 'hver K, kn −60', kiz: 'hver dame −100', rifki: '♥K −320', son2: 'hvert av de 2 siste stikkene −180', koz: 'hvert stikk +50' },
@@ -85,6 +85,7 @@
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
   let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null, chatOpen = false, chatSeen = 0, chatT = null;   // peek: the last trick is shown again until then
   let PRES = null, presT = null, ONL = null;   // who is online in King (the user): rk/on/<uid>, written every 30 s while King is open
+  let CLOSEASK = false;   // the home page asks: close my table?
   let ME = 0, ON = null, screen = 'start', LOBBY = null, ADMIN = false, PL = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -503,9 +504,11 @@
   }
   function startHtml() {
     const rows = LOBBY == null ? `<div class="rkmut">${esc(t('connecting'))}</div>` : LOBBY === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
-      : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div><button class="ok" data-a="join" data-t="${esc(x.id)}">${esc(t('sit'))}</button><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button></div>`).join('')
+      : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div>${x.id === myT() ? `<button class="ok" data-a="mine">${esc(t('backT'))}</button>` : `<button class="ok" data-a="join" data-t="${esc(x.id)}">${esc(t('sit'))}</button><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button>`}</div>`).join('')
       : `<div class="rkmut">${esc(t('none'))}</div>`;
     return `${head('')}<div class="rksheet rkstart">${onlHtml()}<h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
+      ${CLOSEASK ? `<div class="rkask2"><b>${esc(t('closeAsk'))}</b><div class="rkgo"><button data-a="closeNo">${esc(t('no'))}</button><button class="no" data-a="closeYes">${esc(t('yes'))}</button></div></div>`
+        : (ON && ME >= 0) || myT() ? `<button class="rkclose" data-a="closeT">${esc(t('closeT'))}</button>` : ''}
       <div class="rkgo">${ON || myT() || G ? `<button data-a="mine">${esc(t('backT'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
   }
   function tableHtml() {
@@ -592,7 +595,7 @@
     const onl = ON ? `${ME >= 0 ? `<button class="rfbig on" data-a="invite"><b>${esc(t('invite'))}</b><small>${esc(t('openSub'))}</small></button>` : ''}<button class="rfbig" data-a="lobby"><b>${esc(t('onl'))}</b><small>🌐 ${esc(t('tables'))}</small></button>`
       : `<button class="rfbig on" data-a="retry"><b>${esc(t('goOnline'))}</b><small>${esc(t('openSub'))}</small></button>`;
     const st = `<div class="rkmrow"><button class="rfbig" data-a="stats"><b>${esc(t('myStats'))}</b></button><button class="rfbig" data-a="rank"><b>${esc(t('ranking'))}</b></button></div>${ADMIN ? `<button class="rfbig" data-a="adminL"><b>${esc(t('adminL'))}</b></button>` : ''}`;
-    return `${head(t('hand', G.n))}<div class="rksheet">${onl}${st}<button class="rfbig no" data-a="quit"><b>${esc(t('quit'))}</b></button><h2>${esc(t('rules'))}</h2><div class="rkrules">${t('rulesTxt')}</div>
+    return `${head(t('hand', G.n))}<div class="rksheet">${onl}${st}${ON && ME >= 0 ? `<button class="rfbig no" data-a="closeT"><b>${esc(t('closeT'))}</b></button>` : ''}<button class="rfbig no" data-a="quit"><b>${esc(t('quit'))}</b></button><h2>${esc(t('rules'))}</h2><div class="rkrules">${t('rulesTxt')}</div>
       <div class="rkgo">${!ON ? `<button class="no" data-a="new">${esc(t('newGame'))}</button>` : ''}<button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
   }
   function quitHtml() {
@@ -724,6 +727,11 @@
     if (a === 'rkhome') { view = 'table'; return toStart(); }
     if (a === 'mine' && ON) { screen = 'game'; view = 'table'; draw(); pres(); return; }
     if (a === 'mine' && !ON && !myT() && G) { screen = 'game'; view = 'table'; msg = ''; draw(); tick(); return; }
+    if (a === 'closeT') { CLOSEASK = true; if (screen !== 'start') { view = 'table'; toStart(); } else draw(); return; }
+    if (a === 'closeNo') { CLOSEASK = false; draw(); return; }
+    if (a === 'closeYes') {   // my table closes (the user): my seat is freed; with no one else there it leaves the list
+      CLOSEASK = false; if (ON) leaveTable(); G = null; ME = -1;
+      (async () => { await dropMine(); try { localStorage.removeItem(KEY); } catch (e) {} toStart(); })(); return; }
     if (a === 'newT') { if (ON) leaveTable(); screen = 'game'; G = null; ME = -1; view = 'table'; msg = t('connecting'); draw();
       (async () => { try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); await dropMine(); await createTable(); } catch (e) { playOffline(); } })(); return; }
     if (a === 'retry' || a === 'mine') { view = 'table'; msg = ''; return autoOnline(); }

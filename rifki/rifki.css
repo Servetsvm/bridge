@@ -250,3 +250,6 @@ body.rkopen{overflow:hidden}
 #rkView .rkexit{margin-left:auto;background:#c0392b;color:#fff;border:1px solid #e8786b;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:inherit;white-space:nowrap}
 #rkView .rkhome + .rkexit,#rkView .rkadm + .rkexit{margin-left:6px}
 #rkView.wide .rkexit{font-size:18px;padding:9px 18px}
+#rkView .rkclose{display:block;width:100%;margin:14px 0 4px;border:2px solid #c0392b;background:#fff;color:#c0392b;border-radius:12px;padding:12px;font-weight:800;font-size:17px;font-family:inherit}
+#rkView .rkask2{margin:14px 0 4px;border:2px solid #c0392b;border-radius:12px;padding:12px;background:#fff4f2;font-size:17px}
+#rkView .rkask2 .rkgo{position:static;background:none;padding:10px 0 0}
