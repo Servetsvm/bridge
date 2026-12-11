@@ -63,11 +63,26 @@
       watching: '👁 Du ser på', ask: '{0} vil sette seg. Starte et nytt spill?', waitOk: 'Venter på spillerne ved bordet…', refused: 'Ikke nå: du kan sette deg når spillet er ferdig.', leave: '🚪 Gå fra bordet', connecting: 'Kobler til…',
       netErr: 'Fikk ikke kontakt. Sjekk internett og prøv igjen.', full: 'Bordet er fullt: du kan se på.', invite: '📨 Inviter', inviteTxt: 'Kom til King-bordet mitt', refresh: '↻ Oppdater', gone: 'Dette bordet finnes ikke lenger.', startScr: '‹ King-startsiden', restarted: '{0} satte seg: nytt spill startet.', online: 'Nett' }
   };
-  Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l]));
+  // the players' records: my statistics, the ranking, the admin's list
+  const SX = {
+    tr: { myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
+      vsRob: 'Robotlarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
+      ate: '♥K’yi {0} kez yedin', noGames: 'Henüz bitmiş oyun yok. 20 eli bitirdiğin her oyun burada sayılır.', rankNote: 'En az {0} oyun bitirenler, oyun başına ortalama puana göre.', youNeed: 'Sıralamaya girmek için {0} oyun daha bitir.',
+      games: 'Oyun', avgS: 'Ort.', first1: '1.', nobody: 'Henüz sıralamaya giren yok.', loading: 'Yükleniyor…', plCount: '{0} oyuncu · bugün {1} · bu hafta {2}', entries: 'Giriş', st2: 'Başladı', fin2: 'Bitti', hands2: 'El', last2: 'Son giriş', name: 'Ad' },
+    en: { myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
+      vsRob: 'With robots', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
+      ate: 'You took ♥K {0} times', noGames: 'No finished games yet. Every game you play to the 20th hand counts here.', rankNote: 'Players with at least {0} finished games, by average points a game.', youNeed: 'Finish {0} more games to enter the ranking.',
+      games: 'Games', avgS: 'Avg', first1: '1st', nobody: 'Nobody in the ranking yet.', loading: 'Loading…', plCount: '{0} players · today {1} · this week {2}', entries: 'Visits', st2: 'Started', fin2: 'Finished', hands2: 'Hands', last2: 'Last seen', name: 'Name' },
+    no: { myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
+      vsRob: 'Mot roboter', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
+      ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
+      games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
+  };
+  Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l], SX[l]));
   const POS = ['s', 'w', 'n', 'e'];
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
   let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random;
-  let ME = 0, ON = null, screen = 'start', LOBBY = null;   // my seat (−1: watching); the online table; which screen; the open tables
+  let ME = 0, ON = null, screen = 'start', LOBBY = null, ADMIN = false, PL = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const botName = p => (BOTS[L] || BOTS.en)[(p + 2) % 3];
@@ -89,7 +104,7 @@
   const myNet = () => (me || t('player') + ' ' + (NET().uid().replace(/[^0-9]/g, '').slice(-3) || '1')).slice(0, 40);   // my name at an online table
 
   function open(o) {
-    o = o || {}; L = TX[o.lang] ? o.lang : 'en'; T = TX[L]; me = o.name || ''; onClose = o.onClose || null;
+    o = o || {}; L = TX[o.lang] ? o.lang : 'en'; T = TX[L]; me = o.name || ''; onClose = o.onClose || null; ADMIN = !!o.admin; sInit();
     if (!root) { root = document.createElement('div'); root.id = 'rkView'; document.body.appendChild(root); root.addEventListener('click', click); }
     root.hidden = false; root.lang = L; document.body.classList.add('rkopen');
     view = 'table'; msg = ''; hintCard = null;
@@ -116,8 +131,109 @@
     if (root) root.hidden = true; document.body.classList.remove('rkopen');
     if (onClose) onClose();
   }
+  const gid7 = () => Math.random().toString(36).slice(2, 9);
+  const newOff = () => { const g = RK.newGame(rnd); g.id = gid7(); return g; };
+
+  /* ---------- the player's record (the user: a list of who plays, with statistics, as in BridgePlay). Kept on this
+     phone (rk-stats) and copied to rk/p/<uid> whenever it changes; counted as the hands end, once per game id. ---------- */
+  const SK = 'rk-stats', MINR = 5;
+  let S = null, pushT = null;
+  const ST0 = () => ({ v: 1, on: 0, st: 0, fin: 0, rb: 0, hm: 0, r: [0, 0, 0, 0], sum: 0, best: null, worst: null, hands: 0, gk: {}, ch: {}, first: Date.now(), cur: null });
+  const rOf = x => [0, 1, 2, 3].map(i => +((x && x.r) || [])[i] || 0);   // the places (an object or an array from the database)
+  const sSave = () => { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} };
+  function sPush(wait) {
+    clearTimeout(pushT);
+    pushT = setTimeout(async () => {
+      try { await NET().ready(); const r = Object.assign({}, S); delete r.cur; delete r.v; r.n = myNet(); r.last = { '.sv': 'timestamp' }; await NET().put('rk/p/' + NET().uid(), r); } catch (e) {}
+    }, wait == null ? 1500 : wait);
+  }
+  function sInit() {
+    let fresh = false;
+    try { S = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (e) { S = null; }
+    if (!S || S.v !== 1) { S = ST0(); fresh = true; }
+    S.on++; sSave();
+    (async () => {
+      try {
+        await NET().ready();
+        if (fresh) { const r = await NET().get('rk/p/' + NET().uid()); if (r && r.on) { const on = S.on; S = Object.assign(ST0(), r, { v: 1, cur: null }); delete S.n; delete S.last; S.on = (r.on || 0) + on; S.r = rOf(r); S.gk = r.gk || {}; S.ch = r.ch || {}; sSave(); } }
+      } catch (e) {}
+      sPush(0);
+    })();
+  }
+  function sTrack() {
+    if (!S || !G || ME < 0) return;
+    const id = ON ? ON.gid : G.id; if (!id) return;
+    let ch = false;
+    if (!S.cur || S.cur.id !== id) { S.cur = { id, h: G.hist.length, done: G.phase === 'over' }; if (!G.hist.length) S.st++; ch = true; }
+    while (S.cur.h < G.hist.length) {
+      const h = G.hist[S.cur.h++], v = h.pts[ME], o = S.gk[h.k] || (S.gk[h.k] = { n: 0, p: 0, z: 0 });
+      o.n++; o.p += v; if (v === 0) o.z++;
+      if (h.ch === ME) S.ch[h.k] = (S.ch[h.k] || 0) + 1;
+      S.hands++; ch = true;
+    }
+    if (G.phase === 'over' && !S.cur.done) {
+      S.cur.done = true; ch = true;
+      const tot = RK.totals(G), v = tot[ME];
+      S.r = rOf(S); S.r[[0, 1, 2, 3].filter(q => tot[q] > v).length]++;
+      S.fin++; S.sum += v;
+      if (S.best == null || v > S.best) S.best = v;
+      if (S.worst == null || v < S.worst) S.worst = v;
+      if (ON && [0, 1, 2, 3].filter(isHuman).length > 1) S.hm++; else S.rb++;
+    }
+    if (ch) { sSave(); sPush(); }
+  }
+  async function loadPlayers() {
+    PL = null; draw();
+    try { await NET().ready(); const v = await NET().get('rk/p'); PL = Object.entries(v || {}).filter(([, x]) => x && typeof x === 'object').map(([k, x]) => ({ k, ...x })); }
+    catch (e) { PL = 'err'; }
+    draw();
+  }
+  const avgOf = x => x.fin ? Math.round(x.sum / x.fin) : 0;
+  const dTxt = ms => { if (!ms) return '—'; const d = new Date(ms); try { return d.toLocaleString(L === 'no' ? 'nb-NO' : L, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); } };
+  function statsHtml() {
+    const s = S || ST0(), gk = s.gk || {}, row = (a, b) => `<div class="rkstr"><span>${esc(a)}</span><b>${b}</b></div>`;
+    const kinds = RK.PEN.concat(['koz']).filter(k => gk[k] && gk[k].n);
+    const tbl = kinds.length ? `<div class="rksec">${esc(t('byGame'))}</div><div class="rktw"><table><tr><th class="g">${esc(t('game'))}</th><th>${esc(t('played'))}</th><th>${esc(t('avgH'))}</th><th>${esc(t('clean'))}</th><th>${esc(t('chosenN'))}</th></tr>${kinds.map(k => {
+      const o = gk[k], a = Math.round(o.p / o.n);
+      return `<tr><td class="g">${ICON[k]} ${esc(k === 'koz' ? t('koz') : t('g')[k])}</td><td>${o.n}</td><td class="${cls(a)}">${sgn(a)}</td><td>${k === 'koz' ? '—' : o.z}</td><td>${(s.ch || {})[k] || 0}</td></tr>`;
+    }).join('')}</table></div>${gk.rifki && gk.rifki.n ? `<div class="rkmut">👑 ${esc(t('ate', gk.rifki.n - gk.rifki.z))}</div>` : ''}` : '';
+    const body = s.fin ? row(t('finished'), s.fin) + row(t('avg'), `<span class="${cls(avgOf(s))}">${sgn(avgOf(s))}</span>`) + row(t('best'), `<span class="${cls(s.best)}">${sgn(s.best)}</span>`) + row(t('worst'), `<span class="${cls(s.worst)}">${sgn(s.worst)}</span>`)
+      + `<div class="rksec">${esc(t('places'))}</div><div class="rkplaces">${rOf(s).map((n, i) => `<div class="p${i}"><small>${['🥇', '🥈', '🥉', '4.'][i]}</small><b>${n}</b></div>`).join('')}</div>`
+      + row(t('vsRob'), s.rb || 0) + row(t('vsHum'), s.hm || 0)
+      : `<div class="rkmut">${esc(t('noGames'))}</div>`;
+    return `${head(t('myStats'))}<div class="rksheet rkstats"><h2>${esc(t('myStats'))}</h2>${row(t('started'), s.st || 0)}${row(t('handsN'), s.hands || 0)}${body}${tbl}
+      <div class="rkgo"><button data-a="rank">${esc(t('ranking'))}</button><button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
+  }
+  function rankHtml() {
+    const uid = NET().uid();
+    let rows;
+    if (PL == null) rows = `<div class="rkmut">${esc(t('loading'))}</div>`;
+    else if (PL === 'err') rows = `<div class="rkmut">${esc(t('netErr'))}</div>`;
+    else {
+      const ok = PL.filter(x => (x.fin || 0) >= MINR).sort((a, b) => avgOf(b) - avgOf(a) || b.fin - a.fin);
+      rows = ok.length ? `<div class="rktw"><table><tr><th>#</th><th class="g">${esc(t('name'))}</th><th>${esc(t('games'))}</th><th>${esc(t('avgS'))}</th><th>🥇</th></tr>${ok.slice(0, 100).map((x, i) => `<tr${x.k === uid ? ' class="cur"' : ''}><td>${i + 1}</td><td class="g">${esc(x.n || '?')}</td><td>${x.fin}</td><td class="${cls(avgOf(x))}">${sgn(avgOf(x))}</td><td>${rOf(x)[0]}</td></tr>`).join('')}</table></div>`
+        : `<div class="rkmut">${esc(t('nobody'))}</div>`;
+      const mine = S ? S.fin || 0 : 0;
+      if (mine < MINR) rows += `<div class="rkmut">${esc(t('youNeed', MINR - mine))}</div>`;
+    }
+    return `${head(t('ranking'))}<div class="rksheet"><h2>${esc(t('ranking'))}</h2><div class="rkmut">${esc(t('rankNote', MINR))}</div>${rows}
+      <div class="rkgo"><button data-a="stats">${esc(t('myStats'))}</button><button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
+  }
+  function adminHtml() {
+    let rows;
+    if (PL == null) rows = `<div class="rkmut">${esc(t('loading'))}</div>`;
+    else if (PL === 'err') rows = `<div class="rkmut">${esc(t('netErr'))}</div>`;
+    else {
+      const now = NET().serverNow(), day = PL.filter(x => now - (x.last || 0) < 864e5).length, wk = PL.filter(x => now - (x.last || 0) < 7 * 864e5).length;
+      const l = PL.slice().sort((a, b) => (b.last || 0) - (a.last || 0));
+      rows = `<div class="rkmut">${esc(t('plCount', PL.length, day, wk))}</div><div class="rktw"><table><tr><th class="g">${esc(t('name'))}</th><th>${esc(t('entries'))}</th><th>${esc(t('st2'))}</th><th>${esc(t('fin2'))}</th><th>${esc(t('hands2'))}</th><th>${esc(t('avgS'))}</th><th>${esc(t('last2'))}</th></tr>${l.map(x => `<tr><td class="g">${esc(x.n || '?')}</td><td>${x.on || 0}</td><td>${x.st || 0}</td><td>${x.fin || 0}</td><td>${x.hands || 0}</td><td class="${cls(avgOf(x))}">${x.fin ? sgn(avgOf(x)) : '—'}</td><td>${esc(dTxt(x.last))}</td></tr>`).join('')}</table></div>`;
+    }
+    return `${head(t('adminL'))}<div class="rksheet"><h2>${esc(t('adminL'))}</h2>${rows}
+      <div class="rkgo"><button data-a="adminL">${esc(t('refresh'))}</button><button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
+  }
+
   function toStart() { screen = 'start'; draw(); loadLobby(); }   // the open tables (from the menu)
-  function playOffline() { screen = 'game'; ON = null; ME = 0; G = load() || RK.newGame(rnd); view = 'table'; msg = ''; draw(); tick(); }
+  function playOffline() { screen = 'game'; ON = null; ME = 0; G = load() || newOff(); if (!G.id) G.id = gid7(); view = 'table'; msg = ''; draw(); tick(); }
 
   /* ---------- offline: the robots choose and play on this phone; the trick stays a moment on the table ---------- */
   function tick() {
@@ -387,7 +503,7 @@
     return `${head(final ? t('over') : t('table'))}<div class="rksheet rkscore">${top}<div class="rktw"><table><tr><th>#</th><th class="g">${esc(t('game'))}</th>${N.map(n => `<th>${esc(n)}</th>`).join('')}</tr>${rows}${more}
       <tr class="tot"><td></td><td class="g">${esc(t('total'))}</td>${tot.map(v => `<td class="${cls(v)}">${sgn(v)}</td>`).join('')}</tr></table></div>
       ${final ? '' : `<div class="rksec">${esc(t('used'))}</div><div class="rkused"><b></b>${N.map(n => `<span>${esc(n)}</span>`).join('')}<b>${esc(t('koz'))}</b>${[0, 1, 2, 3].map(p => `<span>${used('koz', p)}</span>`).join('')}<b>${esc(t('cezalar'))}</b>${[0, 1, 2, 3].map(p => `<span>${used('ceza', p)}</span>`).join('')}</div><div class="rkmut">${esc(t('rot'))}</div>`}
-      <div class="rkgo">${final ? (canNew ? `<button class="ok" data-a="new">${esc(t('newGame'))}</button>` : `<button class="ok" data-a="sitHere">${esc(t('sit'))}</button>`) : `<button class="ok" data-a="back">${esc(t('back'))}</button>`}</div></div>`;
+      <div class="rkgo">${final ? `<button data-a="stats">${esc(t('myStats'))}</button>` : ''}${final ? (canNew ? `<button class="ok" data-a="new">${esc(t('newGame'))}</button>` : `<button class="ok" data-a="sitHere">${esc(t('sit'))}</button>`) : `<button class="ok" data-a="back">${esc(t('back'))}</button>`}</div></div>`;
   }
   function handEndHtml() {
     const h = G.hist[G.hist.length - 1], N = names(), tot = RK.totals(G);
@@ -398,7 +514,8 @@
   function menuHtml() {
     const onl = ON ? `${ME >= 0 ? `<button class="rfbig on" data-a="invite"><b>${esc(t('invite'))}</b><small>${esc(t('openSub'))}</small></button>` : ''}<button class="rfbig" data-a="lobby"><b>🌐 ${esc(t('tables'))}</b></button>`
       : `<button class="rfbig on" data-a="retry"><b>${esc(t('goOnline'))}</b><small>${esc(t('openSub'))}</small></button>`;
-    return `${head(t('hand', G.n))}<div class="rksheet">${onl}<h2>${esc(t('rules'))}</h2><div class="rkrules">${t('rulesTxt')}</div>
+    const st = `<div class="rkmrow"><button class="rfbig" data-a="stats"><b>${esc(t('myStats'))}</b></button><button class="rfbig" data-a="rank"><b>${esc(t('ranking'))}</b></button></div>${ADMIN ? `<button class="rfbig" data-a="adminL"><b>${esc(t('adminL'))}</b></button>` : ''}`;
+    return `${head(t('hand', G.n))}<div class="rksheet">${onl}${st}<h2>${esc(t('rules'))}</h2><div class="rkrules">${t('rulesTxt')}</div>
       <div class="rkgo">${!ON ? `<button class="no" data-a="new">${esc(t('newGame'))}</button>` : ''}<button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
   }
   function askHtml() {
@@ -410,7 +527,11 @@
   function draw() {
     if (!root) return;
     let h;
+    if (G && screen !== 'start') sTrack();
     if (screen === 'start') h = startHtml();
+    else if (view === 'stats') h = statsHtml();
+    else if (view === 'rank') h = rankHtml();
+    else if (view === 'adminL') h = adminHtml();
     else if (!G || (ON && ON.err)) h = waitHtml();
     else if (G.phase === 'over') h = scoreHtml(true);
     else if (view === 'score') h = scoreHtml(false);
@@ -439,6 +560,8 @@
     if (a === 'table') { view = view === 'score' ? 'table' : 'score'; draw(); return; }
     if (a === 'back') { view = 'table'; draw(); return; }
     if (a === 'menu') { view = 'menu'; draw(); return; }
+    if (a === 'stats') { view = 'stats'; draw(); return; }
+    if (a === 'rank' || a === 'adminL') { view = a; loadPlayers(); return; }
     if (a === 'hint') { if (G && G.phase === 'play' && G.turn === ME) { hintCard = RK.botPlay(G, ME); msg = t('hintPlay', cTxt(hintCard)); draw(); } return; }
     if (a === 'start') {
       const g = (view && view.sel) || RK.botChoose(G, ME);
@@ -450,12 +573,12 @@
     if (a === 'next') { view = 'table'; msg = ''; if (ON) { send({ p: ME, x: 1 }); return; } RK.nextHand(G, rnd); save(); draw(); tick(); return; }
     if (a === 'new') {
       if (ON) { view = 'table'; newGameOnline(); return; }
-      if (G.phase === 'over') { G = RK.newGame(rnd); view = 'table'; save(); draw(); tick(); } else { view = 'ask'; draw(); } return;
+      if (G.phase === 'over') { G = newOff(); view = 'table'; save(); draw(); tick(); } else { view = 'ask'; draw(); } return;
     }
-    if (a === 'newyes') { G = RK.newGame(rnd); view = 'table'; msg = ''; save(); draw(); tick(); return; }
+    if (a === 'newyes') { G = newOff(); view = 'table'; msg = ''; save(); draw(); tick(); return; }
   }
   window.addEventListener('resize', () => { if (root && !root.hidden && view === 'table') draw(); });
   window.RIFKI = { open, close, isOpen: () => !!root && !root.hidden };
   // for tests: the pure parts of the online table
-  window.RIFKI._t = { replay, handRnd, listOf, st: () => ({ ME, on: !!ON, n: G && G.n, phase: G && G.phase, hist: G && G.hist.length, tot: G && RK.totals(G), names: G ? names() : null, gid: ON && ON.gid, moves: ON && ON.n, wait: ON && ON.wait, err: ON && ON.err, msg }) };
+  window.RIFKI._t = { replay, handRnd, listOf, st: () => ({ S, ME, on: !!ON, n: G && G.n, phase: G && G.phase, hist: G && G.hist.length, tot: G && RK.totals(G), names: G ? names() : null, gid: ON && ON.gid, moves: ON && ON.n, wait: ON && ON.wait, err: ON && ON.err, msg }) };
 })();

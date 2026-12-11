@@ -14,7 +14,10 @@ textarea{width:100%;height:220px;box-sizing:border-box;font:12px monospace;borde
     &quot;.write&quot;: false,
     &quot;rk&quot;: {
       &quot;clk&quot;: {
-        &quot;$uid&quot;: { &quot;.read&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;, &quot;.write&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot; }
+        &quot;$uid&quot;: {
+          &quot;.read&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;,
+          &quot;.write&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;
+        }
       },
       &quot;idx&quot;: {
         &quot;.read&quot;: true,
@@ -55,9 +58,15 @@ textarea{width:100%;height:220px;box-sizing:border-box;font:12px monospace;borde
             }
           }
         }
+      },
+      &quot;p&quot;: {
+        &quot;.read&quot;: true,
+        &quot;$uid&quot;: {
+          &quot;.write&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;,
+          &quot;.validate&quot;: &quot;newData.hasChildren([&#x27;n&#x27;]) &amp;&amp; newData.child(&#x27;n&#x27;).isString() &amp;&amp; newData.child(&#x27;n&#x27;).val().length &lt;= 40&quot;
+        }
       }
     }
   }
-}
-</textarea>
+}</textarea>
 <script>document.getElementById('c').onclick=async()=>{const t=document.getElementById('r');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}document.getElementById('ok').textContent='✓ Kopyalandı. Şimdi Firebase’e yapıştır.'};</script></body></html>

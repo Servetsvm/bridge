@@ -117,3 +117,12 @@ body.rkopen{overflow:hidden}
 #rkView .rkchoose .rkkozs{flex:0 0 auto}
 #rkView .rkchoose .rkkoz{padding:12px 0;font-size:34px}
 #rkView .rkchoose .rkgo{margin-top:0}
+/* statistics, ranking, the admin's list */
+#rkView .rkstr{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e2d9c4;border-radius:12px;padding:10px 14px;font-size:17px}
+#rkView .rkstr b{font-size:20px}
+#rkView .rkplaces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#rkView .rkplaces div{background:#fff;border:1px solid #e2d9c4;border-radius:12px;text-align:center;padding:6px 0}
+#rkView .rkplaces small{display:block;font-size:20px}#rkView .rkplaces b{font-size:22px}
+#rkView .rkplaces .p0{border-color:#d9b25c;border-width:2px}
+#rkView .rkmrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rkView .rkmrow .rfbig b{font-size:19px}

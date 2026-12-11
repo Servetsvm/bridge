@@ -1962,7 +1962,7 @@ function homeShell() { return homeShell2(); }
 /* ♛ Rıfkı / King (rifki/): its files load only when it is opened, so the bridge pages never wait for them */
 let RIFKI_LOAD = null;
 function rifkiOpen(join) {
-  const go = () => window.RIFKI.open({ join: typeof join === 'string' ? join : '', lang: SET.lang, name: (() => { try { return SET.pinH ? localStorage.getItem('bridge-table-name') || '' : ''; } catch (e) { return ''; } })(), onClose: () => { try { if (history.state && history.state.rifki) history.back(); } catch (e) {} } });
+  const go = () => window.RIFKI.open({ join: typeof join === 'string' ? join : '', lang: SET.lang, name: (() => { try { return SET.pinH ? localStorage.getItem('bridge-table-name') || '' : ''; } catch (e) { return ''; } })(), admin: (() => { try { return !!(Net.isAdmin && Net.isAdmin()); } catch (e) { return false; } })(), onClose: () => { try { if (history.state && history.state.rifki) history.back(); } catch (e) {} } });
   if (window.RIFKI) { try { history.pushState({ rifki: 1 }, ''); } catch (e) {} go(); return; }
   if (!RIFKI_LOAD) RIFKI_LOAD = new Promise((ok, no) => {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'rifki/rifki.css'; document.head.appendChild(css);

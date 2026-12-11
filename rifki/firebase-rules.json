@@ -4,7 +4,10 @@
     ".write": false,
     "rk": {
       "clk": {
-        "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" }
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
       },
       "idx": {
         ".read": true,
@@ -44,6 +47,13 @@
               ".write": "auth != null && (auth.uid === $uid || root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)"
             }
           }
+        }
+      },
+      "p": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['n']) && newData.child('n').isString() && newData.child('n').val().length <= 40"
         }
       }
     }
