@@ -13960,9 +13960,12 @@ function bidTxt(t) {
   if (!r) {
     const map = new Map(BID_PH.map(p => [p[0].toLowerCase(), p[col]]));
     const keys = [...map.keys()].sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    r = BID_RE[L] = { map, re: new RegExp('(?<!\\p{L})(' + keys.join('|') + ')(?!\\p{L})', 'giu') };
+    // older iPhones (Safari before 16.4) have no look-behind: the same words matched without it (the user: problems on iPhones)
+    let re; try { re = new RegExp('(?<!\\p{L})(' + keys.join('|') + ')(?!\\p{L})', 'giu'); } catch (e) { re = new RegExp('(^|[^\\p{L}])(' + keys.join('|') + ')(?!\\p{L})', 'giu'); re.pre = 1; }
+    r = BID_RE[L] = { map, re };
   }
-  const out = String(t).replace(r.re, w => { const v = r.map.get(w.toLowerCase()); if (v == null) return w; return w[0] !== w[0].toLowerCase() && v ? v[0].toUpperCase() + v.slice(1) : v; });
+  const tr = w => { const v = r.map.get(w.toLowerCase()); if (v == null) return w; return w[0] !== w[0].toLowerCase() && v ? v[0].toUpperCase() + v.slice(1) : v; };
+  const out = r.re.pre ? String(t).replace(r.re, (m, a, w) => a + tr(w)) : String(t).replace(r.re, tr);
   return out.replace(/ {2,}/g, " ").replace(/ ([,:;)])/g, "$1").replace(/\( /g, "(").trim();
 }
 // a language not loaded yet (the site loads the visitor's own only): its file is fetched, the screen is drawn again

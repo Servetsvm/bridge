@@ -8,12 +8,25 @@
   let A = null, skew = 0;   // the sign-in {uid, tok, rt, exp}; server time − this phone's time
   const loadA = () => { try { return JSON.parse(localStorage.getItem(AK) || 'null'); } catch (e) { return null; } };
   const saveA = () => { try { localStorage.setItem(AK, JSON.stringify(A)); } catch (e) {} };
-  async function token() {
+  // one sign-in at a time: requests that start together (the home page reads several things at once) wait for the same
+  // one, instead of each making its own new anonymous user (a phone had five of them)
+  let inFlight = null;
+  function token() {
     A = A || loadA();
+    if (A && A.tok && A.exp > Date.now() + 60000) return Promise.resolve(A.tok);
+    if (!inFlight) inFlight = token2().finally(() => { inFlight = null; });
+    return inFlight;
+  }
+  async function token2() {
+    A = loadA() || A;   // another tab of this phone may have signed in meanwhile
     if (A && A.tok && A.exp > Date.now() + 60000) return A.tok;
     if (A && A.rt) {
       const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + CFG.key, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(A.rt) });
       if (r.ok) { const j = await r.json(); A = { uid: j.user_id, tok: j.id_token, rt: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }; saveA(); return A.tok; }
+      // only a refresh token the server no longer knows makes a new sign-in: anything else (no network, a busy server) is tried
+      // again later, so this phone keeps its seats (a new sign-in is a stranger at the table; the user was thrown out)
+      let bad = false; try { const j = await r.json(); bad = r.status === 400 && /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED|MISSING_REFRESH_TOKEN|INVALID_GRANT_TYPE/.test(JSON.stringify(j)); } catch (e) {}
+      if (!bad) throw new Error('refresh ' + r.status);
     }
     const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + CFG.key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' });
     if (!r.ok) throw new Error('auth ' + r.status);

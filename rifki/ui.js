@@ -353,6 +353,7 @@
     const uid = NET().uid(), seats = tree.seats || {};
     const mine = [0, 1, 2, 3].find(p => seats[p] && seats[p].k === uid);
     ME = mine == null ? -1 : mine;
+    if (mine == null && G && !ON.wantSit && !ON.wait && !ON.reclaim && ON.tid === myT() && oldSeat(true) != null) { ON.reclaim = 1; trySit(); }
     // my request to sit: answered?
     const rq = (tree.req || {})[uid];
     if (ON.wait === 'ok' && rq && rq.ok) { ON.wait = null; claimSeat(false).then(() => NET().del(tp() + '/req/' + uid).catch(() => {})); }
@@ -423,12 +424,12 @@
     if (mv) { if (mv.x && quiet < 700) return wait(700 - quiet); send(mv); }
     wait(1000);
   }
-  async function claimSeat(restart) {
+  async function claimSeat(restart, want) {
     if (!ON) return;
     myT(ON.tid);
     const uid = NET().uid(), seats = (ON.tree && ON.tree.seats) || {};
     const free = [0, 1, 2, 3].filter(p => !seats[p] || !present(p));
-    const p = free.find(q => !seats[q]) != null ? free.find(q => !seats[q]) : free[0];
+    const p = want != null ? want : free.find(q => !seats[q]) != null ? free.find(q => !seats[q]) : free[0];
     if (p == null) { msg = t('full'); draw(); return; }
     try {
       await NET().put(tp() + '/seats/' + p, { k: uid, n: myNet(), hb: { '.sv': 'timestamp' } });
@@ -436,6 +437,13 @@
       if (restart) await newGameOnline();
       if (!ON.beat) ON.beat = setInterval(beat, 15000);
     } catch (e) { msg = t('netErr'); draw(); }
+  }
+  // a seat with my name whose heart has stopped: mine before this phone got a new sign-in (another browser, a lost sign-in)
+  function oldSeat(any) {
+    if (!ON || !ON.tree || !me) return null;
+    const seats = ON.tree.seats || {}, n = myNet().trim().toLowerCase(), uid = NET().uid();
+    const p = [0, 1, 2, 3].find(q => seats[q] && seats[q].k && seats[q].k !== uid && String(seats[q].n || '').trim().toLowerCase() === n && (any || !present(q)));
+    return p == null ? null : p;
   }
   async function newGameOnline() {
     if (!ON) return;
@@ -447,6 +455,14 @@
     if (!ON || !ON.tree) return;
     const uid = NET().uid(), seats = ON.tree.seats || {};
     if ([0, 1, 2, 3].some(p => seats[p] && seats[p].k === uid)) return;
+    // my own seat under my name, from before this phone's sign-in changed (the user: "it keeps throwing me out and the game
+    // starts again"): sit there again, the game goes on
+    const back = oldSeat(true);
+    if (back != null) {
+      if (!present(back)) { claimSeat(false, back); return; }
+      // still beating (the old sign-in left a moment ago): the seat frees itself within a minute; then sit there again
+      msg = t('connecting'); draw(); clearTimeout(ON.backT); ON.backT = setTimeout(() => { if (ON) trySit(); }, 5000); return;
+    }
     const others = [0, 1, 2, 3].filter(p => present(p) && !(seats[p] && seats[p].k === uid)).length;
     if (others >= 4) { msg = t('full'); draw(); return; }
     if (others <= 1 || (G && G.phase === 'over')) { claimSeat(true); return; }
