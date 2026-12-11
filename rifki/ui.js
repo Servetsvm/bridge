@@ -265,7 +265,7 @@
     }
     if (G.phase !== 'play') return;
     if (G.trick.length === 4) { timer = setTimeout(() => { RK.collect(G); hintCard = null; save(); draw(); tick(); }, 1100); return; }
-    if (G.turn !== 0) timer = setTimeout(() => { if (RK.play(G, G.turn, RK.botPlay(G, G.turn)) === 'trick') G.turn = -1; save(); draw(); tick(); }, 650);
+    if (G.turn !== 0) timer = setTimeout(() => { if (RK.play(G, G.turn, RK.botPlay(G, G.turn)) === 'trick') G.turn = -1; save(); draw(); tick(); }, 300);
   }
   function playMine(c) {
     if (!G || G.phase !== 'play' || ME < 0 || G.turn !== ME || G.trick.length >= 4 || (ON && Date.now() < ON.showUntil)) return;
@@ -381,10 +381,13 @@
     if (ME < 0) return wait(1500);
     const quiet = now - ON.lastChange, mine = runnerSeat() === ME || quiet > 6000;
     let mv = null;
+    // a robot's turn: let the last card be seen a moment, then think (the thinking itself takes up to a third of a second)
+    const botTurn = mine && ((G.phase === 'choose' && !isHuman(RK.chooserOf(G.n))) || (G.phase === 'play' && G.turn >= 0 && !isHuman(G.turn)));
+    if (botTurn && quiet < 350) return wait(350 - quiet);
     if (G.phase === 'choose') { const p = RK.chooserOf(G.n); if (!isHuman(p) && mine) mv = { p, g: RK.botChoose(G, p) }; }
     else if (G.phase === 'play') { const p = G.turn; if (p >= 0 && !isHuman(p) && mine) mv = { p, c: RK.botPlay(G, p) }; }
     else if (G.phase === 'handEnd' && mine && quiet > 8000) mv = { p: ME, x: 1 };
-    if (mv) { if (quiet < 700) return wait(700 - quiet); send(mv); }
+    if (mv) { if (mv.x && quiet < 700) return wait(700 - quiet); send(mv); }
     wait(1000);
   }
   async function claimSeat(restart) {

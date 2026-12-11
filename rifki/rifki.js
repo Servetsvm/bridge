@@ -205,8 +205,9 @@
     return handPts(S);
   }
   function mcPlay(G, p, L, n) {
-    const rnd = RK.mcRand || Math.random, sum = L.map(() => 0);
-    for (let i = 0; i < n; i++) {
+    const rnd = RK.mcRand || Math.random, sum = L.map(() => 0), t0 = Date.now();
+    // at least n deals; then more while there is time (a fast phone thinks deeper, a slow one is not kept waiting)
+    for (let i = 0; i < n || (i < RK.mcMax && Date.now() - t0 < RK.mcMs); i++) {
       const hands = sampleHands(G, p, rnd);
       L.forEach((c, j) => { const S = cloneG(G, hands.map(h => h.slice())); if (play(S, p, c) === 'trick') collect(S); sum[j] += playOut(S)[p]; });
     }
@@ -298,8 +299,8 @@
   }
   // the choice played out: each game the robot may choose, on deals of the other hands, against its fair share
   function mcChoose(G, p, n) {
-    const rnd = RK.mcRand || Math.random, o = options(G, p), sum = o.map(() => 0);
-    for (let i = 0; i < n; i++) {
+    const rnd = RK.mcRand || Math.random, o = options(G, p), sum = o.map(() => 0), t0 = Date.now();
+    for (let i = 0; i < n || (i < RK.mcMax / 4 && Date.now() - t0 < RK.mcMs); i++) {
       const hands = sampleHands({ hands: G.hands }, p, rnd);
       o.forEach((g, j) => {
         const S = { n: G.n, hands: hands.map(h => h.slice()), hist: [], used: { ...G.used }, pk: G.pk.map(x => ({ ...x })), phase: 'choose' };
@@ -317,7 +318,7 @@
   }
 
   const RK = { SU, RK_, suit, rank, HK, PEN, ALL, cardPen, trickPts, shuffle, cmpCard, newGame, chooserOf, options, choose, legal, winnerOf,
-    play, collect, handPts, nextHand, totals, botPlay, quickPlay, botChoose, evalOption, doneEarly, sampleHands, mcN: 32, mcC: 16, mcRand: null };
+    play, collect, handPts, nextHand, totals, botPlay, quickPlay, botChoose, evalOption, doneEarly, sampleHands, mcN: 32, mcC: 16, mcMs: 350, mcMax: 256, mcRand: null };
   root.RK = RK;
   if (typeof module !== 'undefined') module.exports = RK;
 })(typeof window !== 'undefined' ? window : globalThis);
