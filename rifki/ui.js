@@ -455,10 +455,18 @@
   async function loadLobby() {
     LOBBY = null;
     try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); const v = await NET().get('rk/idx'); const now = NET().serverNow();
-      LOBBY = Object.entries(v || {}).filter(([, x]) => x && now - x.at < 120000).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at)
-        .filter((x, i, a) => !x.n || a.findIndex(y => y.n === x.n) === i);
+      let L = Object.entries(v || {}).filter(([, x]) => x && now - x.at < 120000).map(([id, x]) => ({ id, ...x }));
+      // the table's name and players from who sits there now (the user: "Umut closed his table" but a phone with an old version still wrote his name)
+      await Promise.all(L.map(async x => { const st = await NET().get('rk/t/' + x.id + '/seats').catch(() => undefined); if (st === undefined) return;
+        const here = Object.values(st || {}).filter(q => q && q.k && now - (q.hb || 0) < STALE);
+        x.c = here.length; if (here.length) x.n = here[0].n; }));
+      LOBBY = L.filter(x => x.c !== 0).sort((a, b) => b.at - a.at).filter((x, i, a) => !x.n || a.findIndex(y => y.n === x.n) === i);
+      const tn = Object.fromEntries(LOBBY.map(x => [x.id, x.n]));
       const o = await NET().get('rk/on').catch(() => null), uid = NET().uid();
-      ONL = Object.entries(o || {}).filter(([, x]) => x && typeof x === 'object' && now - x.at < 75000).map(([k, x]) => ({ k, ...x })).sort((a, b) => (b.k === uid) - (a.k === uid) || String(a.n).localeCompare(String(b.n)));
+      // one line a name (the user saw himself twice: another phone or an old sign-in of his); mine first
+      ONL = Object.entries(o || {}).filter(([, x]) => x && typeof x === 'object' && now - x.at < 75000).map(([k, x]) => ({ k, ...x, tn: (x.t && tn[x.t]) || x.tn }))
+        .sort((a, b) => (b.k === uid) - (a.k === uid) || b.at - a.at).filter((x, i, a) => a.findIndex(y => y.n === x.n) === i)
+        .sort((a, b) => (b.k === uid) - (a.k === uid) || String(a.n).localeCompare(String(b.n)));
     } catch (e) { LOBBY = 'err'; }
     if (screen === 'start' || view === 'adm') draw();
   }
@@ -475,8 +483,8 @@
   const mid = () => !wide() && innerWidth >= 900;   // a wide but low window (a laptop): bigger hand, a little wider
   // a hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit), the last one whole
   function handCards(hand, extra, play, pad) {
-    const W = wide(), M = mid(), CW = W ? 96 : M ? 72 : 60, room = Math.min(innerWidth, W ? 1100 : M ? 900 : 640) - (W ? 60 : 20) - (pad || 0) - CW;
-    const step = Math.min(W ? 72 : M ? 54 : 44, Math.floor(room / Math.max(1, hand.length - 1)));
+    const W = wide(), M = mid(), CW = W ? 104 : M ? 72 : 60, room = Math.min(innerWidth, W ? 1240 : M ? 900 : 640) - (W ? 40 : 20) - (pad || 0) - CW;
+    const step = Math.min(W ? 80 : M ? 54 : 44, Math.floor(room / Math.max(1, hand.length - 1)));
     return hand.map((c, i) => cardHtml(c, (extra ? extra(c) : '') + (i === hand.length - 1 ? ' last' : ''), `${play ? `data-c="${c}" ` : ''}style="margin-left:${i ? step - CW : 0}px;z-index:${i}"`)).join('');
   }
   const backs = n => `<div class="rkbacks">${'<span></span>'.repeat(n)}</div>`;
@@ -512,7 +520,7 @@
     return `${head('')}<div class="rksheet rkstart">${onlHtml()}<h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
       ${CLOSEASK ? `<div class="rkask2"><b>${esc(t('closeAsk'))}</b><div class="rkgo"><button data-a="closeNo">${esc(t('no'))}</button><button class="no" data-a="closeYes">${esc(t('yes'))}</button></div></div>`
         : (ON && ME >= 0) || myT() ? `<button class="rkclose" data-a="closeT">${esc(t('closeT'))}</button>` : ''}
-      <div class="rkgo">${ON && ME < 0 && ON.tid !== myT() ? `<button data-a="watchBack">${esc(t('watchBack'))}</button>` : ''}${myT() || (ON && ME >= 0) || (!ON && G) || hasOff() ? `<button data-a="mine">${esc(t('backT'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
+      <div class="rkgo">${ON && ME < 0 && ON.tid !== myT() ? `<button data-a="watchBack">${esc(t('watchBack'))}</button>` : ''}${myT() || (ON && ME >= 0) ? `<button data-a="mine">${esc(t('backT'))}</button>` : (!ON && G) || hasOff() ? `<button data-a="mine">${esc(t('robots'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
   }
   function tableHtml() {
     const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
@@ -520,7 +528,9 @@
     const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi${g.k === 'koz' ? ' s' + g.s : ''}">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${g.k === 'koz' ? esc(t('koz')) + ': <span class="kzn">' + esc(t('sn')[g.s]) + '</span>' : esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
       : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(t('willChoose', nm(ch)))}</b></div></div>`;
     const sc = ord.map(p => `<div class="rksc${p === ME ? ' me' : ''}">${isHuman(p) ? '' : `<span class="av">${av(p)}</span>`}${esc(nm(p))}<b class="${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}</div>`).join('');
-    const seat = p => `<div class="rkseat ${pos(p)}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}"><span class="av">${av(p)}</span>${esc(nm(p))}</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
+    const W = wide();   // the PC (the user: "BridgePlay's table looks much better"): one thin top line, the scores on the name tags, a wide hand
+    const scTag = p => W ? ` <b class="sc ${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}` : '';
+    const seat = p => `<div class="rkseat ${pos(p)}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}"><span class="av">${av(p)}</span>${esc(nm(p))}${scTag(p)}</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
     const showLast = ON && Date.now() < ON.showUntil && !G.trick.length && G.last;
     const peeking = Date.now() < peek && G.last && G.phase === 'play';
     const tr = showLast || peeking ? G.last.cards : G.trick;
@@ -539,6 +549,10 @@
     const bb = ON ? bubbles() : {};
     const bubs = Object.entries(bb).map(([w, m]) => `<div class="rkbub b-${w}${/^\p{Extended_Pictographic}+$/u.test(m.t.replace(/\s|\uFE0F|\u200D/g, '')) ? ' big' : ''}">${w === 'x' ? `<small>${esc(String(m.n || '').slice(0, 20))}</small> ` : ''}${esc(m.t)}</div>`).join('');
     const unread = chatUnread();
+    const bar = `<button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button>${ON ? `<button class="chb" data-a="chat">💬${unread ? `<i>${unread > 9 ? '9+' : unread}</i>` : ''}</button>` : ''}<button data-a="menu">${esc(t('menu'))}</button>`;
+    const felt = `<div class="rkfelt">${g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div><div class="rkkozb"><small>${esc(t('koz'))}</small><b class="s${g.s}">${SU[g.s]}</b></div>` : ''}${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>`;
+    if (W) return `<div class="rktop rkwt"><span class="rklogo">♛ ${esc(t('title'))}</span><span class="rkchip">${esc(t('hand', G.n))}</span>${banner}<span class="rkwb">${bar}</span>${ADMIN ? `<button class="rkadm" data-a="adm">👑</button>` : ''}<button class="rkhome" data-a="rkhome"><i>🏠</i>${esc(t('home'))}</button><button class="rkexit" data-a="home">${esc(t('exit'))}</button></div>${askHtml2()}${pensHtml()}
+      ${felt}${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div><div class="rkme"><span class="nm${myTurn ? ' turn' : ''}">${esc(nm(ME))}${scTag(ME)}</span></div>` : watchBox}`;
     return `${head(t('hand', G.n))}${banner}${pensHtml()}<div class="rkscores">${sc}</div>
       <div class="rkfelt">${g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div><div class="rkkozb"><small>${esc(t('koz'))}</small><b class="s${g.s}">${SU[g.s]}</b></div>` : ''}${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
       ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}

@@ -253,3 +253,31 @@ body.rkopen{overflow:hidden}
 #rkView .rkclose{display:block;width:100%;margin:14px 0 4px;border:2px solid #c0392b;background:#fff;color:#c0392b;border-radius:12px;padding:12px;font-weight:800;font-size:17px;font-family:inherit}
 #rkView .rkask2{margin:14px 0 4px;border:2px solid #c0392b;border-radius:12px;padding:12px;background:#fff4f2;font-size:17px}
 #rkView .rkask2 .rkgo{position:static;background:none;padding:10px 0 0}
+/* the PC table like BridgePlay's (the user: "BridgePlay's graphics on the PC are much better"): one thin top line with the game and the buttons,
+   the scores on the name tags, a tall felt, the hand across the whole table in BridgePlay-sized cards */
+#rkView.wide .rkscr:has(.rkwt){max-width:1240px}
+#rkView.wide .rkwt{padding:10px 20px 8px;gap:10px}
+#rkView.wide .rkwt .rkgame{flex:1;min-width:0;margin:0;padding:6px 12px}
+#rkView.wide .rkwt .rkgame>div{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rkView.wide .rkwt .rkgame b{font-size:23px}#rkView.wide .rkwt .rkgame small{font-size:16px}
+#rkView.wide .rkwt .rkgame .gi{font-size:30px;min-width:36px}#rkView.wide .rkwt .rkgame.koz .gi{width:46px;height:46px;min-width:46px;font-size:36px}
+#rkView.wide .rkwt .rkhome{margin-left:0}
+#rkView.wide .rkwb{display:flex;gap:8px}
+#rkView.wide .rkwb button{border:0;border-radius:10px;padding:10px 16px;font-size:18px;font-weight:700;background:#e9ece6;color:#14281d;white-space:nowrap;position:relative}
+#rkView.wide .rkwb button.y{background:linear-gradient(180deg,#f3d98f,#c9a227)}#rkView.wide .rkwb button:disabled{opacity:.5;cursor:default}
+#rkView.wide .rkwb .chb i{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:10px;font-size:12px;font-style:normal;padding:1px 6px}
+#rkView.wide .rkscr:has(.rkwt) .rkpens{margin:0 20px 8px}
+#rkView.wide .rkscr:has(.rkwt) .rkfelt{margin:0 20px}
+#rkView.wide .rkseat .nm b.sc{margin-left:8px;background:rgba(0,0,0,.35);border-radius:6px;padding:0 7px}
+#rkView.wide .rkseat .nm.turn b.sc{background:rgba(0,0,0,.15)}
+#rkView.wide .rkseat .nm em,#rkView.wide .rkme em{font-style:normal;font-size:15px;margin-left:6px}
+#rkView.wide .rkscr:has(.rkwt) .rkhand{height:178px;padding:14px 20px 0}
+#rkView.wide .rkscr:has(.rkwt) .rkhand .rfc{width:104px;height:150px;font-size:40px;padding:8px 0 0 9px}
+#rkView.wide .rkscr:has(.rkwt) .rkhand .rfc small{font-size:38px}
+#rkView.wide .rkscr:has(.rkwt) .rkhand .rfc.last i{font-size:46px}
+#rkView.wide .rkscr:has(.rkwt) .rkhand.go .rfc:not(.dim):hover{transform:translateY(-14px)}
+#rkView.wide .rkme{display:flex;justify-content:center;padding:4px 0 12px}
+#rkView.wide .rkme .nm{background:#1b2a50;border-radius:8px;padding:4px 14px;font-weight:700;font-size:20px}
+#rkView.wide .rkme .nm.turn{background:#d9b25c;color:#2a2108}
+#rkView.wide .rkme b.sc{margin-left:8px;background:rgba(0,0,0,.35);border-radius:6px;padding:0 7px}
+#rkView.wide .nm.turn em.pos{color:#14602f}#rkView.wide .nm.turn em.neg{color:#8f1d1d}#rkView.wide .nm.turn b.sc.neg{color:#ffd0d0}

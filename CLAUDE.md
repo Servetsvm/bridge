@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v924`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v925`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -86,6 +86,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v924`, kulü
 - Rıfkı ✖ Masamı kapat (kullanıcı: masayı kapatma yoktu): Rıfkı ana sayfasında (masan varsa) ve masada ☰ menüsünde → ana sayfada soru kutusu (`CLOSEASK`, `.rkask2`) → Evet: `dropMine` (koltuğum silinir, başka insan yoksa masa listeden kalkar), çevrimdışı oyun da unutulur. Listede kendi masanda Otur yerine ‹ Masama dön. Sahte DB ile denendi. v922.
 - Rıfkı (kullanıcı, gerçek masa e8frm49y: Umut kapattı, Antoo oynuyor): (1) iki Zeynep — bilgisayar adı `(p+2)%3` koltuk 0 ile 3'te aynıydı → koltuk 0'a 4. ad (Ali / Ola / Noah, 👨🏻); (2) masa listede hâlâ "Umut masası" — masa adı artık masada şu an oturan ilk oyuncunun adı (`tName`, `rk/idx` n ve `rk/on` tn). Antoo'nun telefonu yeni sürüme geçince düzelir. v923.
 - Rıfkı ‹ Masama dön (kullanıcı: Antoo'nun masasını izledikten sonra düğme izlenen masaya götürüyordu): izlerken `mine` önce izlenen masadan çıkar, kendi masasına (`rk-my`) ya da çevrimdışı oyuna döner; izlerken ana sayfada ayrıca 👁 İzlediğim masa (`watchBack`, TR/EN/NO). Sahte DB ile denendi (watch.cjs). v924.
+- Rıfkı PC'de Bridge gibi (kullanıcı: "PC'deki Bridge grafiği Rıfkı'dan çok iyi"): geniş ekranda (`wide`) masa ekranı tek ince üst satır (`.rkwt`: logo, El n/20, oyun kutusu, Puan tablosu/İpucu/💬/☰, Ana sayfa, Çıkış), puanlar masadaki isim etiketlerinde (`scTag`), benim adım+puanım elin altında (`.rkme`), masa uzun, el masa genişliğinde 104×150 kartlarla (`handCards` 1240px, adım ≤80). Telefon değişmedi. Rıfkı listesi (kullanıcının ekranı: Umut kapattığı halde "Umut masası", iki Servet): masa adı ve kişi sayısı listeye bakan telefonda o anki koltuklardan (`loadLobby` seats okur; kimse yoksa masa gösterilmez), Şu an online'da aynı ad bir kez ve masa adı listeden; yalnız çevrimdışı oyun varsa düğme "💻 Bilgisayarla oyna" (Masama dön değil). Sahte DB ile denendi (lobby.cjs, cmp.cjs ekran görüntüleri 1920/1280). v925.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.
