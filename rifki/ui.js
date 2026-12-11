@@ -89,7 +89,7 @@
   const POS = ['s', 'w', 'n', 'e'];
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
   let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null, chatOpen = false, chatSeen = 0, chatT = null;   // peek: the last trick is shown again until then
-  let PRES = null, presT = null, ONL = null, LC = null, lcT = null, lcEl = null;   // LC: the chat of King's home page (rk/lc)   // who is online in King (the user): rk/on/<uid>, written every 30 s while King is open
+  let PRES = null, presT = null, ONL = null, LC = null, lcT = null, lcEl = null, lcTyping = false;   // LC: the chat of King's home page (rk/lc)   // who is online in King (the user): rk/on/<uid>, written every 30 s while King is open
   let CLOSEASK = false;   // the home page asks: close my table?
   let ME = 0, ON = null, screen = 'start', LOBBY = null, ADMIN = false, PL = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
@@ -783,7 +783,7 @@
         <form class="rkchf"><input maxlength="120" placeholder="${esc(t('say'))}" enterkeyhint="send"><button class="ok" type="submit">${esc(t('sendB'))}</button></form>`;
       lcEl.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); const i = lcEl.querySelector('input'); const v = i.value; i.value = ''; lcSend(v); });
     }
-    if (lcEl.parentNode !== slot) slot.appendChild(lcEl);
+    if (lcEl.parentNode !== slot) { const inp = lcEl.querySelector('input'), had = lcTyping; slot.appendChild(lcEl); if (had) { try { inp.focus({ preventScroll: true }); } catch (e) {} } }
     const u = NET().uid(), L = lcList().slice(-25), box = lcEl.querySelector('.rkchl'), end = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
     const hm = m => { const d = new Date(mAt(m)); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
     box.innerHTML = LC == null ? `<div class="rkmut">${esc(t('connecting'))}</div>` : L.length ? L.map(m => `<div class="rkcm${m.u === u ? ' me' : ''}"><small>${esc(String(m.n || '?').slice(0, 40))} <i>${hm(m)}</i></small><span>${esc(m.t)}</span></div>`).join('') : `<div class="rkmut">${esc(t('noMsg'))}</div>`;
@@ -792,6 +792,7 @@
   }
   function draw() {
     if (!root) return;
+    lcTyping = !!(lcEl && lcEl.contains(document.activeElement));   // keep the lobby chat's keyboard open across a redraw
     let h, isT = false;
     if (G && screen !== 'start') sTrack();
     if (view === 'adm') h = admHtml();
@@ -900,7 +901,8 @@
     }
     if (a === 'newyes') { G = newOff(); view = 'table'; msg = ''; save(); draw(); tick(); return; }
   }
-  window.addEventListener('resize', () => { if (root && !root.hidden) draw(); });
+  // the keyboard opening on a phone/tablet resizes the window: no redraw while typing (it closed the keyboard; the user, tablet)
+  window.addEventListener('resize', () => { if (!root || root.hidden) return; const f = document.activeElement; if (f && root.contains(f) && /^(INPUT|TEXTAREA)$/.test(f.tagName)) return; draw(); });
   window.RIFKI = { open, close, isOpen: () => !!root && !root.hidden };
   // for tests: the pure parts of the online table
   window.RIFKI._t = { replay, handRnd, listOf, st: () => ({ S, ME, on: !!ON, n: G && G.n, phase: G && G.phase, hist: G && G.hist.length, tot: G && RK.totals(G), names: G ? names() : null, gid: ON && ON.gid, moves: ON && ON.n, wait: ON && ON.wait, err: ON && ON.err, msg }) };
