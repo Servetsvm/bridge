@@ -1,0 +1,80 @@
+/* ♛ Rıfkı / King: the screen over the page (#rkView), in BridgePlay's green felt and brass */
+#rkView{position:fixed;inset:0;z-index:60;background:#0c1a14;color:#f2eee1;font-family:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden}
+#rkView[hidden]{display:none}
+body.rkopen{overflow:hidden}
+#rkView button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#rkView .rkscr{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+#rkView .rktop{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+#rkView .rklogo{font-family:"Cinzel",Georgia,serif;font-size:22px;color:#d9b25c;letter-spacing:.5px;white-space:nowrap}
+#rkView .rkchip{background:rgba(255,255,255,.08);border:1px solid rgba(217,178,92,.4);border-radius:10px;padding:4px 9px;font-weight:700;font-size:15px;white-space:nowrap}
+#rkView .rkhome{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#f3d98f,#c9a227);color:#14281d;border:1px solid #f3d98f;border-radius:999px;padding:3px 12px 3px 3px;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#rkView .rkhome i{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#1f6b45;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+#rkView .rkgame{margin:0 12px 8px;background:linear-gradient(180deg,#2a1414,#3d1b1b);border:1px solid #8f3a3a;border-radius:12px;padding:7px 12px;display:flex;align-items:center;gap:10px;line-height:1.15}
+#rkView .rkgame.koz{background:linear-gradient(180deg,#123521,#1a4a2e);border-color:#3f8a5d}
+#rkView .rkgame.wait{background:rgba(255,255,255,.06);border-color:rgba(217,178,92,.4)}
+#rkView .rkgame b{font-size:21px}#rkView .rkgame small{color:#e7d9c9;font-size:14px}#rkView .rkgame .gi{font-size:28px;min-width:32px;text-align:center}
+#rkView .rkscores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px 8px}
+#rkView .rksc{background:rgba(255,255,255,.06);border-radius:10px;padding:4px 3px;text-align:center;font-size:13px;border:1px solid transparent;line-height:1.15;white-space:nowrap;overflow:hidden}
+#rkView .rksc b{display:block;font-size:17px}#rkView .rksc em{display:block;font-style:normal;font-size:12px;opacity:.9}
+#rkView .rksc.me{border-color:#d9b25c}
+#rkView .neg{color:#ff9a9a}#rkView .pos{color:#8fe0a8}
+#rkView .rkfelt{flex:1;min-height:0;margin:0 8px;border-radius:18px;background:radial-gradient(circle at 50% 40%,#1e5c3b,#154629);border:6px solid #0f2a1c;position:relative;box-shadow:inset 0 0 30px rgba(0,0,0,.4)}
+#rkView .rkseat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px}
+#rkView .rkseat .nm{background:#1b2a50;border-radius:8px;padding:3px 9px;font-weight:700;font-size:15px;white-space:nowrap}
+#rkView .rkseat .nm.turn{background:#d9b25c;color:#2a2108}
+#rkView .rkseat .got{font-size:12px;color:#ffe2b0;min-height:14px;white-space:nowrap}
+#rkView .rkseat.n{top:8px;left:50%;transform:translateX(-50%)}#rkView .rkseat.w{left:6px;top:38%}#rkView .rkseat.e{right:6px;top:38%}
+#rkView .rkbacks{display:flex;padding-left:8px}#rkView .rkbacks span{width:14px;height:22px;margin-left:-8px;border-radius:3px;background:repeating-linear-gradient(45deg,#2c4f9e 0 3px,#203c7c 3px 6px);border:1px solid #e8eef8}
+#rkView .rfc{width:48px;height:72px;background:#fffdf6;border-radius:7px;color:#1b1b1b;font-family:"Bitter",Georgia,serif;font-weight:700;font-size:19px;padding:4px 5px;box-shadow:0 3px 8px rgba(0,0,0,.4);line-height:1;flex:none;box-sizing:border-box}
+#rkView .rfc.r{color:#c4122f}#rkView .rfc small{display:block!important;font-size:20px;line-height:1.1;margin:0;opacity:1}
+#rkView .rktrick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:156px;height:170px}
+#rkView .rktrick .rfc{position:absolute}
+#rkView .rfc.t-n{left:54px;top:0}#rkView .rfc.t-s{left:54px;bottom:0}#rkView .rfc.t-w{left:0;top:48px}#rkView .rfc.t-e{right:0;top:48px}
+#rkView .rkhint{position:absolute;left:10px;right:10px;bottom:8px;background:rgba(0,0,0,.45);border-radius:10px;padding:6px 10px;font-size:15px;text-align:center}
+#rkView .rkhand{display:flex;justify-content:center;padding:14px 4px 4px;height:104px;box-sizing:border-box}
+#rkView .rkhand .rfc{height:84px;transition:transform .12s}
+#rkView .rkhand.go .rfc:not(.dim){cursor:pointer}
+#rkView .rkhand.go .rfc:not(.dim):active{transform:translateY(-10px)}
+#rkView .rkhand .rfc.up{transform:translateY(-12px);outline:3px solid #d9b25c}
+#rkView .rkhand.go .rfc.dim{filter:brightness(.6)}
+#rkView .rkbar{display:flex;gap:8px;padding:6px 12px max(12px,env(safe-area-inset-bottom))}
+#rkView .rkbar button{flex:1;border:0;border-radius:10px;padding:11px 4px;font-weight:700;font-size:16px;background:#e8eee6;color:#14281d}
+#rkView .rkbar button.y{background:linear-gradient(180deg,#f3d98f,#c9a227)}
+#rkView .rkbar button:disabled{opacity:.45}
+#rkView .rkbar button[data-a="menu"]{flex:0 0 56px}
+/* the sheets: choosing, the score table, the end of a hand, the rules */
+#rkView .rksheet{flex:1;min-height:0;overflow:auto;background:#f8f4e8;color:#1b241e;border-radius:18px 18px 0 0;padding:14px 14px 0;display:flex;flex-direction:column;gap:10px}
+#rkView .rksheet h2{margin:0;font-size:24px}
+#rkView .rksheet .neg{color:#b3261e;font-weight:700}#rkView .rksheet .pos{color:#1d6b3c;font-weight:700}
+#rkView .rkmut{color:#5c6a60;font-size:14px}
+#rkView .rkmini{display:flex;flex-wrap:wrap;gap:3px}#rkView .rkmini span{font-family:"Bitter",Georgia,serif;font-weight:700;font-size:16px;background:#fff;border:1px solid #d8d0bb;border-radius:5px;padding:2px 5px}#rkView .rkmini .r{color:#c4122f}
+#rkView .rksec{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#5c6a60;margin-top:2px}
+#rkView .rkopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rkView .rkopt{background:#fff;border:2px solid #e2d9c4;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;position:relative;text-align:left;color:#1b241e}
+#rkView .rkopt b{font-size:18px}#rkView .rkopt i{font-style:normal;font-size:22px;position:absolute;right:8px;top:6px}
+#rkView .rkopt .pts{color:#b3261e;font-weight:700;font-size:14px}#rkView .rkopt .left{font-size:13px;color:#5c6a60}
+#rkView .rkopt.off{opacity:.4;background:#eee}
+#rkView .rkopt.sug,#rkView .rkkoz.sug{border-color:#d9b25c}
+#rkView .rkopt.on,#rkView .rkkoz.on{border-color:#1f6b45;box-shadow:0 0 0 3px rgba(31,107,69,.35);background:#eef7f0}
+#rkView .rkopt .tag{position:absolute;right:8px;bottom:6px;background:#d9b25c;color:#2a2108;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px}
+#rkView .rkkozs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#rkView .rkkozs.off{opacity:.4}
+#rkView .rkkoz{background:#fff;border:2px solid #cfe3d4;border-radius:12px;text-align:center;padding:6px 0;font-size:28px;font-family:"Bitter",Georgia,serif;color:#1b241e}
+#rkView .rkkoz.r{color:#c4122f}#rkView .rkkoz small{display:block;font-size:12px;color:#1d6b3c;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700}
+#rkView .rkgo{margin-top:auto;display:flex;gap:8px;position:sticky;bottom:0;background:#f8f4e8;padding:10px 0 max(14px,env(safe-area-inset-bottom))}
+#rkView .rkgo button{flex:1;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:18px;background:#e8eee6;color:#14281d}
+#rkView .rkgo button.ok{background:#1f6b45;color:#fff}#rkView .rkgo button.no{background:#c0392b;color:#fff}
+#rkView .rktw{overflow-x:auto}
+#rkView table{width:100%;border-collapse:collapse;font-size:15px}
+#rkView th{background:#1f6b45;color:#fff;font-weight:700;padding:6px 3px;font-size:14px;white-space:nowrap}
+#rkView td{padding:4px 3px;border-bottom:1px solid #e5dccb;text-align:center;white-space:nowrap}
+#rkView td.g,#rkView th.g{text-align:left}#rkView td.g small{color:#5c6a60}
+#rkView tr.cur td{background:#fff3cc}#rkView tr.fut td{color:#9aa39c;padding:2px 3px}
+#rkView tr.tot td{font-weight:800;font-size:17px;border-top:2px solid #1f6b45;background:#efe8d6}
+#rkView .rkused{display:grid;grid-template-columns:auto repeat(4,1fr);gap:3px 4px;font-size:13px;align-items:center;text-align:center}
+#rkView .rkused b{text-align:left}#rkView .rkused .dot{color:#bbb}#rkView .rkused .x{color:#b3261e;font-weight:800}
+#rkView .rkhe{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:#fff;border:1px solid #e2d9c4;border-radius:12px;padding:10px 12px;font-size:18px}
+#rkView .rkhe span{font-size:22px;font-weight:800}#rkView .rkhe em{font-style:normal;font-size:14px;color:#5c6a60;min-width:96px;text-align:right}
+#rkView .rkwin{font-size:26px;font-weight:800;text-align:center;color:#1f6b45}
+#rkView .rkrank{margin:0;padding-left:22px;font-size:18px}#rkView .rkrank li{display:flex;justify-content:space-between;padding:3px 0}
+#rkView .rkrules{font-size:16px;line-height:1.4}#rkView .rkrules p{margin:0 0 8px}
+@media (max-height:700px){#rkView .rkgame{padding:4px 10px}#rkView .rkgame b{font-size:18px}#rkView .rkhand{height:92px}#rkView .rkhand .rfc{height:74px}}

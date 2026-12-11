@@ -3038,3 +3038,8 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 #bar #bHome.hbtn small{font-size:11px;font-weight:800;color:#14281d}
 #bar #bHome.hbtn:active{transform:translateY(1px)}
 @media (max-width:600px){ #bar #bHome.hbtn b{width:28px;height:28px;font-size:16px} #bar #bHome.hbtn small{font-size:10px} }
+/* ♛ Rıfkı / King on the home page: a row of its own, dark red felt with brass */
+body.homev2 .h2tile.h2rifki{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(180deg,#5a1f1f,#3d1414);border:2px solid var(--h2-brass,#c9a227);color:#fff}
+body.homev2 .h2tile.h2rifki .h2ti{font-size:30px;color:#3d1414}
+body.homev2 .h2tile.h2rifki b{font-size:24px;color:#f6e3a6;font-family:var(--f-face)}
+body.homev2 .h2tile.h2rifki small{font-size:15px;color:#f3d9d0;margin-left:auto}
