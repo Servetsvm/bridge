@@ -3043,3 +3043,9 @@ body.homev2 .h2tile.h2rifki{grid-column:1/-1;flex-direction:row;align-items:cent
 body.homev2 .h2tile.h2rifki .h2ti{font-size:30px;color:#3d1414}
 body.homev2 .h2tile.h2rifki b{font-size:24px;color:#f6e3a6;font-family:var(--f-face)}
 body.homev2 .h2tile.h2rifki small{font-size:15px;color:#f3d9d0;margin-left:auto}
+/* the Online System Card and ♛ Rıfkı side by side, Rıfkı a third of the row (the user) */
+body.homev2 .h2orow{grid-column:1/-1;display:grid;grid-template-columns:3fr 1fr;gap:10px;min-width:0}
+body.homev2 .h2orow .h2tile.h2online{grid-column:auto;min-width:0}
+body.homev2 .h2orow .h2tile.h2rifki{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;padding:10px 6px;min-width:0}
+body.homev2 .h2orow .h2tile.h2rifki .h2ti{width:40px;height:40px;font-size:24px;margin:0}
+body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}

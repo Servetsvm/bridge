@@ -1,6 +1,6 @@
-/* ♛ Rıfkı / King: the screen (you and three robots, offline). The rules and the robots are in rifki.js (window.RK).
-   RIFKI.open({ lang, name, onClose }) shows it over the page; the game is kept in localStorage (rk-game) and goes on
-   where it was left. */
+/* ♛ Rıfkı / King: the screen — you and three robots on this phone, or an online table (rifki/net.js, its own Firebase).
+   RIFKI.open({ lang, name, onClose, join }) shows it over the page; the offline game is kept in localStorage (rk-game)
+   and goes on where it was left; join = an online table id (an invitation link ?rk=<id>). */
 (function () {
   'use strict';
   const RK = window.RK, SU = RK.SU, suit = RK.suit, rank = RK.rank;
@@ -51,36 +51,79 @@
   };
   const BOTS = { tr: ['Ayşe', 'Mehmet', 'Zeynep'], no: ['Ingrid', 'Lars', 'Nora'], en: ['Emma', 'Liam', 'Olivia'] };
   const ICON = { el: '✋', kupa: '♥', erkek: '🤴', kiz: '👸', rifki: '👑', son2: '⏬', koz: '⭐' };
+  // the online words (added to each language above)
+  const OX = {
+    tr: { goOnline: '🌐 Online masaya bağlan', player: 'Oyuncu', robots: '🤖 Robotlarla oyna', cont: 'Kaldığın yerden: el {0} / 20', openT: '🌐 Online masa aç', openSub: 'Arkadaşların gelene dek robotlar oynar', tables: 'Açık masalar', none: 'Şu an açık masa yok.', tableOf: '{0} masası', people: '{0} kişi', sit: '🪑 Otur', watch: '👁 İzle',
+      watching: '👁 İzliyorsun', ask: '{0} oturmak istiyor. Yeni oyun başlasın mı?', waitOk: 'Masadakilerin onayı bekleniyor…', refused: 'Şimdi olmadı: oyun bitince oturabilirsin.', leave: '🚪 Kalk', connecting: 'Bağlanıyor…',
+      netErr: 'Bağlantı kurulamadı. İnternetini kontrol edip yeniden dene.', full: 'Masa dolu: izleyebilirsin.', invite: '📨 Davet et', inviteTxt: 'Rıfkı masama gel', refresh: '↻ Yenile', gone: 'Bu masa artık yok.', startScr: '‹ Rıfkı giriş ekranı', restarted: '{0} oturdu: yeni oyun başladı.', online: 'Online', you: 'Sen' },
+    en: { goOnline: '🌐 Connect to an online table', player: 'Player', robots: '🤖 Play with robots', cont: 'Go on: hand {0} / 20', openT: '🌐 Open an online table', openSub: 'Robots play until your friends come', tables: 'Open tables', none: 'No open tables right now.', tableOf: '{0}’s table', people: '{0} players', sit: '🪑 Sit down', watch: '👁 Watch',
+      watching: '👁 You are watching', ask: '{0} wants to sit down. Start a new game?', waitOk: 'Waiting for the players at the table…', refused: 'Not now: you can sit down when the game is over.', leave: '🚪 Leave', connecting: 'Connecting…',
+      netErr: 'Could not connect. Check the internet and try again.', full: 'The table is full: you can watch.', invite: '📨 Invite', inviteTxt: 'Come to my King table', refresh: '↻ Refresh', gone: 'This table is gone.', startScr: '‹ King start screen', restarted: '{0} sat down: a new game started.', online: 'Online' },
+    no: { goOnline: '🌐 Koble til et nettbord', player: 'Spiller', robots: '🤖 Spill mot roboter', cont: 'Fortsett: spill {0} / 20', openT: '🌐 Åpne et nettbord', openSub: 'Robotene spiller til vennene dine kommer', tables: 'Åpne bord', none: 'Ingen åpne bord nå.', tableOf: '{0} sitt bord', people: '{0} spillere', sit: '🪑 Sett deg', watch: '👁 Se på',
+      watching: '👁 Du ser på', ask: '{0} vil sette seg. Starte et nytt spill?', waitOk: 'Venter på spillerne ved bordet…', refused: 'Ikke nå: du kan sette deg når spillet er ferdig.', leave: '🚪 Gå fra bordet', connecting: 'Kobler til…',
+      netErr: 'Fikk ikke kontakt. Sjekk internett og prøv igjen.', full: 'Bordet er fullt: du kan se på.', invite: '📨 Inviter', inviteTxt: 'Kom til King-bordet mitt', refresh: '↻ Oppdater', gone: 'Dette bordet finnes ikke lenger.', startScr: '‹ King-startsiden', restarted: '{0} satte seg: nytt spill startet.', online: 'Nett' }
+  };
+  Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l]));
+  const POS = ['s', 'w', 'n', 'e'];
+  const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
   let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random;
+  let ME = 0, ON = null, screen = 'start', LOBBY = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const names = () => [me || t('you'), ...(BOTS[L] || BOTS.en)];
-  const nm = p => names()[p];
+  const botName = p => (BOTS[L] || BOTS.en)[(p + 2) % 3];
+  const seatOf = p => ON && ON.tree && ON.tree.seats ? ON.tree.seats[p] || null : null;
+  const present = p => { if (!ON) return p === 0; if (p === ME && ME >= 0) return true; const s = seatOf(p); return !!(s && s.k && typeof s.hb === 'number' && window.RKNET.serverNow() - s.hb < STALE); };
+  const isHuman = p => ON ? present(p) : p === 0;
+  const nm = p => ON ? (isHuman(p) ? (seatOf(p) || {}).n || '?' : botName(p)) : (p === 0 ? (me || t('you')) : botName(p));
+  const names = () => [0, 1, 2, 3].map(nm);
+  const base = () => ME >= 0 ? ME : 0;
+  const pos = p => POS[(p - base() + 4) % 4];
   const gName = g => g.k === 'koz' ? t('g').koz.split('{0}').join(SU[g.s]) : t('g')[g.k];
   const red = c => suit(c) === 1 || suit(c) === 2;
   const cTxt = c => RK.RK_[rank(c)] + SU[suit(c)];
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
+  const save = () => { if (ON) return; try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} };
   const load = () => { try { const g = JSON.parse(localStorage.getItem(KEY) || 'null'); return g && g.v === 1 ? g : null; } catch (e) { return null; } };
   const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
   const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+  const NET = () => window.RKNET;
+  const myNet = () => (me || t('player') + ' ' + (NET().uid().replace(/[^0-9]/g, '').slice(-3) || '1')).slice(0, 40);   // my name at an online table
 
   function open(o) {
     o = o || {}; L = TX[o.lang] ? o.lang : 'en'; T = TX[L]; me = o.name || ''; onClose = o.onClose || null;
-    G = load() || RK.newGame(rnd); view = 'table'; msg = ''; hintCard = null;
     if (!root) { root = document.createElement('div'); root.id = 'rkView'; document.body.appendChild(root); root.addEventListener('click', click); }
     root.hidden = false; root.lang = L; document.body.classList.add('rkopen');
-    draw(); tick();
+    view = 'table'; msg = ''; hintCard = null;
+    if (o.join) { openTable(o.join, true); return; }
+    autoOnline();
+  }
+  // ♛ opens straight online (the user): my own table again if it is still there, else a new one; robots play the empty
+  // seats until friends come. No network or no database: the same game with robots on this phone.
+  const MYT = 'rk-my';
+  const myT = v => { try { if (v === undefined) return localStorage.getItem(MYT) || ''; if (v) localStorage.setItem(MYT, v); else localStorage.removeItem(MYT); } catch (e) { return ''; } };
+  async function autoOnline() {
+    if (ON) leaveTable();
+    screen = 'game'; G = null; ME = -1; view = 'table'; msg = t('connecting'); draw();
+    try {
+      await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid());
+      const tid = myT();
+      if (tid && await NET().get('rk/t/' + tid + '/info')) { msg = ''; return openTable(tid, true); }
+      await createTable();
+    } catch (e) { playOffline(); }
   }
   function close() {
-    clearTimeout(timer); timer = null; save();
+    clearTimeout(timer); timer = null;
+    if (ON) leaveTable(); else save();
     if (root) root.hidden = true; document.body.classList.remove('rkopen');
     if (onClose) onClose();
   }
+  function toStart() { screen = 'start'; draw(); loadLobby(); }   // the open tables (from the menu)
+  function playOffline() { screen = 'game'; ON = null; ME = 0; G = load() || RK.newGame(rnd); view = 'table'; msg = ''; draw(); tick(); }
 
-  /* ---------- the flow: robots choose and play by themselves, the trick stays a moment on the table ---------- */
+  /* ---------- offline: the robots choose and play on this phone; the trick stays a moment on the table ---------- */
   function tick() {
     clearTimeout(timer); timer = null;
     if (!G || root.hidden) return;
+    if (ON) return onTick();
     if (G.phase === 'choose') {
       const p = RK.chooserOf(G.n);
       if (p !== 0) timer = setTimeout(() => { const g = RK.botChoose(G, p); RK.choose(G, g); msg = t('chosen', nm(p), gName(g)); save(); draw(); tick(); }, 900);
@@ -91,22 +134,180 @@
     if (G.turn !== 0) timer = setTimeout(() => { if (RK.play(G, G.turn, RK.botPlay(G, G.turn)) === 'trick') G.turn = -1; save(); draw(); tick(); }, 650);
   }
   function playMine(c) {
-    if (G.phase !== 'play' || G.turn !== 0 || G.trick.length >= 4) return;
-    if (!RK.legal(G, 0).includes(c)) {
+    if (!G || G.phase !== 'play' || ME < 0 || G.turn !== ME || G.trick.length >= 4 || (ON && Date.now() < ON.showUntil)) return;
+    if (!RK.legal(G, ME).includes(c)) {
       const g = G.g;
-      msg = !G.trick.length ? (g.k === 'koz' ? t('mustKoz') : t('mustHeart')) : (g.k === 'rifki' && G.hands[0].includes(RK.HK) ? t('rkForce') : '');
+      msg = !G.trick.length ? (g.k === 'koz' ? t('mustKoz') : t('mustHeart')) : (g.k === 'rifki' && G.hands[ME].includes(RK.HK) ? t('rkForce') : '');
       draw(); return;
     }
     msg = ''; hintCard = null;
+    if (ON) return send({ p: ME, c });
     if (RK.play(G, 0, c) === 'trick') G.turn = -1;
     save(); draw(); tick();
   }
 
+  /* ---------- online: the table lives in the database as its moves, written once each (by index), and every phone
+     replays them from the game's seed. The players' own phones write their moves; the robots' moves are written by the
+     first player at the table who is there (any player's phone, if nothing has moved for a few seconds). ---------- */
+  function seeded(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  const handRnd = (seed, n) => seeded((seed | 0) * 31 + n * 1000003);
+  const listOf = o => { if (!o) return []; if (Array.isArray(o)) return o; const ks = Object.keys(o).map(Number).filter(n => n >= 0).sort((a, b) => a - b); const a = []; ks.forEach(k => { a[k] = o[k]; }); return a; };
+  function replay(seed, moves) {
+    const g = RK.newGame(handRnd(seed, 1)); let last = '';
+    for (const m of moves) {
+      last = '';
+      if (!m) continue;
+      try {
+        if (m.x) { if (g.phase === 'handEnd') { RK.nextHand(g, handRnd(seed, g.n + 1)); last = 'next'; } continue; }
+        if (m.g) { if (g.phase === 'choose' && RK.chooserOf(g.n) === m.p && RK.options(g, m.p).some(o => o.k === m.g.k && (o.k !== 'koz' || o.s === m.g.s))) RK.choose(g, m.g.k === 'koz' ? { k: 'koz', s: m.g.s } : { k: m.g.k }); last = 'g'; continue; }
+        if (m.c != null && g.phase === 'play' && g.turn === m.p && RK.legal(g, m.p).includes(m.c) && RK.play(g, m.p, m.c) === 'trick') { RK.collect(g); last = 'trick'; }
+      } catch (e) {}
+    }
+    return { g, last };
+  }
+  const tp = () => 'rk/t/' + ON.tid;
+  function onData(tree) {
+    if (!ON) return;
+    ON.tree = tree || {};
+    if (!tree || !tree.info) { ON.err = t('gone'); draw(); return; }
+    const gm = tree.game || {};
+    const moves = listOf(tree.m && gm.id ? tree.m[gm.id] : null);
+    const changed = gm.id !== ON.gid || moves.length !== ON.n;
+    if (gm.id !== ON.gid) { ON.gid = gm.id; ON.n = -1; }
+    if (changed) {
+      const r = replay(gm.seed, moves);
+      if (ON.n >= 0 && moves.length > ON.n && r.last === 'trick') ON.showUntil = Date.now() + 1300;
+      ON.n = moves.length; G = r.g; ON.lastChange = Date.now(); hintCard = null;
+      if (r.last === 'g' && G.g) msg = t('chosen', nm(RK.chooserOf(G.n)), gName(G.g)); else if (r.last) msg = '';
+    }
+    // my seat (a phone that comes back sits where it sat)
+    const uid = NET().uid(), seats = tree.seats || {};
+    const mine = [0, 1, 2, 3].find(p => seats[p] && seats[p].k === uid);
+    ME = mine == null ? -1 : mine;
+    // my request to sit: answered?
+    const rq = (tree.req || {})[uid];
+    if (ON.wait === 'ok' && rq && rq.ok) { ON.wait = null; claimSeat(false).then(() => NET().del(tp() + '/req/' + uid).catch(() => {})); }
+    else if (ON.wait === 'ok' && !rq) { ON.wait = 'no'; }
+    if (ON.wantSit && G) { ON.wantSit = false; trySit(); }
+    draw(); tick();
+  }
+  async function openTable(tid, sit) {
+    if (ON) leaveTable();
+    screen = 'game'; G = null; ME = -1; view = 'table'; msg = '';
+    ON = { tid, tree: null, gid: null, n: -1, showUntil: 0, lastChange: Date.now(), wantSit: !!sit, sent: {} , wait: null, err: '' };
+    draw();
+    try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); }
+    catch (e) { if (ON) { ON.err = t('netErr'); draw(); } return; }
+    if (!ON || ON.tid !== tid) return;
+    ON.stop = NET().listen(tp(), onData);
+    ON.beat = setInterval(beat, 15000);
+  }
+  async function createTable() {
+    screen = 'game'; G = null; ME = -1; view = 'table'; msg = t('connecting'); draw();
+    {
+      const uid = NET().uid();
+      const tid = Math.random().toString(36).slice(2, 10), nmMe = myNet();
+      const sv = { '.sv': 'timestamp' };
+      await NET().put('rk/t/' + tid + '/info', { by: uid, n: nmMe, at: sv });
+      await NET().put('rk/t/' + tid + '/seats/0', { k: uid, n: nmMe, hb: sv });
+      await NET().put('rk/t/' + tid + '/game', { id: Math.random().toString(36).slice(2, 9), seed: Math.floor(Math.random() * 2e9), at: sv });
+      await NET().put('rk/idx/' + tid, { n: nmMe, c: 1, h: 1, at: sv });
+      myT(tid); msg = ''; openTable(tid, false);
+    }
+  }
+  function leaveTable() {
+    if (!ON) return;
+    const o = ON; ON = null; clearTimeout(timer); timer = null;
+    if (o.stop) o.stop(); if (o.beat) clearInterval(o.beat);
+    const uid = NET().uid();
+    if (ME >= 0 && o.tree && o.tree.seats && o.tree.seats[ME] && o.tree.seats[ME].k === uid) NET().put('rk/t/' + o.tid + '/seats/' + ME + '/hb', 0).catch(() => {});
+    if (o.wait) NET().del('rk/t/' + o.tid + '/req/' + uid).catch(() => {});
+    ME = 0; G = null;
+  }
+  function beat() {
+    if (!ON || ME < 0) return;
+    NET().put(tp() + '/seats/' + ME + '/hb', { '.sv': 'timestamp' }).catch(() => {});
+    // the first player at the table keeps the open tables' list up to date
+    if (runnerSeat() === ME && ON.tree && ON.tree.info) NET().put('rk/idx/' + ON.tid, { n: String(ON.tree.info.n || '').slice(0, 40), c: [0, 1, 2, 3].filter(present).length, h: G ? G.n : 1, at: { '.sv': 'timestamp' } }).catch(() => {});
+  }
+  const runnerSeat = () => [0, 1, 2, 3].find(p => isHuman(p));
+  async function send(mv) {
+    if (!ON || !ON.gid) return;
+    const i = ON.n; if (ON.sent[ON.gid + ':' + i]) return;
+    ON.sent[ON.gid + ':' + i] = 1;
+    try { await NET().put(tp() + '/m/' + ON.gid + '/' + i, mv); } catch (e) { /* someone wrote this move first: the listener brings it */ }
+  }
+  function onTick() {
+    if (!ON || !G) return;
+    const now = Date.now(), wait = ms => { clearTimeout(timer); timer = setTimeout(tick, Math.max(200, ms)); };
+    if (now < ON.showUntil) { draw(); return wait(ON.showUntil - now + 30); }
+    if (ME < 0) return wait(1500);
+    const quiet = now - ON.lastChange, mine = runnerSeat() === ME || quiet > 6000;
+    let mv = null;
+    if (G.phase === 'choose') { const p = RK.chooserOf(G.n); if (!isHuman(p) && mine) mv = { p, g: RK.botChoose(G, p) }; }
+    else if (G.phase === 'play') { const p = G.turn; if (p >= 0 && !isHuman(p) && mine) mv = { p, c: RK.botPlay(G, p) }; }
+    else if (G.phase === 'handEnd' && mine && quiet > 8000) mv = { p: ME, x: 1 };
+    if (mv) { if (quiet < 700) return wait(700 - quiet); send(mv); }
+    wait(1000);
+  }
+  async function claimSeat(restart) {
+    if (!ON) return;
+    myT(ON.tid);
+    const uid = NET().uid(), seats = (ON.tree && ON.tree.seats) || {};
+    const free = [0, 1, 2, 3].filter(p => !seats[p] || !present(p));
+    const p = free.find(q => !seats[q]) != null ? free.find(q => !seats[q]) : free[0];
+    if (p == null) { msg = t('full'); draw(); return; }
+    try {
+      await NET().put(tp() + '/seats/' + p, { k: uid, n: myNet(), hb: { '.sv': 'timestamp' } });
+      ME = p;
+      if (restart) await newGameOnline();
+      if (!ON.beat) ON.beat = setInterval(beat, 15000);
+    } catch (e) { msg = t('netErr'); draw(); }
+  }
+  async function newGameOnline() {
+    if (!ON) return;
+    try { const old = ON.gid; await NET().put(tp() + '/game', { id: Math.random().toString(36).slice(2, 9), seed: Math.floor(Math.random() * 2e9), at: { '.sv': 'timestamp' } }); if (old) NET().del(tp() + '/m/' + old).catch(() => {}); } catch (e) {}
+  }
+  // sitting down at a table: the user's rule — alone with robots (or the game over): a new game starts at once;
+  // two or more players there: they are asked first (one Yes is enough), else the newcomer watches until the game is over
+  function trySit() {
+    if (!ON || !ON.tree) return;
+    const uid = NET().uid(), seats = ON.tree.seats || {};
+    if ([0, 1, 2, 3].some(p => seats[p] && seats[p].k === uid)) return;
+    const others = [0, 1, 2, 3].filter(p => present(p) && !(seats[p] && seats[p].k === uid)).length;
+    if (others >= 4) { msg = t('full'); draw(); return; }
+    if (others <= 1 || (G && G.phase === 'over')) { claimSeat(true); return; }
+    ON.wait = 'ok';
+    NET().put(tp() + '/req/' + uid, { n: myNet(), at: { '.sv': 'timestamp' } }).catch(() => { ON && (ON.wait = null); });
+    draw();
+  }
+  async function answerReq(uid, yes) {
+    if (!ON) return;
+    try { if (yes) { await newGameOnline(); await NET().put(tp() + '/req/' + uid + '/ok', true); } else await NET().del(tp() + '/req/' + uid); } catch (e) {}
+  }
+  async function loadLobby() {
+    LOBBY = null;
+    try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); const v = await NET().get('rk/idx'); const now = NET().serverNow();
+      LOBBY = Object.entries(v || {}).filter(([, x]) => x && now - x.at < 120000).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at);
+    } catch (e) { LOBBY = 'err'; }
+    if (screen === 'start') draw();
+  }
+  function invite() {
+    if (!ON) return;
+    const link = location.origin + location.pathname.replace(/[^/]*$/, '') + '?rk=' + ON.tid, txt = t('inviteTxt') + ' ♛ ' + link;
+    if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+  }
+
   /* ---------- drawing ---------- */
-  function cardHtml(c, extra, attrs) { return `<div class="rfc${red(c) ? ' r' : ''}${extra || ''}" ${attrs || ''}>${RK.RK_[rank(c)]}<small>${SU[suit(c)]}</small></div>`; }
+  function cardHtml(c, extra, attrs) { return `<div class="rfc s${suit(c)}${extra || ''}" ${attrs || ''}>${RK.RK_[rank(c)]}<small>${SU[suit(c)]}</small><i>${SU[suit(c)]}</i></div>`; }
   const backs = n => `<div class="rkbacks">${'<span></span>'.repeat(n)}</div>`;
+  // online: someone asks to sit down (shown to the players at the table on every screen)
+  function askHtml2() {
+    const reqs = ON && ME >= 0 && screen === 'game' ? Object.entries((ON.tree && ON.tree.req) || {}).filter(([, r]) => r && !r.ok) : [];
+    return reqs.length ? `<div class="rkask">${esc(t('ask', reqs[0][1].n))}<div><button class="ok" data-a="reqYes" data-r="${esc(reqs[0][0])}">${esc(t('yes'))}</button><button class="no" data-a="reqNo" data-r="${esc(reqs[0][0])}">${esc(t('no'))}</button></div></div>` : '';
+  }
   function head(sub) {
-    return `<div class="rktop"><span class="rklogo">♛ ${esc(t('title'))}</span><span class="rkchip">${esc(sub)}</span><button class="rkhome" data-a="home"><i>🏠</i>${esc(t('home'))}</button></div>`;
+    return `<div class="rktop"><span class="rklogo">♛ ${esc(t('title'))}</span>${sub ? `<span class="rkchip">${esc(sub)}</span>` : ''}${ON ? `<span class="rkchip on">🌐</span>` : ''}<button class="rkhome" data-a="home"><i>🏠</i>${esc(t('home'))}</button></div>${askHtml2()}`;
   }
   function takenTxt(p) {
     const k = G.g.k;
@@ -114,51 +315,63 @@
     const n = G.won[p].filter(c => RK.cardPen(k, c)).length;
     return n ? t('took', n + ' ' + t('it')[k]) : '';
   }
+  function startHtml() {
+    const rows = LOBBY == null ? `<div class="rkmut">${esc(t('connecting'))}</div>` : LOBBY === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
+      : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div><button class="ok" data-a="join" data-t="${esc(x.id)}">${esc(t('sit'))}</button><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button></div>`).join('')
+      : `<div class="rkmut">${esc(t('none'))}</div>`;
+    return `${head('')}<div class="rksheet rkstart"><h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
+      <div class="rkgo"><button class="ok" data-a="mine">${esc(t('back'))}</button></div></div>`;
+  }
   function tableHtml() {
     const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
-    const g = G.g, ch = RK.chooserOf(G.n);
+    const g = G.g, ch = RK.chooserOf(G.n), b = base(), ord = [0, 1, 2, 3].map(i => (b + i) % 4);
     const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
       : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(t('willChoose', nm(ch)))}</b></div></div>`;
-    const sc = [0, 1, 2, 3].map(p => `<div class="rksc${p === 0 ? ' me' : ''}">${esc(nm(p))}${p ? ' 🤖' : ''}<b class="${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}</div>`).join('');
-    const seat = (p, pos) => `<div class="rkseat ${pos}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}">${esc(nm(p))} 🤖</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
-    const POS = ['s', 'w', 'n', 'e'];
-    const trick = (G.trick.length ? G.trick : []).map(x => cardHtml(x.c, ' t-' + POS[x.p])).join('');
-    const myTurn = G.phase === 'play' && G.turn === 0 && G.trick.length < 4;
-    const legal = myTurn ? RK.legal(G, 0) : [];
-    const hand = G.hands[0], step = Math.min(34, Math.floor((Math.min(innerWidth, 640) - 70) / Math.max(1, hand.length - 1)));
-    const cards = hand.map((c, i) => cardHtml(c, (myTurn && !legal.includes(c) ? ' dim' : '') + (hintCard === c ? ' up' : ''), `data-c="${c}" style="margin-left:${i ? step - 48 : 0}px"`)).join('');
+    const sc = ord.map(p => `<div class="rksc${p === ME ? ' me' : ''}">${esc(nm(p))}${isHuman(p) ? '' : ' 🤖'}<b class="${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}</div>`).join('');
+    const seat = p => `<div class="rkseat ${pos(p)}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}">${esc(nm(p))}${isHuman(p) ? ' 👤' : ' 🤖'}</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
+    const showLast = ON && Date.now() < ON.showUntil && !G.trick.length && G.last;
+    const tr = showLast ? G.last.cards : G.trick;
+    const trick = tr.map(x => cardHtml(x.c, ' t-' + pos(x.p))).join('');
+    const myTurn = ME >= 0 && G.phase === 'play' && G.turn === ME && G.trick.length < 4 && !showLast;
+    const legal = myTurn ? RK.legal(G, ME) : [];
+    // the hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit)
+    const CW = 60, hand = ME >= 0 ? G.hands[ME] : [], step = Math.min(44, Math.floor((Math.min(innerWidth, 640) - 20 - CW) / Math.max(1, hand.length - 1)));
+    const cards = hand.map((c, i) => cardHtml(c, (myTurn && !legal.includes(c) ? ' dim' : '') + (hintCard === c ? ' up' : '') + (i === hand.length - 1 ? ' last' : ''), `data-c="${c}" style="margin-left:${i ? step - CW : 0}px;z-index:${i}"`)).join('');
     let hint = msg;
-    if (!hint && G.phase === 'play') hint = myTurn ? t('yourTurn') + (takenTxt(0) ? ' · ' + takenTxt(0) : '') : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
+    if (!hint && G.phase === 'play') hint = myTurn ? t('yourTurn') + (takenTxt(ME) ? ' · ' + takenTxt(ME) : '') : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
     if (!hint && G.phase === 'choose') hint = t('willChoose', nm(ch));
+    // online: I am watching
+    const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
+    const others = ord.slice(1).map(seat).join('') + (ME < 0 ? seat(b) : '');
     return `${head(t('hand', G.n))}${banner}<div class="rkscores">${sc}</div>
-      <div class="rkfelt">${seat(2, 'n')}${seat(1, 'w')}${seat(3, 'e')}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
-      <div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>
+      <div class="rkfelt">${others}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
+      ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}
       <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button><button data-a="menu">${esc(t('menu'))}</button></div>`;
   }
   // why the robots would choose this game (said to you when it is your choice)
   function whyTxt(g) {
-    const h = G.hands[0], w = t('why');
+    const h = G.hands[ME], w = t('why');
     if (g.k === 'koz') return w.koz.split('{0}').join(SU[g.s]);
     if (g.k === 'rifki') return h.includes(RK.HK) ? w.rifkiK : w.rifki;
     return w[g.k] || '';
   }
   function chooseHtml() {
-    const o = RK.options(G, 0), best = RK.botChoose(G, 0), pk = G.pk[0];
+    const o = RK.options(G, ME), best = RK.botChoose(G, ME), pk = G.pk[ME];
     const isBest = g => g.k === best.k && (g.k !== 'koz' || g.s === best.s);
     const sel = view.sel || null;
-    const hand = G.hands[0].map(c => `<span class="${red(c) ? 'r' : ''}">${cTxt(c)}</span>`).join('');
+    const hand = G.hands[ME].map(c => `<span class="s${suit(c)}">${cTxt(c)}</span>`).join('');
     const pens = RK.PEN.map(k => {
       const ok = o.some(x => x.k === k), left = 2 - G.used[k], on = sel && sel.k === k;
       return `<button class="rkopt${ok ? '' : ' off'}${isBest({ k }) ? ' sug' : ''}${on ? ' on' : ''}" data-g="${k}"${ok ? '' : ' disabled'}><i>${ICON[k]}</i><b>${esc(t('g')[k])}</b><span class="pts">${esc(t('r')[k])}</span><span class="left">${left ? esc(t('left', left)) : esc(t('done'))}</span>${isBest({ k }) ? `<span class="tag">${esc(t('sug'))}</span>` : ''}</button>`;
     }).join('');
     const kozOk = pk.koz < 2;
-    const kozs = [0, 1, 2, 3].map(s => { const on = sel && sel.k === 'koz' && sel.s === s, b = isBest({ k: 'koz', s }); return `<button class="rkkoz${s === 1 || s === 2 ? ' r' : ''}${on ? ' on' : ''}${b ? ' sug' : ''}" data-g="koz" data-s="${s}"${kozOk ? '' : ' disabled'}>${SU[s]}<small>${b ? esc(t('sug')) : esc(t('koz'))}</small></button>`; }).join('');
+    const kozs = [0, 1, 2, 3].map(s => { const on = sel && sel.k === 'koz' && sel.s === s, b = isBest({ k: 'koz', s }); return `<button class="rkkoz s${s}${on ? ' on' : ''}${b ? ' sug' : ''}" data-g="koz" data-s="${s}"${kozOk ? '' : ' disabled'}>${SU[s]}<small>${b ? esc(t('sug')) : esc(t('koz'))}</small></button>`; }).join('');
     const pick = sel || best;
     return `${head(t('hand', G.n))}<div class="rksheet"><h2>${esc(t('choose'))}</h2><div class="rkmut">${esc(t('yourHand'))}</div><div class="rkmini">${hand}</div>
       <div class="rksec">${esc(pk.ceza < 3 ? t('pens', 3 - pk.ceza) : t('pensNone'))}</div><div class="rkopts">${pens}</div>
       <div class="rksec">${esc(kozOk ? t('kozs', 2 - pk.koz) : t('kozNone'))}</div><div class="rkkozs${kozOk ? '' : ' off'}">${kozs}</div>
       <div class="rkmut">💡 ${esc(gName(best))}: ${esc(whyTxt(best))}</div>
-      <div class="rkgo"><button class="ok" data-a="start">${esc(t('start', gName(pick)))}</button></div></div>`;
+      <div class="rkgo"><button data-a="menu" class="rkm">${esc(t('menu'))}</button><button class="ok" data-a="start">${esc(t('start', gName(pick)))}</button></div></div>`;
   }
   function scoreHtml(final) {
     const N = names(), tot = RK.totals(G);
@@ -171,33 +384,41 @@
     const used = (k, p) => { const n = G.hist.filter(h => h.ch === p && (k === 'koz' ? h.k === 'koz' : h.k !== 'koz')).length, max = k === 'koz' ? 2 : 3; return '<span class="x">' + '✓'.repeat(n) + '</span><span class="dot">' + '·'.repeat(max - n) + '</span>'; };
     const order = [0, 1, 2, 3].sort((a, b) => tot[b] - tot[a]);
     const top = final ? `<div class="rkwin">${esc(t('winner', N[order[0]]))}</div><ol class="rkrank">${order.map(p => `<li><b>${esc(N[p])}</b><span class="${cls(tot[p])}">${sgn(tot[p])}</span></li>`).join('')}</ol>` : '';
+    const canNew = !ON || ME >= 0;
     return `${head(final ? t('over') : t('table'))}<div class="rksheet rkscore">${top}<div class="rktw"><table><tr><th>#</th><th class="g">${esc(t('game'))}</th>${N.map(n => `<th>${esc(n)}</th>`).join('')}</tr>${rows}${more}
       <tr class="tot"><td></td><td class="g">${esc(t('total'))}</td>${tot.map(v => `<td class="${cls(v)}">${sgn(v)}</td>`).join('')}</tr></table></div>
       ${final ? '' : `<div class="rksec">${esc(t('used'))}</div><div class="rkused"><b></b>${N.map(n => `<span>${esc(n)}</span>`).join('')}<b>${esc(t('koz'))}</b>${[0, 1, 2, 3].map(p => `<span>${used('koz', p)}</span>`).join('')}<b>${esc(t('cezalar'))}</b>${[0, 1, 2, 3].map(p => `<span>${used('ceza', p)}</span>`).join('')}</div><div class="rkmut">${esc(t('rot'))}</div>`}
-      <div class="rkgo">${final ? `<button class="ok" data-a="new">${esc(t('newGame'))}</button>` : `<button class="ok" data-a="back">${esc(t('back'))}</button>`}</div></div>`;
+      <div class="rkgo">${final ? (canNew ? `<button class="ok" data-a="new">${esc(t('newGame'))}</button>` : `<button class="ok" data-a="sitHere">${esc(t('sit'))}</button>`) : `<button class="ok" data-a="back">${esc(t('back'))}</button>`}</div></div>`;
   }
   function handEndHtml() {
     const h = G.hist[G.hist.length - 1], N = names(), tot = RK.totals(G);
-    const rows = [0, 1, 2, 3].map(p => `<div class="rkhe"><b>${esc(N[p])}</b><span class="${cls(h.pts[p])}">${sgn(h.pts[p])}</span><em class="${cls(tot[p])}">${esc(t('total'))} ${sgn(tot[p])}</em></div>`).join('');
+    const rows = [0, 1, 2, 3].map(p => `<div class="rkhe${p === ME ? ' me' : ''}"><b>${esc(N[p])}</b><span class="${cls(h.pts[p])}">${sgn(h.pts[p])}</span><em class="${cls(tot[p])}">${esc(t('total'))} ${sgn(tot[p])}</em></div>`).join('');
     return `${head(t('hand', G.n))}<div class="rksheet"><h2>${esc(t('handEnd', G.n))}</h2><div class="rkmut">${h.k === 'koz' ? '' : ICON[h.k] + ' '}${esc(gName({ k: h.k, s: h.s }))} · ${esc(t('chose', N[h.ch]))}</div>${rows}
-      <div class="rkgo"><button data-a="table">${esc(t('table'))}</button><button class="ok" data-a="next">${esc(G.n >= 20 ? t('over') + ' ›' : t('next'))}</button></div></div>`;
+      <div class="rkgo"><button data-a="table">${esc(t('table'))}</button>${!ON || ME >= 0 ? `<button class="ok" data-a="next">${esc(G.n >= 20 ? t('over') + ' ›' : t('next'))}</button>` : ''}</div></div>`;
   }
   function menuHtml() {
-    return `${head(t('hand', G.n))}<div class="rksheet"><h2>${esc(t('rules'))}</h2><div class="rkrules">${t('rulesTxt')}</div>
-      <div class="rkgo"><button class="no" data-a="new">${esc(t('newGame'))}</button><button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
+    const onl = ON ? `${ME >= 0 ? `<button class="rfbig on" data-a="invite"><b>${esc(t('invite'))}</b><small>${esc(t('openSub'))}</small></button>` : ''}<button class="rfbig" data-a="lobby"><b>🌐 ${esc(t('tables'))}</b></button>`
+      : `<button class="rfbig on" data-a="retry"><b>${esc(t('goOnline'))}</b><small>${esc(t('openSub'))}</small></button>`;
+    return `${head(t('hand', G.n))}<div class="rksheet">${onl}<h2>${esc(t('rules'))}</h2><div class="rkrules">${t('rulesTxt')}</div>
+      <div class="rkgo">${!ON ? `<button class="no" data-a="new">${esc(t('newGame'))}</button>` : ''}<button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
   }
   function askHtml() {
     return `${head(t('hand', G.n))}<div class="rksheet"><h2>${esc(t('newAsk'))}</h2><div class="rkgo"><button class="no" data-a="back">${esc(t('no'))}</button><button class="ok" data-a="newyes">${esc(t('yes'))}</button></div></div>`;
   }
+  function waitHtml() {
+    return `${head('')}<div class="rksheet"><h2>♛ ${esc(t('online'))}</h2><div class="rkmut">${esc(ON && ON.err ? ON.err : msg || t('connecting'))}</div><div class="rkgo"><button class="ok" data-a="retry">${esc(t('refresh'))}</button></div></div>`;
+  }
   function draw() {
     if (!root) return;
     let h;
-    if (G.phase === 'over') h = scoreHtml(true);
+    if (screen === 'start') h = startHtml();
+    else if (!G || (ON && ON.err)) h = waitHtml();
+    else if (G.phase === 'over') h = scoreHtml(true);
     else if (view === 'score') h = scoreHtml(false);
     else if (view === 'menu') h = menuHtml();
     else if (view === 'ask') h = askHtml();
-    else if (G.phase === 'handEnd') h = handEndHtml();
-    else if (G.phase === 'choose' && RK.chooserOf(G.n) === 0) h = chooseHtml();
+    else if (G.phase === 'handEnd' && !(ON && Date.now() < ON.showUntil)) h = handEndHtml();
+    else if (G.phase === 'choose' && ME >= 0 && RK.chooserOf(G.n) === ME) h = chooseHtml();
     else h = tableHtml();
     root.innerHTML = `<div class="rkscr">${h}</div>`;
   }
@@ -207,19 +428,35 @@
     if (b.dataset.c != null && b.classList.contains('rfc')) return playMine(+b.dataset.c);
     if (b.dataset.g) { view = { sel: b.dataset.g === 'koz' ? { k: 'koz', s: +b.dataset.s } : { k: b.dataset.g } }; draw(); return; }
     if (a === 'home') return close();
+    if (a === 'mine' && ON) { screen = 'game'; view = 'table'; draw(); return; }
+    if (a === 'retry' || a === 'mine') { view = 'table'; msg = ''; return autoOnline(); }
+    if (a === 'lobby') { view = 'table'; return toStart(); }
+    if (a === 'refresh') { LOBBY = null; draw(); return loadLobby(); }
+    if (a === 'join') return openTable(b.dataset.t, true);
+    if (a === 'watchT') return openTable(b.dataset.t, false);
+    if (a === 'sitHere') { view = 'table'; if (ON) { ON.wait = null; trySit(); } return; }
+    if (a === 'reqYes' || a === 'reqNo') return answerReq(b.dataset.r, a === 'reqYes');
+    if (a === 'invite') { invite(); return; }
     if (a === 'table') { view = view === 'score' ? 'table' : 'score'; draw(); return; }
     if (a === 'back') { view = 'table'; draw(); return; }
     if (a === 'menu') { view = 'menu'; draw(); return; }
-    if (a === 'hint') { if (G.phase === 'play' && G.turn === 0) { hintCard = RK.botPlay(G, 0); msg = t('hintPlay', cTxt(hintCard)); draw(); } return; }
+    if (a === 'hint') { if (G && G.phase === 'play' && G.turn === ME) { hintCard = RK.botPlay(G, ME); msg = t('hintPlay', cTxt(hintCard)); draw(); } return; }
     if (a === 'start') {
-      const g = (view && view.sel) || RK.botChoose(G, 0);
-      if (!RK.options(G, 0).some(x => x.k === g.k && (g.k !== 'koz' || x.s === g.s))) return;
-      RK.choose(G, g); view = 'table'; msg = ''; save(); draw(); tick(); return;
+      const g = (view && view.sel) || RK.botChoose(G, ME);
+      if (!RK.options(G, ME).some(x => x.k === g.k && (g.k !== 'koz' || x.s === g.s))) return;
+      view = 'table'; msg = '';
+      if (ON) { send({ p: ME, g: g.k === 'koz' ? { k: 'koz', s: g.s } : { k: g.k } }); draw(); return; }
+      RK.choose(G, g); save(); draw(); tick(); return;
     }
-    if (a === 'next') { RK.nextHand(G, rnd); view = 'table'; msg = ''; save(); draw(); tick(); return; }
-    if (a === 'new') { if (G.phase === 'over') { G = RK.newGame(rnd); view = 'table'; save(); draw(); tick(); } else { view = 'ask'; draw(); } return; }
+    if (a === 'next') { view = 'table'; msg = ''; if (ON) { send({ p: ME, x: 1 }); return; } RK.nextHand(G, rnd); save(); draw(); tick(); return; }
+    if (a === 'new') {
+      if (ON) { view = 'table'; newGameOnline(); return; }
+      if (G.phase === 'over') { G = RK.newGame(rnd); view = 'table'; save(); draw(); tick(); } else { view = 'ask'; draw(); } return;
+    }
     if (a === 'newyes') { G = RK.newGame(rnd); view = 'table'; msg = ''; save(); draw(); tick(); return; }
   }
   window.addEventListener('resize', () => { if (root && !root.hidden && view === 'table') draw(); });
   window.RIFKI = { open, close, isOpen: () => !!root && !root.hidden };
+  // for tests: the pure parts of the online table
+  window.RIFKI._t = { replay, handRnd, listOf, st: () => ({ ME, on: !!ON, n: G && G.n, phase: G && G.phase, hist: G && G.hist.length, tot: G && RK.totals(G), names: G ? names() : null, gid: ON && ON.gid, moves: ON && ON.n, wait: ON && ON.wait, err: ON && ON.err, msg }) };
 })();

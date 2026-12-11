@@ -1961,13 +1961,13 @@ function homeShell() { return homeShell2(); }
 // tables; the lobby chat beside them (under them on a phone). Same ids as the classic page.
 /* ♛ Rıfkı / King (rifki/): its files load only when it is opened, so the bridge pages never wait for them */
 let RIFKI_LOAD = null;
-function rifkiOpen() {
-  const go = () => window.RIFKI.open({ lang: SET.lang, name: (() => { try { return SET.pinH ? localStorage.getItem('bridge-table-name') || '' : ''; } catch (e) { return ''; } })(), onClose: () => { try { if (history.state && history.state.rifki) history.back(); } catch (e) {} } });
+function rifkiOpen(join) {
+  const go = () => window.RIFKI.open({ join: typeof join === 'string' ? join : '', lang: SET.lang, name: (() => { try { return SET.pinH ? localStorage.getItem('bridge-table-name') || '' : ''; } catch (e) { return ''; } })(), onClose: () => { try { if (history.state && history.state.rifki) history.back(); } catch (e) {} } });
   if (window.RIFKI) { try { history.pushState({ rifki: 1 }, ''); } catch (e) {} go(); return; }
   if (!RIFKI_LOAD) RIFKI_LOAD = new Promise((ok, no) => {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'rifki/rifki.css'; document.head.appendChild(css);
     const add = (src, next) => { const sc = document.createElement('script'); sc.src = src; sc.onload = next; sc.onerror = () => { RIFKI_LOAD = null; no(); }; document.head.appendChild(sc); };
-    add('rifki/rifki.js', () => add('rifki/ui.js', ok));
+    add('rifki/rifki.js', () => add('rifki/net.js', () => add('rifki/ui.js', ok)));
   });
   RIFKI_LOAD.then(() => { try { history.pushState({ rifki: 1 }, ''); } catch (e) {} go(); }, () => flash(T('Could not load. Check the internet connection and try again.')));
 }
@@ -1988,8 +1988,7 @@ function homeShell2() {
       <div class="h2tiles">
         ${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}
-        ${rtOnlineBtn()}
-        <button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b><small>${T('You and three robots · 20 hands')}</small></button>
+        <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -4381,7 +4380,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
-  if (t.id === 'hRifki') { rifkiOpen(); return; }
+  if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
   if (t.id === 'bRtList') { rtOpen(G && G.rtv ? G.rtv.k : RT.cur); return; }
   if (t.dataset.rtsit != null) { rtSit(+t.dataset.rtsit); return; }
@@ -4683,6 +4682,9 @@ function checkSharedDeal() {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     flash('🃏 ' + T('Table No'), 2500); return;
   }
+  // an invitation to a ♛ Rıfkı / King table (?rk=<table>)
+  const rk = location.search.match(/[?&]rk=([a-z0-9]{4,12})/);
+  if (rk) { try { history.replaceState(null, '', location.pathname); } catch (e) {} rifkiOpen(rk[1]); return; }
   // a Social bridge table's own link: that game opens with the table chosen
   const s = sg;
   if (s && typeof SB !== 'undefined') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} SB.openLink(s[1], +s[2] || 0); return; }

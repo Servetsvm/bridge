@@ -26,7 +26,7 @@ body.rkopen{overflow:hidden}
 #rkView .rkseat.n{top:8px;left:50%;transform:translateX(-50%)}#rkView .rkseat.w{left:6px;top:38%}#rkView .rkseat.e{right:6px;top:38%}
 #rkView .rkbacks{display:flex;padding-left:8px}#rkView .rkbacks span{width:14px;height:22px;margin-left:-8px;border-radius:3px;background:repeating-linear-gradient(45deg,#2c4f9e 0 3px,#203c7c 3px 6px);border:1px solid #e8eef8}
 #rkView .rfc{width:48px;height:72px;background:#fffdf6;border-radius:7px;color:#1b1b1b;font-family:"Bitter",Georgia,serif;font-weight:700;font-size:19px;padding:4px 5px;box-shadow:0 3px 8px rgba(0,0,0,.4);line-height:1;flex:none;box-sizing:border-box}
-#rkView .rfc.r{color:#c4122f}#rkView .rfc small{display:block!important;font-size:20px;line-height:1.1;margin:0;opacity:1}
+#rkView .rfc.s0{color:#1b1b1b}#rkView .rfc.s1{color:#c4122f}#rkView .rfc.s2{color:#d06a00}#rkView .rfc.s3{color:#1a7a2e}#rkView .rfc small{display:block!important;font-size:20px;line-height:1.1;margin:0;opacity:1}
 #rkView .rktrick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:156px;height:170px}
 #rkView .rktrick .rfc{position:absolute}
 #rkView .rfc.t-n{left:54px;top:0}#rkView .rfc.t-s{left:54px;bottom:0}#rkView .rfc.t-w{left:0;top:48px}#rkView .rfc.t-e{right:0;top:48px}
@@ -47,7 +47,7 @@ body.rkopen{overflow:hidden}
 #rkView .rksheet h2{margin:0;font-size:24px}
 #rkView .rksheet .neg{color:#b3261e;font-weight:700}#rkView .rksheet .pos{color:#1d6b3c;font-weight:700}
 #rkView .rkmut{color:#5c6a60;font-size:14px}
-#rkView .rkmini{display:flex;flex-wrap:wrap;gap:3px}#rkView .rkmini span{font-family:"Bitter",Georgia,serif;font-weight:700;font-size:16px;background:#fff;border:1px solid #d8d0bb;border-radius:5px;padding:2px 5px}#rkView .rkmini .r{color:#c4122f}
+#rkView .rkmini{display:flex;flex-wrap:wrap;gap:3px}#rkView .rkmini span{font-family:"Bitter",Georgia,serif;font-weight:700;font-size:16px;background:#fff;border:1px solid #d8d0bb;border-radius:5px;padding:2px 5px}#rkView .rkmini .s0{color:#1b1b1b}#rkView .rkmini .s1{color:#c4122f}#rkView .rkmini .s2{color:#d06a00}#rkView .rkmini .s3{color:#1a7a2e}
 #rkView .rksec{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#5c6a60;margin-top:2px}
 #rkView .rkopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #rkView .rkopt{background:#fff;border:2px solid #e2d9c4;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;position:relative;text-align:left;color:#1b241e}
@@ -59,7 +59,7 @@ body.rkopen{overflow:hidden}
 #rkView .rkopt .tag{position:absolute;right:8px;bottom:6px;background:#d9b25c;color:#2a2108;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px}
 #rkView .rkkozs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#rkView .rkkozs.off{opacity:.4}
 #rkView .rkkoz{background:#fff;border:2px solid #cfe3d4;border-radius:12px;text-align:center;padding:6px 0;font-size:28px;font-family:"Bitter",Georgia,serif;color:#1b241e}
-#rkView .rkkoz.r{color:#c4122f}#rkView .rkkoz small{display:block;font-size:12px;color:#1d6b3c;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700}
+#rkView .rkkoz.s1{color:#c4122f}#rkView .rkkoz.s2{color:#d06a00}#rkView .rkkoz.s3{color:#1a7a2e}#rkView .rkkoz small{display:block;font-size:12px;color:#1d6b3c;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700}
 #rkView .rkgo{margin-top:auto;display:flex;gap:8px;position:sticky;bottom:0;background:#f8f4e8;padding:10px 0 max(14px,env(safe-area-inset-bottom))}
 #rkView .rkgo button{flex:1;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:18px;background:#e8eee6;color:#14281d}
 #rkView .rkgo button.ok{background:#1f6b45;color:#fff}#rkView .rkgo button.no{background:#c0392b;color:#fff}
@@ -78,3 +78,35 @@ body.rkopen{overflow:hidden}
 #rkView .rkrank{margin:0;padding-left:22px;font-size:18px}#rkView .rkrank li{display:flex;justify-content:space-between;padding:3px 0}
 #rkView .rkrules{font-size:16px;line-height:1.4}#rkView .rkrules p{margin:0 0 8px}
 @media (max-height:700px){#rkView .rkgame{padding:4px 10px}#rkView .rkgame b{font-size:18px}#rkView .rkhand{height:92px}#rkView .rkhand .rfc{height:74px}}
+
+/* the start screen: play with robots, open an online table, the open tables */
+#rkView .rkstart{gap:12px}
+#rkView .rfbig{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;border:2px solid #d9b25c;border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,#5a1f1f,#3d1414);color:#f6e3a6;text-align:left}
+#rkView .rfbig b{font-size:22px}#rkView .rfbig small{font-size:14px;color:#f3d9d0}
+#rkView .rfbig.on{background:linear-gradient(180deg,#2e8b4e,#1f6b3a);border-color:#16552d;color:#fff}#rkView .rfbig.on small{color:#e2f6e8}
+#rkView .rfbig.no{background:#c0392b;border-color:#c0392b;color:#fff}
+#rkView .rkmini2{margin-left:8px;border:1px solid #c9bfa6;background:#fff;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700;color:#14281d;text-transform:none;letter-spacing:0}
+#rkView .rklob{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2d9c4;border-radius:12px;padding:8px 10px}
+#rkView .rklob>div{flex:1;min-width:0;display:flex;flex-direction:column}#rkView .rklob b{font-size:17px}#rkView .rklob small{color:#5c6a60;font-size:13px}
+#rkView .rklob button{border:0;border-radius:10px;padding:10px 12px;font-weight:800;font-size:15px;background:#e8eee6;color:#14281d}
+#rkView .rklob button.ok{background:#1f6b45;color:#fff}
+#rkView .rkerr{background:#fde7e7;color:#8b1a1a;border-radius:10px;padding:8px 10px;font-weight:700}
+#rkView .rkchip.on{padding:4px 7px}
+/* online: someone asks to sit; you are watching; the seat at the bottom when watching */
+#rkView .rkask{margin:0 12px 8px;background:#fff3cc;color:#2a2108;border-radius:12px;padding:8px 12px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}
+#rkView .rkask div{display:flex;gap:6px;margin-left:auto}#rkView .rkask button{border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:15px;color:#fff}
+#rkView .rkask .ok{background:#1f6b45}#rkView .rkask .no{background:#c0392b}
+#rkView .rkwatch{display:flex;align-items:center;justify-content:center;gap:10px;min-height:92px;padding:8px 12px;font-size:17px;font-weight:700;text-align:center}
+#rkView .rkwatch button{border:0;border-radius:10px;padding:10px 16px;font-weight:800;font-size:16px;background:#1f6b45;color:#fff}
+#rkView .rkseat.s{bottom:48px;left:50%;transform:translateX(-50%)}
+#rkView .rkhe.me{border-color:#d9b25c;border-width:2px}
+/* the hand like BridgePlay's: big cards, only the left strip of each shows (rank over suit), the last one whole */
+#rkView .rfc i{display:none}
+#rkView .rkhand{height:128px;padding:8px 10px 4px;align-items:flex-start}
+#rkView .rkhand .rfc{position:relative;width:60px;height:112px;padding:5px 0 0 5px;border-radius:8px;border:1px solid #b9b09a;background:linear-gradient(170deg,#fff 0%,#fbf8f0 60%,#f1ebdb 100%);box-shadow:-3px 0 6px rgba(0,0,0,.22);font-size:24px;line-height:1;letter-spacing:-1.5px}
+#rkView .rkhand .rfc small{font-size:23px;letter-spacing:0;margin-top:3px}
+#rkView .rkhand .rfc.last i{display:block;position:absolute;right:6px;bottom:6px;font-style:normal;font-size:30px;line-height:1}
+#rkView .rkhand .rfc.up{transform:translateY(-14px)}
+#rkView .rkhand.go .rfc.dim{filter:brightness(.62)}
+@media (max-height:700px){#rkView .rkhand{height:112px}#rkView .rkhand .rfc{height:96px}}
+#rkView .rkgo button.rkm{flex:0 0 64px}

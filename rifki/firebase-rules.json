@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rk": {
+      "clk": {
+        "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid" }
+      },
+      "idx": {
+        ".read": true,
+        "$tid": {
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || (newData.hasChildren(['n', 'at']) && newData.child('n').isString() && newData.child('n').val().length <= 40)"
+        }
+      },
+      "t": {
+        "$tid": {
+          ".read": true,
+          "info": {
+            ".write": "auth != null && !data.exists()",
+            ".validate": "newData.hasChildren(['by', 'n', 'at']) && newData.child('by').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().length <= 40"
+          },
+          "seats": {
+            "$s": {
+              ".write": "auth != null && ($s === '0' || $s === '1' || $s === '2' || $s === '3') && (!data.exists() || data.child('k').val() === auth.uid || now - data.child('hb').val() > 60000) && (!newData.exists() || newData.child('k').val() === auth.uid)",
+              ".validate": "!newData.exists() || (newData.hasChildren(['k', 'n', 'hb']) && newData.child('n').isString() && newData.child('n').val().length <= 40 && newData.child('hb').isNumber())"
+            }
+          },
+          "game": {
+            ".write": "auth != null && (root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['id', 'seed', 'at']) && newData.child('id').isString() && newData.child('id').val().length <= 12 && newData.child('seed').isNumber()"
+          },
+          "m": {
+            "$gid": {
+              ".write": "auth != null && !newData.exists() && (root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)",
+              "$i": {
+                ".write": "auth != null && !data.exists() && (root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)",
+                ".validate": "newData.hasChildren(['p']) && newData.child('p').isNumber() && newData.child('p').val() >= 0 && newData.child('p').val() <= 3"
+              }
+            }
+          },
+          "req": {
+            "$uid": {
+              ".write": "auth != null && (auth.uid === $uid || root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
