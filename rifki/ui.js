@@ -49,7 +49,7 @@
         kupa: 'De fleste hjertene dine er små.', erkek: 'Kongene og knektene dine er beskyttet.', el: 'Få høye kort.', son2: 'Liten risiko for høye kort på slutten.' },
       rulesTxt: '<p>Fire spillere, hver for seg. 20 spill; den som velger går rundt (Du, Vest, Nord, Øst…). Den som velger spiller ut først.</p><p><b>Straffespill</b>: Ingen stikk −50 per stikk · Ingen hjerter −30 per hjerter · Ingen konger/knekter −60 hver · Ingen damer −100 hver · Hjerter konge −320 · De to siste −180 hvert av de to siste stikkene.</p><p><b>Trumf</b>: +50 per stikk. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.</p><p>Følg farge. I trumf må du trumfe når du er renons. I trumf må du også gå over: spill et kort som slår det som vinner stikket hvis du kan (overtrumf hvis det er trumfet). I Hjerter konge må du spille ♥K når du er renons og har den. Hjerter (Ingen hjerter, Hjerter konge) og trumf kan ikke spilles ut før en er spilt, med mindre du ikke har annet.</p><p>Et spill slutter tidlig når alle straffekortene er tatt.</p>' }
   };
-  const BOTS = { tr: ['Ayşe', 'Mehmet', 'Zeynep', 'Ali'], no: ['Ingrid', 'Lars', 'Nora', 'Ola'], en: ['Emma', 'Liam', 'Olivia', 'Noah'] };   // the 4th: seat 0 at an online table, when its player has gone (the user: two Zeyneps)
+  const BOTS = { tr: ['Feride', 'Rasim', 'Nevin', 'Tayfun'], no: ['Solveig', 'Torleif', 'Ragnhild', 'Eivind'], en: ['Matilda', 'Rupert', 'Imogen', 'Barnaby'] };   // not the names of players in the system (the user)   // the 4th: seat 0 at an online table, when its player has gone (the user: two Zeyneps)
   const ICON = { el: '✋', kupa: '♥', erkek: '🤴', kiz: '👸', rifki: '👑', son2: '⏬', koz: '⭐' };
   // the online words (added to each language above)
   const OX = {
