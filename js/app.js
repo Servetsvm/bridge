@@ -3293,7 +3293,7 @@ function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Onlin
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
-  return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><b>${T('Bridge online')}</b><small>🪑 ${T('Sit down')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button>`;
+  return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
 // and its system buttons fetch them when tapped

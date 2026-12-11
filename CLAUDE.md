@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v917`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v918`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -78,6 +78,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v917`, kulü
 - Koz masada da (kullanıcı: yerde belli olmuyor): yeşil masanın sağ üstünde beyaz "KOZ" kartı, rengin kendi renginde büyük işaret (`.rkkozb`), masanın ortasında soluk büyük koz işareti (`.rkkozw`). v915.
 - Rıfkı 👥 Kimler online (kullanıcı: oyuncu oyundan çıkıp kimin online olduğunu görsün): Rıfkı açıkken her telefon 30 sn'de bir `rk/on/<uid>` {n, at, s 1 oynuyor/2 izliyor/3 robotlarla/0 masalara bakıyor, t masa, tn masa adı} yazar (`pres`), kapatınca/çıkınca siler (`presOff`). ☰ → 👥 Kimler online (eski Açık masalar düğmesi) → masadan kalkmadan üstte "Şu an online (n)" listesi (75 sn'den taze kayıtlar; sen üstte sarı; başka masadakinde 👁 İzle), altında açık masalar, ‹ Masaya dön. Uzun kurallara `on` eklendi (kısa kurallar yeter). 3 sanal telefonla denendi. Kılavuz TR/EN/NO. v916.
 - Ana sayfadaki 🌐 "Online Sistem Kart" düğmesinin adı **Bridge online** (kullanıcı: oyuncuları karıştırıyordu): anahtar `Bridge online` (app.js `rtOnlineBtn`, lang.js 9 dil: FR Bridge en ligne, RU Бридж онлайн, PL Brydż online, ZH 在线桥牌), kılavuz 10 dil. v917.
+- Rıfkı (kullanıcı): **kozda büyütmek zorunlu** (`mustBeat`, rifki.js `legal`: renge uyarken yerdeki kazanan karttan büyüğün varsa o, kesikken koz atılmışsa üstüne koz; robotlar da `legal`'i kullanır; kurallar/king.html TR/EN/NO, uyarı `mustUp`); başlıkta 🏠 Ana sayfa artık Rıfkı'nın ana sayfası (`rkhome` → `toStart`: Şu an online durumlarıyla + açık masalar), yanında kırmızı **Çıkış** (`rkexit`, eski davranış: BridgePlay'e döner, yer tutulur); oyun sonu ekranında 👥 Kimler online / 🌐 Online düğmesi (eski 🌐 rozeti tıklanmıyordu, kalktı). BridgePlay ana sayfası: **Bridge Online** (büyük O), alt satır "🃏 Sistem Kart · 2/1" (`System card` 9 dil). sim2 bad 0, online.cjs/onl.cjs/stats.cjs geçti. v918.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.

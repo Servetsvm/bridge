@@ -12,42 +12,42 @@
       total: 'Toplam', game: 'Oyun', willChoose: '{0} seçecek', playing: 'oynanıyor…', yourTurn: 'Sıra sende', turnOf: 'Sıra {0}’de', thinking: '⏳ düşünüyor…',
       took: 'aldığı: {0}', tricks: '{0} el', handEnd: 'El {0} bitti', next: '▶ Sonraki el', over: 'Oyun bitti', newGame: '🔁 Yeni oyun', winner: '🏆 {0} kazandı',
       used: 'Kim neyi kaç kez seçti', koz: 'Koz', cezalar: 'Cezalar', rot: '20 el: seçen sırayla değişir. Herkes 2 koz + 3 ceza seçer; her ceza oyunu en çok 2 kez oynanır.',
-      chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat',
-      hintPlay: '💡 Robot olsam: {0}', mustHeart: 'Kupa kırılmadan kupa açamazsın', mustKoz: 'Koz kırılmadan kozla açamazsın', rkForce: '♥K’yi atmak zorundasın',
+      chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat', exit: 'Çıkış',
+      hintPlay: '💡 Robot olsam: {0}', mustHeart: 'Kupa kırılmadan kupa açamazsın', mustKoz: 'Koz kırılmadan kozla açamazsın', rkForce: '♥K’yi atmak zorundasın', mustUp: 'Kozda büyütmek zorundasın',
       g: { el: 'El almaz', kupa: 'Kupa almaz', erkek: 'Erkek almaz', kiz: 'Kız almaz', rifki: 'Rıfkı', son2: 'Son iki', koz: 'Koz {0}' },
       r: { el: 'her el −50', kupa: 'her kupa −30', erkek: 'K, J: her biri −60', kiz: 'her kız −100', rifki: '♥K −320', son2: 'son 2 elin her biri −180', koz: 'her el +50' },
       it: { el: 'el', kupa: 'kupa', erkek: 'erkek', kiz: 'kız', rifki: '♥K', son2: 'el', koz: 'el' },
       why: { koz: '{0} uzun ve güçlü; el almaya uygun.', rifki: '♥K sende değil; Rıfkı şimdi az riskli.', rifkiK: '♥K sende ama kupada uzunsun.', kiz: 'Kızların korunuyor; Kız almaz az riskli.',
         kupa: 'Kupalarının çoğu küçük.', erkek: 'Papaz ve valelerin korunuyor.', el: 'Elinde büyük kart az.', son2: 'Son ellerde büyük kartla kalma riskin az.' },
-      rulesTxt: '<p>4 kişi, herkes kendisi için oynar. 20 el oynanır; oyunu seçen sırayla değişir (Sen, Batı, Kuzey, Doğu…). Oyunu seçen ilk kartı açar.</p><p><b>Cezalar</b> (eksi puan): El almaz −50 her el · Kupa almaz −30 her kupa · Erkek almaz −60 her papaz ve vale · Kız almaz −100 her kız · Rıfkı −320 ♥K · Son iki −180 son iki elin her biri.</p><p><b>Koz</b>: her el +50. Herkes 2 koz + 3 ceza seçer; her ceza oyunu en çok 2 kez oynanır.</p><p>Renge uymak zorunludur. Kozda elinde o renk yoksa koz atmak zorundasın. Rıfkı’da elinde açılan renk yoksa ve ♥K sendeyse ♥K’yi atmak zorundasın. Kupa almaz ve Rıfkı’da kupa, kozda koz, biri atılmadan ilk kart olarak açılamaz (elinde başka kart yoksa açılır).</p><p>Cezalı kartların hepsi alınınca el erken biter.</p>' },
+      rulesTxt: '<p>4 kişi, herkes kendisi için oynar. 20 el oynanır; oyunu seçen sırayla değişir (Sen, Batı, Kuzey, Doğu…). Oyunu seçen ilk kartı açar.</p><p><b>Cezalar</b> (eksi puan): El almaz −50 her el · Kupa almaz −30 her kupa · Erkek almaz −60 her papaz ve vale · Kız almaz −100 her kız · Rıfkı −320 ♥K · Son iki −180 son iki elin her biri.</p><p><b>Koz</b>: her el +50. Herkes 2 koz + 3 ceza seçer; her ceza oyunu en çok 2 kez oynanır.</p><p>Renge uymak zorunludur. Kozda elinde o renk yoksa koz atmak zorundasın. Kozda büyütmek zorunludur: yerdeki en büyük karttan büyüğün varsa onu atarsın (koz atılmışsa elinde koz varsa daha büyük koz). Rıfkı’da elinde açılan renk yoksa ve ♥K sendeyse ♥K’yi atmak zorundasın. Kupa almaz ve Rıfkı’da kupa, kozda koz, biri atılmadan ilk kart olarak açılamaz (elinde başka kart yoksa açılır).</p><p>Cezalı kartların hepsi alınınca el erken biter.</p>' },
     en: { title: 'King', hand: 'Hand {0} / 20', home: 'Home', you: 'You', chose: 'Chosen by: {0}', choose: 'You choose the game', yourHand: 'Your hand:',
       pens: 'Penalties · you have {0} left', pensNone: 'Penalties · none left for you', kozs: 'Trumps · +50 each trick · you have {0} left', kozNone: 'Trumps · none left for you',
       left: '{0} left', done: 'done', sug: '💡 suggested', start: '▶ Play {0}', pick: 'Choose a game', table: '📋 Score table', hint: '💡 Hint', back: '‹ Back to the table',
       total: 'Total', game: 'Game', willChoose: '{0} chooses', playing: 'playing…', yourTurn: 'Your turn', turnOf: '{0} to play', thinking: '⏳ thinking…',
       took: 'took: {0}', tricks: '{0} tricks', handEnd: 'Hand {0} is over', next: '▶ Next hand', over: 'Game over', newGame: '🔁 New game', winner: '🏆 {0} won',
       used: 'Who chose what', koz: 'Trumps', cezalar: 'Penalties', rot: '20 hands; the chooser goes round. Everyone chooses 2 trump games and 3 penalties; each penalty game is played at most twice.',
-      chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close',
-      hintPlay: '💡 A robot would play: {0}', mustHeart: 'No heart lead until hearts are broken', mustKoz: 'No trump lead until trumps are broken', rkForce: 'You must play ♥K',
+      chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close', exit: 'Exit',
+      hintPlay: '💡 A robot would play: {0}', mustHeart: 'No heart lead until hearts are broken', mustKoz: 'No trump lead until trumps are broken', rkForce: 'You must play ♥K', mustUp: 'In trumps you must go higher',
       g: { el: 'No tricks', kupa: 'No hearts', erkek: 'No kings or jacks', kiz: 'No queens', rifki: 'King of hearts', son2: 'Last two', koz: 'Trumps {0}' },
       r: { el: 'each trick −50', kupa: 'each heart −30', erkek: 'each K, J −60', kiz: 'each queen −100', rifki: '♥K −320', son2: 'each of the last 2 tricks −180', koz: 'each trick +50' },
       it: { el: 'tricks', kupa: 'hearts', erkek: 'K/J', kiz: 'queens', rifki: '♥K', son2: 'tricks', koz: 'tricks' },
       why: { koz: '{0} is long and strong: good for tricks.', rifki: 'You do not hold ♥K: little risk now.', rifkiK: 'You hold ♥K but your hearts are long.', kiz: 'Your queens are guarded.',
         kupa: 'Most of your hearts are low.', erkek: 'Your kings and jacks are guarded.', el: 'Few high cards in your hand.', son2: 'Little risk of high cards at the end.' },
-      rulesTxt: '<p>Four players, each for themself. 20 hands; the chooser goes round (You, West, North, East…). The chooser leads first.</p><p><b>Penalties</b>: No tricks −50 a trick · No hearts −30 a heart · No kings or jacks −60 each · No queens −100 each · King of hearts −320 · Last two −180 each of the last two tricks.</p><p><b>Trumps</b>: +50 a trick. Everyone chooses 2 trump games and 3 penalties; each penalty game is played at most twice.</p><p>Follow suit. In trumps, with none of the suit led you must trump. In King of hearts, with none of the suit led you must play ♥K if you hold it. Hearts (in No hearts and King of hearts) and trumps cannot be led until one has been played, unless you have nothing else.</p><p>A hand ends early once every penalty card has been taken.</p>' },
+      rulesTxt: '<p>Four players, each for themself. 20 hands; the chooser goes round (You, West, North, East…). The chooser leads first.</p><p><b>Penalties</b>: No tricks −50 a trick · No hearts −30 a heart · No kings or jacks −60 each · No queens −100 each · King of hearts −320 · Last two −180 each of the last two tricks.</p><p><b>Trumps</b>: +50 a trick. Everyone chooses 2 trump games and 3 penalties; each penalty game is played at most twice.</p><p>Follow suit. In trumps, with none of the suit led you must trump. In trumps you must also go higher: play a card that beats the winning card if you can (overtrump if it has been trumped). In King of hearts, with none of the suit led you must play ♥K if you hold it. Hearts (in No hearts and King of hearts) and trumps cannot be led until one has been played, unless you have nothing else.</p><p>A hand ends early once every penalty card has been taken.</p>' },
     no: { title: 'King', hand: 'Spill {0} / 20', home: 'Hjem', you: 'Du', chose: 'Valgt av: {0}', choose: 'Du velger spillet', yourHand: 'Din hånd:',
       pens: 'Straffespill · {0} igjen for deg', pensNone: 'Straffespill · ingen igjen', kozs: 'Trumf · +50 hvert stikk · {0} igjen for deg', kozNone: 'Trumf · ingen igjen',
       left: '{0} igjen', done: 'ferdig', sug: '💡 forslag', start: '▶ Spill {0}', pick: 'Velg et spill', table: '📋 Poengtabell', hint: '💡 Tips', back: '‹ Tilbake til bordet',
       total: 'Sum', game: 'Spill', willChoose: '{0} velger', playing: 'spilles…', yourTurn: 'Din tur', turnOf: '{0} sin tur', thinking: '⏳ tenker…',
       took: 'tok: {0}', tricks: '{0} stikk', handEnd: 'Spill {0} er ferdig', next: '▶ Neste spill', over: 'Spillet er ferdig', newGame: '🔁 Nytt spill', winner: '🏆 {0} vant',
       used: 'Hvem valgte hva', koz: 'Trumf', cezalar: 'Straff', rot: '20 spill; den som velger går rundt. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.',
-      chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk',
-      hintPlay: '💡 En robot ville spilt: {0}', mustHeart: 'Ikke hjerter ut før hjerter er brutt', mustKoz: 'Ikke trumf ut før trumf er brutt', rkForce: 'Du må spille ♥K',
+      chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk', exit: 'Avslutt',
+      hintPlay: '💡 En robot ville spilt: {0}', mustHeart: 'Ikke hjerter ut før hjerter er brutt', mustKoz: 'Ikke trumf ut før trumf er brutt', rkForce: 'Du må spille ♥K', mustUp: 'I trumf må du gå over',
       g: { el: 'Ingen stikk', kupa: 'Ingen hjerter', erkek: 'Ingen konger/knekter', kiz: 'Ingen damer', rifki: 'Hjerter konge', son2: 'De to siste', koz: 'Trumf {0}' },
       r: { el: 'hvert stikk −50', kupa: 'hvert hjerter −30', erkek: 'hver K, kn −60', kiz: 'hver dame −100', rifki: '♥K −320', son2: 'hvert av de 2 siste stikkene −180', koz: 'hvert stikk +50' },
       it: { el: 'stikk', kupa: 'hjerter', erkek: 'K/kn', kiz: 'damer', rifki: '♥K', son2: 'stikk', koz: 'stikk' },
       why: { koz: '{0} er lang og sterk: godt for stikk.', rifki: 'Du har ikke ♥K: liten risiko nå.', rifkiK: 'Du har ♥K, men lange hjerter.', kiz: 'Damene dine er beskyttet.',
         kupa: 'De fleste hjertene dine er små.', erkek: 'Kongene og knektene dine er beskyttet.', el: 'Få høye kort.', son2: 'Liten risiko for høye kort på slutten.' },
-      rulesTxt: '<p>Fire spillere, hver for seg. 20 spill; den som velger går rundt (Du, Vest, Nord, Øst…). Den som velger spiller ut først.</p><p><b>Straffespill</b>: Ingen stikk −50 per stikk · Ingen hjerter −30 per hjerter · Ingen konger/knekter −60 hver · Ingen damer −100 hver · Hjerter konge −320 · De to siste −180 hvert av de to siste stikkene.</p><p><b>Trumf</b>: +50 per stikk. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.</p><p>Følg farge. I trumf må du trumfe når du er renons. I Hjerter konge må du spille ♥K når du er renons og har den. Hjerter (Ingen hjerter, Hjerter konge) og trumf kan ikke spilles ut før en er spilt, med mindre du ikke har annet.</p><p>Et spill slutter tidlig når alle straffekortene er tatt.</p>' }
+      rulesTxt: '<p>Fire spillere, hver for seg. 20 spill; den som velger går rundt (Du, Vest, Nord, Øst…). Den som velger spiller ut først.</p><p><b>Straffespill</b>: Ingen stikk −50 per stikk · Ingen hjerter −30 per hjerter · Ingen konger/knekter −60 hver · Ingen damer −100 hver · Hjerter konge −320 · De to siste −180 hvert av de to siste stikkene.</p><p><b>Trumf</b>: +50 per stikk. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.</p><p>Følg farge. I trumf må du trumfe når du er renons. I trumf må du også gå over: spill et kort som slår det som vinner stikket hvis du kan (overtrumf hvis det er trumfet). I Hjerter konge må du spille ♥K når du er renons og har den. Hjerter (Ingen hjerter, Hjerter konge) og trumf kan ikke spilles ut før en er spilt, med mindre du ikke har annet.</p><p>Et spill slutter tidlig når alle straffekortene er tatt.</p>' }
   };
   const BOTS = { tr: ['Ayşe', 'Mehmet', 'Zeynep'], no: ['Ingrid', 'Lars', 'Nora'], en: ['Emma', 'Liam', 'Olivia'] };
   const ICON = { el: '✋', kupa: '♥', erkek: '🤴', kiz: '👸', rifki: '👑', son2: '⏬', koz: '⭐' };
@@ -290,7 +290,7 @@
     if (!G || G.phase !== 'play' || ME < 0 || G.turn !== ME || G.trick.length >= 4 || (ON && Date.now() < ON.showUntil)) return;
     if (!RK.legal(G, ME).includes(c)) {
       const g = G.g;
-      msg = !G.trick.length ? (g.k === 'koz' ? t('mustKoz') : t('mustHeart')) : (g.k === 'rifki' && G.hands[ME].includes(RK.HK) ? t('rkForce') : '');
+      msg = !G.trick.length ? (g.k === 'koz' ? t('mustKoz') : t('mustHeart')) : (g.k === 'rifki' && G.hands[ME].includes(RK.HK) ? t('rkForce') : g.k === 'koz' ? t('mustUp') : '');
       draw(); return;
     }
     msg = ''; hintCard = null; peek = 0;
@@ -478,7 +478,7 @@
     return reqs.length ? `<div class="rkask">${esc(t('ask', reqs[0][1].n))}<div><button class="ok" data-a="reqYes" data-r="${esc(reqs[0][0])}">${esc(t('yes'))}</button><button class="no" data-a="reqNo" data-r="${esc(reqs[0][0])}">${esc(t('no'))}</button></div></div>` : '';
   }
   function head(sub) {
-    return `<div class="rktop"><span class="rklogo">♛ ${esc(t('title'))}</span>${sub ? `<span class="rkchip">${esc(sub)}</span>` : ''}${ON ? `<span class="rkchip on">🌐</span>` : ''}${ADMIN ? `<button class="rkadm" data-a="adm">👑</button>` : ''}<button class="rkhome" data-a="home"><i>🏠</i>${esc(t('home'))}</button></div>${askHtml2()}`;
+    return `<div class="rktop"><span class="rklogo">♛ ${esc(t('title'))}</span>${sub ? `<span class="rkchip">${esc(sub)}</span>` : ''}${ADMIN ? `<button class="rkadm" data-a="adm">👑</button>` : ''}${screen === 'start' ? '' : `<button class="rkhome" data-a="rkhome"><i>🏠</i>${esc(t('home'))}</button>`}<button class="rkexit" data-a="home">${esc(t('exit'))}</button></div>${askHtml2()}`;
   }
   function takenTxt(p) {
     const k = G.g.k;
@@ -576,7 +576,7 @@
     return `${head(final ? t('over') : t('table'))}<div class="rksheet rkscore">${top}<div class="rktw"><table><tr><th>#</th><th class="g">${esc(t('game'))}</th>${N.map(n => `<th>${esc(n)}</th>`).join('')}</tr>${rows}${more}
       <tr class="tot"><td></td><td class="g">${esc(t('total'))}</td>${tot.map(v => `<td class="${cls(v)}">${sgn(v)}</td>`).join('')}</tr></table></div>
       ${final ? '' : `<div class="rksec">${esc(t('used'))}</div><div class="rkused"><b></b>${N.map(n => `<span>${esc(n)}</span>`).join('')}<b>${esc(t('koz'))}</b>${[0, 1, 2, 3].map(p => `<span>${used('koz', p)}</span>`).join('')}<b>${esc(t('cezalar'))}</b>${[0, 1, 2, 3].map(p => `<span>${used('ceza', p)}</span>`).join('')}</div><div class="rkmut">${esc(t('rot'))}</div>`}
-      <div class="rkgo">${final ? `<button data-a="stats">${esc(t('myStats'))}</button>` : ''}${final ? (canNew ? `<button class="ok" data-a="new">${esc(t('newGame'))}</button>` : `<button class="ok" data-a="sitHere">${esc(t('sit'))}</button>`) : `<button class="ok" data-a="back">${esc(t('back'))}</button>`}</div></div>`;
+      <div class="rkgo">${final ? `<button data-a="stats">${esc(t('myStats'))}</button><button data-a="${ON ? 'lobby' : 'retry'}">${esc(ON ? t('onl') : t('goOnline'))}</button>` : ''}${final ? (canNew ? `<button class="ok" data-a="new">${esc(t('newGame'))}</button>` : `<button class="ok" data-a="sitHere">${esc(t('sit'))}</button>`) : `<button class="ok" data-a="back">${esc(t('back'))}</button>`}</div></div>`;
   }
   function handEndHtml() {
     const h = G.hist[G.hist.length - 1], N = names(), tot = RK.totals(G);
@@ -701,6 +701,7 @@
     if (b.dataset.c != null && b.classList.contains('rfc')) return playMine(+b.dataset.c);
     if (b.dataset.g) { view = { sel: b.dataset.g === 'koz' ? { k: 'koz', s: +b.dataset.s } : { k: b.dataset.g } }; draw(); return; }
     if (a === 'home') return close();
+    if (a === 'rkhome') { view = 'table'; return toStart(); }
     if (a === 'mine' && ON) { screen = 'game'; view = 'table'; draw(); pres(); return; }
     if (a === 'retry' || a === 'mine') { view = 'table'; msg = ''; return autoOnline(); }
     if (a === 'lobby') { view = 'table'; return toStart(); }

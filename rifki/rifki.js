@@ -61,14 +61,21 @@
     const h = G.hands[p], g = G.g;
     if (G.trick.length) {
       const ls = suit(G.trick[0].c), f = h.filter(c => suit(c) === ls);
-      if (f.length) return f;
-      if (g.k === 'koz') { const t = h.filter(c => suit(c) === g.s); if (t.length) return t; }
+      if (f.length) return mustBeat(G, f);
+      if (g.k === 'koz') { const t = h.filter(c => suit(c) === g.s); if (t.length) return mustBeat(G, t); }
       if (g.k === 'rifki' && h.includes(HK)) return [HK];
       return h.slice();
     }
     const ban = (g.k === 'kupa' || g.k === 'rifki') ? 1 : g.k === 'koz' ? g.s : -1;
     if (ban >= 0 && !G.broken) { const ok = h.filter(c => suit(c) !== ban); if (ok.length) return ok; }
     return h.slice();
+  }
+  // trump games: you must go over the card that is winning the trick when you can (follow higher, overtrump)
+  function mustBeat(G, set) {
+    if (G.g.k !== 'koz') return set;
+    const tr = G.g.s, w = G.trick.find(x => x.p === winnerOf(G, G.trick)).c;
+    const up = set.filter(c => suit(c) === suit(w) ? rank(c) > rank(w) : suit(c) === tr);
+    return up.length ? up : set;
   }
   function winnerOf(G, trick) {
     const ls = suit(trick[0].c), tr = G.g.k === 'koz' ? G.g.s : -1;
