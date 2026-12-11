@@ -600,7 +600,7 @@
     const status = (myTurn || choosing) && !msg ? `<span class="yourturn">🟢 ${esc(choosing ? t('choose') : t('playCard'))}</span>` : esc(st);
     const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
     const hand = ME >= 0 ? `<div class="fan" data-max="78">${G.hands[ME].map(c => bpCard(c, (myTurn ? (legal.includes(c) ? 'play' : 'dim') : '') + (hintCard === c ? ' hint' : ''), `data-c="${c}"`)).join('')}</div>${lbl(ME)}` : watchBox + (ME < 0 ? lbl(b) : '');
-    return `<div class="rkA${DOCK() ? ' dk' : ''}">${bar}${askHtml2()}${DOCK() ? '' : pensHtml()}<div class="rkT${choosing ? ' rkcht' : ''}">${others}${center}${bubs}</div><div class="rkSt">${status}</div><div class="rkP0${myTurn || choosing ? ' turnme' : ''}">${hand}</div></div>`;
+    return `<div class="rkA${DOCK() ? ' dk' : ''}${choosing ? ' chs' : ''}">${bar}${askHtml2()}${DOCK() ? '' : pensHtml()}<div class="rkT${choosing ? ' rkcht' : ''}">${others}${center}${bubs}</div><div class="rkSt">${status}</div><div class="rkP0${myTurn || choosing ? ' turnme' : ''}">${hand}</div></div>`;
   }
   // the panel on the right on a PC (where BridgePlay has the lobby and the chat): the game, its cards, the scores, the chat
   function dockHtml() {

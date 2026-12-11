@@ -332,3 +332,9 @@ body.rkopen{overflow:hidden}
 #rkView .rkchat.lob .rkchl{min-height:110px;max-height:260px;flex:none;background:#fff;border:1px solid #e2dcc8;border-radius:12px;padding:8px}
 #rkView .rkchat.lob .rkcm small i{font-style:normal;font-weight:400;color:#8a8a7a;font-size:11px}
 #rkView.wide .rkchat.lob .rkchl{max-height:320px}
+/* choosing the game on a short screen (iPhone in Safari: the user could not see his cards): the page keeps to the screen,
+   the options scroll inside the table, the hand stays in sight at the bottom */
+#rkView .rkA.chs{height:100vh;height:100dvh;min-height:0}
+#rkView .rkA.chs .rkT{flex:1 1 0;min-height:0}
+#rkView .rkA.chs .rkC.rkchp{min-height:0;max-height:100%;-webkit-overflow-scrolling:touch}
+#rkView .rkA.chs .rkP0{flex:none}
