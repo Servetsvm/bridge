@@ -180,3 +180,9 @@ body.rkopen{overflow:hidden}
 #rkView.mid .rkbar button{font-size:18px}#rkView.mid .rkhint{font-size:17px}
 #rkView.mid .rkhand.rkshow{height:auto}
 #rkView.mid .rkchoose .rkopts{grid-template-columns:repeat(3,1fr)}
+/* the faces before the names (robots: a face each; players 👤) */
+#rkView .av{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f3e6c4;margin-right:5px;font-size:16px;line-height:1;vertical-align:middle}
+#rkView .rkseat .nm{display:inline-flex;align-items:center;padding:3px 10px 3px 3px}
+#rkView .rksc .av{width:18px;height:18px;font-size:12px;margin-right:3px}
+#rkView.wide .av{width:32px;height:32px;font-size:22px}#rkView.wide .rksc .av{width:24px;height:24px;font-size:16px}
+#rkView .rfbig.no b{color:#fff}
