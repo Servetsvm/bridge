@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v901`, kulü
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
+### 2026-12-11
+- **♛ Rıfkı / King planı** (kullanıcı): BridgePlay içinde düğme (TR adı Rıfkı, diğer dillerde King), dosyalar ayrı klasör `rifki/` (yalnız açılınca yüklenir), online veri **ayrı Firebase projesinde** (kullanıcı açacak: Realtime Database + Anonim giriş; BridgePlay de anonim giriş kullanır, `accounts:signUp`). Online hamleler Firebase'e bir kez yazılır (Takım maçı gibi, P2P değil). Kurallar: 20 el, seçen sırayla, herkes 2 koz + 3 ceza, her ceza en çok 2 kez; El −50, Kupa −30, Erkek (K,J) −60, Kız −100, Rıfkı ♥K −320, Son iki −180, Koz +50 (kullanıcı onayladı). Online: yalnız sen + 3 robotken biri oturursa oyun sıfırdan; 2+ insanken yeni gelen izler, masadakilere sorulur; kalkanın yerine robot (öneri, kullanıcı henüz onaylamadı). Örnek ekranlar (masa, oyun seçme, puan tablosu) scratchpad rifki/mock.html → kullanıcıya gönderildi, görüşü bekleniyor. Sıradaki: onaydan sonra çevrimdışı ilk sürüm (sen + 3 robot).
+
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.
 
