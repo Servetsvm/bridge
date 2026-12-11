@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v930`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v931`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -92,6 +92,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v930`, kulü
 - Rıfkı PC/tablet sağ paneldeki sohbet (kullanıcının tablet ekranı: mesajlar sıkışmış, alt kesik): mesajlara yer (en az 150px, ad ve yazı tek satır), emojiler tek ince satır, hazır sözler tek satır yana kayar, yazı kutusu beyaz; paneldeki cezalı kartlar alt satıra geçer. Hata: v926'dan beri Rıfkı kartına basınca Bridge'in kart tıklaması da çalışıyordu (G null hatası; Bridge eli açıksa oraya kart oynayabilirdi) → app.js tıklama dinleyicisi `#rkView` içinde hiçbir şey yapmaz. 1340×820 / 1280×700'de sahte DB ile 2 telefon (dock.cjs). v928.
 - Bilgisayar/robot adları sistemdeki oyuncuların adı olmasın (kullanıcı): Rıfkı `BOTS` TR Feride/Rasim/Nevin/Tayfun, NO Solveig/Torleif/Ragnhild/Eivind, EN Matilda/Rupert/Imogen/Barnaby (yaygın olmayan adlar; eski Nora, Ali gerçek oyuncuydu); Bridge `BOT_NAMES` Liv → Sigrid, `BOT_WORLD` Nora → Selma, ayrıca `botName` havuzundan online görülen oyuncuların ilk adları çıkar (`humanNm`, `Net.st.cloud.on`). Kayıtlı oyuncuların tam listesi okunamadı (DB izni yok), yalnız son online 51 oyuncu + Rıfkı oyuncularıyla karşılaştırıldı. v929.
 - Rıfkı Kupa almaz'da cezalı kartlar şeridi okunmuyordu (kullanıcının tablet ekranı: 13 kupa sağ panelde üst üste): sağ panelde `.rkpens.many` 7 sütunlu ızgara, büyük kartlar (alınan koyu kırmızı), telefonda kartlar eşit paylaşır, yazı sığar. v930.
+- **Rıfkı ana sayfasında sohbet** (kullanıcı; bir oyuncu istedi: masaya girmeden sohbet): "Şu an online" listesinin altında 💬 Sohbet (herkes görür): `rk/lc/<key>` {u,n,t,at}, son 40 tutulur, ana sayfa açıkken 4 sn'de bir okunur (`lcLoad`), emoji + hazır sözler (`lphr` TR/EN/NO) + yazı (≤120), saat gösterilir; kutu çizimler arasında korunur (`lcEl` → `.rklcslot`, yazılan kaybolmaz). Kısa kurallar yeter; uzun kurallara (firebase-rules.json, kurallar.html) `lc` eklendi. İki sanal telefonla (sahte DB, scratchpad rifki/lc.cjs) denendi. v931.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.

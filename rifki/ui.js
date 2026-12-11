@@ -65,15 +65,15 @@
   };
   // the players' records: my statistics, the ranking, the admin's list
   const SX = {
-    tr: { onl: '👥 Kimler online', onlN: '👥 Şu an online ({0})', stPlay: '{0} masasında oynuyor', stWatch: '{0} masasını izliyor', stLobby: 'Masalara bakıyor', stRob: 'Bilgisayarla oynuyor', youT: '(sen)', noOne: 'Şu an senden başka kimse yok.', adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
+    tr: { onl: '👥 Kimler online', onlN: '👥 Şu an online ({0})', stPlay: '{0} masasında oynuyor', stWatch: '{0} masasını izliyor', stLobby: 'Masalara bakıyor', stRob: 'Bilgisayarla oynuyor', youT: '(sen)', noOne: 'Şu an senden başka kimse yok.', adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', lchat: '💬 Sohbet (herkes görür)', lphr: ['Merhaba 👋', 'Oyun var mı? 🃏', 'Masama gel 🪑', 'Bekliyorum ⏳', 'Geliyorum 🏃', 'Görüşürüz 👋'], phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
       vsRob: 'Bilgisayarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
       ate: '♥K’yi {0} kez yedin', noGames: 'Henüz bitmiş oyun yok. 20 eli bitirdiğin her oyun burada sayılır.', rankNote: 'En az {0} oyun bitirenler, oyun başına ortalama puana göre.', youNeed: 'Sıralamaya girmek için {0} oyun daha bitir.',
       games: 'Oyun', avgS: 'Ort.', first1: '1.', nobody: 'Henüz sıralamaya giren yok.', loading: 'Yükleniyor…', plCount: '{0} oyuncu · bugün {1} · bu hafta {2}', entries: 'Giriş', st2: 'Başladı', fin2: 'Bitti', hands2: 'El', last2: 'Son giriş', name: 'Ad' },
-    en: { onl: '👥 Who is online', onlN: '👥 Online now ({0})', stPlay: 'Playing at {0}’s table', stWatch: 'Watching {0}’s table', stLobby: 'Looking at the tables', stRob: 'Playing with the computer', youT: '(you)', noOne: 'Nobody else is here right now.', adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
+    en: { onl: '👥 Who is online', onlN: '👥 Online now ({0})', stPlay: 'Playing at {0}’s table', stWatch: 'Watching {0}’s table', stLobby: 'Looking at the tables', stRob: 'Playing with the computer', youT: '(you)', noOne: 'Nobody else is here right now.', adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', lchat: '💬 Chat (everyone sees it)', lphr: ['Hello 👋', 'Anyone for a game? 🃏', 'Come to my table 🪑', 'Waiting ⏳', 'Coming 🏃', 'Bye 👋'], phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
       vsRob: 'With the computer', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
       ate: 'You took ♥K {0} times', noGames: 'No finished games yet. Every game you play to the 20th hand counts here.', rankNote: 'Players with at least {0} finished games, by average points a game.', youNeed: 'Finish {0} more games to enter the ranking.',
       games: 'Games', avgS: 'Avg', first1: '1st', nobody: 'Nobody in the ranking yet.', loading: 'Loading…', plCount: '{0} players · today {1} · this week {2}', entries: 'Visits', st2: 'Started', fin2: 'Finished', hands2: 'Hands', last2: 'Last seen', name: 'Name' },
-    no: { onl: '👥 Hvem er pålogget', onlN: '👥 Pålogget nå ({0})', stPlay: 'Spiller ved {0} sitt bord', stWatch: 'Ser på {0} sitt bord', stLobby: 'Ser på bordene', stRob: 'Spiller mot datamaskinen', youT: '(deg)', noOne: 'Ingen andre er her nå.', adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
+    no: { onl: '👥 Hvem er pålogget', onlN: '👥 Pålogget nå ({0})', stPlay: 'Spiller ved {0} sitt bord', stWatch: 'Ser på {0} sitt bord', stLobby: 'Ser på bordene', stRob: 'Spiller mot datamaskinen', youT: '(deg)', noOne: 'Ingen andre er her nå.', adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', lchat: '💬 Chat (alle ser den)', lphr: ['Hei 👋', 'Noen som vil spille? 🃏', 'Kom til bordet mitt 🪑', 'Venter ⏳', 'Kommer 🏃', 'Ha det 👋'], phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
       vsRob: 'Mot datamaskinen', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
       ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
@@ -89,7 +89,7 @@
   const POS = ['s', 'w', 'n', 'e'];
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
   let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null, chatOpen = false, chatSeen = 0, chatT = null;   // peek: the last trick is shown again until then
-  let PRES = null, presT = null, ONL = null;   // who is online in King (the user): rk/on/<uid>, written every 30 s while King is open
+  let PRES = null, presT = null, ONL = null, LC = null, lcT = null, lcEl = null;   // LC: the chat of King's home page (rk/lc)   // who is online in King (the user): rk/on/<uid>, written every 30 s while King is open
   let CLOSEASK = false;   // the home page asks: close my table?
   let ME = 0, ON = null, screen = 'start', LOBBY = null, ADMIN = false, PL = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
@@ -123,6 +123,7 @@
     root.hidden = false; root.lang = L; document.body.classList.add('rkopen');
     view = 'table'; msg = ''; hintCard = null;
     clearInterval(presT); presT = setInterval(pres, 30000); setTimeout(pres, 1500);
+    clearInterval(lcT); lcT = setInterval(() => { if (root && !root.hidden && screen === 'start' && view !== 'adm') lcLoad(); }, 4000);
     if (o.join) { openTable(o.join, true); return; }
     // ♛ opens King's own home page first (the user): who is online, the open tables; from there a new table, my own
     // table again, or a seat at someone else's
@@ -272,7 +273,7 @@
     const s = ON ? (ME >= 0 ? 1 : 2) : screen === 'start' ? 0 : 3;
     NET().ready().then(() => NET().put('rk/on/' + NET().uid(), { n: myNet(), at: { '.sv': 'timestamp' }, s, t: ON ? ON.tid : '', tn })).catch(() => {});
   }
-  function presOff() { clearInterval(presT); presT = null; try { if (NET() && NET().uid()) NET().del('rk/on/' + NET().uid()).catch(() => {}); } catch (e) {} }
+  function presOff() { clearInterval(presT); presT = null; clearInterval(lcT); lcT = null; try { if (NET() && NET().uid()) NET().del('rk/on/' + NET().uid()).catch(() => {}); } catch (e) {} }
   function onlHtml() {
     if (ONL == null || ONL === 'err') return '';
     const uid = NET().uid(), txt = x => x.s === 1 ? t('stPlay', x.tn || '?') : x.s === 2 ? t('stWatch', x.tn || '?') : x.s === 3 ? t('stRob') : t('stLobby');
@@ -522,7 +523,7 @@
     const rows = LOBBY == null ? `<div class="rkmut">${esc(t('connecting'))}</div>` : LOBBY === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
       : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div>${x.id === myT() ? `<button class="ok" data-a="mine">${esc(t('backT'))}</button>` : `<button class="ok" data-a="join" data-t="${esc(x.id)}">${esc(t('sit'))}</button><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button>`}</div>`).join('')
       : `<div class="rkmut">${esc(t('none'))}</div>`;
-    return `${head('')}<div class="rksheet rkstart">${onlHtml()}<h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
+    return `${head('')}<div class="rksheet rkstart">${onlHtml()}<div class="rklcslot"></div><h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
       ${CLOSEASK ? `<div class="rkask2"><b>${esc(t('closeAsk'))}</b><div class="rkgo"><button data-a="closeNo">${esc(t('no'))}</button><button class="no" data-a="closeYes">${esc(t('yes'))}</button></div></div>`
         : (ON && ME >= 0) || myT() ? `<button class="rkclose" data-a="closeT">${esc(t('closeT'))}</button>` : ''}
       <div class="rkgo">${ON && ME < 0 && ON.tid !== myT() ? `<button data-a="watchBack">${esc(t('watchBack'))}</button>` : ''}${myT() || (ON && ME >= 0) ? `<button data-a="mine">${esc(t('backT'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
@@ -740,6 +741,39 @@
     box.innerHTML = L.length ? L.map(m => `<div class="rkcm${m.u === u ? ' me' : ''}"><small>${esc(String(m.n || '?').slice(0, 40))}</small><span>${esc(m.t)}</span></div>`).join('') : `<div class="rkmut">${esc(t('noMsg'))}</div>`;
     box.scrollTop = box.scrollHeight;
   }
+  /* ---------- the chat of King's home page, before sitting at a table (the user): rk/lc/<key> {u, n, t, at}; the last 40 are kept ---------- */
+  function lcList() { return Object.keys(LC || {}).sort().map(k => ({ k, ...LC[k] })).filter(m => m && typeof m.t === 'string'); }
+  async function lcLoad() { try { const o = await NET().get('rk/lc'); LC = o || {}; lcDraw(); } catch (e) {} }
+  async function lcSend(txt) {
+    txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (!txt) return;
+    const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const m = { u: NET().uid(), n: String(myNet() || '?').slice(0, 40), t: txt, at: { '.sv': 'timestamp' } };
+    LC = { ...(LC || {}), [key]: { ...m, at: NET().serverNow() } }; lcDraw();
+    try {
+      await NET().ready(); await NET().put('rk/lc/' + key, m);
+      const ks = Object.keys(LC || {}).sort();
+      for (const k of ks.slice(0, Math.max(0, ks.length - 40))) NET().del('rk/lc/' + k).catch(() => {});
+    } catch (e) {}
+  }
+  // kept between draws (what you type stays), put into the home page's slot
+  function lcDraw() {
+    const slot = root && root.querySelector('.rklcslot');
+    if (!slot) return;
+    if (!lcEl) {
+      lcEl = document.createElement('div'); lcEl.className = 'rkchat inl lob';
+      lcEl.innerHTML = `<div class="rkchh"><h2>${esc(t('lchat'))}</h2></div><div class="rkchl"></div>
+        <div class="rkemo">${EMO.map(e => `<button data-a="lsay" data-t="${e}">${e}</button>`).join('')}</div>
+        <div class="rkphr">${t('lphr').map(x => `<button data-a="lsay" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+        <form class="rkchf"><input maxlength="120" placeholder="${esc(t('say'))}" enterkeyhint="send"><button class="ok" type="submit">${esc(t('sendB'))}</button></form>`;
+      lcEl.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); const i = lcEl.querySelector('input'); const v = i.value; i.value = ''; lcSend(v); });
+    }
+    if (lcEl.parentNode !== slot) slot.appendChild(lcEl);
+    const u = NET().uid(), L = lcList().slice(-25), box = lcEl.querySelector('.rkchl'), end = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+    const hm = m => { const d = new Date(mAt(m)); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    box.innerHTML = LC == null ? `<div class="rkmut">${esc(t('connecting'))}</div>` : L.length ? L.map(m => `<div class="rkcm${m.u === u ? ' me' : ''}"><small>${esc(String(m.n || '?').slice(0, 40))} <i>${hm(m)}</i></small><span>${esc(m.t)}</span></div>`).join('') : `<div class="rkmut">${esc(t('noMsg'))}</div>`;
+    if (end || !box.dataset.n) box.scrollTop = box.scrollHeight;
+    box.dataset.n = L.length;
+  }
   function draw() {
     if (!root) return;
     let h, isT = false;
@@ -772,6 +806,7 @@
     root.classList.toggle('withdock', !!dk);
     if (chatOpen && view !== 'table') chatOpen = false;
     chatDraw();
+    if (root.querySelector('.rklcslot')) { lcDraw(); if (LC == null) lcLoad(); }
     fitTrick();
   }
   // as BridgePlay does (layoutFans, fitTable): the hand's cards as big as fit the width and a part of the height, the trick's cards as fit the middle
@@ -827,6 +862,7 @@
     if (a === 'chat') { chatOpen = !chatOpen; chatSeen = Date.now(); draw(); if (chatOpen) { const i = root.querySelector('.rkchat input'); if (i && innerWidth >= 900) i.focus(); } return; }
     if (a === 'chatX') { chatOpen = false; chatSeen = Date.now(); draw(); return; }
     if (a === 'say') { chatSend(b.dataset.t); return; }
+    if (a === 'lsay') { lcSend(b.dataset.t); return; }
     if (a === 'peek') { clearTimeout(peekT); peek = Date.now() < peek ? 0 : Date.now() + 4000; if (peek) peekT = setTimeout(() => { peek = 0; if (view === 'table') draw(); }, 4050); draw(); return; }
     if (a === 'menu') { view = 'menu'; draw(); return; }
     if (a === 'stats') { view = 'stats'; draw(); return; }

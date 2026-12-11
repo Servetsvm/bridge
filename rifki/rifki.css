@@ -326,3 +326,9 @@ body.rkopen{overflow:hidden}
 #rkView .rkA>.rkpens.many .rkpc{flex:1 1 0;max-width:46px;padding:3px 0}
 #rkView .rkA>.rkpens.many .rkpc b{font-size:13px}
 #rkView.wide .rkA>.rkpens.many .rkpc b,#rkView.mid .rkA>.rkpens.many .rkpc b{font-size:17px}
+/* the chat of King's home page (before sitting at a table; the user) */
+#rkView .rkchat.inl.lob{flex:none;padding-top:4px;border-top:0}
+#rkView .rkchat.lob .rkchh h2{margin:0}
+#rkView .rkchat.lob .rkchl{min-height:110px;max-height:260px;flex:none;background:#fff;border:1px solid #e2dcc8;border-radius:12px;padding:8px}
+#rkView .rkchat.lob .rkcm small i{font-style:normal;font-weight:400;color:#8a8a7a;font-size:11px}
+#rkView.wide .rkchat.lob .rkchl{max-height:320px}

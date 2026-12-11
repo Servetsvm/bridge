@@ -65,6 +65,13 @@ textarea{width:100%;height:220px;box-sizing:border-box;font:12px monospace;borde
           }
         }
       },
+      "lc": {
+        ".read": true,
+        "$m": {
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || !newData.exists())",
+          ".validate": "!newData.exists() || (newData.hasChildren(['u', 'n', 't', 'at']) && newData.child('t').isString() && newData.child('t').val().length <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 40)"
+        }
+      },
       "on": {
         ".read": true,
         "$uid": {
