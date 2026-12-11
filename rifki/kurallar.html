@@ -65,6 +65,13 @@ textarea{width:100%;height:220px;box-sizing:border-box;font:12px monospace;borde
           }
         }
       },
+      "on": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null &amp;&amp; auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['n', 'at']) &amp;&amp; newData.child('n').isString() &amp;&amp; newData.child('n').val().length &lt;= 40)"
+        }
+      },
       "p": {
         ".read": true,
         "$uid": {

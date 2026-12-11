@@ -55,6 +55,13 @@
           }
         }
       },
+      "on": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['n', 'at']) && newData.child('n').isString() && newData.child('n').val().length <= 40)"
+        }
+      },
       "p": {
         ".read": true,
         "$uid": {
