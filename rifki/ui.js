@@ -49,7 +49,7 @@
         kupa: 'De fleste hjertene dine er små.', erkek: 'Kongene og knektene dine er beskyttet.', el: 'Få høye kort.', son2: 'Liten risiko for høye kort på slutten.' },
       rulesTxt: '<p>Fire spillere, hver for seg. 20 spill; den som velger går rundt (Du, Vest, Nord, Øst…). Den som velger spiller ut først.</p><p><b>Straffespill</b>: Ingen stikk −50 per stikk · Ingen hjerter −30 per hjerter · Ingen konger/knekter −60 hver · Ingen damer −100 hver · Hjerter konge −320 · De to siste −180 hvert av de to siste stikkene.</p><p><b>Trumf</b>: +50 per stikk. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.</p><p>Følg farge. I trumf må du trumfe når du er renons. I trumf må du også gå over: spill et kort som slår det som vinner stikket hvis du kan (overtrumf hvis det er trumfet). I Hjerter konge må du spille ♥K når du er renons og har den. Hjerter (Ingen hjerter, Hjerter konge) og trumf kan ikke spilles ut før en er spilt, med mindre du ikke har annet.</p><p>Et spill slutter tidlig når alle straffekortene er tatt.</p>' }
   };
-  const BOTS = { tr: ['Ayşe', 'Mehmet', 'Zeynep'], no: ['Ingrid', 'Lars', 'Nora'], en: ['Emma', 'Liam', 'Olivia'] };
+  const BOTS = { tr: ['Ayşe', 'Mehmet', 'Zeynep', 'Ali'], no: ['Ingrid', 'Lars', 'Nora', 'Ola'], en: ['Emma', 'Liam', 'Olivia', 'Noah'] };   // the 4th: seat 0 at an online table, when its player has gone (the user: two Zeyneps)
   const ICON = { el: '✋', kupa: '♥', erkek: '🤴', kiz: '👸', rifki: '👑', son2: '⏬', koz: '⭐' };
   // the online words (added to each language above)
   const OX = {
@@ -90,9 +90,11 @@
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // the robots' faces (the user: not 🤖): one each, a woman, a man, a woman as their names; a player 👤
-  const AV = ['👩🏻', '🧔🏻', '👱🏻‍♀️'];
-  const av = p => isHuman(p) ? '👤' : AV[(p + 2) % 3];
-  const botName = p => (BOTS[L] || BOTS.en)[(p + 2) % 3];
+  const AV = ['👩🏻', '🧔🏻', '👱🏻‍♀️', '👨🏻'];
+  const av = p => isHuman(p) ? '👤' : AV[p ? (p + 2) % 3 : 3];
+  const botName = p => (BOTS[L] || BOTS.en)[p ? (p + 2) % 3 : 3];
+  // a table is called after the first player at it now (the user: Umut closed his table, it still read Umut's table)
+  const tName = () => { for (let p = 0; p < 4; p++) if (ON && present(p) && isHuman(p)) return p === ME ? myNet() : (seatOf(p) || {}).n || ''; return ON && ON.tree && ON.tree.info ? ON.tree.info.n || '' : ''; };
   const seatOf = p => ON && ON.tree && ON.tree.seats ? ON.tree.seats[p] || null : null;
   const present = p => { if (!ON) return p === 0; if (p === ME && ME >= 0) return true; const s = seatOf(p); return !!(s && s.k && typeof s.hb === 'number' && window.RKNET.serverNow() - s.hb < STALE); };
   const isHuman = p => ON ? present(p) : p === 0;
@@ -261,7 +263,7 @@
   // my presence: where I am (s 1 playing, 2 watching, 3 robots on this phone, 0 looking at the tables) and whose table
   function pres() {
     if (!NET() || !root || root.hidden) return;
-    const tn = ON && ON.tree && ON.tree.info ? String(ON.tree.info.n || '').slice(0, 40) : '';
+    const tn = ON ? String(tName() || '').slice(0, 40) : '';
     const s = ON ? (ME >= 0 ? 1 : 2) : screen === 'start' ? 0 : 3;
     NET().ready().then(() => NET().put('rk/on/' + NET().uid(), { n: myNet(), at: { '.sv': 'timestamp' }, s, t: ON ? ON.tid : '', tn })).catch(() => {});
   }
@@ -389,7 +391,7 @@
     if (!ON || ME < 0) return;
     NET().put(tp() + '/seats/' + ME + '/hb', { '.sv': 'timestamp' }).catch(() => {});
     // the first player at the table keeps the open tables' list up to date
-    if (runnerSeat() === ME && ON.tree && ON.tree.info) NET().put('rk/idx/' + ON.tid, { n: String(myNet() || ON.tree.info.n || '').slice(0, 40), c: [0, 1, 2, 3].filter(present).length, h: G ? G.n : 1, at: { '.sv': 'timestamp' } }).catch(() => {});
+    if (runnerSeat() === ME && ON.tree && ON.tree.info) NET().put('rk/idx/' + ON.tid, { n: String(tName() || myNet() || '').slice(0, 40), c: [0, 1, 2, 3].filter(present).length, h: G ? G.n : 1, at: { '.sv': 'timestamp' } }).catch(() => {});
   }
   const runnerSeat = () => [0, 1, 2, 3].find(p => isHuman(p));
   async function send(mv) {

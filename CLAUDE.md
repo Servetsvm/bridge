@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v922`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v923`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -84,6 +84,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v922`, kulü
 - Rıfkı'da "robot" kelimesi yok (kullanıcı): ekran yazıları TR/EN/NO "bilgisayar" (💻 Bilgisayarla oyna, Bilgisayarla oynuyor, 💡 Önerim: …), kılavuzun Rıfkı satırı TR/EN/NO, 10 dil `<dil>/king.html` (bilgisayar/computer…). Bridge tarafındaki robot yazıları değişmedi. v921.
 - Rıfkı'da aynı oyuncunun iki masası görünüyordu (kullanıcı): ➕ Yeni masa aç önce eski masayı bırakır (`dropMine`: koltuğumu siler, başka insan yoksa `rk/idx/<masa>` silinir); masada kalanlar varsa listede o masa artık oynatan oyuncunun adıyla (`rk/idx` n = yazan telefonun adı); liste aynı adlı masalardan en yenisini gösterir. Sahte DB ile denendi (home.cjs, home2c.cjs). v921 içinde.
 - Rıfkı ✖ Masamı kapat (kullanıcı: masayı kapatma yoktu): Rıfkı ana sayfasında (masan varsa) ve masada ☰ menüsünde → ana sayfada soru kutusu (`CLOSEASK`, `.rkask2`) → Evet: `dropMine` (koltuğum silinir, başka insan yoksa masa listeden kalkar), çevrimdışı oyun da unutulur. Listede kendi masanda Otur yerine ‹ Masama dön. Sahte DB ile denendi. v922.
+- Rıfkı (kullanıcı, gerçek masa e8frm49y: Umut kapattı, Antoo oynuyor): (1) iki Zeynep — bilgisayar adı `(p+2)%3` koltuk 0 ile 3'te aynıydı → koltuk 0'a 4. ad (Ali / Ola / Noah, 👨🏻); (2) masa listede hâlâ "Umut masası" — masa adı artık masada şu an oturan ilk oyuncunun adı (`tName`, `rk/idx` n ve `rk/on` tn). Antoo'nun telefonu yeni sürüme geçince düzelir. v923.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.
