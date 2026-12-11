@@ -65,15 +65,15 @@
   };
   // the players' records: my statistics, the ranking, the admin's list
   const SX = {
-    tr: { onl: '👥 Kimler online', onlN: '👥 Şu an online ({0})', stPlay: '{0} masasında oynuyor', stWatch: '{0} masasını izliyor', stLobby: 'Masalara bakıyor', stRob: 'Bilgisayarla oynuyor', youT: '(sen)', noOne: 'Şu an senden başka kimse yok.', adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', lchat: '💬 Sohbet (herkes görür)', lphr: ['Merhaba 👋', 'Oyun var mı? 🃏', 'Masama gel 🪑', 'Bekliyorum ⏳', 'Geliyorum 🏃', 'Görüşürüz 👋'], phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
+    tr: { onl: '👥 Kimler online', onlN: '👥 Şu an online ({0})', stPlay: '{0} masasında oynuyor', stWatch: '{0} masasını izliyor', stLobby: 'Masalara bakıyor', stRob: 'Bilgisayarla oynuyor', youT: '(sen)', noOne: 'Şu an senden başka kimse yok.', adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', msgT: '✉️ Mesajlar', msgAll: '✉️ Herkese mesaj', msgNew: '✉️ Yöneticiden mesaj var: oku', msgW: 'Mesajını yaz…', msgSent: 'Gönderildi ✓', msgNone: 'Henüz mesaj yok.', msgA: '👑 Yönetici', msgAllN: '{0} oyuncunun hepsine gider (BridgePlay ✉️ Mesajlar).', msgTap: 'İsme dokun: mesaj yaz', msgNote: 'Mesaj oyuncunun BridgePlay ✉️ Mesajlar kutusuna gider; telefonuna bildirim de gelir.', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', lchat: '💬 Sohbet (herkes görür)', lphr: ['Merhaba 👋', 'Oyun var mı? 🃏', 'Masama gel 🪑', 'Bekliyorum ⏳', 'Geliyorum 🏃', 'Görüşürüz 👋'], phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
       vsRob: 'Bilgisayarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
       ate: '♥K’yi {0} kez yedin', noGames: 'Henüz bitmiş oyun yok. 20 eli bitirdiğin her oyun burada sayılır.', rankNote: 'En az {0} oyun bitirenler, oyun başına ortalama puana göre.', youNeed: 'Sıralamaya girmek için {0} oyun daha bitir.',
       games: 'Oyun', avgS: 'Ort.', first1: '1.', nobody: 'Henüz sıralamaya giren yok.', loading: 'Yükleniyor…', plCount: '{0} oyuncu · bugün {1} · bu hafta {2}', entries: 'Giriş', st2: 'Başladı', fin2: 'Bitti', hands2: 'El', last2: 'Son giriş', name: 'Ad' },
-    en: { onl: '👥 Who is online', onlN: '👥 Online now ({0})', stPlay: 'Playing at {0}’s table', stWatch: 'Watching {0}’s table', stLobby: 'Looking at the tables', stRob: 'Playing with the computer', youT: '(you)', noOne: 'Nobody else is here right now.', adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', lchat: '💬 Chat (everyone sees it)', lphr: ['Hello 👋', 'Anyone for a game? 🃏', 'Come to my table 🪑', 'Waiting ⏳', 'Coming 🏃', 'Bye 👋'], phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
+    en: { onl: '👥 Who is online', onlN: '👥 Online now ({0})', stPlay: 'Playing at {0}’s table', stWatch: 'Watching {0}’s table', stLobby: 'Looking at the tables', stRob: 'Playing with the computer', youT: '(you)', noOne: 'Nobody else is here right now.', adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', msgT: '✉️ Messages', msgAll: '✉️ Message everyone', msgNew: '✉️ A message from the admin: read it', msgW: 'Write your message…', msgSent: 'Sent ✓', msgNone: 'No messages yet.', msgA: '👑 Admin', msgAllN: 'Goes to all {0} players (BridgePlay ✉️ Messages).', msgTap: 'Tap a name to write a message', msgNote: 'The message goes to the player’s BridgePlay ✉️ Messages; their phone gets a notification too.', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', lchat: '💬 Chat (everyone sees it)', lphr: ['Hello 👋', 'Anyone for a game? 🃏', 'Come to my table 🪑', 'Waiting ⏳', 'Coming 🏃', 'Bye 👋'], phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
       vsRob: 'With the computer', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
       ate: 'You took ♥K {0} times', noGames: 'No finished games yet. Every game you play to the 20th hand counts here.', rankNote: 'Players with at least {0} finished games, by average points a game.', youNeed: 'Finish {0} more games to enter the ranking.',
       games: 'Games', avgS: 'Avg', first1: '1st', nobody: 'Nobody in the ranking yet.', loading: 'Loading…', plCount: '{0} players · today {1} · this week {2}', entries: 'Visits', st2: 'Started', fin2: 'Finished', hands2: 'Hands', last2: 'Last seen', name: 'Name' },
-    no: { onl: '👥 Hvem er pålogget', onlN: '👥 Pålogget nå ({0})', stPlay: 'Spiller ved {0} sitt bord', stWatch: 'Ser på {0} sitt bord', stLobby: 'Ser på bordene', stRob: 'Spiller mot datamaskinen', youT: '(deg)', noOne: 'Ingen andre er her nå.', adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', lchat: '💬 Chat (alle ser den)', lphr: ['Hei 👋', 'Noen som vil spille? 🃏', 'Kom til bordet mitt 🪑', 'Venter ⏳', 'Kommer 🏃', 'Ha det 👋'], phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
+    no: { onl: '👥 Hvem er pålogget', onlN: '👥 Pålogget nå ({0})', stPlay: 'Spiller ved {0} sitt bord', stWatch: 'Ser på {0} sitt bord', stLobby: 'Ser på bordene', stRob: 'Spiller mot datamaskinen', youT: '(deg)', noOne: 'Ingen andre er her nå.', adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', msgT: '✉️ Meldinger', msgAll: '✉️ Melding til alle', msgNew: '✉️ Melding fra admin: les den', msgW: 'Skriv meldingen din…', msgSent: 'Sendt ✓', msgNone: 'Ingen meldinger ennå.', msgA: '👑 Admin', msgAllN: 'Går til alle {0} spillerne (BridgePlay ✉️ Meldinger).', msgTap: 'Trykk på et navn for å skrive en melding', msgNote: 'Meldingen går til spillerens BridgePlay ✉️ Meldinger; telefonen får også et varsel.', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', lchat: '💬 Chat (alle ser den)', lphr: ['Hei 👋', 'Noen som vil spille? 🃏', 'Kom til bordet mitt 🪑', 'Venter ⏳', 'Kommer 🏃', 'Ha det 👋'], phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
       vsRob: 'Mot datamaskinen', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
       ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
@@ -119,7 +119,7 @@
 
   function open(o) {
     o = o || {}; L = TX[o.lang] ? o.lang : 'en'; T = TX[L]; me = o.name || ''; onClose = o.onClose || null; ADMIN = !!o.admin; sInit();
-    if (!root) { root = document.createElement('div'); root.id = 'rkView'; document.body.appendChild(root); root.addEventListener('click', click); }
+    if (!root) { root = document.createElement('div'); root.id = 'rkView'; document.body.appendChild(root); root.addEventListener('click', click); root.addEventListener('input', e => { if (e.target && e.target.id === 'rkMsgT') MSGD = e.target.value; }); }
     root.hidden = false; root.lang = L; document.body.classList.add('rkopen');
     view = 'table'; msg = ''; hintCard = null;
     clearInterval(presT); presT = setInterval(pres, 30000); setTimeout(pres, 1500);
@@ -245,12 +245,56 @@
     else {
       const now = NET().serverNow(), day = PL.filter(x => now - (x.last || 0) < 864e5).length, wk = PL.filter(x => now - (x.last || 0) < 7 * 864e5).length;
       const l = PL.slice().sort((a, b) => (b.last || 0) - (a.last || 0));
-      rows = `<div class="rkmut">${esc(t('plCount', PL.length, day, wk))}</div><div class="rktw"><table><tr><th class="g">${esc(t('name'))}</th><th>${esc(t('entries'))}</th><th>${esc(t('st2'))}</th><th>${esc(t('fin2'))}</th><th>${esc(t('hands2'))}</th><th>${esc(t('avgS'))}</th><th>${esc(t('last2'))}</th></tr>${l.map(x => `<tr><td class="g">${esc(x.n || '?')}</td><td>${x.on || 0}</td><td>${x.st || 0}</td><td>${x.fin || 0}</td><td>${x.hands || 0}</td><td class="${cls(avgOf(x))}">${x.fin ? sgn(avgOf(x)) : '—'}</td><td>${esc(dTxt(x.last))}</td></tr>`).join('')}</table></div>`;
+      rows = `<div class="rkmut">${esc(t('plCount', PL.length, day, wk))} · ${esc(t('msgTap'))}</div><div class="rktw"><table><tr><th class="g">${esc(t('name'))}</th><th>${esc(t('entries'))}</th><th>${esc(t('st2'))}</th><th>${esc(t('fin2'))}</th><th>${esc(t('hands2'))}</th><th>${esc(t('avgS'))}</th><th>${esc(t('last2'))}</th></tr>${l.map(x => `<tr><td class="g">${x.n ? `<button class="rkmsgn" data-a="msgTo" data-n="${esc(x.n)}">✉️ ${esc(x.n)}</button>` : '?'}</td><td>${x.on || 0}</td><td>${x.st || 0}</td><td>${x.fin || 0}</td><td>${x.hands || 0}</td><td class="${cls(avgOf(x))}">${x.fin ? sgn(avgOf(x)) : '—'}</td><td>${esc(dTxt(x.last))}</td></tr>`).join('')}</table></div>`;
     }
     return `${head(t('adminL'))}<div class="rksheet"><h2>${esc(t('adminL'))}</h2>${rows}
       <div class="rkgo"><button data-a="adminL">${esc(t('refresh'))}</button><button class="ok" data-a="${admBack ? 'adm' : 'back'}">${esc(t('back'))}</button></div></div>`;
   }
 
+  /* messages as in BridgePlay (the user): the admin writes to a player (tap a name) or to everyone; it goes to the
+     player's BridgePlay ✉️ Messages (destek/<name>) with a phone notification. A player sees a strip in King when the
+     admin wrote, reads the conversation here and answers. */
+  let MSG = null, MSGD = '';   // MSG: {k, n, th: the thread | null loading | 'err'} or {all: true}
+  const BP = () => (typeof Net !== 'undefined' ? Net : null);   // BridgePlay's own (a top-level const, not on window)
+  const msgNew = () => !ADMIN && BP() && BP().supNew > 0;
+  async function msgOpen(n) {
+    if (!BP()) return;
+    MSG = n ? { k: BP().fbKey(n), n, th: null } : { k: '', n: '', th: null }; MSGD = '';
+    if (!['msg', 'msgAll'].includes(view)) MSG.back = view === 'adm' || view === 'adminL' ? view : 'table';
+    view = 'msg'; draw();
+    try { MSG.th = await BP().supThread(MSG.k || undefined) || { m: [] }; BP().supRead(MSG.k || undefined); } catch (e) { MSG.th = 'err'; }
+    if (view === 'msg') { draw(true); const box = root.querySelector('.rkmsgl'); if (box) box.scrollTop = box.scrollHeight; }
+  }
+  function msgHtml() {
+    const th = MSG && MSG.th, hm = ts => dTxt(ts);
+    const rows = th == null ? `<div class="rkmut">${esc(t('loading'))}</div>` : th === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
+      : (th.m || []).filter(x => x.t && x.by !== 'auto').map(x => `<div class="rkcm${(x.by === 'a') === ADMIN ? ' me' : ''}"><small>${esc(x.by === 'a' ? t('msgA') : (MSG.n || me))} <i>${esc(hm(x.ts))}</i></small><span>${esc(x.t)}</span></div>`).join('') || `<div class="rkmut">${esc(t('msgNone'))}</div>`;
+    return `${head(t('msgT'))}<div class="rksheet rkmsg"><h2>${esc(t('msgT'))}${ADMIN ? ' · ' + esc(MSG.n) : ''}</h2>${ADMIN ? `<div class="rkmut">${esc(t('msgNote'))}</div>` : ''}
+      <div class="rkmsgl">${rows}</div>
+      <textarea id="rkMsgT" maxlength="2000" placeholder="${esc(t('msgW'))}">${esc(MSGD)}</textarea>
+      <div class="rkgo"><button data-a="msgBack">${esc(t('back'))}</button><button class="ok" data-a="msgSend">${esc(t('sendB'))}</button></div></div>`;
+  }
+  function msgAllHtml() {
+    const to = Array.isArray(PL) ? [...new Set(PL.map(x => x.n).filter(Boolean))] : [];
+    return `${head(t('msgAll'))}<div class="rksheet rkmsg"><h2>${esc(t('msgAll'))}</h2><div class="rkmut">${esc(PL == null ? t('loading') : t('msgAllN', to.length))}</div>
+      ${MSG && MSG.prog ? `<div class="rkmut"><b>${esc(MSG.prog)}</b></div>` : ''}
+      <textarea id="rkMsgT" maxlength="2000" placeholder="${esc(t('msgW'))}">${esc(MSGD)}</textarea>
+      <div class="rkgo"><button data-a="msgBack">${esc(t('back'))}</button><button class="ok" data-a="msgSendAll"${to.length ? '' : ' disabled'}>${esc(t('sendB'))}</button></div></div>`;
+  }
+  async function msgSend() {
+    const txt = MSGD.trim(); if (!txt || !BP() || !MSG) return;
+    try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
+    try { if (ADMIN) await BP().supReply(MSG.k, txt, MSG.n); else await BP().supSend(txt); MSGD = ''; msg = t('msgSent');
+      MSG.th = await BP().supThread(MSG.k || undefined) || { m: [] }; } catch (e) { MSG.th = 'err'; }
+    draw(true); const box = root.querySelector('.rkmsgl'); if (box) box.scrollTop = box.scrollHeight;
+  }
+  async function msgSendAll() {
+    const txt = MSGD.trim(); if (!txt || !BP() || !Array.isArray(PL)) return;
+    try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
+    const to = [...new Set(PL.map(x => x.n).filter(Boolean))]; let ok = 0;
+    for (const n of to) { try { await BP().supReply(BP().fbKey(n), txt, n); ok++; } catch (e) {} MSG.prog = ok + ' / ' + to.length; draw(true); }
+    MSGD = ''; MSG.prog = t('msgSent') + ' ' + ok + ' / ' + to.length; draw(true);
+  }
   // the admin's page (👑 at the top, only for the admin): numbers, the latest visitors, the open tables (watch), the full list
   let admBack = null;
   function admHtml() {
@@ -258,17 +302,18 @@
     const sum = k => ok ? PL.reduce((s, x) => s + (+x[k] || 0), 0) : '…';
     const nums = ok ? [PL.length, PL.filter(x => now - (x.last || 0) < 864e5).length, PL.filter(x => now - (x.last || 0) < 7 * 864e5).length, sum('st'), sum('fin'), sum('hands')] : t('admSum').map(() => '…');
     const boxes = `<div class="rkadmn">${t('admSum').map((l, i) => `<div><b>${nums[i]}</b><small>${esc(l)}</small></div>`).join('')}</div>`;
-    const last = ok ? PL.slice().sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 8).map(x => `<div class="rkadml"><b>${esc(x.n || '?')}</b><small>${esc(dTxt(x.last))} · ${esc(t('entries'))} ${x.on || 0} · ${esc(t('fin2'))} ${x.fin || 0}</small></div>`).join('') : `<div class="rkmut">${esc(PL === 'err' ? t('netErr') : t('loading'))}</div>`;
+    const last = ok ? PL.slice().sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 8).map(x => `<div class="rkadml"><b>${x.n ? `<button class="rkmsgn" data-a="msgTo" data-n="${esc(x.n)}">✉️ ${esc(x.n)}</button>` : '?'}</b><small>${esc(dTxt(x.last))} · ${esc(t('entries'))} ${x.on || 0} · ${esc(t('fin2'))} ${x.fin || 0}</small></div>`).join('') : `<div class="rkmut">${esc(PL === 'err' ? t('netErr') : t('loading'))}</div>`;
     const tbs = LOBBY == null ? `<div class="rkmut">${esc(t('loading'))}</div>` : LOBBY === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
       : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button></div>`).join('') : `<div class="rkmut">${esc(t('none'))}</div>`;
     return `${head('')}<div class="rksheet"><h2>${esc(t('adm'))} <button class="rkmini2" data-a="adm">${esc(t('refresh'))}</button></h2>${boxes}
-      <button class="rfbig" data-a="adminL"><b>${esc(t('admPl'))}</b></button>
-      <h2>${esc(t('admLast'))}</h2>${last}<h2>🌐 ${esc(t('admTb'))}</h2>${tbs}
+      <div class="rkmrow"><button class="rfbig" data-a="adminL"><b>${esc(t('admPl'))}</b></button><button class="rfbig" data-a="msgAll"><b>${esc(t('msgAll'))}</b></button></div>
+      <h2>${esc(t('admLast'))} <small class="rkmut">${esc(t('msgTap'))}</small></h2>${last}<h2>🌐 ${esc(t('admTb'))}</h2>${tbs}
       <div class="rkgo"><button data-a="rank">${esc(t('ranking'))}</button><button class="ok" data-a="admBack">${esc(t('back'))}</button></div></div>`;
   }
   // my presence: where I am (s 1 playing, 2 watching, 3 robots on this phone, 0 looking at the tables) and whose table
   function pres() {
     if (!NET() || !root || root.hidden) return;
+    try { if (BP() && !ADMIN) { const was = BP().supNew; BP().supCheck().then(() => { if (BP().supNew !== was) draw(); }).catch(() => {}); } } catch (e) {}
     const tn = ON ? String(tName() || '').slice(0, 40) : '';
     const s = ON ? (ME >= 0 ? 1 : 2) : screen === 'start' ? 0 : 3;
     NET().ready().then(() => NET().put('rk/on/' + NET().uid(), { n: myNet(), at: { '.sv': 'timestamp' }, s, t: ON ? ON.tid : '', tn })).catch(() => {});
@@ -790,12 +835,15 @@
     if (end || !box.dataset.n) box.scrollTop = box.scrollHeight;
     box.dataset.n = L.length;
   }
-  function draw() {
+  function draw(force) {
     if (!root) return;
+    if (!force && (view === 'msg' || view === 'msgAll') && document.activeElement && document.activeElement.id === 'rkMsgT') return;   // typing a message: not lost
     lcTyping = !!(lcEl && lcEl.contains(document.activeElement));   // keep the lobby chat's keyboard open across a redraw
     let h, isT = false;
     if (G && screen !== 'start') sTrack();
-    if (view === 'adm') h = admHtml();
+    if (view === 'msg' && MSG) h = msgHtml();
+    else if (view === 'msgAll' && MSG) h = msgAllHtml();
+    else if (view === 'adm') h = admHtml();
     else if (screen === 'start') h = startHtml();
     else if (view === 'stats') h = statsHtml();
     else if (view === 'rank') h = rankHtml();
@@ -814,6 +862,10 @@
     if (!scr) { scr = document.createElement('div'); scr.className = 'rkscr'; root.prepend(scr); }
     scr.classList.toggle('bp', isT);
     scr.innerHTML = h;
+    // a player: the admin wrote (BridgePlay ✉️) → a gold strip over every King screen
+    let mb = root.querySelector('.rkmsgbar');
+    if (msgNew() && view !== 'msg') { if (!mb) { mb = document.createElement('button'); mb.className = 'rkmsgbar'; mb.dataset.a = 'myMsg'; root.appendChild(mb); } mb.textContent = t('msgNew'); }
+    else if (mb) mb.remove();
     // a PC: the panel on the right (kept between draws, so a message being typed stays)
     let dk = root.querySelector('aside.rkD');
     if (isT && DOCK()) {
@@ -850,6 +902,12 @@
     const a = b.dataset.a;
     if (b.dataset.c != null && (b.classList.contains('rfc') || b.classList.contains('card'))) return playMine(+b.dataset.c);
     if (b.dataset.g) { view = { sel: b.dataset.g === 'koz' ? { k: 'koz', s: +b.dataset.s } : { k: b.dataset.g } }; draw(); return; }
+    if (a === 'msgTo') return msgOpen(b.dataset.n);
+    if (a === 'myMsg') return msgOpen('');
+    if (a === 'msgAll') { MSG = { all: true, back: view }; MSGD = ''; view = 'msgAll'; if (!Array.isArray(PL)) loadPlayers(); draw(); return; }
+    if (a === 'msgSend') return msgSend();
+    if (a === 'msgSendAll') return msgSendAll();
+    if (a === 'msgBack') { const bk = MSG && MSG.back; MSG = null; msg = ''; view = bk === 'adm' || bk === 'adminL' ? bk : 'table'; if (view === 'table' && !ON && !G) screen = 'start'; draw(); return; }
     if (a === 'home') return close();
     if (a === 'rkhome') { view = 'table'; return toStart(); }
     // back to MY table (the user: after watching someone's table this took him to theirs): a watched table is left first
