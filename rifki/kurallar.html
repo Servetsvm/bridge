@@ -9,61 +9,67 @@ textarea{width:100%;height:220px;box-sizing:border-box;font:12px monospace;borde
 <ol><li>Firebase konsolunda <b>Build → Realtime Database</b> aç.</li><li>Üstte <b>Kurallar</b> (Rules) sekmesine dokun.</li><li>Kutudaki her şeyi sil (uzun bas → <b>Tümünü seç</b> → sil).</li><li>Uzun bas → <b>Yapıştır</b>.</li><li><b>Yayınla</b> (Publish) düğmesine bas.</li></ol>
 <p>Ayrıca: <b>Build → Authentication → Sign-in method → Anonim → Etkinleştir → Kaydet</b>.</p>
 <textarea id="r" readonly>{
-  &quot;rules&quot;: {
-    &quot;.read&quot;: false,
-    &quot;.write&quot;: false,
-    &quot;rk&quot;: {
-      &quot;clk&quot;: {
-        &quot;$uid&quot;: {
-          &quot;.read&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;,
-          &quot;.write&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rk": {
+      "clk": {
+        "$uid": {
+          ".read": "auth != null &amp;&amp; auth.uid === $uid",
+          ".write": "auth != null &amp;&amp; auth.uid === $uid"
         }
       },
-      &quot;idx&quot;: {
-        &quot;.read&quot;: true,
-        &quot;$tid&quot;: {
-          &quot;.write&quot;: &quot;auth != null&quot;,
-          &quot;.validate&quot;: &quot;!newData.exists() || (newData.hasChildren([&#x27;n&#x27;, &#x27;at&#x27;]) &amp;&amp; newData.child(&#x27;n&#x27;).isString() &amp;&amp; newData.child(&#x27;n&#x27;).val().length &lt;= 40)&quot;
+      "idx": {
+        ".read": true,
+        "$tid": {
+          ".write": "auth != null",
+          ".validate": "!newData.exists() || (newData.hasChildren(['n', 'at']) &amp;&amp; newData.child('n').isString() &amp;&amp; newData.child('n').val().length &lt;= 40)"
         }
       },
-      &quot;t&quot;: {
-        &quot;$tid&quot;: {
-          &quot;.read&quot;: true,
-          &quot;info&quot;: {
-            &quot;.write&quot;: &quot;auth != null &amp;&amp; !data.exists()&quot;,
-            &quot;.validate&quot;: &quot;newData.hasChildren([&#x27;by&#x27;, &#x27;n&#x27;, &#x27;at&#x27;]) &amp;&amp; newData.child(&#x27;by&#x27;).val() === auth.uid &amp;&amp; newData.child(&#x27;n&#x27;).isString() &amp;&amp; newData.child(&#x27;n&#x27;).val().length &lt;= 40&quot;
+      "t": {
+        "$tid": {
+          ".read": true,
+          "info": {
+            ".write": "auth != null &amp;&amp; !data.exists()",
+            ".validate": "newData.hasChildren(['by', 'n', 'at']) &amp;&amp; newData.child('by').val() === auth.uid &amp;&amp; newData.child('n').isString() &amp;&amp; newData.child('n').val().length &lt;= 40"
           },
-          &quot;seats&quot;: {
-            &quot;$s&quot;: {
-              &quot;.write&quot;: &quot;auth != null &amp;&amp; ($s === &#x27;0&#x27; || $s === &#x27;1&#x27; || $s === &#x27;2&#x27; || $s === &#x27;3&#x27;) &amp;&amp; (!data.exists() || data.child(&#x27;k&#x27;).val() === auth.uid || now - data.child(&#x27;hb&#x27;).val() &gt; 60000) &amp;&amp; (!newData.exists() || newData.child(&#x27;k&#x27;).val() === auth.uid)&quot;,
-              &quot;.validate&quot;: &quot;!newData.exists() || (newData.hasChildren([&#x27;k&#x27;, &#x27;n&#x27;, &#x27;hb&#x27;]) &amp;&amp; newData.child(&#x27;n&#x27;).isString() &amp;&amp; newData.child(&#x27;n&#x27;).val().length &lt;= 40 &amp;&amp; newData.child(&#x27;hb&#x27;).isNumber())&quot;
+          "seats": {
+            "$s": {
+              ".write": "auth != null &amp;&amp; ($s === '0' || $s === '1' || $s === '2' || $s === '3') &amp;&amp; (!data.exists() || data.child('k').val() === auth.uid || now - data.child('hb').val() &gt; 60000) &amp;&amp; (!newData.exists() || newData.child('k').val() === auth.uid)",
+              ".validate": "!newData.exists() || (newData.hasChildren(['k', 'n', 'hb']) &amp;&amp; newData.child('n').isString() &amp;&amp; newData.child('n').val().length &lt;= 40 &amp;&amp; newData.child('hb').isNumber())"
             }
           },
-          &quot;game&quot;: {
-            &quot;.write&quot;: &quot;auth != null &amp;&amp; (root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/0/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/1/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/2/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/3/k&#x27;).val() === auth.uid)&quot;,
-            &quot;.validate&quot;: &quot;newData.hasChildren([&#x27;id&#x27;, &#x27;seed&#x27;, &#x27;at&#x27;]) &amp;&amp; newData.child(&#x27;id&#x27;).isString() &amp;&amp; newData.child(&#x27;id&#x27;).val().length &lt;= 12 &amp;&amp; newData.child(&#x27;seed&#x27;).isNumber()&quot;
+          "game": {
+            ".write": "auth != null &amp;&amp; (root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['id', 'seed', 'at']) &amp;&amp; newData.child('id').isString() &amp;&amp; newData.child('id').val().length &lt;= 12 &amp;&amp; newData.child('seed').isNumber()"
           },
-          &quot;m&quot;: {
-            &quot;$gid&quot;: {
-              &quot;.write&quot;: &quot;auth != null &amp;&amp; !newData.exists() &amp;&amp; (root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/0/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/1/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/2/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/3/k&#x27;).val() === auth.uid)&quot;,
-              &quot;$i&quot;: {
-                &quot;.write&quot;: &quot;auth != null &amp;&amp; !data.exists() &amp;&amp; (root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/0/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/1/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/2/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/3/k&#x27;).val() === auth.uid)&quot;,
-                &quot;.validate&quot;: &quot;newData.hasChildren([&#x27;p&#x27;]) &amp;&amp; newData.child(&#x27;p&#x27;).isNumber() &amp;&amp; newData.child(&#x27;p&#x27;).val() &gt;= 0 &amp;&amp; newData.child(&#x27;p&#x27;).val() &lt;= 3&quot;
+          "m": {
+            "$gid": {
+              ".write": "auth != null &amp;&amp; !newData.exists() &amp;&amp; (root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)",
+              "$i": {
+                ".write": "auth != null &amp;&amp; !data.exists() &amp;&amp; (root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)",
+                ".validate": "newData.hasChildren(['p']) &amp;&amp; newData.child('p').isNumber() &amp;&amp; newData.child('p').val() &gt;= 0 &amp;&amp; newData.child('p').val() &lt;= 3"
               }
             }
           },
-          &quot;req&quot;: {
-            &quot;$uid&quot;: {
-              &quot;.write&quot;: &quot;auth != null &amp;&amp; (auth.uid === $uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/0/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/1/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/2/k&#x27;).val() === auth.uid || root.child(&#x27;rk/t/&#x27; + $tid + &#x27;/seats/3/k&#x27;).val() === auth.uid)&quot;
+          "req": {
+            "$uid": {
+              ".write": "auth != null &amp;&amp; (auth.uid === $uid || root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)"
+            }
+          },
+          "c": {
+            "$m": {
+              ".write": "auth != null &amp;&amp; ((!data.exists() &amp;&amp; newData.child('u').val() === auth.uid) || !newData.exists())",
+              ".validate": "!newData.exists() || (newData.hasChildren(['u', 'n', 't', 'at']) &amp;&amp; newData.child('t').isString() &amp;&amp; newData.child('t').val().length &lt;= 120 &amp;&amp; newData.child('n').isString() &amp;&amp; newData.child('n').val().length &lt;= 40)"
             }
           }
         }
       },
-      &quot;p&quot;: {
-        &quot;.read&quot;: true,
-        &quot;$uid&quot;: {
-          &quot;.write&quot;: &quot;auth != null &amp;&amp; auth.uid === $uid&quot;,
-          &quot;.validate&quot;: &quot;newData.hasChildren([&#x27;n&#x27;]) &amp;&amp; newData.child(&#x27;n&#x27;).isString() &amp;&amp; newData.child(&#x27;n&#x27;).val().length &lt;= 40&quot;
+      "p": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null &amp;&amp; auth.uid === $uid",
+          ".validate": "newData.hasChildren(['n']) &amp;&amp; newData.child('n').isString() &amp;&amp; newData.child('n').val().length &lt;= 40"
         }
       }
     }

@@ -201,3 +201,38 @@ body.rkopen{overflow:hidden}
 #rkView .rfbig.no b{color:#fff}
 /* the PC's trick a little flatter: North's and South's cards overlap a bit (West's and East's are beside them) */
 #rkView.wide .rktrick{height:212px}#rkView.wide .rfc.t-w,#rkView.wide .rfc.t-e{top:45px}
+
+/* chat: bubbles on the table and the 💬 panel */
+#rkView .rkbub{position:absolute;z-index:6;max-width:62%;background:#fffdf6;color:#1b1b1b;border-radius:14px;padding:6px 10px;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,.45);word-wrap:break-word;pointer-events:none}
+#rkView .rkbub.big{font-size:34px;padding:2px 8px;background:rgba(255,253,246,.92)}
+#rkView .rkbub small{color:#8a5a00;font-size:12px}
+#rkView .rkbub.b-n{top:72px;left:50%;transform:translateX(-50%)}
+#rkView .rkbub.b-w{left:8px;top:calc(38% + 62px)}
+#rkView .rkbub.b-e{right:8px;top:calc(38% + 62px)}
+#rkView .rkbub.b-s{bottom:56px;left:50%;transform:translateX(-50%)}
+#rkView .rkbub.b-x{top:44%;left:50%;transform:translateX(-50%)}
+#rkView .rkbar button.chb{flex:0 0 56px;position:relative;font-size:20px}
+#rkView .rkbar button.chb i{position:absolute;top:-6px;right:-4px;background:#c4122f;color:#fff;font-style:normal;font-size:12px;border-radius:10px;padding:1px 6px;min-width:10px}
+#rkView .rkchat{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:560px;margin:0 auto;background:#14281d;border-top:2px solid #d9b25c;border-radius:16px 16px 0 0;padding:10px 12px max(12px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;max-height:72vh}
+#rkView .rkchh{display:flex;align-items:center;justify-content:space-between;font-size:18px}
+#rkView .rkchh .x{border:0;background:#c0392b;color:#fff;border-radius:10px;width:40px;height:36px;font-size:18px}
+#rkView .rkchl{overflow:auto;min-height:60px;max-height:30vh;display:flex;flex-direction:column;gap:5px}
+#rkView .rkcm{align-self:flex-start;background:#24402f;border-radius:12px;padding:5px 10px;max-width:85%}
+#rkView .rkcm.me{align-self:flex-end;background:#3d5f2a}
+#rkView .rkcm small{display:block;color:#d9b25c;font-size:12px}#rkView .rkcm span{font-size:16px;word-wrap:break-word}
+#rkView .rkemo{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#rkView .rkemo button{border:0;background:rgba(255,255,255,.1);border-radius:10px;font-size:28px;padding:6px 0}
+#rkView .rkphr{display:flex;flex-wrap:wrap;gap:6px}
+#rkView .rkphr button{border:1px solid rgba(217,178,92,.5);background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:7px 11px;font-size:14px}
+#rkView .rkchf{display:flex;gap:8px}
+#rkView .rkchf input{flex:1;min-width:0;border:0;border-radius:10px;padding:11px 12px;font-size:16px}
+#rkView .rkchf button{border:0;border-radius:10px;padding:0 16px;font-weight:700;font-size:16px;background:linear-gradient(180deg,#5fb36f,#2e7d3c);color:#fff}
+#rkView.wide .rkbub{font-size:19px}#rkView.wide .rkbub.big{font-size:44px}#rkView.wide .rkbub.b-n{top:96px}
+/* the admin's page */
+#rkView .rkadm{border:0;border-radius:22px;background:linear-gradient(180deg,#f3d98f,#c9a227);font-size:18px;width:40px;height:38px;flex:none;margin-left:auto;margin-right:6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#rkView .rkadm + .rkhome{margin-left:0}
+#rkView .rkadmn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+#rkView .rkadmn div{background:#fff;border:1px solid #d9b25c;border-radius:12px;padding:8px 4px;text-align:center}
+#rkView .rkadmn b{display:block;font-size:24px;color:#7a4b00}#rkView .rkadmn small{font-size:12px;color:#444}
+#rkView .rkadml{display:flex;flex-direction:column;padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.1)}
+#rkView .rkadml b{font-size:16px}#rkView .rkadml small{color:#555;font-size:13px}

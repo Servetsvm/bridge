@@ -46,6 +46,12 @@
             "$uid": {
               ".write": "auth != null && (auth.uid === $uid || root.child('rk/t/' + $tid + '/seats/0/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/1/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/2/k').val() === auth.uid || root.child('rk/t/' + $tid + '/seats/3/k').val() === auth.uid)"
             }
+          },
+          "c": {
+            "$m": {
+              ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || !newData.exists())",
+              ".validate": "!newData.exists() || (newData.hasChildren(['u', 'n', 't', 'at']) && newData.child('t').isString() && newData.child('t').val().length <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 40)"
+            }
           }
         }
       },

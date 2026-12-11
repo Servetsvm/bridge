@@ -65,15 +65,15 @@
   };
   // the players' records: my statistics, the ranking, the admin's list
   const SX = {
-    tr: { peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
+    tr: { adm: '👑 Yönetici', admPl: '👥 Oyuncu listesi ve girişler', admTb: 'Şu an açık masalar', admSum: ['Oyuncu', 'Bugün', 'Bu hafta', 'Başlanan oyun', 'Biten oyun', 'Oynanan el'], admLast: 'Son girenler', chat: '💬 Sohbet', say: 'Bir şey yaz…', sendB: 'Gönder', noMsg: 'Henüz mesaj yok. Bir emoji gönder!', phr: ['Güzel oyun! 👏', 'Şanslıydın 😄', 'Sıra sende ⏳', 'Kusura bakma 🙏', 'Teşekkürler 🙂', 'Görüşürüz 👋'], peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
       vsRob: 'Robotlarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
       ate: '♥K’yi {0} kez yedin', noGames: 'Henüz bitmiş oyun yok. 20 eli bitirdiğin her oyun burada sayılır.', rankNote: 'En az {0} oyun bitirenler, oyun başına ortalama puana göre.', youNeed: 'Sıralamaya girmek için {0} oyun daha bitir.',
       games: 'Oyun', avgS: 'Ort.', first1: '1.', nobody: 'Henüz sıralamaya giren yok.', loading: 'Yükleniyor…', plCount: '{0} oyuncu · bugün {1} · bu hafta {2}', entries: 'Giriş', st2: 'Başladı', fin2: 'Bitti', hands2: 'El', last2: 'Son giriş', name: 'Ad' },
-    en: { peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
+    en: { adm: '👑 Admin', admPl: '👥 Player list and visits', admTb: 'Open tables now', admSum: ['Players', 'Today', 'This week', 'Games started', 'Games finished', 'Hands played'], admLast: 'Latest visitors', chat: '💬 Chat', say: 'Write something…', sendB: 'Send', noMsg: 'No messages yet. Send an emoji!', phr: ['Nice game! 👏', 'Lucky you 😄', 'Your turn ⏳', 'Sorry 🙏', 'Thanks 🙂', 'Bye 👋'], peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
       vsRob: 'With robots', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
       ate: 'You took ♥K {0} times', noGames: 'No finished games yet. Every game you play to the 20th hand counts here.', rankNote: 'Players with at least {0} finished games, by average points a game.', youNeed: 'Finish {0} more games to enter the ranking.',
       games: 'Games', avgS: 'Avg', first1: '1st', nobody: 'Nobody in the ranking yet.', loading: 'Loading…', plCount: '{0} players · today {1} · this week {2}', entries: 'Visits', st2: 'Started', fin2: 'Finished', hands2: 'Hands', last2: 'Last seen', name: 'Name' },
-    no: { peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
+    no: { adm: '👑 Admin', admPl: '👥 Spillerliste og besøk', admTb: 'Åpne bord nå', admSum: ['Spillere', 'I dag', 'Denne uka', 'Påbegynte spill', 'Fullførte spill', 'Spilte runder'], admLast: 'Siste besøkende', chat: '💬 Chat', say: 'Skriv noe…', sendB: 'Send', noMsg: 'Ingen meldinger ennå. Send en emoji!', phr: ['Godt spilt! 👏', 'Heldig du 😄', 'Din tur ⏳', 'Beklager 🙏', 'Takk 🙂', 'Ha det 👋'], peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
       vsRob: 'Mot roboter', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
       ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
@@ -81,7 +81,7 @@
   Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l], SX[l]));
   const POS = ['s', 'w', 'n', 'e'];
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
-  let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null;   // peek: the last trick is shown again until then
+  let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null, chatOpen = false, chatSeen = 0, chatT = null;   // peek: the last trick is shown again until then
   let ME = 0, ON = null, screen = 'start', LOBBY = null, ADMIN = false, PL = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -220,7 +220,7 @@
       if (mine < MINR) rows += `<div class="rkmut">${esc(t('youNeed', MINR - mine))}</div>`;
     }
     return `${head(t('ranking'))}<div class="rksheet"><h2>${esc(t('ranking'))}</h2><div class="rkmut">${esc(t('rankNote', MINR))}</div>${rows}
-      <div class="rkgo"><button data-a="stats">${esc(t('myStats'))}</button><button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
+      <div class="rkgo"><button data-a="stats">${esc(t('myStats'))}</button><button class="ok" data-a="${admBack ? 'adm' : 'back'}">${esc(t('back'))}</button></div></div>`;
   }
   function adminHtml() {
     let rows;
@@ -232,9 +232,24 @@
       rows = `<div class="rkmut">${esc(t('plCount', PL.length, day, wk))}</div><div class="rktw"><table><tr><th class="g">${esc(t('name'))}</th><th>${esc(t('entries'))}</th><th>${esc(t('st2'))}</th><th>${esc(t('fin2'))}</th><th>${esc(t('hands2'))}</th><th>${esc(t('avgS'))}</th><th>${esc(t('last2'))}</th></tr>${l.map(x => `<tr><td class="g">${esc(x.n || '?')}</td><td>${x.on || 0}</td><td>${x.st || 0}</td><td>${x.fin || 0}</td><td>${x.hands || 0}</td><td class="${cls(avgOf(x))}">${x.fin ? sgn(avgOf(x)) : '—'}</td><td>${esc(dTxt(x.last))}</td></tr>`).join('')}</table></div>`;
     }
     return `${head(t('adminL'))}<div class="rksheet"><h2>${esc(t('adminL'))}</h2>${rows}
-      <div class="rkgo"><button data-a="adminL">${esc(t('refresh'))}</button><button class="ok" data-a="back">${esc(t('back'))}</button></div></div>`;
+      <div class="rkgo"><button data-a="adminL">${esc(t('refresh'))}</button><button class="ok" data-a="${admBack ? 'adm' : 'back'}">${esc(t('back'))}</button></div></div>`;
   }
 
+  // the admin's page (👑 at the top, only for the admin): numbers, the latest visitors, the open tables (watch), the full list
+  let admBack = null;
+  function admHtml() {
+    const ok = Array.isArray(PL), now = NET().serverNow();
+    const sum = k => ok ? PL.reduce((s, x) => s + (+x[k] || 0), 0) : '…';
+    const nums = ok ? [PL.length, PL.filter(x => now - (x.last || 0) < 864e5).length, PL.filter(x => now - (x.last || 0) < 7 * 864e5).length, sum('st'), sum('fin'), sum('hands')] : t('admSum').map(() => '…');
+    const boxes = `<div class="rkadmn">${t('admSum').map((l, i) => `<div><b>${nums[i]}</b><small>${esc(l)}</small></div>`).join('')}</div>`;
+    const last = ok ? PL.slice().sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 8).map(x => `<div class="rkadml"><b>${esc(x.n || '?')}</b><small>${esc(dTxt(x.last))} · ${esc(t('entries'))} ${x.on || 0} · ${esc(t('fin2'))} ${x.fin || 0}</small></div>`).join('') : `<div class="rkmut">${esc(PL === 'err' ? t('netErr') : t('loading'))}</div>`;
+    const tbs = LOBBY == null ? `<div class="rkmut">${esc(t('loading'))}</div>` : LOBBY === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
+      : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button></div>`).join('') : `<div class="rkmut">${esc(t('none'))}</div>`;
+    return `${head('')}<div class="rksheet"><h2>${esc(t('adm'))} <button class="rkmini2" data-a="adm">${esc(t('refresh'))}</button></h2>${boxes}
+      <button class="rfbig" data-a="adminL"><b>${esc(t('admPl'))}</b></button>
+      <h2>${esc(t('admLast'))}</h2>${last}<h2>🌐 ${esc(t('admTb'))}</h2>${tbs}
+      <div class="rkgo"><button data-a="rank">${esc(t('ranking'))}</button><button class="ok" data-a="admBack">${esc(t('back'))}</button></div></div>`;
+  }
   function toStart() { screen = 'start'; draw(); loadLobby(); }   // the open tables (from the menu)
   function playOffline() { screen = 'game'; ON = null; ME = 0; G = load() || newOff(); if (!G.id) G.id = gid7(); view = 'table'; msg = ''; draw(); tick(); }
 
@@ -287,8 +302,11 @@
   const tp = () => 'rk/t/' + ON.tid;
   function onData(tree) {
     if (!ON) return;
+    const ck = Object.keys((ON.tree && ON.tree.c) || {}).sort().pop() || '';
     ON.tree = tree || {};
     if (!tree || !tree.info) { ON.err = t('gone'); draw(); return; }
+    const ck2 = Object.keys(tree.c || {}).sort().pop() || '';
+    if (ck2 !== ck) { chatLater(); if (chatOpen) chatSeen = Date.now(); }
     const gm = tree.game || {};
     const moves = listOf(tree.m && gm.id ? tree.m[gm.id] : null);
     const changed = gm.id !== ON.gid || moves.length !== ON.n;
@@ -336,7 +354,7 @@
   }
   function leaveTable() {
     if (!ON) return;
-    const o = ON; ON = null; clearTimeout(timer); timer = null;
+    const o = ON; ON = null; chatOpen = false; clearTimeout(timer); timer = null;
     if (o.stop) o.stop(); if (o.beat) clearInterval(o.beat);
     const uid = NET().uid();
     if (ME >= 0 && o.tree && o.tree.seats && o.tree.seats[ME] && o.tree.seats[ME].k === uid) NET().put('rk/t/' + o.tid + '/seats/' + ME + '/hb', 0).catch(() => {});
@@ -409,7 +427,7 @@
     try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); const v = await NET().get('rk/idx'); const now = NET().serverNow();
       LOBBY = Object.entries(v || {}).filter(([, x]) => x && now - x.at < 120000).map(([id, x]) => ({ id, ...x })).sort((a, b) => b.at - a.at);
     } catch (e) { LOBBY = 'err'; }
-    if (screen === 'start') draw();
+    if (screen === 'start' || view === 'adm') draw();
   }
   function invite() {
     if (!ON) return;
@@ -435,7 +453,7 @@
     return reqs.length ? `<div class="rkask">${esc(t('ask', reqs[0][1].n))}<div><button class="ok" data-a="reqYes" data-r="${esc(reqs[0][0])}">${esc(t('yes'))}</button><button class="no" data-a="reqNo" data-r="${esc(reqs[0][0])}">${esc(t('no'))}</button></div></div>` : '';
   }
   function head(sub) {
-    return `<div class="rktop"><span class="rklogo">♛ ${esc(t('title'))}</span>${sub ? `<span class="rkchip">${esc(sub)}</span>` : ''}${ON ? `<span class="rkchip on">🌐</span>` : ''}<button class="rkhome" data-a="home"><i>🏠</i>${esc(t('home'))}</button></div>${askHtml2()}`;
+    return `<div class="rktop"><span class="rklogo">♛ ${esc(t('title'))}</span>${sub ? `<span class="rkchip">${esc(sub)}</span>` : ''}${ON ? `<span class="rkchip on">🌐</span>` : ''}${ADMIN ? `<button class="rkadm" data-a="adm">👑</button>` : ''}<button class="rkhome" data-a="home"><i>🏠</i>${esc(t('home'))}</button></div>${askHtml2()}`;
   }
   function takenTxt(p) {
     const k = G.g.k;
@@ -483,10 +501,13 @@
     // online: I am watching
     const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
     const others = ord.slice(1).map(seat).join('') + (ME < 0 ? seat(b) : '');
+    const bb = ON ? bubbles() : {};
+    const bubs = Object.entries(bb).map(([w, m]) => `<div class="rkbub b-${w}${/^\p{Extended_Pictographic}+$/u.test(m.t.replace(/\s|\uFE0F|\u200D/g, '')) ? ' big' : ''}">${w === 'x' ? `<small>${esc(String(m.n || '').slice(0, 20))}</small> ` : ''}${esc(m.t)}</div>`).join('');
+    const unread = chatUnread();
     return `${head(t('hand', G.n))}${banner}${pensHtml()}<div class="rkscores">${sc}</div>
-      <div class="rkfelt">${others}${peekBtn}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
+      <div class="rkfelt">${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
       ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}
-      <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button><button data-a="menu">${esc(t('menu'))}</button></div>`;
+      <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button>${ON ? `<button class="chb" data-a="chat">💬${unread ? `<i>${unread > 9 ? '9+' : unread}</i>` : ''}</button>` : ''}<button data-a="menu">${esc(t('menu'))}</button></div>`;
   }
   // why the robots would choose this game (said to you when it is your choice)
   function whyTxt(g) {
@@ -570,11 +591,55 @@
   function waitHtml() {
     return `${head('')}<div class="rksheet"><h2>♛ ${esc(t('online'))}</h2><div class="rkmut">${esc(ON && ON.err ? ON.err : msg || t('connecting'))}</div><div class="rkgo"><button class="ok" data-a="retry">${esc(t('refresh'))}</button></div></div>`;
   }
+  /* ---------- chat at an online table: rk/t/<table>/c/<key> {u, n, s seat (−1 watching), t text, at}; the last 30 are kept.
+     A message shows for a few seconds as a bubble at the sender's place on the table, and in the 💬 panel. ---------- */
+  const EMO = ['👍', '😂', '😮', '😡', '😢', '👏', '🙏', '🔥', '😎', '🤔'];
+  const BUB = 6000;
+  function chatList() { const c = (ON && ON.tree && ON.tree.c) || {}; return Object.keys(c).sort().map(k => ({ k, ...c[k] })).filter(m => m && typeof m.t === 'string'); }
+  const mAt = m => typeof m.at === 'number' ? m.at - (NET().serverNow() - Date.now()) : Date.now();   // its time on this phone's clock
+  function chatUnread() { if (!ON || chatOpen) return 0; const u = NET().uid(); return chatList().filter(m => m.u !== u && mAt(m) > chatSeen).length; }
+  function bubbles() {   // the latest message of each place, while it is new
+    const now = Date.now(), out = {};
+    for (const m of chatList()) { const a = mAt(m); if (now - a < BUB && now - a > -3000) out[m.s >= 0 ? pos(m.s) : 'x'] = m; }
+    return out;
+  }
+  async function chatSend(txt) {
+    txt = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, 120); if (!txt || !ON) return;
+    const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const m = { u: NET().uid(), n: ME >= 0 ? nm(ME) : myNet(), s: ME, t: txt, at: { '.sv': 'timestamp' } };
+    ON.tree.c = { ...(ON.tree.c || {}), [key]: { ...m, at: NET().serverNow() } };   // shown at once; the listener brings the real one
+    chatOpen = false; chatDraw(); draw(); chatLater();
+    try {
+      await NET().put(tp() + '/c/' + key, m);
+      const ks = Object.keys((ON && ON.tree.c) || {}).sort();
+      for (const k of ks.slice(0, Math.max(0, ks.length - 30))) NET().del(tp() + '/c/' + k).catch(() => {});
+    } catch (e) {}
+  }
+  function chatLater() { clearTimeout(chatT); chatT = setTimeout(() => { if (root && !root.hidden && view === 'table') draw(); }, BUB + 100); }
+  // the panel lives outside the page that is drawn again on every move (what you type stays)
+  function chatDraw() {
+    if (!root) return;
+    let el = root.querySelector('.rkchat');
+    if (!chatOpen || !ON) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.className = 'rkchat';
+      el.innerHTML = `<div class="rkchh"><b>${esc(t('chat'))}</b><button class="x" data-a="chatX">✕</button></div><div class="rkchl"></div>
+        <div class="rkemo">${EMO.map(e => `<button data-a="say" data-t="${e}">${e}</button>`).join('')}</div>
+        <div class="rkphr">${t('phr').map(x => `<button data-a="say" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+        <form class="rkchf"><input maxlength="120" placeholder="${esc(t('say'))}" enterkeyhint="send"><button class="ok" type="submit">${esc(t('sendB'))}</button></form>`;
+      el.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); const i = el.querySelector('input'); const v = i.value; i.value = ''; chatSend(v); });
+      root.appendChild(el);
+    }
+    const u = NET().uid(), L = chatList().slice(-20), box = el.querySelector('.rkchl');
+    box.innerHTML = L.length ? L.map(m => `<div class="rkcm${m.u === u ? ' me' : ''}"><small>${esc(String(m.n || '?').slice(0, 40))}</small><span>${esc(m.t)}</span></div>`).join('') : `<div class="rkmut">${esc(t('noMsg'))}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }
   function draw() {
     if (!root) return;
     let h;
     if (G && screen !== 'start') sTrack();
-    if (screen === 'start') h = startHtml();
+    if (view === 'adm') h = admHtml();
+    else if (screen === 'start') h = startHtml();
     else if (view === 'stats') h = statsHtml();
     else if (view === 'rank') h = rankHtml();
     else if (view === 'adminL') h = adminHtml();
@@ -588,7 +653,11 @@
     else if (G.phase === 'choose' && ME >= 0 && RK.chooserOf(G.n) === ME) h = chooseHtml();
     else h = tableHtml();
     root.classList.toggle('wide', wide()); root.classList.toggle('mid', mid());
-    root.innerHTML = `<div class="rkscr">${h}</div>`;
+    let scr = root.querySelector('.rkscr');
+    if (!scr) { scr = document.createElement('div'); scr.className = 'rkscr'; root.prepend(scr); }
+    scr.innerHTML = h;
+    if (chatOpen && view !== 'table') chatOpen = false;
+    chatDraw();
     fitTrick();
   }
   // the trick sits in the free part of the felt, between North's seat and the line at the bottom, smaller if it must be
@@ -616,7 +685,12 @@
     if (a === 'reqYes' || a === 'reqNo') return answerReq(b.dataset.r, a === 'reqYes');
     if (a === 'invite') { invite(); return; }
     if (a === 'table') { view = view === 'score' ? 'table' : 'score'; draw(); return; }
-    if (a === 'back') { view = 'table'; draw(); return; }
+    if (a === 'back') { admBack = null; view = 'table'; draw(); return; }
+    if (a === 'adm') { if (!['adm', 'adminL', 'rank', 'stats'].includes(view)) admBack = { screen, view }; view = 'adm'; LOBBY = null; loadPlayers(); loadLobby(); return; }
+    if (a === 'admBack') { const b0 = admBack || { screen, view: 'table' }; admBack = null; screen = b0.screen; view = b0.view === 'adm' ? 'table' : b0.view; draw(); return; }
+    if (a === 'chat') { chatOpen = !chatOpen; chatSeen = Date.now(); draw(); if (chatOpen) { const i = root.querySelector('.rkchat input'); if (i && innerWidth >= 900) i.focus(); } return; }
+    if (a === 'chatX') { chatOpen = false; chatSeen = Date.now(); draw(); return; }
+    if (a === 'say') { chatSend(b.dataset.t); return; }
     if (a === 'peek') { clearTimeout(peekT); peek = Date.now() < peek ? 0 : Date.now() + 4000; if (peek) peekT = setTimeout(() => { peek = 0; if (view === 'table') draw(); }, 4050); draw(); return; }
     if (a === 'menu') { view = 'menu'; draw(); return; }
     if (a === 'stats') { view = 'stats'; draw(); return; }
