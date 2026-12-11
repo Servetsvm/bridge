@@ -443,6 +443,17 @@
     const n = G.won[p].filter(c => RK.cardPen(k, c)).length;
     return n ? t('took', n + ' ' + t('it')[k]) : '';
   }
+  // the cards that cost in this game, at the top (the user: "which queen has come out"): taken ones dark with who took them
+  function pensHtml() {
+    const g = G.g; if (!g || G.phase !== 'play' && G.phase !== 'handEnd') return '';
+    const L = [...Array(52).keys()].filter(c => RK.cardPen(g.k, c));
+    if (!L.length) return '';
+    const big = L.length <= 8;
+    const who = c => [0, 1, 2, 3].find(p => G.won[p].includes(c));
+    const out = L.filter(c => who(c) != null).length;
+    return `<div class="rkpens${big ? '' : ' many'}">${L.map(c => { const w = who(c);
+      return `<span class="rkpc s${suit(c)}${w != null ? ' gone' : ''}"><b>${RK.RK_[rank(c)]}${SU[suit(c)]}</b>${big ? `<small>${w != null ? esc(nm(w)) : '&nbsp;'}</small>` : ''}</span>`; }).join('')}<em>${out}/${L.length}</em></div>`;
+  }
   function startHtml() {
     const rows = LOBBY == null ? `<div class="rkmut">${esc(t('connecting'))}</div>` : LOBBY === 'err' ? `<div class="rkmut">${esc(t('netErr'))}</div>`
       : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div><button class="ok" data-a="join" data-t="${esc(x.id)}">${esc(t('sit'))}</button><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button></div>`).join('')
@@ -470,7 +481,7 @@
     // online: I am watching
     const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
     const others = ord.slice(1).map(seat).join('') + (ME < 0 ? seat(b) : '');
-    return `${head(t('hand', G.n))}${banner}<div class="rkscores">${sc}</div>
+    return `${head(t('hand', G.n))}${banner}${pensHtml()}<div class="rkscores">${sc}</div>
       <div class="rkfelt">${others}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
       ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}
       <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button><button data-a="menu">${esc(t('menu'))}</button></div>`;

@@ -11,6 +11,15 @@ body.rkopen{overflow:hidden}
 #rkView .rkhome i{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#1f6b45;align-items:center;justify-content:center;font-style:normal;font-size:15px}
 #rkView .rkgame{margin:0 12px 8px;background:linear-gradient(180deg,#2a1414,#3d1b1b);border:1px solid #8f3a3a;border-radius:12px;padding:7px 12px;display:flex;align-items:center;gap:10px;line-height:1.15}
 #rkView .rkgame.koz{background:linear-gradient(180deg,#123521,#1a4a2e);border-color:#3f8a5d}
+#rkView .rkpens{margin:-2px 12px 8px;display:flex;align-items:flex-start;justify-content:center;gap:5px;flex-wrap:nowrap}
+#rkView .rkpc{background:#fffdf6;border-radius:6px;padding:2px 4px;min-width:34px;text-align:center;line-height:1.05;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+#rkView .rkpc b{display:block;font-family:"Bitter",Georgia,serif;font-size:16px}
+#rkView .rkpc small{display:block;font-size:10px;color:#555;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rkView .rkpc.s0 b{color:#1b1b1b}#rkView .rkpc.s1 b{color:#c4122f}#rkView .rkpc.s2 b{color:#d06a00}#rkView .rkpc.s3 b{color:#1a7a2e}
+#rkView .rkpc.gone{background:#8f2a2a;box-shadow:none;opacity:.9}#rkView .rkpc.gone b{color:#fff}#rkView .rkpc.gone small{color:#ffe2b0;font-weight:700}
+#rkView .rkpens.many{gap:2px}#rkView .rkpens.many .rkpc{min-width:0;padding:2px 2px;flex:1;max-width:30px}#rkView .rkpens.many .rkpc b{font-size:13px}
+#rkView .rkpens em{align-self:center;font-style:normal;font-size:13px;color:#e7d9c9;margin-left:4px;white-space:nowrap}
+#rkView.wide .rkpens{margin:0 20px 10px;gap:8px}#rkView.wide .rkpc{min-width:50px}#rkView.wide .rkpc b{font-size:22px}#rkView.wide .rkpc small{font-size:13px;max-width:70px}#rkView.wide .rkpens.many .rkpc{max-width:44px}#rkView.wide .rkpens.many .rkpc b{font-size:18px}
 #rkView .rkgame.wait{background:rgba(255,255,255,.06);border-color:rgba(217,178,92,.4)}
 #rkView .rkgame b{font-size:21px}#rkView .rkgame small{color:#e7d9c9;font-size:14px}#rkView .rkgame .gi{font-size:28px;min-width:32px;text-align:center}
 #rkView .rkscores{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px 8px}
