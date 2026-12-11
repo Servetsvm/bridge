@@ -575,21 +575,22 @@
     const bubs = Object.entries(bb).map(([w2, m]) => `<div class="rkbub b-${w2}${/^\p{Extended_Pictographic}+$/u.test(m.t.replace(/\s|️|‍/g, '')) ? ' big' : ''}">${w2 === 'x' ? `<small>${esc(String(m.n || '').slice(0, 20))}</small> ` : ''}${esc(m.t)}</div>`).join('');
     const kozW = g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div>` : '';
     const others = [1, 2, 3].map(i => seat((b + i) % 4)).join('');
-    const center = `<div class="rkC" data-a="peek">${kozW}${trick}${canPeek && !tr.length && !peeking ? `<div class="lasthint">${esc(t('tapLast'))}</div>` : ''}${peeking ? `<div class="lastlbl">${esc(t('peekW', nm(G.last.w)) + (G.last.pts ? ' · ' + sgn(G.last.pts) : ''))}</div>` : ''}</div>`;
+    const choosing = G.phase === 'choose' && ME >= 0 && ch === ME;
+    const center = choosing ? `<div class="rkC rkchp">${choosePanel()}</div>` : `<div class="rkC" data-a="peek">${kozW}${trick}${canPeek && !tr.length && !peeking ? `<div class="lasthint">${esc(t('tapLast'))}</div>` : ''}${peeking ? `<div class="lastlbl">${esc(t('peekW', nm(G.last.w)) + (G.last.pts ? ' · ' + sgn(G.last.pts) : ''))}</div>` : ''}</div>`;
     let st = msg;
     if (!st && G.phase === 'play') st = myTurn ? '' : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
-    if (!st && G.phase === 'choose') st = t('willChoose', nm(ch));
-    const status = myTurn && !msg ? `<span class="yourturn">🟢 ${esc(t('playCard'))}</span>` : esc(st);
+    if (!st && G.phase === 'choose') st = choosing ? '' : t('willChoose', nm(ch));
+    const status = (myTurn || choosing) && !msg ? `<span class="yourturn">🟢 ${esc(choosing ? t('choose') : t('playCard'))}</span>` : esc(st);
     const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
     const hand = ME >= 0 ? `<div class="fan" data-max="78">${G.hands[ME].map(c => bpCard(c, (myTurn ? (legal.includes(c) ? 'play' : 'dim') : '') + (hintCard === c ? ' hint' : ''), `data-c="${c}"`)).join('')}</div>${lbl(ME)}` : watchBox + (ME < 0 ? lbl(b) : '');
-    return `<div class="rkA${DOCK() ? ' dk' : ''}">${bar}${askHtml2()}${DOCK() ? '' : pensHtml()}<div class="rkT">${others}${center}${bubs}</div><div class="rkSt">${status}</div><div class="rkP0${myTurn ? ' turnme' : ''}">${hand}</div></div>`;
+    return `<div class="rkA${DOCK() ? ' dk' : ''}">${bar}${askHtml2()}${DOCK() ? '' : pensHtml()}<div class="rkT${choosing ? ' rkcht' : ''}">${others}${center}${bubs}</div><div class="rkSt">${status}</div><div class="rkP0${myTurn || choosing ? ' turnme' : ''}">${hand}</div></div>`;
   }
   // the panel on the right on a PC (where BridgePlay has the lobby and the chat): the game, its cards, the scores, the chat
   function dockHtml() {
     const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
     const g = G.g, ch = RK.chooserOf(G.n);
     const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi${g.k === 'koz' ? ' s' + g.s : ''}">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${g.k === 'koz' ? esc(t('koz')) + ': <span class="kzn">' + esc(t('sn')[g.s]) + '</span>' : esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
-      : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(t('willChoose', nm(ch)))}</b></div></div>`;
+      : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(ch === ME ? t('choose') : t('willChoose', nm(ch)))}</b></div></div>`;
     const rows = [0, 1, 2, 3].map(p => (base() + p) % 4).map(p => `<tr class="${p === ME ? 'me' : ''}"><td>${isHuman(p) ? '👤' : av(p)} ${esc(nm(p))}</td><td class="${cls(tot[p])}">${sgn(tot[p])}</td><td class="${cls(cur[p])}">${cur[p] ? sgn(cur[p]) : ''}</td><td>${g ? esc(takenTxt(p).replace(/^[^:]*:\s*/, '')) : ''}</td></tr>`).join('');
     return `<div class="dhead"><b class="rkdt">♛ ${esc(t('title'))} · ${esc(t('hand', G.n))}</b></div>${banner}${pensHtml()}
       <table class="rkdsc"><thead><tr><th>${esc(t('scores'))}</th><th>${esc(t('total'))}</th><th>${esc(t('thisH'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
@@ -605,11 +606,11 @@
   // the robot's suggestion for my choice: worked out once a hand (it plays the hand out on many deals, so it may differ a little each time)
   let sugK = '', sugG = null;
   function mySug() { const k = (ON ? ON.gid : G.id) + ':' + G.n + ':' + ME; if (k !== sugK || !sugG) { sugK = k; sugG = RK.botChoose(G, ME); } return sugG; }
-  function chooseHtml() {
+  // choosing the game, in the middle of the table (as BridgePlay's bidding box): the penalty games, the trumps, Start
+  function choosePanel() {
     const o = RK.options(G, ME), best = mySug(), pk = G.pk[ME];
     const isBest = g => g.k === best.k && (g.k !== 'koz' || g.s === best.s);
     const sel = view.sel || null;
-    const hand = handCards(G.hands[ME], null, false, 8);
     const pens = RK.PEN.map(k => {
       const ok = o.some(x => x.k === k), left = 2 - G.used[k], on = sel && sel.k === k;
       return `<button class="rkopt${ok ? '' : ' off'}${isBest({ k }) ? ' sug' : ''}${on ? ' on' : ''}" data-g="${k}"${ok ? '' : ' disabled'}><i>${ICON[k]}</i><b>${esc(t('g')[k])}</b><span class="pts">${esc(t('r')[k])}</span><span class="left">${left ? esc(t('left', left)) : esc(t('done'))}</span>${isBest({ k }) ? `<span class="tag">${esc(t('sug'))}</span>` : ''}</button>`;
@@ -617,10 +618,9 @@
     const kozOk = pk.koz < 2;
     const kozs = [0, 1, 2, 3].map(s => { const on = sel && sel.k === 'koz' && sel.s === s, b = isBest({ k: 'koz', s }); return `<button class="rkkoz s${s}${on ? ' on' : ''}${b ? ' sug' : ''}" data-g="koz" data-s="${s}"${kozOk ? '' : ' disabled'}>${SU[s]}<small>${b ? esc(t('sug')) : esc(t('koz'))}</small></button>`; }).join('');
     const pick = sel || best;
-    return `${head(t('hand', G.n))}<div class="rksheet rkchoose"><h2>${esc(t('choose'))}</h2><div class="rkhand rkshow">${hand}</div>
-      <div class="rksec">${esc(pk.ceza < 3 ? t('pens', 3 - pk.ceza) : t('pensNone'))}</div><div class="rkopts">${pens}</div>
+    return `<div class="rksec">${esc(pk.ceza < 3 ? t('pens', 3 - pk.ceza) : t('pensNone'))}</div><div class="rkopts">${pens}</div>
       <div class="rksec">${esc(kozOk ? t('kozs', 2 - pk.koz) : t('kozNone'))}</div><div class="rkkozs${kozOk ? '' : ' off'}">${kozs}</div>
-      <div class="rkgo"><button class="ok" data-a="start">${esc(t('start', gName(pick)))}</button></div></div>`;
+      <button class="btn new rkstartb" data-a="start">${esc(t('start', gName(pick)))}</button>`;
   }
   function scoreHtml(final) {
     const N = names(), tot = RK.totals(G);
@@ -756,7 +756,6 @@
     else if (view === 'ask') h = askHtml();
     else if (view === 'quit') h = quitHtml();
     else if (G.phase === 'handEnd' && !(ON && Date.now() < ON.showUntil)) h = handEndHtml();
-    else if (G.phase === 'choose' && ME >= 0 && RK.chooserOf(G.n) === ME) h = chooseHtml();
     else { h = tableHtml(); isT = true; }
     root.classList.toggle('wide', wide()); root.classList.toggle('mid', mid());
     for (const k of ['classic', 'felt-blue', 'felt-wood', 'felt-dark', 'felt-red']) root.classList.toggle(k, document.body.classList.contains(k));   // BridgePlay's look (Settings)
