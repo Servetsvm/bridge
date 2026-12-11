@@ -126,3 +126,57 @@ body.rkopen{overflow:hidden}
 #rkView .rkplaces .p0{border-color:#d9b25c;border-width:2px}
 #rkView .rkmrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #rkView .rkmrow .rfbig b{font-size:19px}
+/* choosing: your hand shown as the cards on the table, on a strip of felt */
+#rkView .rkhand.rkshow{background:radial-gradient(circle at 50% 30%,#1e5c3b,#154629);border:4px solid #0f2a1c;border-radius:14px;padding:8px 6px 0;height:auto;min-height:0;flex:none;overflow:hidden;justify-content:center}
+#rkView .rkhand.rkshow .rfc{height:96px;box-shadow:-3px 0 6px rgba(0,0,0,.3)}
+@media (max-height:700px){#rkView .rkhand.rkshow .rfc{height:80px}}
+/* the PC (the user): a wider table, bigger cards and letters */
+#rkView.wide .rkscr{max-width:1100px}
+#rkView.wide .rktop{padding:14px 20px 10px}
+#rkView.wide .rklogo{font-size:32px}#rkView.wide .rkchip{font-size:20px;padding:5px 12px}
+#rkView.wide .rkhome{font-size:18px;padding:4px 16px 4px 4px}#rkView.wide .rkhome i{width:36px;height:36px;font-size:19px}
+#rkView.wide .rkgame{margin:0 20px 10px;padding:10px 16px}#rkView.wide .rkgame b{font-size:28px}#rkView.wide .rkgame small{font-size:18px}#rkView.wide .rkgame .gi{font-size:38px;min-width:44px}
+#rkView.wide .rkscores{margin:0 20px 10px;gap:10px}#rkView.wide .rksc{font-size:18px;padding:6px 4px}#rkView.wide .rksc b{font-size:26px}#rkView.wide .rksc em{font-size:16px}
+#rkView.wide .rkfelt{margin:0 16px;border-width:8px}
+#rkView.wide .rkseat .nm{font-size:21px;padding:5px 14px}#rkView.wide .rkseat .got{font-size:16px;min-height:20px}
+#rkView.wide .rkseat.n{top:14px}#rkView.wide .rkseat.w{left:14px}#rkView.wide .rkseat.e{right:14px}
+#rkView.wide .rkbacks span{width:22px;height:34px;margin-left:-13px}
+#rkView.wide .rktrick{width:270px;height:300px}
+#rkView.wide .rktrick .rfc{width:84px;height:122px;font-size:32px;padding:7px 8px;border-radius:10px}#rkView.wide .rktrick .rfc small{font-size:32px}
+#rkView.wide .rfc.t-n{left:93px;top:0}#rkView.wide .rfc.t-s{left:93px;bottom:0}#rkView.wide .rfc.t-w{left:0;top:89px}#rkView.wide .rfc.t-e{right:0;top:89px}
+#rkView.wide .rkhint{font-size:20px;padding:8px 14px;bottom:12px;left:16px;right:16px}
+#rkView.wide .rkhand{height:196px;padding:12px 10px 4px}
+#rkView.wide .rkhand .rfc{width:96px;height:176px;font-size:36px;padding:8px 0 0 8px;border-radius:11px}
+#rkView.wide .rkhand .rfc small{font-size:34px}
+#rkView.wide .rkhand .rfc.last i{font-size:48px;right:10px;bottom:10px}
+#rkView.wide .rkhand.rkshow{height:auto;padding:12px 8px 0}#rkView.wide .rkhand.rkshow .rfc{height:140px}
+#rkView.wide .rkbar{padding:10px 20px 16px;gap:12px}#rkView.wide .rkbar button{font-size:21px;padding:15px 6px}#rkView.wide .rkbar button[data-a="menu"]{flex:0 0 80px}
+#rkView.wide .rkwatch{font-size:22px;min-height:140px}
+#rkView.wide .rkask{font-size:20px;margin:0 20px 10px}
+/* the sheets on the PC */
+#rkView.wide .rksheet{padding:20px 24px 0;gap:14px;font-size:19px}
+#rkView.wide .rksheet h2{font-size:32px}#rkView.wide .rkmut{font-size:18px}#rkView.wide .rksec{font-size:16px}
+#rkView.wide .rkchoose .rkopts{grid-template-columns:repeat(3,1fr)}
+#rkView.wide .rkchoose .rkopt b{font-size:26px}#rkView.wide .rkchoose .rkopt .pts{font-size:19px}#rkView.wide .rkopt .left{font-size:16px}#rkView.wide .rkopt i{font-size:30px}
+#rkView.wide .rkchoose .rkkoz{font-size:46px;padding:14px 0}#rkView.wide .rkkoz small{font-size:16px}
+#rkView.wide .rkgo button{font-size:23px;padding:17px}
+#rkView.wide table{font-size:19px}#rkView.wide th{font-size:18px;padding:8px 4px}#rkView.wide td{padding:7px 4px}
+#rkView.wide .rkhe{font-size:23px;padding:14px 18px}#rkView.wide .rkhe span{font-size:28px}#rkView.wide .rkhe em{font-size:18px}
+#rkView.wide .rkstr{font-size:21px;padding:13px 18px}#rkView.wide .rkstr b{font-size:25px}
+#rkView.wide .rfbig b{font-size:27px}#rkView.wide .rfbig small{font-size:18px}
+#rkView.wide .rkrules{font-size:20px}#rkView.wide .rkrank{font-size:23px}#rkView.wide .rkwin{font-size:34px}
+#rkView.wide .rklob b{font-size:21px}#rkView.wide .rklob small{font-size:16px}#rkView.wide .rklob button{font-size:19px;padding:12px 16px}
+/* the hand strip reaches the sheet's edges (room for the cards on a phone); the choices never run into each other */
+#rkView .rkhand.rkshow{margin:0 -14px;border-radius:0;border-width:4px 0}
+#rkView.wide .rkhand.rkshow{margin:0 -24px}
+#rkView .rkchoose .rkopts{min-height:auto}
+/* a wide but low window (a laptop) */
+#rkView.mid .rkscr{max-width:900px}
+#rkView.mid .rklogo{font-size:26px}#rkView.mid .rkgame b{font-size:23px}#rkView.mid .rkgame small{font-size:16px}
+#rkView.mid .rksc{font-size:15px}#rkView.mid .rksc b{font-size:20px}#rkView.mid .rkseat .nm{font-size:17px}
+#rkView.mid .rkhand{height:148px}
+#rkView.mid .rkhand .rfc{width:72px;height:134px;font-size:28px}#rkView.mid .rkhand .rfc small{font-size:27px}#rkView.mid .rkhand .rfc.last i{font-size:36px}
+#rkView.mid .rkhand.rkshow .rfc{height:104px}
+#rkView.mid .rkbar button{font-size:18px}#rkView.mid .rkhint{font-size:17px}
+#rkView.mid .rkhand.rkshow{height:auto}
+#rkView.mid .rkchoose .rkopts{grid-template-columns:repeat(3,1fr)}

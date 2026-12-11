@@ -416,6 +416,15 @@
 
   /* ---------- drawing ---------- */
   function cardHtml(c, extra, attrs) { return `<div class="rfc s${suit(c)}${extra || ''}" ${attrs || ''}>${RK.RK_[rank(c)]}<small>${SU[suit(c)]}</small><i>${SU[suit(c)]}</i></div>`; }
+  // the PC (the user: bigger there): a wide screen gets a wider table, bigger cards and letters (css: #rkView.wide)
+  const wide = () => innerWidth >= 900 && innerHeight >= 780;
+  const mid = () => !wide() && innerWidth >= 900;   // a wide but low window (a laptop): bigger hand, a little wider
+  // a hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit), the last one whole
+  function handCards(hand, extra, play, pad) {
+    const W = wide(), M = mid(), CW = W ? 96 : M ? 72 : 60, room = Math.min(innerWidth, W ? 1100 : M ? 900 : 640) - (W ? 60 : 20) - (pad || 0) - CW;
+    const step = Math.min(W ? 72 : M ? 54 : 44, Math.floor(room / Math.max(1, hand.length - 1)));
+    return hand.map((c, i) => cardHtml(c, (extra ? extra(c) : '') + (i === hand.length - 1 ? ' last' : ''), `${play ? `data-c="${c}" ` : ''}style="margin-left:${i ? step - CW : 0}px;z-index:${i}"`)).join('');
+  }
   const backs = n => `<div class="rkbacks">${'<span></span>'.repeat(n)}</div>`;
   // online: someone asks to sit down (shown to the players at the table on every screen)
   function askHtml2() {
@@ -451,8 +460,7 @@
     const myTurn = ME >= 0 && G.phase === 'play' && G.turn === ME && G.trick.length < 4 && !showLast;
     const legal = myTurn ? RK.legal(G, ME) : [];
     // the hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit)
-    const CW = 60, hand = ME >= 0 ? G.hands[ME] : [], step = Math.min(44, Math.floor((Math.min(innerWidth, 640) - 20 - CW) / Math.max(1, hand.length - 1)));
-    const cards = hand.map((c, i) => cardHtml(c, (myTurn && !legal.includes(c) ? ' dim' : '') + (hintCard === c ? ' up' : '') + (i === hand.length - 1 ? ' last' : ''), `data-c="${c}" style="margin-left:${i ? step - CW : 0}px;z-index:${i}"`)).join('');
+    const cards = handCards(ME >= 0 ? G.hands[ME] : [], c => (myTurn && !legal.includes(c) ? ' dim' : '') + (hintCard === c ? ' up' : ''), true);
     let hint = msg;
     if (!hint && G.phase === 'play') hint = myTurn ? t('yourTurn') + (takenTxt(ME) ? ' · ' + takenTxt(ME) : '') : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
     if (!hint && G.phase === 'choose') hint = t('willChoose', nm(ch));
@@ -475,7 +483,7 @@
     const o = RK.options(G, ME), best = RK.botChoose(G, ME), pk = G.pk[ME];
     const isBest = g => g.k === best.k && (g.k !== 'koz' || g.s === best.s);
     const sel = view.sel || null;
-    const hand = G.hands[ME].map(c => `<span class="s${suit(c)}">${cTxt(c)}</span>`).join('');
+    const hand = handCards(G.hands[ME], null, false, 8);
     const pens = RK.PEN.map(k => {
       const ok = o.some(x => x.k === k), left = 2 - G.used[k], on = sel && sel.k === k;
       return `<button class="rkopt${ok ? '' : ' off'}${isBest({ k }) ? ' sug' : ''}${on ? ' on' : ''}" data-g="${k}"${ok ? '' : ' disabled'}><i>${ICON[k]}</i><b>${esc(t('g')[k])}</b><span class="pts">${esc(t('r')[k])}</span><span class="left">${left ? esc(t('left', left)) : esc(t('done'))}</span>${isBest({ k }) ? `<span class="tag">${esc(t('sug'))}</span>` : ''}</button>`;
@@ -483,7 +491,7 @@
     const kozOk = pk.koz < 2;
     const kozs = [0, 1, 2, 3].map(s => { const on = sel && sel.k === 'koz' && sel.s === s, b = isBest({ k: 'koz', s }); return `<button class="rkkoz s${s}${on ? ' on' : ''}${b ? ' sug' : ''}" data-g="koz" data-s="${s}"${kozOk ? '' : ' disabled'}>${SU[s]}<small>${b ? esc(t('sug')) : esc(t('koz'))}</small></button>`; }).join('');
     const pick = sel || best;
-    return `${head(t('hand', G.n))}<div class="rksheet rkchoose"><h2>${esc(t('choose'))}</h2><div class="rkmut">${esc(t('yourHand'))}</div><div class="rkmini">${hand}</div>
+    return `${head(t('hand', G.n))}<div class="rksheet rkchoose"><h2>${esc(t('choose'))}</h2><div class="rkhand rkshow">${hand}</div>
       <div class="rksec">${esc(pk.ceza < 3 ? t('pens', 3 - pk.ceza) : t('pensNone'))}</div><div class="rkopts">${pens}</div>
       <div class="rksec">${esc(kozOk ? t('kozs', 2 - pk.koz) : t('kozNone'))}</div><div class="rkkozs${kozOk ? '' : ' off'}">${kozs}</div>
       <div class="rkgo"><button class="ok" data-a="start">${esc(t('start', gName(pick)))}</button></div></div>`;
@@ -540,6 +548,7 @@
     else if (G.phase === 'handEnd' && !(ON && Date.now() < ON.showUntil)) h = handEndHtml();
     else if (G.phase === 'choose' && ME >= 0 && RK.chooserOf(G.n) === ME) h = chooseHtml();
     else h = tableHtml();
+    root.classList.toggle('wide', wide()); root.classList.toggle('mid', mid());
     root.innerHTML = `<div class="rkscr">${h}</div>`;
   }
   function click(e) {
@@ -577,7 +586,7 @@
     }
     if (a === 'newyes') { G = newOff(); view = 'table'; msg = ''; save(); draw(); tick(); return; }
   }
-  window.addEventListener('resize', () => { if (root && !root.hidden && view === 'table') draw(); });
+  window.addEventListener('resize', () => { if (root && !root.hidden) draw(); });
   window.RIFKI = { open, close, isOpen: () => !!root && !root.hidden };
   // for tests: the pure parts of the online table
   window.RIFKI._t = { replay, handRnd, listOf, st: () => ({ S, ME, on: !!ON, n: G && G.n, phase: G && G.phase, hist: G && G.hist.length, tot: G && RK.totals(G), names: G ? names() : null, gid: ON && ON.gid, moves: ON && ON.n, wait: ON && ON.wait, err: ON && ON.err, msg }) };
