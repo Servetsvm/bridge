@@ -1965,7 +1965,7 @@ function rifkiOpen(join) {
   const go = () => window.RIFKI.open({ join: typeof join === 'string' ? join : '', lang: SET.lang, name: (() => { try { return SET.pinH ? localStorage.getItem('bridge-table-name') || '' : ''; } catch (e) { return ''; } })(), admin: (() => { try { return !!(Net.isAdmin && Net.isAdmin()); } catch (e) { return false; } })(), onClose: () => { try { if (history.state && history.state.rifki) history.back(); } catch (e) {} } });
   if (window.RIFKI) { try { history.pushState({ rifki: 1 }, ''); } catch (e) {} go(); return; }
   if (!RIFKI_LOAD) RIFKI_LOAD = new Promise((ok, no) => {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'rifki/rifki.css'; document.head.appendChild(css);
+    for (const f of ['bridge', 'rifki']) { const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'rifki/' + f + '.css'; document.head.appendChild(css); }   // bridge.css: BridgePlay's table for Rıfkı's
     const add = (src, next) => { const sc = document.createElement('script'); sc.src = src; sc.onload = next; sc.onerror = () => { RIFKI_LOAD = null; no(); }; document.head.appendChild(sc); };
     add('rifki/rifki.js', () => add('rifki/net.js', () => add('rifki/ui.js', ok)));
   });

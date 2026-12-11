@@ -78,7 +78,12 @@
       ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
   };
-  Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l], SX[l]));
+  // the table laid out as BridgePlay's (the user, 2026-12-11): the boxes at the top, the info panel on a PC
+  const BX = {
+    tr: { trk: 'Löve', youSc: 'Sen · Puan', thisH: 'Bu el', place: '{0}. sıradasın', chooser: 'Seçen', outK: 'Çıkan', playCard: 'Sıra sende: kart oyna', scores: 'Puanlar', lastTk: 'Son löve', tapLast: 'Son löveyi görmek için masaya dokun' },
+    en: { trk: 'Trick', youSc: 'You · Score', thisH: 'This hand', place: 'You are {0}.', chooser: 'Chooser', outK: 'Out', playCard: 'Your turn: play a card', scores: 'Scores', lastTk: 'Last trick', tapLast: 'Tap the table to see the last trick' },
+    no: { trk: 'Stikk', youSc: 'Du · Poeng', thisH: 'Denne runden', place: 'Du er nr. {0}', chooser: 'Velger', outK: 'Ute', playCard: 'Din tur: spill et kort', scores: 'Poeng', lastTk: 'Siste stikk', tapLast: 'Trykk på bordet for å se siste stikk' } };
+  Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l], SX[l], BX[l]));
   // the suit names for the trump banner (the user: the trump suit was hard to see)
   TX.tr.sn = ['Maça', 'Kupa', 'Karo', 'Sinek']; TX.en.sn = ['Spades', 'Hearts', 'Diamonds', 'Clubs']; TX.no.sn = ['Spar', 'Hjerter', 'Ruter', 'Kløver'];
   const POS = ['s', 'w', 'n', 'e'];
@@ -520,43 +525,75 @@
     return `${head('')}<div class="rksheet rkstart">${onlHtml()}<h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
       ${CLOSEASK ? `<div class="rkask2"><b>${esc(t('closeAsk'))}</b><div class="rkgo"><button data-a="closeNo">${esc(t('no'))}</button><button class="no" data-a="closeYes">${esc(t('yes'))}</button></div></div>`
         : (ON && ME >= 0) || myT() ? `<button class="rkclose" data-a="closeT">${esc(t('closeT'))}</button>` : ''}
-      <div class="rkgo">${ON && ME < 0 && ON.tid !== myT() ? `<button data-a="watchBack">${esc(t('watchBack'))}</button>` : ''}${myT() || (ON && ME >= 0) ? `<button data-a="mine">${esc(t('backT'))}</button>` : (!ON && G) || hasOff() ? `<button data-a="mine">${esc(t('robots'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
+      <div class="rkgo">${ON && ME < 0 && ON.tid !== myT() ? `<button data-a="watchBack">${esc(t('watchBack'))}</button>` : ''}${myT() || (ON && ME >= 0) ? `<button data-a="mine">${esc(t('backT'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
   }
+  // a card drawn by BridgePlay itself (the same cards as at the bridge table); Rıfkı: 0 ♠ 1 ♥ 2 ♦ 3 ♣, BridgePlay: 0 ♣ 1 ♦ 2 ♥ 3 ♠
+  const bpCard = (c, cls, attrs) => window.cardHtml((3 - suit(c)) * 13 + rank(c), cls || '').replace(/ data-c="\d+"/, ' ' + (attrs || ''));
+  const DIRS = () => { const S = typeof SEAT !== 'undefined' ? SEAT : ['N', 'E', 'S', 'W']; return [S[2], S[3], S[0], S[1]]; };   // bottom, left, top, right
+  const DOCK = () => innerWidth >= 1100;
+  // the table as BridgePlay's (the user: "birebir Bridge gibi"): the boxes at the top, the felt with the name plates,
+  // the hand in a fan at the bottom; on a PC the panel on the right holds the game, the cards that cost and the scores
   function tableHtml() {
     const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
-    const g = G.g, ch = RK.chooserOf(G.n), b = base(), ord = [0, 1, 2, 3].map(i => (b + i) % 4);
-    const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi${g.k === 'koz' ? ' s' + g.s : ''}">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${g.k === 'koz' ? esc(t('koz')) + ': <span class="kzn">' + esc(t('sn')[g.s]) + '</span>' : esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
-      : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(t('willChoose', nm(ch)))}</b></div></div>`;
-    const sc = ord.map(p => `<div class="rksc${p === ME ? ' me' : ''}">${isHuman(p) ? '' : `<span class="av">${av(p)}</span>`}${esc(nm(p))}<b class="${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}</div>`).join('');
-    const W = wide();   // the PC (the user: "BridgePlay's table looks much better"): one thin top line, the scores on the name tags, a wide hand
-    const scTag = p => W ? ` <b class="sc ${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}` : '';
-    const seat = p => `<div class="rkseat ${pos(p)}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}"><span class="av">${av(p)}</span>${esc(nm(p))}${scTag(p)}</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
+    const g = G.g, ch = RK.chooserOf(G.n), b = base();
+    const sv = v => `<span class="sv${v > 0 ? ' pos' : v < 0 ? ' neg' : ''}">${sgn(v)}</span>`;
+    const rel = p => (p - b + 4) % 4;
+    const lbl = p => `<span class="lbl${G.phase === 'play' && G.turn === p && G.trick.length < 4 ? ' turn' : ''}"><span>${esc(DIRS()[rel(p)])}</span> ${isHuman(p) ? '' : av(p) + ' '}${esc(nm(p))} <span class="tag">${sgn(tot[p])}</span>${cur[p] ? ` <span class="tag rkcur ${cls(cur[p])}">${sgn(cur[p])}</span>` : ''}</span>`;
     const showLast = ON && Date.now() < ON.showUntil && !G.trick.length && G.last;
     const peeking = Date.now() < peek && G.last && G.phase === 'play';
     const tr = showLast || peeking ? G.last.cards : G.trick;
-    const trick = tr.map(x => cardHtml(x.c, ' t-' + pos(x.p) + (peeking && x.p === G.last.w ? ' win' : ''))).join('');
-    const peekBtn = G.last && G.phase === 'play' && !showLast ? `<button class="rkpeek${peeking ? ' on' : ''}" data-a="peek">${esc(t('peek'))}</button>` : '';
+    const w = showLast || peeking ? G.last.w : -1;
+    const trick = `<div class="trick${peeking ? ' lasttrick' : ''}">${tr.map(x => bpCard(x.c, 'tc p' + rel(x.p) + (x.p === w ? ' win' : ''))).join('')}</div>`;
     const myTurn = ME >= 0 && G.phase === 'play' && G.turn === ME && G.trick.length < 4 && !showLast;
     const legal = myTurn ? RK.legal(G, ME) : [];
-    // the hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit)
-    const cards = handCards(ME >= 0 ? G.hands[ME] : [], c => (myTurn && !legal.includes(c) ? ' dim' : '') + (hintCard === c ? ' up' : ''), true);
-    let hint = peeking ? t('peekW', nm(G.last.w)) + (G.last.pts ? ' · ' + sgn(G.last.pts) : '') : msg;
-    if (!hint && G.phase === 'play') hint = myTurn ? t('yourTurn') + (takenTxt(ME) ? ' · ' + takenTxt(ME) : '') : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
-    if (!hint && G.phase === 'choose') hint = t('willChoose', nm(ch));
-    // online: I am watching
-    const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
-    const others = ord.slice(1).map(seat).join('') + (ME < 0 ? seat(b) : '');
-    const bb = ON ? bubbles() : {};
-    const bubs = Object.entries(bb).map(([w, m]) => `<div class="rkbub b-${w}${/^\p{Extended_Pictographic}+$/u.test(m.t.replace(/\s|\uFE0F|\u200D/g, '')) ? ' big' : ''}">${w === 'x' ? `<small>${esc(String(m.n || '').slice(0, 20))}</small> ` : ''}${esc(m.t)}</div>`).join('');
+    // the box with the game, like BridgePlay's contract box: the game, then who chose it and how many of its cards are out
+    const L = g ? [...Array(52).keys()].filter(c => RK.cardPen(g.k, c)) : [];
+    const outN = L.filter(c => [0, 1, 2, 3].some(p => G.won[p].includes(c))).length;
+    const gTxt = g ? (g.k === 'koz' ? `<span class="rkks s${g.s}">${SU[g.s]}</span> ${esc(t('koz'))}: ${esc(t('sn')[g.s])}` : `${ICON[g.k]} ${esc(gName(g))}`) : '⏳';
+    const cell = (l, v, i, d) => `<span class="cc${d ? ' dec' : ''}"><span class="sl">${l}</span><b>${v}</b>${i ? `<i>${i}</i>` : ''}</span>`;
+    const conBox = `<button class="box sbox cbox" data-a="table"><small>${esc(t('game'))}</small><span class="cct">${gTxt}</span><span class="ccs">${cell(esc(t('chooser')), esc(String(nm(ch)).slice(0, 9)))}${L.length ? cell(esc(t('outK')), outN, '/ ' + L.length, 1) : g && (g.k === 'el' || g.k === 'koz' || g.k === 'son2') ? cell(esc(t('trk')), 13 - G.hands[b].length, '/ 13', 1) : ''}</span></button>`;
+    const order = [0, 1, 2, 3].slice().sort((x, y) => tot[y] - tot[x]);
+    const myBox = ME >= 0 ? `<div class="box sbox"><small>${esc(t('youSc'))}</small><span class="srow"><span class="sl">${esc(t('total'))}</span>${sv(tot[ME])}</span><span class="srow"><span class="sl">${esc(t('thisH'))}</span>${sv(cur[ME])}</span><span class="sf">${esc(t('place', order.indexOf(ME) + 1))}</span></div>` : '';
     const unread = chatUnread();
-    const bar = `<button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button>${ON ? `<button class="chb" data-a="chat">💬${unread ? `<i>${unread > 9 ? '9+' : unread}</i>` : ''}</button>` : ''}<button data-a="menu">${esc(t('menu'))}</button>`;
-    const felt = `<div class="rkfelt">${g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div><div class="rkkozb"><small>${esc(t('koz'))}</small><b class="s${g.s}">${SU[g.s]}</b></div>` : ''}${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>`;
-    if (W) return `<div class="rktop rkwt"><span class="rklogo">♛ ${esc(t('title'))}</span><span class="rkchip">${esc(t('hand', G.n))}</span>${banner}<span class="rkwb">${bar}</span>${ADMIN ? `<button class="rkadm" data-a="adm">👑</button>` : ''}<button class="rkhome" data-a="rkhome"><i>🏠</i>${esc(t('home'))}</button><button class="rkexit" data-a="home">${esc(t('exit'))}</button></div>${askHtml2()}${pensHtml()}
-      ${felt}${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div><div class="rkme"><span class="nm${myTurn ? ' turn' : ''}">${esc(nm(ME))}${scTag(ME)}</span></div>` : watchBox}`;
-    return `${head(t('hand', G.n))}${banner}${pensHtml()}<div class="rkscores">${sc}</div>
-      <div class="rkfelt">${g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div><div class="rkkozb"><small>${esc(t('koz'))}</small><b class="s${g.s}">${SU[g.s]}</b></div>` : ''}${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
-      ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}
-      <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button>${ON ? `<button class="chb" data-a="chat">💬${unread ? `<i>${unread > 9 ? '9+' : unread}</i>` : ''}</button>` : ''}<button data-a="menu">${esc(t('menu'))}</button></div>`;
+    const canPeek = G.last && G.phase === 'play' && !showLast;
+    const bar = `<div class="rkBar">
+      <div class="vulbox rkel" title="${esc(t('hand', G.n))}">${G.n}<span class="rkof">/20</span></div>
+      ${conBox}${myBox}
+      <button class="btn hbtn rkHome" data-a="rkhome"><b aria-hidden="true">🏠</b><small>${esc(t('home'))}</small></button>
+      <div class="spacer"></div>
+      <div class="tools">
+        <button class="btn new" data-a="table">${esc(t('table').replace(/^\S+\s/, ''))}</button>
+        <button class="btn" data-a="peek"${canPeek ? '' : ' disabled'}>${esc(t('lastTk'))}</button>
+        <button class="btn gold" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint').replace(/^\S+\s/, ''))}</button>
+        <button class="btn rkexitb" data-a="home">${esc(t('exit'))}</button>
+        ${ON && !DOCK() ? `<button class="btn${unread ? ' gold' : ''}" data-a="chat">💬${unread ? `<span class="cbn">${unread > 9 ? '9+' : unread}</span>` : ''}</button>` : ''}
+        ${ADMIN ? `<button class="btn" data-a="adm">👑</button>` : ''}
+        <button class="btn" data-a="menu">☰</button>
+      </div></div>`;
+    const seat = p => `<div class="rkP${rel(p)}${rel(p) === 2 ? ' top' : ''}">${lbl(p)}<span class="backs">${'<i></i>'.repeat(Math.min(13, G.hands[p].length))}</span>${g && takenTxt(p) ? `<span class="rkgot">${esc(takenTxt(p))}</span>` : ''}</div>`;
+    const bb = ON ? bubbles() : {};
+    const bubs = Object.entries(bb).map(([w2, m]) => `<div class="rkbub b-${w2}${/^\p{Extended_Pictographic}+$/u.test(m.t.replace(/\s|️|‍/g, '')) ? ' big' : ''}">${w2 === 'x' ? `<small>${esc(String(m.n || '').slice(0, 20))}</small> ` : ''}${esc(m.t)}</div>`).join('');
+    const kozW = g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div>` : '';
+    const others = [1, 2, 3].map(i => seat((b + i) % 4)).join('');
+    const center = `<div class="rkC" data-a="peek">${kozW}${trick}${canPeek && !tr.length && !peeking ? `<div class="lasthint">${esc(t('tapLast'))}</div>` : ''}${peeking ? `<div class="lastlbl">${esc(t('peekW', nm(G.last.w)) + (G.last.pts ? ' · ' + sgn(G.last.pts) : ''))}</div>` : ''}</div>`;
+    let st = msg;
+    if (!st && G.phase === 'play') st = myTurn ? '' : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
+    if (!st && G.phase === 'choose') st = t('willChoose', nm(ch));
+    const status = myTurn && !msg ? `<span class="yourturn">🟢 ${esc(t('playCard'))}</span>` : esc(st);
+    const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
+    const hand = ME >= 0 ? `<div class="fan" data-max="78">${G.hands[ME].map(c => bpCard(c, (myTurn ? (legal.includes(c) ? 'play' : 'dim') : '') + (hintCard === c ? ' hint' : ''), `data-c="${c}"`)).join('')}</div>${lbl(ME)}` : watchBox + (ME < 0 ? lbl(b) : '');
+    return `<div class="rkA${DOCK() ? ' dk' : ''}">${bar}${askHtml2()}${DOCK() ? '' : pensHtml()}<div class="rkT">${others}${center}${bubs}</div><div class="rkSt">${status}</div><div class="rkP0${myTurn ? ' turnme' : ''}">${hand}</div></div>`;
+  }
+  // the panel on the right on a PC (where BridgePlay has the lobby and the chat): the game, its cards, the scores, the chat
+  function dockHtml() {
+    const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
+    const g = G.g, ch = RK.chooserOf(G.n);
+    const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi${g.k === 'koz' ? ' s' + g.s : ''}">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${g.k === 'koz' ? esc(t('koz')) + ': <span class="kzn">' + esc(t('sn')[g.s]) + '</span>' : esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
+      : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(t('willChoose', nm(ch)))}</b></div></div>`;
+    const rows = [0, 1, 2, 3].map(p => (base() + p) % 4).map(p => `<tr class="${p === ME ? 'me' : ''}"><td>${isHuman(p) ? '👤' : av(p)} ${esc(nm(p))}</td><td class="${cls(tot[p])}">${sgn(tot[p])}</td><td class="${cls(cur[p])}">${cur[p] ? sgn(cur[p]) : ''}</td><td>${g ? esc(takenTxt(p).replace(/^[^:]*:\s*/, '')) : ''}</td></tr>`).join('');
+    return `<div class="dhead"><b class="rkdt">♛ ${esc(t('title'))} · ${esc(t('hand', G.n))}</b></div>${banner}${pensHtml()}
+      <table class="rkdsc"><thead><tr><th>${esc(t('scores'))}</th><th>${esc(t('total'))}</th><th>${esc(t('thisH'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="rkdbtn"><button data-a="table">${esc(t('table'))}</button><button data-a="menu">☰</button></div>`;
   }
   // why the robots would choose this game (said to you when it is your choice)
   function whyTxt(g) {
@@ -663,7 +700,7 @@
   const BUB = 6000;
   function chatList() { const c = (ON && ON.tree && ON.tree.c) || {}; return Object.keys(c).sort().map(k => ({ k, ...c[k] })).filter(m => m && typeof m.t === 'string'); }
   const mAt = m => typeof m.at === 'number' ? m.at - (NET().serverNow() - Date.now()) : Date.now();   // its time on this phone's clock
-  function chatUnread() { if (!ON || chatOpen) return 0; const u = NET().uid(); return chatList().filter(m => m.u !== u && mAt(m) > chatSeen).length; }
+  function chatUnread() { if (!ON || chatOpen || (root && root.querySelector('.rkD .rkchat'))) return 0; const u = NET().uid(); return chatList().filter(m => m.u !== u && mAt(m) > chatSeen).length; }
   function bubbles() {   // the latest message of each place, while it is new
     const now = Date.now(), out = {};
     for (const m of chatList()) { const a = mAt(m); if (now - a < BUB && now - a > -3000) out[m.s >= 0 ? pos(m.s) : 'x'] = m; }
@@ -686,15 +723,18 @@
   function chatDraw() {
     if (!root) return;
     let el = root.querySelector('.rkchat');
-    if (!chatOpen || !ON) { if (el) el.remove(); return; }
+    const dc = root.querySelector('.rkD .rkdc'), inl = !!(dc && ON);   // a PC: the chat always open in the panel on the right
+    if ((!chatOpen && !inl) || !ON) { if (el) el.remove(); return; }
+    if (el && el.classList.contains('inl') !== inl) { el.remove(); el = null; }
+    if (inl) chatSeen = Date.now();
     if (!el) {
-      el = document.createElement('div'); el.className = 'rkchat';
-      el.innerHTML = `<div class="rkchh"><b>${esc(t('chat'))}</b><button class="x" data-a="chatX">✕</button></div><div class="rkchl"></div>
+      el = document.createElement('div'); el.className = 'rkchat' + (inl ? ' inl' : '');
+      el.innerHTML = `<div class="rkchh"><b>${esc(t('chat'))}</b>${inl ? '' : '<button class="x" data-a="chatX">✕</button>'}</div><div class="rkchl"></div>
         <div class="rkemo">${EMO.map(e => `<button data-a="say" data-t="${e}">${e}</button>`).join('')}</div>
         <div class="rkphr">${t('phr').map(x => `<button data-a="say" data-t="${esc(x)}">${esc(x)}</button>`).join('')}</div>
         <form class="rkchf"><input maxlength="120" placeholder="${esc(t('say'))}" enterkeyhint="send"><button class="ok" type="submit">${esc(t('sendB'))}</button></form>`;
       el.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); const i = el.querySelector('input'); const v = i.value; i.value = ''; chatSend(v); });
-      root.appendChild(el);
+      (inl ? dc : root).appendChild(el);
     }
     const u = NET().uid(), L = chatList().slice(-20), box = el.querySelector('.rkchl');
     box.innerHTML = L.length ? L.map(m => `<div class="rkcm${m.u === u ? ' me' : ''}"><small>${esc(String(m.n || '?').slice(0, 40))}</small><span>${esc(m.t)}</span></div>`).join('') : `<div class="rkmut">${esc(t('noMsg'))}</div>`;
@@ -702,7 +742,7 @@
   }
   function draw() {
     if (!root) return;
-    let h;
+    let h, isT = false;
     if (G && screen !== 'start') sTrack();
     if (view === 'adm') h = admHtml();
     else if (screen === 'start') h = startHtml();
@@ -717,28 +757,47 @@
     else if (view === 'quit') h = quitHtml();
     else if (G.phase === 'handEnd' && !(ON && Date.now() < ON.showUntil)) h = handEndHtml();
     else if (G.phase === 'choose' && ME >= 0 && RK.chooserOf(G.n) === ME) h = chooseHtml();
-    else h = tableHtml();
+    else { h = tableHtml(); isT = true; }
     root.classList.toggle('wide', wide()); root.classList.toggle('mid', mid());
+    for (const k of ['classic', 'felt-blue', 'felt-wood', 'felt-dark', 'felt-red']) root.classList.toggle(k, document.body.classList.contains(k));   // BridgePlay's look (Settings)
     let scr = root.querySelector('.rkscr');
     if (!scr) { scr = document.createElement('div'); scr.className = 'rkscr'; root.prepend(scr); }
+    scr.classList.toggle('bp', isT);
     scr.innerHTML = h;
+    // a PC: the panel on the right (kept between draws, so a message being typed stays)
+    let dk = root.querySelector('aside.rkD');
+    if (isT && DOCK()) {
+      if (!dk) { dk = document.createElement('aside'); dk.className = 'rkD'; dk.innerHTML = '<div class="rkdi"></div><div class="rkdc"></div>'; root.appendChild(dk); }
+      dk.querySelector('.rkdi').innerHTML = dockHtml();
+    } else if (dk) { dk.remove(); dk = null; }
+    root.classList.toggle('withdock', !!dk);
     if (chatOpen && view !== 'table') chatOpen = false;
     chatDraw();
     fitTrick();
   }
-  // the trick sits in the free part of the felt, between North's seat and the line at the bottom, smaller if it must be
+  // as BridgePlay does (layoutFans, fitTable): the hand's cards as big as fit the width and a part of the height, the trick's cards as fit the middle
   function fitTrick() {
-    const f = root.querySelector('.rkfelt'), tr = f && f.querySelector('.rktrick'); if (!tr) return;
-    const n = f.querySelector('.rkseat.n'), hint = f.querySelector('.rkhint'), sb = f.querySelector('.rkseat.s');
-    const top = n ? n.offsetTop + n.offsetHeight + 4 : 6;
-    const bot = sb ? f.clientHeight - sb.offsetTop + 4 : hint ? hint.offsetHeight + 14 : 6;
-    const avail = f.clientHeight - top - bot, sc = Math.max(0.5, Math.min(1, avail / tr.offsetHeight));
-    tr.style.top = (top + avail / 2) + 'px'; tr.style.transform = `translate(-50%,-50%) scale(${sc})`;
+    const el = root.querySelector('.rkP0 .fan');
+    if (el && el.children.length) {
+      const ST = typeof SET !== 'undefined' ? SET : {}, n = el.children.length, W = el.clientWidth, big = ST.big ? 1.3 : 1, max = 78;
+      if (ST.style !== 'modern') {
+        const hmax = innerHeight * (innerHeight < 450 ? 0.14 : innerHeight < 600 ? 0.155 : 0.2) * big / 1.25, side = (W - (n - 1)) / n;
+        let cw = Math.max(20, Math.min(64 * big, side, hmax)), ov = 1;
+        if (side < 44 && n > 1) { cw = Math.max(20, Math.min(64 * big, hmax, W / (1 + (n - 1) * 0.68))); ov = Math.min(1, (W - cw) / (n - 1) - cw); }
+        el.classList.toggle('ovl', ov < 0); el.style.setProperty('--cw', cw + 'px'); el.style.setProperty('--ov', ov + 'px'); el.parentElement.style.setProperty('--fcw', cw + 'px');
+      } else {
+        const cw = Math.max(28, Math.min(max * big, W / (1 + (n - 1) * 0.44), innerHeight * 0.27 / 1.42)), step = n > 1 ? Math.min(cw * 1.04, (W - cw) / (n - 1)) : 0;
+        el.style.setProperty('--cw', cw + 'px'); el.style.setProperty('--ov', (step - cw) + 'px'); el.parentElement.style.setProperty('--fcw', cw + 'px');
+      }
+    }
+    const c = root.querySelector('.rkC');
+    if (c && c.clientHeight) { const p0 = root.querySelector('.rkP0'), hand = p0 ? parseFloat(getComputedStyle(p0).getPropertyValue('--fcw')) || 64 : 64;
+      c.style.setProperty('--tcw', Math.max(26, Math.min(hand >= 45 ? hand : 80, 80, (c.clientHeight - 12) / 3.05, (c.clientWidth - 8) / 2.65)).toFixed(1) + 'px'); }
   }
   function click(e) {
-    const b = e.target.closest('button, .rfc[data-c]'); if (!b || b.disabled) return;
+    const b = e.target.closest('button, .rfc[data-c], .card[data-c], .rkC[data-a]'); if (!b || b.disabled) return;
     const a = b.dataset.a;
-    if (b.dataset.c != null && b.classList.contains('rfc')) return playMine(+b.dataset.c);
+    if (b.dataset.c != null && (b.classList.contains('rfc') || b.classList.contains('card'))) return playMine(+b.dataset.c);
     if (b.dataset.g) { view = { sel: b.dataset.g === 'koz' ? { k: 'koz', s: +b.dataset.s } : { k: b.dataset.g } }; draw(); return; }
     if (a === 'home') return close();
     if (a === 'rkhome') { view = 'table'; return toStart(); }

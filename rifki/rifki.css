@@ -253,31 +253,42 @@ body.rkopen{overflow:hidden}
 #rkView .rkclose{display:block;width:100%;margin:14px 0 4px;border:2px solid #c0392b;background:#fff;color:#c0392b;border-radius:12px;padding:12px;font-weight:800;font-size:17px;font-family:inherit}
 #rkView .rkask2{margin:14px 0 4px;border:2px solid #c0392b;border-radius:12px;padding:12px;background:#fff4f2;font-size:17px}
 #rkView .rkask2 .rkgo{position:static;background:none;padding:10px 0 0}
-/* the PC table like BridgePlay's (the user: "BridgePlay's graphics on the PC are much better"): one thin top line with the game and the buttons,
-   the scores on the name tags, a tall felt, the hand across the whole table in BridgePlay-sized cards */
-#rkView.wide .rkscr:has(.rkwt){max-width:1240px}
-#rkView.wide .rkwt{padding:10px 20px 8px;gap:10px}
-#rkView.wide .rkwt .rkgame{flex:1;min-width:0;margin:0;padding:6px 12px}
-#rkView.wide .rkwt .rkgame>div{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#rkView.wide .rkwt .rkgame b{font-size:23px}#rkView.wide .rkwt .rkgame small{font-size:16px}
-#rkView.wide .rkwt .rkgame .gi{font-size:30px;min-width:36px}#rkView.wide .rkwt .rkgame.koz .gi{width:46px;height:46px;min-width:46px;font-size:36px}
-#rkView.wide .rkwt .rkhome{margin-left:0}
-#rkView.wide .rkwb{display:flex;gap:8px}
-#rkView.wide .rkwb button{border:0;border-radius:10px;padding:10px 16px;font-size:18px;font-weight:700;background:#e9ece6;color:#14281d;white-space:nowrap;position:relative}
-#rkView.wide .rkwb button.y{background:linear-gradient(180deg,#f3d98f,#c9a227)}#rkView.wide .rkwb button:disabled{opacity:.5;cursor:default}
-#rkView.wide .rkwb .chb i{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:10px;font-size:12px;font-style:normal;padding:1px 6px}
-#rkView.wide .rkscr:has(.rkwt) .rkpens{margin:0 20px 8px}
-#rkView.wide .rkscr:has(.rkwt) .rkfelt{margin:0 20px}
-#rkView.wide .rkseat .nm b.sc{margin-left:8px;background:rgba(0,0,0,.35);border-radius:6px;padding:0 7px}
-#rkView.wide .rkseat .nm.turn b.sc{background:rgba(0,0,0,.15)}
-#rkView.wide .rkseat .nm em,#rkView.wide .rkme em{font-style:normal;font-size:15px;margin-left:6px}
-#rkView.wide .rkscr:has(.rkwt) .rkhand{height:178px;padding:14px 20px 0}
-#rkView.wide .rkscr:has(.rkwt) .rkhand .rfc{width:104px;height:150px;font-size:40px;padding:8px 0 0 9px}
-#rkView.wide .rkscr:has(.rkwt) .rkhand .rfc small{font-size:38px}
-#rkView.wide .rkscr:has(.rkwt) .rkhand .rfc.last i{font-size:46px}
-#rkView.wide .rkscr:has(.rkwt) .rkhand.go .rfc:not(.dim):hover{transform:translateY(-14px)}
-#rkView.wide .rkme{display:flex;justify-content:center;padding:4px 0 12px}
-#rkView.wide .rkme .nm{background:#1b2a50;border-radius:8px;padding:4px 14px;font-weight:700;font-size:20px}
-#rkView.wide .rkme .nm.turn{background:#d9b25c;color:#2a2108}
-#rkView.wide .rkme b.sc{margin-left:8px;background:rgba(0,0,0,.35);border-radius:6px;padding:0 7px}
-#rkView.wide .nm.turn em.pos{color:#14602f}#rkView.wide .nm.turn em.neg{color:#8f1d1d}#rkView.wide .nm.turn b.sc.neg{color:#ffd0d0}
+/* the table is BridgePlay's (rifki/bridge.css, made from css/style.css): only what Rıfkı adds is here */
+#rkView .rkscr.bp{max-width:none;display:block;height:auto;margin:0}
+#rkView .rkA{color:#f2eee1}
+#rkView .rkel{flex-direction:column;line-height:1}
+#rkView .rkel .rkof{font-size:.42em;opacity:.7;font-weight:700}
+#rkView .rkBar .cbox .cct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#rkView .rkks.s0{color:#1b1b1b}#rkView .rkks.s1{color:#c4122f}#rkView .rkks.s2{color:#d06a00}#rkView .rkks.s3{color:#1a7a2e}
+#rkView .rkBar .btn.rkexitb{background:#c0392b;color:#fff;border-color:#a93226}
+#rkView .lbl .tag.rkcur.pos{background:#2e9e55;color:#fff}#rkView .lbl .tag.rkcur.neg{background:#c0392b;color:#fff}
+#rkView .rkgot{font-size:12px;color:#ffe9a8;text-shadow:0 1px 2px #000}
+#rkView .rkT .rkkozw{font-size:min(30vh,260px)}
+#rkView .rkT>.rkbub{z-index:6}
+#rkView .rkA>.rkpens{margin:0}
+#rkView .rkP0 .rkwatch{margin:4px 0}
+/* a PC: the panel on the right, where BridgePlay has the lobby and the chat */
+#rkView .rkD{overflow:auto}
+#rkView .rkD .rkdi{display:flex;flex-direction:column;gap:10px}
+#rkView .rkD .rkdt{font-size:20px;color:#1f5a3a}
+#rkView .rkD .rkgame,#rkView .rkD .rkpens{margin:0}
+#rkView .rkdsc{width:100%;border-collapse:collapse;font-size:17px;color:#1d2a22}
+#rkView .rkdsc th{text-align:left;font-size:13px;color:#fff;background:#2f6f4a;font-weight:700;padding:5px 8px}
+#rkView .rkdsc td{padding:7px 8px;border-bottom:1px solid #e2dcc8;text-align:left}
+#rkView .rkdsc td:nth-child(2),#rkView .rkdsc td:nth-child(3),#rkView .rkdsc th:nth-child(2),#rkView .rkdsc th:nth-child(3){text-align:right}
+#rkView .rkdsc td:nth-child(2){font-weight:800}
+#rkView .rkdsc td:last-child{color:#6b6450;font-size:14px;text-align:right}
+#rkView .rkdsc tr.me td{background:#f6e7b8}
+#rkView .rkdsc .pos{color:#1d7a3e}#rkView .rkdsc .neg{color:#b3261e}
+#rkView .rkdbtn{display:flex;gap:8px}
+#rkView .rkdbtn button{flex:1;border:1px solid #c9c4ad;border-radius:10px;padding:9px;font-size:17px;font-weight:700;background:#fff;color:#1d2a22}
+#rkView .rkdbtn button:last-child{flex:0 0 56px}
+#rkView .rkD .rkdc{margin-top:12px;flex:1;min-height:0;display:flex;flex-direction:column}
+#rkView .rkchat.inl{position:static;max-width:none;margin:0;border:0;border-top:1px solid #e2dcc8;color:#1d2a22;border-radius:0;box-shadow:none;padding:10px 0 0;background:none;flex:1;min-height:0}
+#rkView .rkchat.inl .rkchl{max-height:none;flex:1}
+#rkView .rkchat.inl .rkemo button{font-size:22px;padding:4px 0}
+#rkView .rkchat.inl .rkcm{background:#e9e4d2}#rkView .rkchat.inl .rkcm.me{background:#cfe8d3}#rkView .rkchat.inl .rkcm small{color:#8a5a00}
+#rkView .rkchat.inl .rkemo button{background:#fff;border:1px solid #dcdccf}
+#rkView .rkchat.inl .rkphr button{background:#fff;border:1px solid #dcdccf;color:#1d2a22}
+#rkView .rkchat.inl .rkchf input{border:1px solid #c9c4ad}
+#rkView .rkD .rkgame{color:#f2eee1}
