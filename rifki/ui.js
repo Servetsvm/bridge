@@ -65,15 +65,15 @@
   };
   // the players' records: my statistics, the ranking, the admin's list
   const SX = {
-    tr: { quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
+    tr: { peek: '↶ Son löve', peekW: 'Son löve: {0} aldı', quit: '🚪 Oyundan çık', quitAsk: 'Oyundan çıkılsın mı? Masadaki yerin boşalır, bu oyun biter; ♛ ile yeniden açınca yeni oyun başlar.', myStats: '📊 İstatistiklerim', ranking: '🏆 Sıralama', adminL: '👑 Rıfkı oyuncuları', started: 'Başladığın oyun', finished: 'Bitirdiğin oyun', avg: 'Oyun başına ortalama', best: 'En iyi oyun', worst: 'En kötü oyun',
       vsRob: 'Robotlarla', vsHum: 'İnsanlarla', handsN: 'Oynanan el', places: 'Kaçıncı oldun', byGame: 'Oyunlara göre', played: 'Oynandı', avgH: 'Ortalama', clean: 'Temiz', chosenN: 'Seçtin',
       ate: '♥K’yi {0} kez yedin', noGames: 'Henüz bitmiş oyun yok. 20 eli bitirdiğin her oyun burada sayılır.', rankNote: 'En az {0} oyun bitirenler, oyun başına ortalama puana göre.', youNeed: 'Sıralamaya girmek için {0} oyun daha bitir.',
       games: 'Oyun', avgS: 'Ort.', first1: '1.', nobody: 'Henüz sıralamaya giren yok.', loading: 'Yükleniyor…', plCount: '{0} oyuncu · bugün {1} · bu hafta {2}', entries: 'Giriş', st2: 'Başladı', fin2: 'Bitti', hands2: 'El', last2: 'Son giriş', name: 'Ad' },
-    en: { quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
+    en: { peek: '↶ Last trick', peekW: 'Last trick: {0} took it', quit: '🚪 Leave the game', quitAsk: 'Leave the game? Your seat is freed and this game ends for you; ♛ starts a new game next time.', myStats: '📊 My statistics', ranking: '🏆 Ranking', adminL: '👑 King players', started: 'Games started', finished: 'Games finished', avg: 'Average a game', best: 'Best game', worst: 'Worst game',
       vsRob: 'With robots', vsHum: 'With people', handsN: 'Hands played', places: 'Your places', byGame: 'By game', played: 'Played', avgH: 'Average', clean: 'Clean', chosenN: 'You chose',
       ate: 'You took ♥K {0} times', noGames: 'No finished games yet. Every game you play to the 20th hand counts here.', rankNote: 'Players with at least {0} finished games, by average points a game.', youNeed: 'Finish {0} more games to enter the ranking.',
       games: 'Games', avgS: 'Avg', first1: '1st', nobody: 'Nobody in the ranking yet.', loading: 'Loading…', plCount: '{0} players · today {1} · this week {2}', entries: 'Visits', st2: 'Started', fin2: 'Finished', hands2: 'Hands', last2: 'Last seen', name: 'Name' },
-    no: { quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
+    no: { peek: '↶ Siste stikk', peekW: 'Siste stikk: {0} tok det', quit: '🚪 Gå ut av spillet', quitAsk: 'Gå ut av spillet? Plassen din blir ledig og spillet er slutt for deg; ♛ starter et nytt spill neste gang.', myStats: '📊 Min statistikk', ranking: '🏆 Rangering', adminL: '👑 King-spillere', started: 'Påbegynte spill', finished: 'Fullførte spill', avg: 'Snitt per spill', best: 'Beste spill', worst: 'Dårligste spill',
       vsRob: 'Mot roboter', vsHum: 'Med folk', handsN: 'Spilte runder', places: 'Plasseringer', byGame: 'Per spill', played: 'Spilt', avgH: 'Snitt', clean: 'Rene', chosenN: 'Du valgte',
       ate: 'Du tok ♥K {0} ganger', noGames: 'Ingen fullførte spill ennå. Hvert spill du spiller til runde 20 telles her.', rankNote: 'Spillere med minst {0} fullførte spill, etter snittpoeng per spill.', youNeed: 'Fullfør {0} spill til for å komme på rangeringen.',
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
@@ -81,7 +81,7 @@
   Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l], SX[l]));
   const POS = ['s', 'w', 'n', 'e'];
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
-  let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random;
+  let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null;   // peek: the last trick is shown again until then
   let ME = 0, ON = null, screen = 'start', LOBBY = null, ADMIN = false, PL = null;   // my seat (−1: watching); the online table; which screen; the open tables
   const t = (k, ...a) => { let s = (T[k] != null ? T[k] : TX.en[k]) || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -259,7 +259,7 @@
       msg = !G.trick.length ? (g.k === 'koz' ? t('mustKoz') : t('mustHeart')) : (g.k === 'rifki' && G.hands[ME].includes(RK.HK) ? t('rkForce') : '');
       draw(); return;
     }
-    msg = ''; hintCard = null;
+    msg = ''; hintCard = null; peek = 0;
     if (ON) return send({ p: ME, c });
     if (RK.play(G, 0, c) === 'trick') G.turn = -1;
     save(); draw(); tick();
@@ -469,20 +469,22 @@
     const sc = ord.map(p => `<div class="rksc${p === ME ? ' me' : ''}">${isHuman(p) ? '' : `<span class="av">${av(p)}</span>`}${esc(nm(p))}<b class="${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}</div>`).join('');
     const seat = p => `<div class="rkseat ${pos(p)}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}"><span class="av">${av(p)}</span>${esc(nm(p))}</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
     const showLast = ON && Date.now() < ON.showUntil && !G.trick.length && G.last;
-    const tr = showLast ? G.last.cards : G.trick;
-    const trick = tr.map(x => cardHtml(x.c, ' t-' + pos(x.p))).join('');
+    const peeking = Date.now() < peek && G.last && G.phase === 'play';
+    const tr = showLast || peeking ? G.last.cards : G.trick;
+    const trick = tr.map(x => cardHtml(x.c, ' t-' + pos(x.p) + (peeking && x.p === G.last.w ? ' win' : ''))).join('');
+    const peekBtn = G.last && G.phase === 'play' && !showLast ? `<button class="rkpeek${peeking ? ' on' : ''}" data-a="peek">${esc(t('peek'))}</button>` : '';
     const myTurn = ME >= 0 && G.phase === 'play' && G.turn === ME && G.trick.length < 4 && !showLast;
     const legal = myTurn ? RK.legal(G, ME) : [];
     // the hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit)
     const cards = handCards(ME >= 0 ? G.hands[ME] : [], c => (myTurn && !legal.includes(c) ? ' dim' : '') + (hintCard === c ? ' up' : ''), true);
-    let hint = msg;
+    let hint = peeking ? t('peekW', nm(G.last.w)) + (G.last.pts ? ' · ' + sgn(G.last.pts) : '') : msg;
     if (!hint && G.phase === 'play') hint = myTurn ? t('yourTurn') + (takenTxt(ME) ? ' · ' + takenTxt(ME) : '') : G.turn >= 0 ? t('turnOf', nm(G.turn)) : '';
     if (!hint && G.phase === 'choose') hint = t('willChoose', nm(ch));
     // online: I am watching
     const watchBox = ON && ME < 0 ? `<div class="rkwatch">${ON.wait === 'ok' ? esc(t('waitOk')) : ON.wait === 'no' ? esc(t('refused')) : esc(t('watching'))}${ON.wait !== 'ok' && (ON.wait !== 'no' || G.phase === 'over') ? ` <button class="ok" data-a="sitHere">${esc(t('sit'))}</button>` : ''}</div>` : '';
     const others = ord.slice(1).map(seat).join('') + (ME < 0 ? seat(b) : '');
     return `${head(t('hand', G.n))}${banner}${pensHtml()}<div class="rkscores">${sc}</div>
-      <div class="rkfelt">${others}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
+      <div class="rkfelt">${others}${peekBtn}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
       ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}
       <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button><button data-a="menu">${esc(t('menu'))}</button></div>`;
   }
@@ -493,8 +495,11 @@
     if (g.k === 'rifki') return h.includes(RK.HK) ? w.rifkiK : w.rifki;
     return w[g.k] || '';
   }
+  // the robot's suggestion for my choice: worked out once a hand (it plays the hand out on many deals, so it may differ a little each time)
+  let sugK = '', sugG = null;
+  function mySug() { const k = (ON ? ON.gid : G.id) + ':' + G.n + ':' + ME; if (k !== sugK || !sugG) { sugK = k; sugG = RK.botChoose(G, ME); } return sugG; }
   function chooseHtml() {
-    const o = RK.options(G, ME), best = RK.botChoose(G, ME), pk = G.pk[ME];
+    const o = RK.options(G, ME), best = mySug(), pk = G.pk[ME];
     const isBest = g => g.k === best.k && (g.k !== 'koz' || g.s === best.s);
     const sel = view.sel || null;
     const hand = handCards(G.hands[ME], null, false, 8);
@@ -612,6 +617,7 @@
     if (a === 'invite') { invite(); return; }
     if (a === 'table') { view = view === 'score' ? 'table' : 'score'; draw(); return; }
     if (a === 'back') { view = 'table'; draw(); return; }
+    if (a === 'peek') { clearTimeout(peekT); peek = Date.now() < peek ? 0 : Date.now() + 4000; if (peek) peekT = setTimeout(() => { peek = 0; if (view === 'table') draw(); }, 4050); draw(); return; }
     if (a === 'menu') { view = 'menu'; draw(); return; }
     if (a === 'stats') { view = 'stats'; draw(); return; }
     if (a === 'quit') { view = 'quit'; draw(); return; }
@@ -619,7 +625,7 @@
     if (a === 'rank' || a === 'adminL') { view = a; loadPlayers(); return; }
     if (a === 'hint') { if (G && G.phase === 'play' && G.turn === ME) { hintCard = RK.botPlay(G, ME); msg = t('hintPlay', cTxt(hintCard)); draw(); } return; }
     if (a === 'start') {
-      const g = (view && view.sel) || RK.botChoose(G, ME);
+      const g = (view && view.sel) || mySug();
       if (!RK.options(G, ME).some(x => x.k === g.k && (g.k !== 'koz' || x.s === g.s))) return;
       view = 'table'; msg = '';
       if (ON) { send({ p: ME, g: g.k === 'koz' ? { k: 'koz', s: g.s } : { k: g.k } }); draw(); return; }

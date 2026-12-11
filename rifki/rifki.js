@@ -52,6 +52,7 @@
     const p = chooserOf(G.n);
     G.g = g; if (g.k === 'koz') G.pk[p].koz++; else { G.pk[p].ceza++; G.used[g.k]++; }
     G.phase = 'play'; G.lead = p; G.turn = p; G.trick = []; G.ti = 0; G.won = [[], [], [], []]; G.tw = [0, 0, 0, 0]; G.played = []; G.broken = false; G.last = null; G.s2 = [];
+    G.vd = [0, 0, 0, 0]; G.nk = [0, 0, 0, 0];   // what the robots remember: the suits each player has shown out of; who cannot hold ♥K
   }
   /* the cards a player may play:
      - follow suit; with none of it: in a trump game a trump if you have one, in Rıfkı the king of hearts if you have it;
@@ -88,6 +89,15 @@
   function play(G, p, c) {
     if (G.phase !== 'play' || G.turn !== p || G.trick.length >= 4) throw new Error('not your turn');
     if (!legal(G, p).includes(c)) throw new Error('illegal card');
+    if (G.trick.length) {   // a player who does not follow has none of the suit (in trumps: none of the trumps either, if not trumped)
+      const ls = suit(G.trick[0].c);
+      if (suit(c) !== ls) {
+        const vd = G.vd || (G.vd = [0, 0, 0, 0]), nk = G.nk || (G.nk = [0, 0, 0, 0]);
+        vd[p] |= 1 << ls;
+        if (G.g.k === 'koz' && suit(c) !== G.g.s) vd[p] |= 1 << G.g.s;
+        if (G.g.k === 'rifki' && c !== HK) nk[p] = 1;
+      }
+    }
     G.hands[p] = G.hands[p].filter(x => x !== c);
     G.trick.push({ p, c }); G.played.push(c);
     if ((G.g.k === 'kupa' || G.g.k === 'rifki') && suit(c) === 1) G.broken = true;
@@ -130,10 +140,17 @@
 
   /* ---------- the robots ---------- */
   // the cards not yet played that are not in this hand
-  const outside = (G, p) => { const seen = new Set([...G.played, ...G.hands[p], ...G.trick.map(x => x.c)]); return [...Array(52).keys()].filter(c => !seen.has(c)); };
+  const outside = (G, p) => { const o = []; for (let q = 0; q < 4; q++) if (q !== p) o.push(...G.hands[q]); return o.sort((a, b) => a - b); };
+  // the cards with the others as a 52-flag table, kept for one decision (the same G and player, nothing played since)
+  let oc = { G: null, p: -1, n: -1, f: null };
+  function outFlags(G, p) {
+    const n = G.played.length + G.trick.length + 100 * (G.n || 0);
+    if (oc.G !== G || oc.p !== p || oc.n !== n) { const f = new Uint8Array(52); for (let q = 0; q < 4; q++) if (q !== p) for (const c of G.hands[q]) f[c] = 1; oc = { G, p, n, f }; }
+    return oc.f;
+  }
   // how many cards of this suit, higher than c, are still out (with the other players)
-  const higherOut = (G, p, c) => outside(G, p).filter(x => suit(x) === suit(c) && rank(x) > rank(c)).length;
-  const lowerOut = (G, p, c) => outside(G, p).filter(x => suit(x) === suit(c) && rank(x) < rank(c)).length;
+  const higherOut = (G, p, c) => { const f = outFlags(G, p), b = suit(c) * 13; let n = 0; for (let r = rank(c) + 1; r < 13; r++) n += f[b + r]; return n; };
+  const lowerOut = (G, p, c) => { const f = outFlags(G, p), b = suit(c) * 13; let n = 0; for (let r = 0; r < rank(c); r++) n += f[b + r]; return n; };
   // does the trick that is being played cost whoever takes it (with this card in it)?
   function trickCost(G, extra) {
     const cards = G.trick.map(x => x.c).concat(extra == null ? [] : [extra]);
@@ -141,9 +158,60 @@
     if (G.g.k === 'son2') return G.ti >= 11 ? 180 : 0;
     return cards.reduce((s, c) => s + cardPen(G.g.k, c), 0);
   }
+  // the robot's card: each card it may play is tried on many deals of the cards it cannot see (as they may lie,
+  // given who has shown out of which suit), each played out to the end; the card that costs least on average
   function botPlay(G, p) {
     const L = legal(G, p); if (L.length === 1) return L[0];
+    if (RK.mcN > 0) { try { return mcPlay(G, p, L, RK.mcN); } catch (e) {} }
+    return quickPlay(G, p, L);
+  }
+  function quickPlay(G, p, L) {
+    L = L || legal(G, p); if (L.length === 1) return L[0];
     return G.g.k === 'koz' ? botKoz(G, p, L) : botPen(G, p, L);
+  }
+  // a deal of the unseen cards to the other players that agrees with what was seen
+  function sampleHands(G, p, rnd) {
+    const un = outside(G, p), vd = G.vd || [0, 0, 0, 0], nk = G.nk || [0, 0, 0, 0];
+    const others = [0, 1, 2, 3].filter(q => q !== p);
+    const can = (q, c) => !(vd[q] >> suit(c) & 1) && !(c === HK && nk[q]);
+    for (let tries = 0; tries < 30; tries++) {
+      const room = {}; others.forEach(q => { room[q] = G.hands[q].length; });
+      const out = { [p]: G.hands[p].slice() }; others.forEach(q => { out[q] = []; });
+      // the cards with the fewest places first
+      const cs = un.map(c => ({ c, r: rnd(), n: others.filter(q => can(q, c)).length })).sort((a, b) => a.n - b.n || a.r - b.r);
+      let ok = true;
+      for (const { c } of cs) {
+        const qs = others.filter(q => room[q] > 0 && can(q, c));
+        if (!qs.length) { ok = false; break; }
+        let x = rnd() * qs.reduce((s, q) => s + room[q], 0), q = qs[0];
+        for (const y of qs) { x -= room[y]; if (x < 0) { q = y; break; } }
+        out[q].push(c); room[q]--;
+      }
+      if (ok) return [0, 1, 2, 3].map(q => out[q]);
+    }
+    // nothing fits (should not happen): deal without the rules
+    const d = un.slice().sort(() => rnd() - 0.5), h = [0, 1, 2, 3].map(q => q === p ? G.hands[p].slice() : []);
+    others.forEach(q => { for (let i = 0; i < G.hands[q].length; i++) h[q].push(d.pop()); });
+    return h;
+  }
+  const cloneG = (G, hands) => ({ g: G.g, n: G.n, hands, trick: G.trick.slice(), lead: G.lead, turn: G.turn, ti: G.ti,
+    won: G.won.map(w => w.slice()), tw: G.tw.slice(), played: G.played.slice(), broken: G.broken, last: null, s2: (G.s2 || []).slice(),
+    vd: (G.vd || [0, 0, 0, 0]).slice(), nk: (G.nk || [0, 0, 0, 0]).slice(), hist: [], phase: 'play', pk: G.pk, used: G.used });
+  function playOut(S) {
+    while (S.phase === 'play') {
+      if (S.trick.length === 4) { collect(S); continue; }
+      const q = S.turn; if (play(S, q, quickPlay(S, q)) === 'trick') collect(S);
+    }
+    return handPts(S);
+  }
+  function mcPlay(G, p, L, n) {
+    const rnd = RK.mcRand || Math.random, sum = L.map(() => 0);
+    for (let i = 0; i < n; i++) {
+      const hands = sampleHands(G, p, rnd);
+      L.forEach((c, j) => { const S = cloneG(G, hands.map(h => h.slice())); if (play(S, p, c) === 'trick') collect(S); sum[j] += playOut(S)[p]; });
+    }
+    let best = 0; for (let j = 1; j < L.length; j++) if (sum[j] > sum[best]) best = j;
+    return L[best];
   }
   function botPen(G, p, L) {
     const k = G.g.k, pen = c => cardPen(k, c), last = G.trick.length === 3;
@@ -228,14 +296,28 @@
     if (g.k === 'son2') loss = h.reduce((s, c) => s + (rank(c) >= 11 ? 1 : 0), 0) * 25 + [0, 1, 2, 3].reduce((s, x) => s + Math.max(0, len(x) - 4) * 35, 0);
     return ALL[g.k] / 4 - loss;
   }
+  // the choice played out: each game the robot may choose, on deals of the other hands, against its fair share
+  function mcChoose(G, p, n) {
+    const rnd = RK.mcRand || Math.random, o = options(G, p), sum = o.map(() => 0);
+    for (let i = 0; i < n; i++) {
+      const hands = sampleHands({ hands: G.hands }, p, rnd);
+      o.forEach((g, j) => {
+        const S = { n: G.n, hands: hands.map(h => h.slice()), hist: [], used: { ...G.used }, pk: G.pk.map(x => ({ ...x })), phase: 'choose' };
+        choose(S, g); sum[j] += playOut(S)[p] - (g.k === 'koz' ? ALL.koz : -ALL[g.k]) / 4;
+      });
+    }
+    let best = 0; for (let j = 1; j < o.length; j++) if (sum[j] > sum[best]) best = j;
+    return o[best];
+  }
   function botChoose(G, p) {
+    if (RK.mcC > 0) { try { return mcChoose(G, p, RK.mcC); } catch (e) {} }
     const o = options(G, p); let best = o[0], bs = -1e9;
     for (const g of o) { const v = evalOption(G, p, g); if (v > bs) { bs = v; best = g; } }
     return best;
   }
 
   const RK = { SU, RK_, suit, rank, HK, PEN, ALL, cardPen, trickPts, shuffle, cmpCard, newGame, chooserOf, options, choose, legal, winnerOf,
-    play, collect, handPts, nextHand, totals, botPlay, botChoose, evalOption, doneEarly };
+    play, collect, handPts, nextHand, totals, botPlay, quickPlay, botChoose, evalOption, doneEarly, sampleHands, mcN: 32, mcC: 16, mcRand: null };
   root.RK = RK;
   if (typeof module !== 'undefined') module.exports = RK;
 })(typeof window !== 'undefined' ? window : globalThis);
