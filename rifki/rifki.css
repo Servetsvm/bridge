@@ -110,3 +110,10 @@ body.rkopen{overflow:hidden}
 #rkView .rkhand.go .rfc.dim{filter:brightness(.62)}
 @media (max-height:700px){#rkView .rkhand{height:112px}#rkView .rkhand .rfc{height:96px}}
 #rkView .rkgo button.rkm{flex:0 0 64px}
+/* choosing the game fills the screen (the user): the six penalties share the free height, the trumps a bit of it */
+#rkView .rkchoose .rkopts{flex:1;grid-auto-rows:1fr;min-height:0}
+#rkView .rkchoose .rkopt{justify-content:center;padding:10px 12px}
+#rkView .rkchoose .rkopt b{font-size:20px}#rkView .rkchoose .rkopt .pts{font-size:15px}
+#rkView .rkchoose .rkkozs{flex:0 0 auto}
+#rkView .rkchoose .rkkoz{padding:12px 0;font-size:34px}
+#rkView .rkchoose .rkgo{margin-top:0}

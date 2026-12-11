@@ -367,11 +367,10 @@
     const kozOk = pk.koz < 2;
     const kozs = [0, 1, 2, 3].map(s => { const on = sel && sel.k === 'koz' && sel.s === s, b = isBest({ k: 'koz', s }); return `<button class="rkkoz s${s}${on ? ' on' : ''}${b ? ' sug' : ''}" data-g="koz" data-s="${s}"${kozOk ? '' : ' disabled'}>${SU[s]}<small>${b ? esc(t('sug')) : esc(t('koz'))}</small></button>`; }).join('');
     const pick = sel || best;
-    return `${head(t('hand', G.n))}<div class="rksheet"><h2>${esc(t('choose'))}</h2><div class="rkmut">${esc(t('yourHand'))}</div><div class="rkmini">${hand}</div>
+    return `${head(t('hand', G.n))}<div class="rksheet rkchoose"><h2>${esc(t('choose'))}</h2><div class="rkmut">${esc(t('yourHand'))}</div><div class="rkmini">${hand}</div>
       <div class="rksec">${esc(pk.ceza < 3 ? t('pens', 3 - pk.ceza) : t('pensNone'))}</div><div class="rkopts">${pens}</div>
       <div class="rksec">${esc(kozOk ? t('kozs', 2 - pk.koz) : t('kozNone'))}</div><div class="rkkozs${kozOk ? '' : ' off'}">${kozs}</div>
-      <div class="rkmut">💡 ${esc(gName(best))}: ${esc(whyTxt(best))}</div>
-      <div class="rkgo"><button data-a="menu" class="rkm">${esc(t('menu'))}</button><button class="ok" data-a="start">${esc(t('start', gName(pick)))}</button></div></div>`;
+      <div class="rkgo"><button class="ok" data-a="start">${esc(t('start', gName(pick)))}</button></div></div>`;
   }
   function scoreHtml(final) {
     const N = names(), tot = RK.totals(G);
