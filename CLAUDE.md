@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v914`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v915`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -75,6 +75,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v914`, kulü
 - **Rıfkı masada sohbet + emoji** (kullanıcı): online masada altta 💬 (okunmamış sayısı) → panel: 10 emoji, 6 hazır söz, yazı (≤120); `rk/t/<masa>/c/<key>` {u,n,s,t,at}, son 30 tutulur; mesaj 6 sn yazanın yerinde balon (`.rkbub`, yalnız emoji büyük). Ekran artık `.rkscr`'ye çizilir, sohbet paneli ayrı (yazılan kaybolmaz). Uzun kurallara `c` eklendi (kısa kurallar yeter). **👑 Yönetici düğmesi** (yalnız `ADMIN`, ♛ başlığında Ana sayfa düğmesinin solunda) → `admHtml`: oyuncu/bugün/bu hafta/başlanan/biten/el sayıları, 👥 Oyuncu listesi ve girişler, son girenler, açık masalar (👁 İzle), 🏆 Sıralama, ‹ geldiği ekrana döner (`admBack`). İki sanal telefonla (sahte DB) denendi. Kılavuz TR/EN/NO. v912.
 - Rıfkı robotları daha zor (kullanıcı: "robot sadece zor olsun", sonra "daha zor olsun"; zorluk seçimi yok): `mcPlay`/`mcChoose` en az 32/16 dağıtım, sonra süre varken devam (`RK.mcMs` 350 ms, `RK.mcMax` 256; seçimde 64). Ölçüm (scratchpad rifki/ai/bench3.js, aynı kod mcN farkı): 128'e karşı 32 +11,9/+10,6 puan/el, 256'ya karşı 128 +10,5/+4,1/+1,4. Yavaş telefonda (CPU ×4) kart 351 ms, seçim ≤250 ms; robot kartından önceki bekleme 650→300 ms, online 350 ms (düşünmeden önce). Denenip atılan: ceza atmayanın cezalı kartı yok sayma (`np.js`, +1,4/−4,0). sim2 bad 0, online.cjs geçti. v913.
 - Rıfkı koz oyununda koz rengi belli olmuyordu (kullanıcı): başlıkta beyaz yuvarlak içinde rengin kendi renginde büyük işaret (`.rkgame.koz .gi.s<n>`, altın halka) + "Koz: Maça" (renk adı sarı, `t('sn')` TR/EN/NO). 412 ve 1920'de bakıldı. v914.
+- Koz masada da (kullanıcı: yerde belli olmuyor): yeşil masanın sağ üstünde beyaz "KOZ" kartı, rengin kendi renginde büyük işaret (`.rkkozb`), masanın ortasında soluk büyük koz işareti (`.rkkozw`). v915.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.

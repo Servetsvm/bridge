@@ -510,7 +510,7 @@
     const bubs = Object.entries(bb).map(([w, m]) => `<div class="rkbub b-${w}${/^\p{Extended_Pictographic}+$/u.test(m.t.replace(/\s|\uFE0F|\u200D/g, '')) ? ' big' : ''}">${w === 'x' ? `<small>${esc(String(m.n || '').slice(0, 20))}</small> ` : ''}${esc(m.t)}</div>`).join('');
     const unread = chatUnread();
     return `${head(t('hand', G.n))}${banner}${pensHtml()}<div class="rkscores">${sc}</div>
-      <div class="rkfelt">${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
+      <div class="rkfelt">${g && g.k === 'koz' ? `<div class="rkkozw s${g.s}">${SU[g.s]}</div><div class="rkkozb"><small>${esc(t('koz'))}</small><b class="s${g.s}">${SU[g.s]}</b></div>` : ''}${others}${peekBtn}${bubs}<div class="rktrick">${trick}</div>${hint ? `<div class="rkhint">${esc(hint)}</div>` : ''}</div>
       ${ME >= 0 ? `<div class="rkhand${myTurn ? ' go' : ''}">${cards}</div>` : watchBox}
       <div class="rkbar"><button data-a="table">${esc(t('table'))}</button><button class="y" data-a="hint"${myTurn ? '' : ' disabled'}>${esc(t('hint'))}</button>${ON ? `<button class="chb" data-a="chat">💬${unread ? `<i>${unread > 9 ? '9+' : unread}</i>` : ''}</button>` : ''}<button data-a="menu">${esc(t('menu'))}</button></div>`;
   }
