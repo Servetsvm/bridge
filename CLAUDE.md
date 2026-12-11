@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v935`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v936`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -97,6 +97,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v935`, kulü
 - Rıfkı iPhone'da oyun seçerken el görünmüyordu (kullanıcı; Antoo/RIFKI masa sohbetinde: "oyun seçerken kâğıtlar görünmüyor"): Safari'de ekran kısa (390×664, 375×553), seçenek paneli masayı uzatıyor, `.rkA` (bridge.css `height:auto; min-height:100dvh`) büyüyüp el ekranın altına düşüyordu. Seçerken `.rkA.chs` ekran boyunda, seçenekler masanın içinde kayar, el altta görünür (scratchpad rifki/ios.cjs: 375×553/390×664/430×740/412×915, oyun sırasında da el ekranda). v933.
 - Rıfkı ana sayfa sohbetine yazılamıyordu (kullanıcının tableti): klavye açılınca pencere boyu değişiyor → `resize` ekranı yeniden çiziyordu → yazı kutusu odağı kaybedip klavye kapanıyordu. Artık Rıfkı içinde bir yazı kutusu odaktayken resize çizmez; çizim olursa sohbet kutusunun odağı geri verilir (`lcTyping`). Playwright'ta pencere küçültülerek denendi. v934.
 - **Rıfkı yöneticisi oyunculara mesaj yazar** (kullanıcı: "Bridge'deki gibi yap"): 👑 Yönetici'de Son girenler ve oyuncu listesinde ada dokununca ✉️ mesaj ekranı (`msgOpen`, konuşma + yazı kutusu), ayrıca ✉️ Herkese mesaj (`msgSendAll`, Rıfkı oyuncularının adları); mesajlar BridgePlay'in ✉️ Mesajlar'ına gider (`Net.supReply`, `destek/<ad>`, telefon bildirimi). Oyuncu Rıfkı'dayken altta altın şerit "✉️ Yöneticiden mesaj var: oku" (`pres` 30 sn'de bir `Net.supCheck`, `.rkmsgbar`) → konuşma, cevap `Net.supSend`. Not: `Net` window'da değil (`typeof Net`). Yazarken çizim yazıyı silmez (`draw(force)`, `MSGD`). İki sanal telefonla (Net sahte) denendi. TR/EN/NO. v935.
+- Rıfkı (kullanıcı): bir oyuncunun elinde ♥K tek ise (başka kupası yok) o elde Rıfkı cezası seçilemez (`RK.hkAlone`, `options`; seçen için başka seçenek kalmazsa yine açık). Düğmede "♥K tek: seçilemez"; online hamle yeniden oynatılırken eski sürümlerin seçimi kabul edilir (`options(g,p,true)`). Kurallar TR/EN/NO + king.html TR/EN/NO. sim2 bad 0, 20000 dağıtımda 515 tek ♥K, hepsinde kapalı. v936.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.

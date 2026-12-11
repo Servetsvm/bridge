@@ -42,10 +42,14 @@
   }
   const chooserOf = n => (n - 1) % 4;
   // what a player may choose now: 2 trump games and 3 penalty games each, each penalty game twice in all
-  function options(G, p) {
+  // ♥K alone in someone's hand (their only heart): King of hearts cannot be chosen this hand
+  const hkAlone = G => (G.hands || []).some(h => h.includes(HK) && h.filter(c => suit(c) === suit(HK)).length === 1);
+  // loose: replaying moves written by older versions (which did not know the rule above)
+  function options(G, p, loose) {
     const pk = G.pk[p], o = [];
     if (pk.ceza < 3) for (const k of PEN) if (G.used[k] < 2) o.push({ k });
     if (pk.koz < 2) for (let s = 0; s < 4; s++) o.push({ k: 'koz', s });
+    if (!loose && hkAlone(G)) { const f = o.filter(x => x.k !== 'rifki'); if (f.length) return f; }
     return o;
   }
   function choose(G, g) {
@@ -324,7 +328,7 @@
     return best;
   }
 
-  const RK = { SU, RK_, suit, rank, HK, PEN, ALL, cardPen, trickPts, shuffle, cmpCard, newGame, chooserOf, options, choose, legal, winnerOf,
+  const RK = { SU, RK_, suit, rank, HK, PEN, ALL, cardPen, trickPts, shuffle, cmpCard, newGame, chooserOf, options, hkAlone, choose, legal, winnerOf,
     play, collect, handPts, nextHand, totals, botPlay, quickPlay, botChoose, evalOption, doneEarly, sampleHands, mcN: 32, mcC: 16, mcMs: 350, mcMax: 256, mcRand: null };
   root.RK = RK;
   if (typeof module !== 'undefined') module.exports = RK;
