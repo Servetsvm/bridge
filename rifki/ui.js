@@ -12,7 +12,7 @@
       total: 'Toplam', game: 'Oyun', willChoose: '{0} seçecek', playing: 'oynanıyor…', yourTurn: 'Sıra sende', turnOf: 'Sıra {0}’de', thinking: '⏳ düşünüyor…',
       took: 'aldığı: {0}', tricks: '{0} el', handEnd: 'El {0} bitti', next: '▶ Sonraki el', over: 'Oyun bitti', newGame: '🔁 Yeni oyun', winner: '🏆 {0} kazandı',
       used: 'Kim neyi kaç kez seçti', koz: 'Koz', cezalar: 'Cezalar', rot: '20 el: seçen sırayla değişir. Herkes 2 koz + 3 ceza seçer; her ceza oyunu en çok 2 kez oynanır.',
-      chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat', exit: 'Çıkış',
+      chosen: '{0} seçti: {1}', menu: '☰', rules: '📖 Kurallar', newAsk: 'Bu oyun silinip yeni oyun başlasın mı?', yes: 'Evet', no: 'Hayır', close: 'Kapat', exit: 'Çıkış', backT: '‹ Masama dön', newT: '➕ Yeni masa aç',
       hintPlay: '💡 Robot olsam: {0}', mustHeart: 'Kupa kırılmadan kupa açamazsın', mustKoz: 'Koz kırılmadan kozla açamazsın', rkForce: '♥K’yi atmak zorundasın', mustUp: 'Kozda büyütmek zorundasın',
       g: { el: 'El almaz', kupa: 'Kupa almaz', erkek: 'Erkek almaz', kiz: 'Kız almaz', rifki: 'Rıfkı', son2: 'Son iki', koz: 'Koz {0}' },
       r: { el: 'her el −50', kupa: 'her kupa −30', erkek: 'K, J: her biri −60', kiz: 'her kız −100', rifki: '♥K −320', son2: 'son 2 elin her biri −180', koz: 'her el +50' },
@@ -26,7 +26,7 @@
       total: 'Total', game: 'Game', willChoose: '{0} chooses', playing: 'playing…', yourTurn: 'Your turn', turnOf: '{0} to play', thinking: '⏳ thinking…',
       took: 'took: {0}', tricks: '{0} tricks', handEnd: 'Hand {0} is over', next: '▶ Next hand', over: 'Game over', newGame: '🔁 New game', winner: '🏆 {0} won',
       used: 'Who chose what', koz: 'Trumps', cezalar: 'Penalties', rot: '20 hands; the chooser goes round. Everyone chooses 2 trump games and 3 penalties; each penalty game is played at most twice.',
-      chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close', exit: 'Exit',
+      chosen: '{0} chose: {1}', menu: '☰', rules: '📖 Rules', newAsk: 'Delete this game and start a new one?', yes: 'Yes', no: 'No', close: 'Close', exit: 'Exit', backT: '‹ Back to my table', newT: '➕ Open a new table',
       hintPlay: '💡 A robot would play: {0}', mustHeart: 'No heart lead until hearts are broken', mustKoz: 'No trump lead until trumps are broken', rkForce: 'You must play ♥K', mustUp: 'In trumps you must go higher',
       g: { el: 'No tricks', kupa: 'No hearts', erkek: 'No kings or jacks', kiz: 'No queens', rifki: 'King of hearts', son2: 'Last two', koz: 'Trumps {0}' },
       r: { el: 'each trick −50', kupa: 'each heart −30', erkek: 'each K, J −60', kiz: 'each queen −100', rifki: '♥K −320', son2: 'each of the last 2 tricks −180', koz: 'each trick +50' },
@@ -40,7 +40,7 @@
       total: 'Sum', game: 'Spill', willChoose: '{0} velger', playing: 'spilles…', yourTurn: 'Din tur', turnOf: '{0} sin tur', thinking: '⏳ tenker…',
       took: 'tok: {0}', tricks: '{0} stikk', handEnd: 'Spill {0} er ferdig', next: '▶ Neste spill', over: 'Spillet er ferdig', newGame: '🔁 Nytt spill', winner: '🏆 {0} vant',
       used: 'Hvem valgte hva', koz: 'Trumf', cezalar: 'Straff', rot: '20 spill; den som velger går rundt. Alle velger 2 trumfspill og 3 straffespill; hvert straffespill spilles høyst to ganger.',
-      chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk', exit: 'Avslutt',
+      chosen: '{0} valgte: {1}', menu: '☰', rules: '📖 Regler', newAsk: 'Slette dette spillet og starte et nytt?', yes: 'Ja', no: 'Nei', close: 'Lukk', exit: 'Avslutt', backT: '‹ Tilbake til mitt bord', newT: '➕ Åpne nytt bord',
       hintPlay: '💡 En robot ville spilt: {0}', mustHeart: 'Ikke hjerter ut før hjerter er brutt', mustKoz: 'Ikke trumf ut før trumf er brutt', rkForce: 'Du må spille ♥K', mustUp: 'I trumf må du gå over',
       g: { el: 'Ingen stikk', kupa: 'Ingen hjerter', erkek: 'Ingen konger/knekter', kiz: 'Ingen damer', rifki: 'Hjerter konge', son2: 'De to siste', koz: 'Trumf {0}' },
       r: { el: 'hvert stikk −50', kupa: 'hvert hjerter −30', erkek: 'hver K, kn −60', kiz: 'hver dame −100', rifki: '♥K −320', son2: 'hvert av de 2 siste stikkene −180', koz: 'hvert stikk +50' },
@@ -116,7 +116,10 @@
     view = 'table'; msg = ''; hintCard = null;
     clearInterval(presT); presT = setInterval(pres, 30000); setTimeout(pres, 1500);
     if (o.join) { openTable(o.join, true); return; }
-    autoOnline();
+    // ♛ opens King's own home page first (the user): who is online, the open tables; from there a new table, my own
+    // table again, or a seat at someone else's
+    if (ON) leaveTable();
+    G = null; ME = -1; toStart();
   }
   // ♛ opens straight online (the user): my own table again if it is still there, else a new one; robots play the empty
   // seats until friends come. No network or no database: the same game with robots on this phone.
@@ -502,7 +505,7 @@
       : LOBBY.length ? LOBBY.map(x => `<div class="rklob"><div><b>${esc(t('tableOf', x.n))}</b><small>${esc(t('people', x.c || 1))} · ${esc(t('hand', x.h || 1))}</small></div><button class="ok" data-a="join" data-t="${esc(x.id)}">${esc(t('sit'))}</button><button data-a="watchT" data-t="${esc(x.id)}">${esc(t('watch'))}</button></div>`).join('')
       : `<div class="rkmut">${esc(t('none'))}</div>`;
     return `${head('')}<div class="rksheet rkstart">${onlHtml()}<h2>🌐 ${esc(t('tables'))} <button class="rkmini2" data-a="refresh">${esc(t('refresh'))}</button></h2>${rows}
-      <div class="rkgo"><button class="ok" data-a="mine">${esc(t('back'))}</button></div></div>`;
+      <div class="rkgo">${ON || myT() || G ? `<button data-a="mine">${esc(t('backT'))}</button>` : ''}<button class="ok" data-a="newT">${esc(t('newT'))}</button></div></div>`;
   }
   function tableHtml() {
     const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
@@ -703,6 +706,9 @@
     if (a === 'home') return close();
     if (a === 'rkhome') { view = 'table'; return toStart(); }
     if (a === 'mine' && ON) { screen = 'game'; view = 'table'; draw(); pres(); return; }
+    if (a === 'mine' && !ON && !myT() && G) { screen = 'game'; view = 'table'; msg = ''; draw(); tick(); return; }
+    if (a === 'newT') { if (ON) leaveTable(); screen = 'game'; G = null; ME = -1; view = 'table'; msg = t('connecting'); draw();
+      (async () => { try { await NET().ready(); await NET().syncClock('rk/clk/' + NET().uid()); await createTable(); } catch (e) { playOffline(); } })(); return; }
     if (a === 'retry' || a === 'mine') { view = 'table'; msg = ''; return autoOnline(); }
     if (a === 'lobby') { view = 'table'; return toStart(); }
     if (a === 'refresh') { LOBBY = null; draw(); return loadLobby(); }

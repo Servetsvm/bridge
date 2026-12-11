@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v919`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v920`, kulüpler `kulup-v289`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -80,6 +80,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v919`, kulü
 - Ana sayfadaki 🌐 "Online Sistem Kart" düğmesinin adı **Bridge online** (kullanıcı: oyuncuları karıştırıyordu): anahtar `Bridge online` (app.js `rtOnlineBtn`, lang.js 9 dil: FR Bridge en ligne, RU Бридж онлайн, PL Brydż online, ZH 在线桥牌), kılavuz 10 dil. v917.
 - Rıfkı (kullanıcı): **kozda büyütmek zorunlu** (`mustBeat`, rifki.js `legal`: renge uyarken yerdeki kazanan karttan büyüğün varsa o, kesikken koz atılmışsa üstüne koz; robotlar da `legal`'i kullanır; kurallar/king.html TR/EN/NO, uyarı `mustUp`); başlıkta 🏠 Ana sayfa artık Rıfkı'nın ana sayfası (`rkhome` → `toStart`: Şu an online durumlarıyla + açık masalar), yanında kırmızı **Çıkış** (`rkexit`, eski davranış: BridgePlay'e döner, yer tutulur); oyun sonu ekranında 👥 Kimler online / 🌐 Online düğmesi (eski 🌐 rozeti tıklanmıyordu, kalktı). BridgePlay ana sayfası: **Bridge Online** (büyük O), alt satır "🃏 Sistem Kart · 2/1" (`System card` 9 dil). sim2 bad 0, online.cjs/onl.cjs/stats.cjs geçti. v918.
 - Bridge Online düğmesinin altındaki "🃏 Sistem Kart · 2/1" telefonda görünmüyordu (kullanıcının ekranı: telefon kuralı `.h2tile small{display:none}`): başlık + alt satır `.h2ot` sütununda, alt satır sarı, her ekranda görünür. v919.
+- Rıfkı ♛ artık önce Rıfkı ana sayfasını açar (kullanıcı: çıkıp girince doğrudan oyun açılıyordu): `open` → `toStart` (Şu an online + açık masalar 🪑 Otur/👁 İzle), altta ‹ Masama dön (`mine`, `rk-my` masası ya da çevrimdışı oyun varsa) + ➕ Yeni masa aç (`newT` → `createTable`, ağ yoksa robotlarla); `?rk=` davet bağlantısı yine doğrudan masaya. Sahte DB ile 2 telefon (home.cjs) denendi. v920.
 
 ### 2026-12-10
 - Ana sayfa düğmeleri güzelleşti (kullanıcı): Kulüpler çubuğundaki ⌂ Ana sayfa (`#cvHome`, düz gri) altın hap düğme, solda yeşil yuvarlak içinde 🏠 (`.cvhome`, `.cvhi`); oyun çubuğundaki 🏠 (`#bHome`) de altın, 🏠 yeşil yuvarlakta. Ayrıca kullanıcıya Tek masa için Google E-Tablolar dosyası yapıldı (depoda değil; scratchpad tek/make2.py: tek sayfa, her tur kâğıttaki gibi kart –/N/E/N/E × Puan/N/W/IMP, kalkan/oturan uygulamanın kuralıyla; 12 rastgele oyunda qPlay ile aynı). v901.
