@@ -79,6 +79,8 @@
       games: 'Spill', avgS: 'Snitt', first1: '1.', nobody: 'Ingen på rangeringen ennå.', loading: 'Laster…', plCount: '{0} spillere · i dag {1} · denne uka {2}', entries: 'Besøk', st2: 'Startet', fin2: 'Fullført', hands2: 'Runder', last2: 'Sist sett', name: 'Navn' }
   };
   Object.keys(OX).forEach(l => Object.assign(TX[l], OX[l], SX[l]));
+  // the suit names for the trump banner (the user: the trump suit was hard to see)
+  TX.tr.sn = ['Maça', 'Kupa', 'Karo', 'Sinek']; TX.en.sn = ['Spades', 'Hearts', 'Diamonds', 'Clubs']; TX.no.sn = ['Spar', 'Hjerter', 'Ruter', 'Kløver'];
   const POS = ['s', 'w', 'n', 'e'];
   const STALE = 60000;   // a seat whose heart has not beaten for a minute is a robot's (the database rules say the same)
   let L, T, me = '', G = null, root = null, timer = null, view = 'table', onClose = null, msg = '', hintCard = null, rnd = Math.random, peek = 0, peekT = null, chatOpen = false, chatSeen = 0, chatT = null;   // peek: the last trick is shown again until then
@@ -485,7 +487,7 @@
   function tableHtml() {
     const tot = RK.totals(G), cur = G.phase === 'play' || G.phase === 'handEnd' ? RK.handPts(G) : [0, 0, 0, 0];
     const g = G.g, ch = RK.chooserOf(G.n), b = base(), ord = [0, 1, 2, 3].map(i => (b + i) % 4);
-    const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
+    const banner = g ? `<div class="rkgame${g.k === 'koz' ? ' koz' : ''}"><span class="gi${g.k === 'koz' ? ' s' + g.s : ''}">${g.k === 'koz' ? SU[g.s] : ICON[g.k]}</span><div><b>${g.k === 'koz' ? esc(t('koz')) + ': <span class="kzn">' + esc(t('sn')[g.s]) + '</span>' : esc(gName(g))}</b><br><small>${esc(t('chose', nm(ch)))} · ${esc(t('r')[g.k])}</small></div></div>`
       : `<div class="rkgame wait"><span class="gi">⏳</span><div><b>${esc(t('willChoose', nm(ch)))}</b></div></div>`;
     const sc = ord.map(p => `<div class="rksc${p === ME ? ' me' : ''}">${isHuman(p) ? '' : `<span class="av">${av(p)}</span>`}${esc(nm(p))}<b class="${cls(tot[p])}">${sgn(tot[p])}</b>${cur[p] ? `<em class="${cls(cur[p])}">${sgn(cur[p])}</em>` : ''}</div>`).join('');
     const seat = p => `<div class="rkseat ${pos(p)}"><span class="nm${G.phase === 'play' && G.turn === p ? ' turn' : ''}"><span class="av">${av(p)}</span>${esc(nm(p))}</span>${backs(G.hands[p].length)}<span class="got">${g ? esc(takenTxt(p)) : ''}</span></div>`;
