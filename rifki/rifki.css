@@ -316,3 +316,13 @@ body.rkopen{overflow:hidden}
 #rkView .rkD .rkpens{flex-wrap:wrap}
 #rkView .rkchat.inl .rkcm{padding:4px 10px;max-width:95%}#rkView .rkchat.inl .rkcm small{display:inline;margin-right:6px;font-weight:700}#rkView .rkchat.inl .rkcm span{font-size:15px}#rkView .rkchat.inl .rkchl{gap:4px}
 #rkView .rkchat.inl .rkemo,#rkView .rkchat.inl .rkphr,#rkView .rkchat.inl .rkchf,#rkView .rkchat.inl .rkchh{flex:none}
+/* the penalty cards in the right panel: a grid of readable cards (13 hearts in Kupa were squeezed on top of each other; the user) */
+#rkView .rkD .rkpens.many{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#rkView .rkD .rkpens.many .rkpc{max-width:none;min-width:0;padding:4px 0;border:1px solid #d8cbb0;box-shadow:none}
+#rkView .rkD .rkpens.many .rkpc b{font-size:17px;white-space:nowrap}
+#rkView .rkD .rkpens.many .rkpc.gone{border-color:#8f2a2a}
+#rkView .rkD .rkpens em{color:#6b5a48;font-weight:700;font-size:15px;margin:0;justify-self:center}
+#rkView .rkpens.many .rkpc b{white-space:nowrap;letter-spacing:-.5px}
+#rkView .rkA>.rkpens.many .rkpc{flex:1 1 0;max-width:46px;padding:3px 0}
+#rkView .rkA>.rkpens.many .rkpc b{font-size:13px}
+#rkView.wide .rkA>.rkpens.many .rkpc b,#rkView.mid .rkA>.rkpens.many .rkpc b{font-size:17px}
