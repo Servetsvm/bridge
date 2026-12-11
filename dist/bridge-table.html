@@ -2671,7 +2671,8 @@ body.homev2 .h2tile.h2online b{font-size:24px;color:#fff}
 body.homev2 .h2tile.h2online small{font-size:16px;color:#e2f6e8;margin-left:auto}
 .otsys{font-weight:600;color:#2f7a45}
 body.homev2 .h2tile.h2online{justify-content:center}
-body.homev2 .h2tile.h2online small{display:none}
+body.homev2 .h2tile.h2online .h2ot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+body.homev2 .h2tile.h2online .h2ot small{display:block!important;margin-left:0;font-size:17px;font-weight:700;color:#ffe9a8;white-space:nowrap}
 #hRobot:empty{display:none}
 /* Close buttons are red (user's request) */
 .btn.closeb,.bm3-cancel.closeb{color:#fff!important;background:#c0392b!important;border-color:#962d22!important;font-weight:800}
@@ -17214,7 +17215,7 @@ function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Onlin
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
-  return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button>`;
+  return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
 // and its system buttons fetch them when tapped
