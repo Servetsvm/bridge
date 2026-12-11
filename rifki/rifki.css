@@ -186,3 +186,5 @@ body.rkopen{overflow:hidden}
 #rkView .rksc .av{width:18px;height:18px;font-size:12px;margin-right:3px}
 #rkView.wide .av{width:32px;height:32px;font-size:22px}#rkView.wide .rksc .av{width:24px;height:24px;font-size:16px}
 #rkView .rfbig.no b{color:#fff}
+/* the PC's trick a little flatter: North's and South's cards overlap a bit (West's and East's are beside them) */
+#rkView.wide .rktrick{height:212px}#rkView.wide .rfc.t-w,#rkView.wide .rfc.t-e{top:45px}

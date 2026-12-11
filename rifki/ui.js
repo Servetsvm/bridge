@@ -573,6 +573,16 @@
     else h = tableHtml();
     root.classList.toggle('wide', wide()); root.classList.toggle('mid', mid());
     root.innerHTML = `<div class="rkscr">${h}</div>`;
+    fitTrick();
+  }
+  // the trick sits in the free part of the felt, between North's seat and the line at the bottom, smaller if it must be
+  function fitTrick() {
+    const f = root.querySelector('.rkfelt'), tr = f && f.querySelector('.rktrick'); if (!tr) return;
+    const n = f.querySelector('.rkseat.n'), hint = f.querySelector('.rkhint'), sb = f.querySelector('.rkseat.s');
+    const top = n ? n.offsetTop + n.offsetHeight + 4 : 6;
+    const bot = sb ? f.clientHeight - sb.offsetTop + 4 : hint ? hint.offsetHeight + 14 : 6;
+    const avail = f.clientHeight - top - bot, sc = Math.max(0.5, Math.min(1, avail / tr.offsetHeight));
+    tr.style.top = (top + avail / 2) + 'px'; tr.style.transform = `translate(-50%,-50%) scale(${sc})`;
   }
   function click(e) {
     const b = e.target.closest('button, .rfc[data-c]'); if (!b || b.disabled) return;

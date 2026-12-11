@@ -23,3 +23,9 @@
 - [Jacoby transfers](https://servetsvm.github.io/bridge/en/learn/transfers.html)
 - [RKCB](https://servetsvm.github.io/bridge/en/learn/rkcb.html)
 - [Guide](https://servetsvm.github.io/bridge/guide-en.html)
+
+## King (Rıfkı) card game
+
+- [Play King online free](https://servetsvm.github.io/bridge/en/king.html): the classic trick-taking game King (in Turkey Rıfkı) against robots or with friends at an online table; 20 hands, penalty games and trumps, statistics and ranking.
+- [Rıfkı oyna](https://servetsvm.github.io/bridge/tr/king.html)
+- [Spill King](https://servetsvm.github.io/bridge/no/king.html)

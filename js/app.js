@@ -4685,6 +4685,8 @@ function checkSharedDeal() {
   // an invitation to a ♛ Rıfkı / King table (?rk=<table>)
   const rk = location.search.match(/[?&]rk=([a-z0-9]{4,12})/);
   if (rk) { try { history.replaceState(null, '', location.pathname); } catch (e) {} rifkiOpen(rk[1]); return; }
+  // a link that opens ♛ Rıfkı / King itself (the search pages: ?rifki=1)
+  if (/[?&]rifki=1/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} rifkiOpen(); return; }
   // a Social bridge table's own link: that game opens with the table chosen
   const s = sg;
   if (s && typeof SB !== 'undefined') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} SB.openLink(s[1], +s[2] || 0); return; }
