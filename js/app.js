@@ -4239,6 +4239,7 @@ document.addEventListener('change', e => {
   if (t.id === "sPractice") { SET.practice = t.value; if (t.value) { SET.conv[t.value] = true; const c = E.CONVS.find(y => y.k === t.value); if (c) E.convOff(c.k).forEach(o => { SET.conv[o] = false; }); } Store.saveSettings(SET); save(); showSettings(); }
 });
 document.addEventListener('click', ev_ => {
+  if (ev_.target.closest && ev_.target.closest('#rkView')) return;   // Rıfkı has its own buttons and cards (it borrows Bridge's .card.play)
   // the ☰ menu closes after any tap outside its button (a menu item still does its job)
   if (ui.pracDrop && !ev_.target.closest('.prf')) { ui.pracDrop = null; setTimeout(render, 0); }   // a home drop-down closes after a tap outside it
   if (ui.menu && !ev_.target.closest('#bMenu')) { ui.menu = false; setTimeout(() => { if (G && G.phase !== 'idle') renderBar(); }, 0); }

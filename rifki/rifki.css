@@ -303,3 +303,16 @@ body.rkopen{overflow:hidden}
 @media (min-width:700px){#rkView .rkchp{max-width:900px;width:100%;margin:0 auto;justify-content:center}#rkView .rkchp .rkopts{grid-template-columns:repeat(4,1fr)}#rkView .rkchp .rkopt b{font-size:20px}#rkView .rkchp .rkopt .pts{font-size:15px}#rkView .rkchp .rkkoz{font-size:34px;padding:8px 0}}
 #rkView .rkchp .rkopt{padding-right:44px}#rkView .rkchp .rkopt i{position:absolute;right:8px;top:8px}
 #rkView .rkchp .rkopt .pts{white-space:normal}#rkView .rkD .rkgame.wait{background:#1f5a3c;border-color:#d9b25c}#rkView .rkD .rkgame.wait b{color:#fff}
+/* the chat in the panel on the right: the messages get the room, emojis and phrases one thin row each */
+#rkView .rkchat.inl{gap:6px}
+#rkView .rkchat.inl .rkchl{min-height:150px;padding:2px 2px 4px}
+#rkView .rkchat.inl .rkemo{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+#rkView .rkchat.inl .rkemo button{flex:1 0 auto;min-width:30px;font-size:20px;padding:3px 2px;background:none;border:0;border-radius:8px}
+#rkView .rkchat.inl .rkemo button:hover{background:#ece6d2}
+#rkView .rkchat.inl .rkphr{flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none;padding-bottom:2px}
+#rkView .rkchat.inl .rkphr button{flex:none;white-space:nowrap;font-size:13px;padding:5px 10px}
+#rkView .rkchat.inl .rkchf input{background:#fff;color:#1d2a22;padding:9px 11px;font-size:15px}
+#rkView .rkchat.inl .rkchf button{font-size:15px;padding:0 14px}
+#rkView .rkD .rkpens{flex-wrap:wrap}
+#rkView .rkchat.inl .rkcm{padding:4px 10px;max-width:95%}#rkView .rkchat.inl .rkcm small{display:inline;margin-right:6px;font-weight:700}#rkView .rkchat.inl .rkcm span{font-size:15px}#rkView .rkchat.inl .rkchl{gap:4px}
+#rkView .rkchat.inl .rkemo,#rkView .rkchat.inl .rkphr,#rkView .rkchat.inl .rkchf,#rkView .rkchat.inl .rkchh{flex:none}
