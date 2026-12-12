@@ -353,6 +353,8 @@
     '4 digits':'4 hane',
     'the same code as table':'şu masayla aynı kod:',
     'Name and surname':'Ad soyad',
+    'Club members':'Kulüp üyeleri',
+    'One name per line. BridgeScore offers these names when the players type theirs, and puts the Turkish letters right.':'Her satıra bir isim. Oyuncular adını yazarken BridgeScore bu isimleri önerir ve Türkçe harfleri düzeltir.',
     'Correct the names':'İsimleri düzelt',
     'No federation: the names are typed':'Federasyon yok: isimler yazılır',
     'Member lists':'Üye listeleri',

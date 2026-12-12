@@ -329,7 +329,7 @@ window.bgPlayerNames=function(prefix,n){
 };
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
 window.bgSeatEdit=function(k){
-  window._bgSeatK=k;
+  window._bgSeatK=k; if(!_cache['playerdb']) DB.get('playerdb');
   const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
   // Cancel (red) left of the table, OK right of it (the user, 2026-12-05): both in sight above the name list
   pe.innerHTML=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px;"><button class="btn" style="margin:0;background:#c0392b;color:#fff;border:0;font-weight:700;font-size:1.1rem;min-height:56px" onclick="bgPlayerNames('${e.prefix}',${e.n})">✕ Cancel</button><div class="bm-lcd" style="text-align:center;margin:0;"><div class="bm-lcd-row inv" style="display:inline-block;">Table ${e.n}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${BG_SEATS[k]}</div></div><button class="btn-primary" style="margin:0;font-size:1.1rem;min-height:56px" onclick="bgSeatOk('${k}')">✓ OK</button></div>
@@ -343,14 +343,15 @@ window.bgSeatLook=function(){
   clearTimeout(_bgLookT);
   _bgLookT=setTimeout(async()=>{
     const v=(document.getElementById('peInput')?.value||'').trim(), out=document.getElementById('peFound'); if(!out) return;
-    if(fedNone()){ out.textContent=''; return; }
-    if(!/^\d{1,8}$/.test(v)){
-      // a name or surname: the members it fits, with their numbers
-      if(v.length<2){ out.textContent=''; return; }
-      const L=await memberSearch(v);
+    if(!/^\d{1,8}$/.test(v)||fedNone()){
+      // a name or surname: the club's members it fits (Turkish letters or not), then the federation's members with their numbers
+      if(!v){ out.textContent=''; return; }
+      const C=clubNameSearch(v), L=fedNone()||v.length<2?[]:await memberSearch(v);
       if((document.getElementById('peInput')?.value||'').trim()!==v) return;
-      out.className='pe-found pe-list';
-      out.innerHTML=L.map(m=>`<button type="button" class="pe-pick" onclick="bgSeatPick('${m.num}')">👤 ${m.name} <small>${m.num}</small></button>`).join('');
+      const ck=new Set(C.map(nameKey));
+      out.className='pe-found pe-list'; window._bgPicks=C;
+      out.innerHTML=C.map((n,i)=>`<button type="button" class="pe-pick" onclick="bgSeatPickName(${i})">👤 ${cleanData(n)}</button>`).join('')
+        +L.filter(m=>!ck.has(nameKey(m.name))).map(m=>`<button type="button" class="pe-pick" onclick="bgSeatPick('${m.num}')">👤 ${m.name} <small>${m.num}</small></button>`).join('');
       return;
     }
     const name=await memberName(v);
@@ -358,6 +359,8 @@ window.bgSeatLook=function(){
     out.textContent=name?'👤 '+name:'❓ '+v; out.className='pe-found'+(name?' ok':' no');
   },250);
 };
+// one of the club's members chosen: seated at once
+window.bgSeatPickName=function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; e.seats[k]=n.slice(0,40); bgPlayerNames(e.prefix,e.n); };
 // a member chosen from the names found: seated at once
 window.bgSeatPick=async function(num){
   const e=window._bgEntry, k=window._bgSeatK; if(!e||!k) return;
@@ -377,6 +380,7 @@ window.bgSeatOk=async function(k){
     }
     v=name;
   }
+  else v=clubNameFix(v);   // the club's spelling of a member typed without Turkish letters ("c karadag" → "C.Karadağ")
   e.seats[k]=v.slice(0,40);
   bgPlayerNames(e.prefix,e.n);
 };
@@ -883,7 +887,7 @@ window.bmShowNewPlayers=function(tableNo,roundNo){
     const p=getPairs();
     if(m.ns&&p[m.ns]&&(pend.N||pend.S)) p[m.ns].name=joinPairName(pend.N||'',pend.S||'');
     if(m.ew&&p[m.ew]&&(pend.E||pend.W)) p[m.ew].name=joinPairName(pend.E||'',pend.W||'');
-    setPairs(p);
+    setPairs(p); PlayerDB.save([pend.N,pend.S,pend.E,pend.W].filter(Boolean));
     if(pend.N||pend.S||pend.E||pend.W) addLog('ok','Player names entered',`T${tableNo} R${roundNo}: ${joinPairName(pend.N||'',pend.S||'')} vs ${joinPairName(pend.E||'',pend.W||'')}`);
     { const o=bmLockOther(tableNo,roundNo); if(o){ bmViewer(tableNo,0,o); return; } }
     lockTable(tableNo,roundNo); bmStartNewRound(tableNo,roundNo); return;
@@ -954,7 +958,7 @@ window.bmShowNewPlayers=function(tableNo,roundNo){
 
 window.bmConfirmPlayersAndStart=async function(tableNo,roundNo,nsId,ewId){
   // a member number not yet turned into a name: look it up now
-  const val=async id=>{ let v=(document.getElementById(id)?.value||'').trim(); if(/^[0-9]{1,8}$/.test(v)) v=(await memberName(v))||v; return v; };
+  const val=async id=>{ let v=(document.getElementById(id)?.value||'').trim(); if(/^[0-9]{1,8}$/.test(v)) v=(await memberName(v))||v; else v=clubNameFix(v); return v; };
   const ns1=await val('ns1inp'), ns2=await val('ns2inp'), ew1=await val('ew1inp'), ew2=await val('ew2inp');
   const p=getPairs();
   if(nsId&&p[nsId]){p[nsId].name=joinPairName(ns1,ns2);}
@@ -1460,7 +1464,7 @@ window.bmTdPlayersOld=function(){
     `<button class="btn btn-ghost" onclick="closeModal()">${BM_L('Cancel')}</button><button class="btn btn-gold" onclick="bmTdPlayersOk('${m.ns||''}','${m.ew||''}')">OK</button>`);
 };
 window.bmTdPlayersOk=async function(ns,ew){
-  const v=async id=>{ let x=(document.getElementById(id)?.value||'').trim(); if(/^[0-9]{1,8}$/.test(x)) x=(await memberName(x))||x; return x.slice(0,40); };
+  const v=async id=>{ let x=(document.getElementById(id)?.value||'').trim(); if(/^[0-9]{1,8}$/.test(x)) x=(await memberName(x))||x; else x=clubNameFix(x); return x.slice(0,40); };
   const N=await v('tdpN'), S=await v('tdpS'), E=await v('tdpE'), W=await v('tdpW'), P=getPairs();
   if(ns&&P[ns]) P[ns].name=joinPairName(N,S); if(ew&&P[ew]) P[ew].name=joinPairName(E,W);
   setPairs(P); PlayerDB.save([N,S,E,W].filter(Boolean)); addLog('ok','TD: names',joinPairName(N,S)+' vs '+joinPairName(E,W)); closeModal(); bmTdMenu(_tdR);
@@ -1521,13 +1525,16 @@ window.tdSeatLook=function(){
   _tdLookT=setTimeout(async()=>{
     const v=(document.getElementById('tdpeInput')?.value||'').trim(), out=document.getElementById('tdpeFound'); if(!out) return;
     if(/^\d{1,8}$/.test(v)){ const n=await memberName(v); out.className='pe-found'+(n?' ok':' no'); out.textContent=n?'👤 '+n:'❓ '+v; return; }
-    if(v.length<2){ out.textContent=''; return; }
-    const L=await memberSearch(v); if((document.getElementById('tdpeInput')?.value||'').trim()!==v) return;
-    out.className='pe-found pe-list'; out.innerHTML=L.map(m=>`<button type="button" class="pe-pick" onclick="tdSeatPick('${m.num}')">👤 ${m.name} <small>${m.num}</small></button>`).join('');
+    if(!v){ out.textContent=''; return; }
+    const C=clubNameSearch(v), L=fedNone()||v.length<2?[]:await memberSearch(v); if((document.getElementById('tdpeInput')?.value||'').trim()!==v) return;
+    const ck=new Set(C.map(nameKey)); window._tdPicks=C;
+    out.className='pe-found pe-list'; out.innerHTML=C.map((n,i)=>`<button type="button" class="pe-pick" onclick="tdSeatPickName(${i})">👤 ${cleanData(n)}</button>`).join('')
+      +L.filter(m=>!ck.has(nameKey(m.name))).map(m=>`<button type="button" class="pe-pick" onclick="tdSeatPick('${m.num}')">👤 ${m.name} <small>${m.num}</small></button>`).join('');
   },250);
 };
+window.tdSeatPickName=function(i){ const n=(window._tdPicks||[])[i]; if(n){ _tdN.seats[_tdN.k]=n.slice(0,40); tdNamesDraw(); } };
 window.tdSeatPick=async function(num){ const n=await memberName(num); if(n){ _tdN.seats[_tdN.k]=n.slice(0,40); tdNamesDraw(); } };
-window.tdSeatOk=async function(){ let v=(document.getElementById('tdpeInput')?.value||'').trim(); if(/^\d{1,8}$/.test(v)) v=(await memberName(v))||v; _tdN.seats[_tdN.k]=v.slice(0,40); tdNamesDraw(); };
+window.tdSeatOk=async function(){ let v=(document.getElementById('tdpeInput')?.value||'').trim(); if(/^\d{1,8}$/.test(v)) v=(await memberName(v))||v; else v=clubNameFix(v); _tdN.seats[_tdN.k]=v.slice(0,40); tdNamesDraw(); };
 window.tdNamesSave=async function(){
   const e=_tdN, st=e.seats, nm=P=>{ if(e.ns&&P[e.ns]) P[e.ns].name=joinPairName(st.N,st.S); if(e.ew&&P[e.ew]) P[e.ew].name=joinPairName(st.E,st.W); };
   if(e.arc!=null){ const a0=getArchives()[e.arc]; if(a0){ const j=await archiveChange(arcKey(a0),(A,i)=>{ A[i].pairs=A[i].pairs||{}; nm(A[i].pairs); }); if(j>=0&&typeof TDC!=='undefined') TDC.arc=j; } }

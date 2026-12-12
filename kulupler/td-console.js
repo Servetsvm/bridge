@@ -230,9 +230,28 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🔑','Club password','tdcPw()'),
     b('🃏','Opening lead card','tdcOpt(\'nl\')'),
     b('🏳️','Federation','tdcOpt(\'fed\')'),
+    b('👥','Club members','tdcMembers()'),
     b('⏭','Next round','tdcOpt(\'nr\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   document.getElementById('modalBox').classList.add('tdc-full');
+};
+// the club's members (bm/playerdb, the user 2026-12-12): one name per line. BridgeScore offers them on the names screen and
+// writes a name typed without Turkish letters as it is here ("c karadag" → "C.Karadağ"); names typed at the tables are added
+window.tdcMembers=async function(){
+  await DB.get('playerdb'); if(!('playerdb' in _cache)){ toast('❌ '+L('Could not read the club info — check the connection and try again')); return; }
+  const v=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const all=clubNames().slice().sort((a,b)=>a.localeCompare(b,'tr'));
+  openModal('👥 '+L('Club members')+' ('+all.length+')',`<div style="display:flex;flex-direction:column;width:100%;flex:1;min-height:0;"><div style="font-size:0.9rem;color:var(--text2);margin-bottom:10px;">${L('One name per line. BridgeScore offers these names when the players type theirs, and puts the Turkish letters right.')}</div>
+    <textarea id="tdcMem" rows="16" style="width:100%;box-sizing:border-box;font-size:1.1rem;line-height:1.5;flex:1;font-family:inherit;">${v(all.join('\n'))}</textarea></div>`,
+    `<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button><button class="btn btn-gold" onclick="tdcMembersSave()">💾 ${L('Save')}</button>`);
+  document.getElementById('modalBox').classList.add('tdc-full');
+};
+window.tdcMembersSave=async function(){
+  const seen=new Set(), out=[];
+  for(let n of (document.getElementById('tdcMem')?.value||'').split('\n')){ n=n.replace(/\s+/g,' ').trim().slice(0,40); const k=nameKey(n); if(n.length<2||!k||seen.has(k)) continue; seen.add(k); out.push(n); }
+  _cache['playerdb']=out.slice(0,300); const ok=await DB.set('playerdb',_cache['playerdb']);
+  if(ok===false){ toast('❌ '+L('Not saved — please log in again')); return; }
+  closeModal(); toast('✅ '+L('Saved')+' · '+out.length);
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
 // Kept in the club's own data (gate/clubs/<id>/bm/info), like the logo

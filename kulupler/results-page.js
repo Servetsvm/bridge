@@ -133,16 +133,17 @@ const nedSplit=n=>{ const v=String(n||''); if(/^(NS|EW|Pair|Par|Çift)\s*\d+$/i.
 const nedCell=p=>{ const [a,b]=nedSplit(p.name); return `<span class="ned" onclick="event.stopPropagation()"><input data-ned="${esc(p.id)}" data-k="0" data-member value="${esc(a)}" maxlength="40"><input data-ned="${esc(p.id)}" data-k="1" data-member value="${esc(b)}" maxlength="40"></span>`; };
 // what may be corrected: the tournament just finished, or one in the archive (a team match's record is never changed)
 function nedCan(){ if(SRC==null) return getState().status==='finished'; return SRC<getArchives().length; }
-window.ccNamesEdit=async function(){
+window.ccNamesEdit=async function(){ try{ if(!_cache['playerdb']) DB.get('playerdb'); }catch(e){}
   const ok=(typeof isClubAdmin==='function'&&isClubAdmin())||(typeof bmTdAuth==='function'&&await bmTdAuth());
   if(!ok) return; NED=true; ccResultsDraw();
 };
 window.ccNamesCancel=function(){ NED=false; ccResultsDraw(); };
 window.ccNamesSave=async function(){
   const L=v=>window.i18nText?i18nText(v):v, nm={};
-  document.querySelectorAll('#ccLayer input[data-ned]').forEach(i=>{ const id=i.getAttribute('data-ned'); (nm[id]=nm[id]||['',''])[+i.getAttribute('data-k')]=i.value.trim().slice(0,40); });
+  document.querySelectorAll('#ccLayer input[data-ned]').forEach(i=>{ const id=i.getAttribute('data-ned'); (nm[id]=nm[id]||['',''])[+i.getAttribute('data-k')]=clubNameFix(i.value).slice(0,40); });
   const put=P=>{ for(const [id,[a,b]] of Object.entries(nm)){ if(!P[id]) continue; const n=a&&b?a+' & '+b:(a||b); if(n) P[id].name=n; } };
   try{
+    try{ if(typeof PlayerDB!=='undefined') PlayerDB.save(Object.values(nm).flat().filter(Boolean)); }catch(e){}
     if(SRC==null){ const P=JSON.parse(JSON.stringify(getPairs())); put(P); await setPairs(P);
       // its copy in the archive too (the list of results shows that one)
       const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].pairs=A[k].pairs||{}; put(A[k].pairs); }); }

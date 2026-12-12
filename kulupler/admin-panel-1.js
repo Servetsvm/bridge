@@ -870,15 +870,18 @@ window.adminReset=async function(one){
 // ── Player Database (shared via Firebase — all devices see same name pool) ──
 const PlayerDB = {
   getAll(){ return _cache['playerdb'] || []; },
-  save(names){
+  async save(names){
+    // the list read first when this phone has none yet: a save from an empty list would wipe the club's members
+    if(!Array.isArray(_cache['playerdb'])){ await DB.get('playerdb'); if(!('playerdb' in _cache)) return; }
     const db = this.getAll().slice();
     let changed = false;
     names.forEach(n=>{
-      n = (n||'').trim();
-      if(!n || n.length<2) return;
-      // Case-insensitive duplicate check
-      const exists = db.some(existing => existing.toLowerCase()===n.toLowerCase());
-      if(!exists){ db.unshift(n); changed = true; }
+      n = clubNameFix((n||'').trim());
+      if(!n || n.length<2 || /^\d+$/.test(n) || /^(Pair|Çift|Par)\s*\d+$/i.test(n)) return;
+      // the same name however typed (case, Turkish letters, dots): kept once; one with Turkish letters replaces one without
+      const k = nameKey(n), i = db.findIndex(x => nameKey(x)===k);
+      if(i<0){ db.unshift(n); changed = true; }
+      else if(db[i]!==n && /[^\x00-\x7f]/.test(n) && !/[^\x00-\x7f]/.test(db[i])){ db[i]=n; changed = true; }
     });
     if(db.length>300) db.splice(300);
     if(changed){ _cache['playerdb'] = db; DB.set('playerdb', db); }

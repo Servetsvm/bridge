@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v944`, kulüpler `kulup-v298`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v945`, kulüpler `kulup-v299`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v944`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- **Kulüp üyeleri** (kullanıcı: Alanya Briç sonuçlarından üyeler, BridgeScore hatırlasın, Türkçe harfleri düzeltsin): kulübün listesi eski `bm/playerdb` (isim dizisi, ≤300). core.js `nameKey` (harf/nokta/boşluk/Türkçe harf farkı yok), `clubNameSearch` (yazılan başlangıçlar, Türkçe harfsiz de), `clubNameFix` (listedeki aynı kişi → onun yazılışı; yoksa her bilinen kelime listedeki Türkçe yazılışıyla + büyük harf: "coskun karadag" → "Coşkun Karadağ"). BridgeScore isim ekranı (oyuncu `bgSeatLook`/`bgSeatOk`, TD `tdSeatLook`/`tdSeatOk`, eski ekran, `data-member` kutuları, sonuçlarda İsimleri düzelt) önce kulüp üyelerini önerir (federasyonsuz kulüpte de), sonra federasyon listesini; masaya oturunca isimler listeye eklenir (`PlayerDB.save`: aynı anahtar bir kez, Türkçe harfli yazılış kazanır, liste okunmadan yazmaz). TD → Kulüp ayarları → 👥 Kulüp üyeleri (`tdcMembers`: her satıra bir isim, Kaydet). Alanya'ya 26 isim yazıldı (sonuçlardan; eski 18'lik liste scratchpad alanya/backup-playerdb.json). 10 dil, kılavuz 10 dil. v945 / kulup-v299.
 - Bitmiş turnuvanın sonuç sayfasında isimleri yalnız TD düzeltir (kullanıcı): sıralamanın üstünde ✏️ İsimleri düzelt (TD) (`ccNamesEdit`, results-page.js; kulüp sahibi doğrudan, diğerleri kulüp şifresi `bmTdAuth`) → her çiftte iki ad kutusu (`data-member`: üye no yazılırsa ad olur) → 💾 Kaydet (`ccNamesSave`: arşivdeki o turnuva `archiveChange`, yeni biten turnuvada `pairs` + arşivdeki kopyası) / İptal. Takım maçı kaydı değişmez (kural yalnız ekleme), buton yok. 10 dil, kılavuz 10 dil. Sahte DB: şifresiz kutu açılmadı, sahip düzeltti, yalnız o turnuva değişti. v944 / kulup-v298.
 - Federasyon boş seçilebilir (kullanıcı): kulüp talebi formunda federasyon zorunlu değil ("— Yok"; yönetici Kulübü aç'ta NBF/TBF dışı → `nf=none`); TD → Kulüp ayarları → 🏳️ Federasyon ve süper yönetici Yeni kulüp'te "— Federasyon yok" (`fed:'none'`, `fedNone()` core.js): üye listesine bakılmaz (`memberName`/`memberSearch` boş, `addMember` yazmaz), masada yalnız ad soyad yazılır, saat Norveç. 10 dil. v943 / kulup-v297.
 - BridgeScore "Bu eldeki diğer masalar" ekranında kontratın rengi (kullanıcı: kağıt renkleri düzgün değildi): `bmCtrHtml` (table-play.js) ♠♥♦♣'yi tuşlardaki gibi çizer (`bmSuitSvg`, maça lacivert, kupa kırmızı, karo turuncu, sinek yeşil), başka programdan gelen "4S" de çevrilir; kontrat kalın (`.bm3-octr`). 412px'te bakıldı. kulup-v296.

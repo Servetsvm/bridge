@@ -143,10 +143,30 @@ async function memberName(num){
   catch(e){ return null; }
   return _members[num];
 }
+// ── The club's own members (bm/playerdb: the names played at this club; the user, 2026-12-12) ──
+// the same name however it is typed: no case, no Turkish letters, no dots or spaces ("c karadag" = "C.Karadağ")
+const nameKey=s=>foldName(s).replace(/[^a-z0-9]/g,'');
+const clubNames=()=>Array.isArray(_cache['playerdb'])?_cache['playerdb'].filter(n=>typeof n==='string'&&n.trim()):[];
+// each word of the members' names, spelled as the club spells it (the one with Turkish letters wins): "karadag" → "Karadağ"
+function clubWords(){ const W={}; for(const n of clubNames()) for(const w of n.split(/[\s.\-]+/)){ if(w.length<3) continue; const k=foldName(w); if(!W[k]||(/[^\x00-\x7f]/.test(w)&&!/[^\x00-\x7f]/.test(W[k]))) W[k]=w; } return W; }
+// a typed name as the club writes it: the same member's spelling, else each known word with its Turkish letters
+// and a capital first letter (tr): "coşkun karadag" → "Coşkun Karadağ", "c.karadag" → "C.Karadağ"
+function clubNameFix(v){
+  v=String(v||'').replace(/\s+/g,' ').trim(); if(!v||/^\d+$/.test(v)) return v;
+  const k=nameKey(v); const same=clubNames().find(n=>nameKey(n)===k); if(same) return same;
+  const W=clubWords();
+  return v.replace(/[^\s.\-]+/g,w=>{ const c=W[foldName(w)]; if(c) return c; return w.charAt(0).toLocaleUpperCase('tr')+w.slice(1); });
+}
+// the club's members a typed beginning fits (each typed word the start of one of the name's words, Turkish letters or not)
+function clubNameSearch(q){
+  const words=foldName(q).split(/[\s.\-]+/).filter(Boolean); if(!words.length) return [];
+  const out=[]; for(const n of clubNames()){ const parts=foldName(n).split(/[\s.\-]+/).filter(Boolean); if(words.every(w=>parts.some(p=>p.startsWith(w)))) out.push(n); if(out.length>=8) break; }
+  return out;
+}
 // a name box marked data-member: a number typed into it becomes the member's name (the number stays when unknown)
 document.addEventListener('change',async e=>{
   const el=e.target; if(!el||!el.matches||!el.matches('input[data-member]')) return;
-  const v=el.value.trim(); if(!/^\d{1,8}$/.test(v)) return;
+  const v=el.value.trim(); if(!/^\d{1,8}$/.test(v)){ const f=clubNameFix(v); if(f!==el.value){ el.value=f; el.dispatchEvent(new Event('input',{bubbles:true})); } return; }
   const n=await memberName(v);
   if(n&&el.value.trim()===v){ el.value=n; el.dispatchEvent(new Event('input',{bubbles:true})); }
   else if(!n) toast('❓ '+v);
