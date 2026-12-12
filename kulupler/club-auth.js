@@ -63,7 +63,7 @@ window.tpSet=t=>{ try{ localStorage.setItem('bg_tp',JSON.stringify({c:CLUB_ID,t:
 window.tpClear=()=>{ try{ localStorage.removeItem('bg_tp'); }catch(e){} };
 // this page again at the table phone's screen (BridgePlay's language kept)
 window.tpUrl=c=>{ const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',c||CLUB_ID); o.set('tp','1'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); }); return location.pathname+'?'+o.toString(); };
-window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,sd:(typeof bmSide!=='undefined'&&bmSide==='ew')?'ew':'ns',r:getState().currentRound,sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
+window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,sd:(typeof bmSide!=='undefined'&&bmSide==='ew')?'ew':'ns',r:(typeof bmRndOf==='function'?bmRndOf(t):getState().currentRound),sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
 window.bmSeatForget=()=>{ try{ localStorage.removeItem('bg_seat:'+CLUB_ID); }catch(e){} };
 // the TD's screen hears the tables' calls (once)
 window.tdCallsWatch=()=>{ if(window._tdWatch) return; window._tdWatch=true; DB.subscribe('tdcalls',v=>{ if(typeof tdCallsShow==='function') tdCallsShow(v); }); };
@@ -594,7 +594,7 @@ window.doLogin=async function(){
   });
   DB.subscribe('tableLocks',()=>{ _cache['tableLocks']=null; DB.get('tableLocks'); });
   // a table taken off by the director (after this device sat down there): this device leaves it
-  DB.subscribe('kicks',v=>{ if(role!=='table'||!bmTableNo||!v) return; const at=v[getState().currentRound+'_'+bmTableNo]; if(at&&window._bgSatAt&&at>window._bgSatAt) bgKicked(); });
+  DB.subscribe('kicks',v=>{ if(role!=='table'||!bmTableNo||!v) return; const at=v[bmRndOf(bmTableNo)+'_'+bmTableNo]; if(at&&window._bgSatAt&&at>window._bgSatAt) bgKicked(); });
   DB.subscribe('playerdb',()=>{}); // keeps _cache fresh for autocomplete
   if(role==='admin') tdCallsWatch();
 };
@@ -711,7 +711,7 @@ function refreshTopbar(){
   // a table's device bar: the club and the tournament, the table and the round
   const bar=document.getElementById('bmDevBar');
   const MV={mitchell:'Mitchell',howell:'Howell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match'}, mvn=s.movement&&MV[s.movement]?(window.i18nText?i18nText(MV[s.movement]):MV[s.movement]):'';
-  if(bar) bar.innerHTML=`${typeof tpHere==='function'&&tpHere()&&role==='table'?`<span class="td tp-no">${bmTableNo||tpHere().t}</span>`:`<button type="button" class="td bg-toclub" onclick="bgToClubs()" title="${window.i18nText?i18nText('Clubs'):'Clubs'}">🏛</button>`}<div class="ev"><b>${cleanData(CLUB_NAME||'')}${s.name?' · '+cleanData(s.name):''}${mvn?' · '+mvn:''}</b>${bmTableNo?'Table '+bmTableNo:''}${bmTableNo&&s.currentRound?' – ':''}${s.currentRound?'Round '+s.currentRound:''}</div>${typeof bmBarBtns==='function'?bmBarBtns():''}`;
+  if(bar) bar.innerHTML=`${typeof tpHere==='function'&&tpHere()&&role==='table'?`<span class="td tp-no">${bmTableNo||tpHere().t}</span>`:`<button type="button" class="td bg-toclub" onclick="bgToClubs()" title="${window.i18nText?i18nText('Clubs'):'Clubs'}">🏛</button>`}<div class="ev"><b>${cleanData(CLUB_NAME||'')}${s.name?' · '+cleanData(s.name):''}${mvn?' · '+mvn:''}</b>${bmTableNo?'Table '+bmTableNo:''}${bmTableNo&&s.currentRound?' – ':''}${s.currentRound?'Round '+(bmTableNo&&typeof bmRndOf==='function'?bmRndOf(bmTableNo):s.currentRound):''}</div>${typeof bmBarBtns==='function'?bmBarBtns():''}`;
 }
 
 // ══════════════════════════════════════════════════════

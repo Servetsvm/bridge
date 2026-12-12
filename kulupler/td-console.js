@@ -214,7 +214,7 @@ window.tdcReload=async()=>{ try{ await Promise.all(['state','boards','approvals'
 // the TD button: the club's settings (its logo, its info, its password, the slow-table alarm); no screen (2026-11-27), no table codes or
 // players' link any more (2026-11-27): a member signed in to BridgePlay sits at a table without a code
 // a member at a team match's TD: a table tapped is a table to sit at (its players' names, then its BridgeScore)
-const tdcTaken=(s,t)=>{ const l=(_cache['tableLocks']||{})[s.currentRound+'_'+t], t0=Date.parse(s._startedAt||0)||0; if(!l||(l.lockedAt||0)<t0) return false; const sv=bmSeatOf(CLUB_ID); return !(sv&&+sv.t===+t&&sv.sid===s._startedAt); };
+const tdcTaken=(s,t)=>{ const l=(_cache['tableLocks']||{})[(typeof bmRndOf==='function'?bmRndOf(t,1):getState().currentRound)+'_'+t], t0=Date.parse(s._startedAt||0)||0; if(!l||(l.lockedAt||0)<t0) return false; const sv=bmSeatOf(CLUB_ID); return !(sv&&+sv.t===+t&&sv.sid===s._startedAt); };
 window.tdcSit=t=>location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID)+'&role=table&p=00&tn='+t);
 // the club's real TD at a team match a member runs: signs in with the club's password, then the full panel
 window.tdcPwLogin=function(){

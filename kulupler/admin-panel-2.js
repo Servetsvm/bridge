@@ -577,7 +577,7 @@ function renderTables(){
         <div style="color:var(--gold);">🟡 ${ew.name}${ew.isPhantom?' 👻':''}</div>
       </div>
       <div style="font-size:0.7rem;color:var(--text3);margin-bottom:6px;">Boards ${m.boardStart||'?'}–${m.boardEnd||'?'}</div>
-      ${(()=>{ const L=window.i18nText?i18nText:x=>x, l=isTableLocked(t)?(getTableLocks()||{})[s.currentRound+'_'+t]:null;   // whose phone holds this table's BridgeScore (the user, 2026-12-05)
+      ${(()=>{ const L=window.i18nText?i18nText:x=>x, l=isTableLocked(t)?(getTableLocks()||{})[(typeof bmRndOf==='function'?bmRndOf(t,1):getState().currentRound)+'_'+t]:null;   // whose phone holds this table's BridgeScore (the user, 2026-12-05)
         return `<div style="font-size:0.95rem;margin-bottom:8px;">📱 ${L('BridgeScore')}: ${l?`<b>${cleanData(l.n||L('a phone'))}</b>`:`<span style="color:var(--text3)">${L('not opened yet')}</span>`}</div>`; })()}
       <div class="tc-actions">
         <button class="btn btn-blue btn-sm" onclick="adminEditTable(${t})">✏️ Boards</button>
@@ -592,9 +592,9 @@ function renderTables(){
 // the director takes whoever sits at table t off it: the table is free again; that device leaves it by itself
 window.adminKickTable=async function(t){
   const L=window.i18nText?i18nText:x=>x;
-  const l0=(getTableLocks()||{})[getState().currentRound+'_'+t];
+  const l0=(getTableLocks()||{})[(typeof bmRndOf==='function'?bmRndOf(t,1):getState().currentRound)+'_'+t];
   if(!await confirmDialog(L('This table\'s BridgeScore is closed on that phone and the table becomes free: another phone can open it and enter the scores. The scores already entered stay.')+(l0&&l0.n?'\n\n📱 '+l0.n:''),{title:'🚪 '+L('Table')+' '+t,confirmLabel:L('Free the BridgeScore'),danger:true})) return;
-  const s=getState(), k=s.currentRound+'_'+t;
+  const k=(typeof bmRndOf==='function'?bmRndOf(t,1):getState().currentRound)+'_'+t;
   const lk=getTableLocks(); delete lk[k]; await DB.set('tableLocks',lk);
   const kk=(await DB.get('kicks'))||{}; kk[k]=Date.now(); await DB.set('kicks',kk);
   addLog('ok','Player taken off the table','Table '+t); toast('🚪 '+L('Table')+' '+t); renderAdminTab();
