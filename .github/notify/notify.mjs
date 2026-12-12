@@ -17,6 +17,6 @@ try {
   await fetch(url('/n'), { method: 'PUT', body: JSON.stringify('🤖 GitHub') });
   const r = await fetch(url('/m/' + id), { method: 'PUT', body: JSON.stringify({ by: 'p', t, ts: now, w: what, f: ok ? 0 : 1 }) });
   console.log('message', r.status);
-  const p = await fetch(PUSH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: 'admin', kind: 'msg', n: 'GitHub ' + (ok ? '✅' : '❌') }) });
+  const p = await fetch(PUSH, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://servetsvm.github.io' }, body: JSON.stringify({ to: 'admin', kind: 'msg', n: 'GitHub ' + (ok ? '✅' : '❌') }) });
   console.log('push', p.status);
 } catch (e) { console.log('not sent:', e.message); }
