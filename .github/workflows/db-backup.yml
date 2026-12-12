@@ -1,0 +1,44 @@
+# Daily backup of the BridgePlay database (.github/backup/backup.mjs). The repository is public, so the copy is
+# encrypted with the BACKUP_KEY secret before it is kept (as the run's artifact, 90 days). Without BACKUP_KEY nothing is kept.
+# To open one: download the artifact, then
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in db.tgz.enc -out db.tgz   (asks for BACKUP_KEY)  &&  tar xzf db.tgz
+name: Database backup
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+concurrency: db-backup
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The key must be there (never keep an unencrypted copy)
+        env:
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          if [ -z "$BACKUP_KEY" ]; then echo "::error::Add the BACKUP_KEY secret (Settings → Secrets and variables → Actions)"; exit 1; fi
+      - name: Read the database
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+        run: node .github/backup/backup.mjs
+      - name: Pack and encrypt
+        env:
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+        run: |
+          tar czf db.tgz backup
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in db.tgz -out db.tgz.enc -pass env:BACKUP_KEY
+          rm -rf backup db.tgz
+          ls -l db.tgz.enc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}
+          path: db.tgz.enc
+          retention-days: 90
+          compression-level: 0
