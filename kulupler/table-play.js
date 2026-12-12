@@ -712,6 +712,7 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   let bsl='';
   if(to){ const nm=mv[nextR+'_'+to]||{}, cm=mv[cr+'_'+to]||{}, stays=[nm.ns,nm.ew].find(id=>id&&(id===cm.ns||id===cm.ew));
     bsl=`<div class="mg2-bs">📱 ${stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table')}</div>`; }
+  else if(pid&&P[pid]&&!P[pid].isPhantom) bsl=`<div class="mg2-bs mg3-byebs">📱 ☕ ${L('Your pair sits out next round: this phone does not enter scores in that round.')}</div>`;
   return `<div class="mg2 mg3">
     <div class="mg3-sub">${L('Table')} ${tableNo} · ${L('Where is everyone going?')}</div>
     <div class="pe-table mg3-t">${box('N',curM.ns,0,nsNext)}${box('W',curM.ew,1,ewNext)}${mid}${box('E',curM.ew,0,ewNext)}${box('S',curM.ns,1,nsNext)}</div>
