@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v938`, kulüpler `kulup-v292`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v939`, kulüpler `kulup-v293`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v938`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- BridgeScore "Bu eldeki diğer masalar" (`bmShowOthers`): her skorun altında KG IMP'si (kullanıcı), sıralamadaki gibi diğer sonuçlara karşı ortalama cross-IMP (`.bm3-imp`, artı yeşil eksi kırmızı; tek sonuç varken yok). Sahte DB: +420/+400/−50 → +5,5/+4,5/−10. kulup-v293.
 - Tur sonu ekranında telefonun çifti sonraki turda dinleniyorsa da BridgeScore satırı (kullanıcı): turuncu "📱 ☕ Gelecek turda dinleniyorsunuz: o turda bu telefondan skor girilmez" (`.mg3-byebs`, 10 dil). kulup-v292.
 - Kulüp tur sonu ekranı (kullanıcı, önce örnek resim onaylandı): `bgMoveGuideHtml` artık bu masanın dört oyuncusunu pusulada (Kuzey üst, Güney alt, Batı sol, Doğu sağ) gösterir; her kutuda ad, gideceği masa (yeşil ➜ Git / mavi Bu masada kal / turuncu ☕ Dinlenen), oradaki yeri ve oynayacağı board'lar; ortada bu masa + board'larının gideceği masa; telefonun çifti altın çerçeve (`.mg3*`). "Where is everyone going?" 10 dil. Sahte DB ile 3½ masa Howell. kulup-v291.
 - Kulüp (kullanıcı): **dinlenen çift (Bye) görünmüyordu** (yarım masa/tek sayıda çift: Howell'de hayalete karşı çift hiçbir masaya yazılmıyor). `byePairs(r)`/`byeHtml(r)` (core.js: o turda masası olmayan ya da hayaletle eşleşen çiftler; social/team hariç) → TD masalar ekranı (`drawRun`) ve Oyuncular, Ekran → Masalar, eski panel `renderTables`, Hareket şeması (☕ Dinlenen (Bye) sütunu, tur tablolarında satır, çift seçilince "☕ Dinlenen"). Ayrıca **BridgeScore'da ♠♥♦♣ görünmüyordu**: kontrat/çıkış tuşları ve kontrat yazısı artık çizim (`bmSuitSvg`, SVG, tuşta 34px), yazı tipine bağlı değil. "Sits out (bye)" 10 dil. Sahte DB ile 3½ masa Howell (412px) bakıldı. kulup-v290.

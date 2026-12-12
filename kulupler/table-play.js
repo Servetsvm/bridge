@@ -1112,7 +1112,10 @@ window.bmShowOthers = function (boardNo, back) {
   if (bmPollInterval) { clearInterval(bmPollInterval); bmPollInterval = null; }
   const L = v => window.i18nText ? i18nText(v) : v, s = getState(), mine = getBoards()[bmTableNo + '_' + s.currentRound + '_' + boardNo];
   const o = getOtherTablesSameBoard(boardNo, bmTableNo, s.currentRound).filter(x => !x.pending);
-  const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span>${cleanData(c || '')}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}</b></div>`;
+  // each table's IMPs (North–South), cross-IMPs averaged over the other results, as in the standings (the user, 2026-12-12)
+  const all = (mine ? [mine.nsScore] : []).concat(o.map(x => x.nsScore)).filter(x => typeof x === 'number');
+  const impOf = sc => { if (typeof sc !== 'number' || all.length < 2) return ''; let t = 0, i = all.indexOf(sc); all.forEach((x, j) => { if (j !== i) t += scoreToIMP(sc - x); }); const v = Math.round(t / (all.length - 1) * 10) / 10; return `<i class="bm3-imp${v > 0 ? ' up' : v < 0 ? ' dn' : ''}">${v > 0 ? '+' : ''}${v.toLocaleString(document.documentElement.lang || undefined)} IMP</i>`; };
+  const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span>${cleanData(c || '')}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}${impOf(sc)}</b></div>`;
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
       <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${s.currentRound}</div>${bmBarBtns()}</div>
