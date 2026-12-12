@@ -150,9 +150,16 @@ function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
 function sumHtml(){ const w=TDC.w, c=calc(w), e=setupErr();
   if(w.mov==='social'&&!e) return `<div id="tdcSum" class="tdc-sumline">${L('Up to')} <b>${SOC_T}</b> ${L('tables')} · <b>${SOC_B}</b> ${L('boards')}</div>`;
   return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`${w.mov==='team'?`<b>${cleanData(w.ta)}</b> – <b>${cleanData(w.tb)}</b> · `:''}<b>${w.mov==='team'?c.tables:(+w.tables||0)+(w.half&&w.where!=='online'?'½':'')}</b> ${L('tables')} · <b>${c.rounds}</b> ${L('rounds')} · ${(()=>{ const per=w.mov==='swiss'&&w.sh&&w.where!=='online'?Math.max(1,Math.floor(c.tables/2))*(+w.bpr||0):0; return per?`<b>${per}</b> ${L('boards a round')}`:`<b>${c.total}</b> ${L('boards')}`; })()}`}</div>`; }
+/* the user, 2026-12-12: a tournament started with the wrong number of tables or players is set up again with the right one;
+   the names already entered stay with the tables the players sit at now (the scores entered are deleted, after a question) */
+window.tdcFixOpen=async function(dn){
+  if(dn&&!await confirmDialog(L('The scores already entered are deleted')+' ('+dn+').',{danger:true,title:'⚠️ '+L('Are you sure?'),confirmLabel:L('Yes'),cancelLabel:L('Cancel')})) return;
+  tdcInitW(); TDC.fix=1; TDC.v='setup'; tdcDraw();
+};
 function drawSetup(fin){
   if(!TDC.w) tdcInitW();
-  const w=TDC.w, again=false, fs=getState().status==='finished';   // set up again looks the same as a new one: the menu and Exit, no Back
+  if(TDC.fix&&getState().status!=='running') TDC.fix=0;
+  const w=TDC.w, again=!!TDC.fix, fs=getState().status==='finished';   // set up again looks the same as a new one: the menu and Exit, no Back
   const body=`${fs&&!again?`<div class="tdc-finrow">🏁 ${L('Tournament finished')} <button class="btn" onclick="ccResultsPage()">📄 ${L('Results')}</button></div>`:''}
     <div class="bm3-keys k2 tdc-where">${[['club','🏛 '+L('At the club')],['online','🌐 '+L('Online (from home)')]].map(([k,n])=>`<button class="bm3-key${(w.where||'club')===k?' active':''}" onclick="tdcWhere('${k}')">${n}</button>`).join('')}</div>
     ${w.where==='online'?`<div class="bm3-note" style="padding:0 2px 6px">${L('Played in BridgePlay, starts now; robots in the empty seats')}</div>`:''}
@@ -169,7 +176,7 @@ function drawSetup(fin){
     ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r])=>`<button class="bm3-key${calc(w).total===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="tdcSet1('tot',${n})">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
     ${sumHtml()}
     ${again?'':menuHtml()}`;
-  frame(again?L('Set up again'):L('New tournament'),body,(again?`<button class="bm3-cancel" onclick="TDC.v='home';TDC.w=null;tdcDraw()">‹ ${L('Back')}</button>`:'<span></span>')+`<button class="bm3-ok" id="tdcCreateBtn" onclick="tdcCreate()"${setupErr()?' disabled':''}>🚀 ${L('Create the tournament')}</button>`);
+  frame(again?'✏️ '+L('Correct the number of tables / players'):L('New tournament'),body,(again?`<button class="bm3-cancel" onclick="TDC.fix=0;TDC.v='home';TDC.w=null;tdcDraw()">‹ ${L('Back')}</button>`:'<span></span>')+`<button class="bm3-ok" id="tdcCreateBtn" onclick="tdcCreate()"${setupErr()?' disabled':''}>${again?'✓ '+L('Correct'):'🚀 '+L('Create the tournament')}</button>`);
 }
 // the same setup as the full panel's form: its boxes, filled in out of sight
 // at the club or online (from home): the movements both have; online keeps only those an online evening plays
@@ -178,13 +185,19 @@ window.tdcCreate=async function(){
   const w=TDC.w; if(!w) return;
   if(w.where==='online'){ const c=calc(w); if(typeof otStartQuick==='function'&&await otStartQuick({np:+w.players||8,bpr:+w.bpr||3,b:c.total,mov:w.mov})){ window._tdcOnline=0; TDC.w=null; TDC.v='home'; } tdcDraw(); return; }
   if(TDC.tab){ TDC.tab=null; const c=document.getElementById('adminContent'); if(c) c.remove(); }
+  // correcting a running tournament: the names at each table now go to the pairs at that table in the new round 1
+  let keep=null; if(TDC.fix&&getState().status==='running'){ const s0=getState(), mv0=getMovements()||{}, P0=getPairs()||{}, nm=id=>{ const q=P0[id]; return q&&!q.isPhantom&&!/^\s*pair\s*\d+\s*$/i.test(q.name||'')?q.name:''; };
+    keep={}; for(let t=1;t<=(s0.tableCount||0);t++){ const m=mv0[s0.currentRound+'_'+t]; if(m) keep[t]={ns:nm(m.ns),ew:nm(m.ew)}; } }
+  TDC.fix=0;
   const box=document.createElement('div'); box.style.display='none'; box.id='tdcForm';
   box.innerHTML=`<input id="aName"><select id="aMovement"><option value="${w.mov}" selected>${w.mov}</option></select><input id="aBPR" value="${w.bpr}"><input id="aPlayers" value="${+w.players||0}"><input id="aSocBoards" value="${+w.soc||0}"><input id="aSwissRounds" value="${+w.swr||0}"><input id="aTeamA"><input id="aTeamB"><input id="aTeamPairs" value="${+w.tpp||2}"><input id="aMaxBoards" value="${tdcTot(w)?+w.tot||24:0}"><input id="aShare" value="${w.sh?1:0}">`;
   document.body.appendChild(box);
   box.querySelector('#aTeamA').value=String(w.ta||'Team A').trim().slice(0,30); box.querySelector('#aTeamB').value=String(w.tb||'Team B').trim().slice(0,30);
   try{ await adminSetup(); } finally{ box.remove(); }
   // no "ready to start" screen (the user, 2026-12-05): the tournament starts as soon as it is created
-  if(getState().status==='setup'&&getState().roundCount>0){ TDC.w=null; await adminStart(); TDC.v='run'; }
+  if(getState().status==='setup'&&getState().roundCount>0){ TDC.w=null;
+    if(keep){ const mv=getMovements()||{}, P=getPairs()||{}; let ch=0; for(const t in keep){ const m=mv['1_'+t]; if(!m) continue; ['ns','ew'].forEach(sd=>{ if(keep[t][sd]&&P[m[sd]]&&!P[m[sd]].isPhantom){ P[m[sd]].name=keep[t][sd]; ch=1; } }); } if(ch) setPairs(P); addLog('warn','TD: tournament corrected',(getState().tableCount||0)+' tables'); }
+    await adminStart(); TDC.v='run'; }
   tdcDraw();
 };
 
@@ -204,6 +217,7 @@ function drawRun(){ TDC.arc=null;
   const all=tot>0&&dn>=tot, last=s.currentRound>=s.roundCount, social=s.movement==='social';
   const sub=`<div class="tdc-round"><b>${L('Round')} ${s.currentRound} / ${s.roundCount} · ${L((MOVS.find(m=>m[0]===s.movement)||[])[1]||s.movement||'')}</b><span>${dn}/${tot} ${L('boards')}</span><div class="tdc-bar"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div></div>`;
   const body=`<div class="tdc-tiles">${tiles.join('')}</div>${byeHtml(s.currentRound,'bye-line tdc-bye')}
+    ${qtMember()||social?'':`<button class="btn btn-full" style="margin:10px 0 4px;min-height:52px;font-size:1.05rem;font-weight:700" onclick="tdcFixOpen(${dn})">✏️ ${L('Correct the number of tables / players')}</button>`}
     ${legend.size?`<div class="tdc-legend">${[['pend','⏳','Waiting for OK'],['slow','⚠️','Slow'],['call','📣','Calls the TD']].filter(x=>legend.has(x[0])).map(([c,i,n])=>`<span class="${c}">${i} ${L(n)}</span>`).join('')}</div>`:''}
     ${menuHtml()}`;
   const byTd=typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.nr&&!s.online;   // Club settings → Next round: the TD starts each round
