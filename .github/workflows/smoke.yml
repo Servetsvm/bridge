@@ -7,6 +7,20 @@ on:
     branches: [main]
     paths: ['js/**', 'css/**', 'index.html', 'sw.js', 'kulupler/**', 'tools/smoke/**']
   workflow_dispatch:
+    inputs:
+      turnuva:
+        description: 'Kulüp testinde hangi turnuva oynansın?'
+        type: choice
+        default: 'Howell 3½ masa'
+        options:
+          - 'Howell 3½ masa'
+          - 'Howell 2 masa'
+          - 'Howell 4 masa'
+          - 'Howell 5½ masa'
+          - 'Mitchell 4 masa'
+          - 'Mitchell 5½ masa'
+          - 'Mitchell 7 masa'
+          - 'Hepsi'
 jobs:
   play:
     runs-on: ubuntu-latest
@@ -27,6 +41,8 @@ jobs:
       - name: The club program (a Howell tournament)
         env:
           CHROME: /usr/bin/google-chrome
+          CLUB_TOURN: ${{ inputs.turnuva || 'Howell 3½ masa' }}
+          CLUB_SUMMARY: club-summary.txt
         run: node tools/smoke/club.mjs
       - name: Tell the administrator in BridgePlay (a failure)
         if: failure()
@@ -37,4 +53,4 @@ jobs:
         if: success() && github.event_name == 'workflow_dispatch'
         env:
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
-        run: node .github/notify/notify.mjs ok "Otomatik test"
+        run: node .github/notify/notify.mjs ok "Otomatik test" club-summary.txt

@@ -2,7 +2,7 @@
 // in memory, then
 //   1. checks the movements: Howell (2–10 tables, with and without a half table), its shortened form, Mitchell — no pair at
 //      two tables in a round, no pair meets the same opponents twice, nor plays the same boards twice;
-//   2. plays a whole Howell tournament of 3½ tables: a phone takes table 1, its players' names are entered and saved,
+//   2. plays whole tournaments (CLUB_TOURN, default "Howell 3½ masa"; "Hepsi" = Howell 2/3½/4/5½, Mitchell 4/5½/7): a phone takes table 1, its players' names are entered and saved,
 //      its scores go through the BridgeScore's confirmation, the other tables' scores are written as other phones would,
 //      the rounds advance by themselves, the last board finishes and archives the tournament, and its results add up.
 // Exit code 0 = fine, 1 = something is broken. Run: node tools/smoke/club.mjs   (Chrome from CHROME, as smoke.mjs)
@@ -36,7 +36,7 @@ const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefin
 const setP = (s, v) => { let o = tree; for (let i = 0; i < s.length - 1; i++) { if (!o[s[i]] || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } if (v === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = v; };
 const BM = () => tree.gate.clubs.tst.bm;
 
-const problems = [], fail = m => { throw new Error(m); };
+const summary = [], problems = [], fail = m => { throw new Error(m); };
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--disable-gpu'] });
 let ok = false;
 try {
@@ -93,59 +93,77 @@ try {
   if (mv.bad.length) fail('movements:\n  ' + mv.bad.join('\n  '));
   console.log(`club test: ${mv.n} movements checked`);
 
-  // 2. a Howell tournament of 3½ tables (7 pairs, one sits out each round)
-  const r0 = await f.evaluate(() => { const r = generateHowell(3, 2, 999, true, false); return { mv: r.movements, pairs: r.pairs, rounds: r.rounds }; });
-  const NM = ['', 'Ali Kaya & Veli Can', 'Can Öz & Ece Su', 'Deniz Ay & Emre Tan', 'Gül Ak & Hakan Er', 'İpek Su & Jale Kar', 'Kemal Ün & Leyla Ok', 'Mert Al & Nil Su'];
-  for (const id in r0.pairs) if (!r0.pairs[id].isPhantom) r0.pairs[id].name = NM[+id.slice(1)] || id;
-  const p1 = r0.mv['1_1'].ns; r0.pairs[p1].name = 'Pair ' + p1.slice(1);   // table 1's NS pair has no names yet: the phone enters them
-  Object.assign(BM(), { state: { status: 'running', currentRound: 1, tableCount: 3, roundCount: r0.rounds, boardsPerRound: 2, movement: 'howell', phantom: true, _startedAt: new Date(Date.now() - 3600e3).toISOString(), name: 'Test' }, movements: r0.mv, pairs: r0.pairs, boards: {} });
-  await f.evaluate(async () => { for (const k of ['state', 'movements', 'pairs', 'boards']) await DB.get(k); });
+  // 2. whole tournaments (CLUB_TOURN: "Howell 3½ masa" by default; a list with commas, or "Hepsi" = every one below)
+  const ALL = ['Howell 2 masa', 'Howell 3½ masa', 'Howell 4 masa', 'Howell 5½ masa', 'Mitchell 4 masa', 'Mitchell 5½ masa', 'Mitchell 7 masa'];
+  const want = (process.env.CLUB_TOURN || 'Howell 3½ masa').trim();
+  const specs = /^(hepsi|all)$/i.test(want) ? ALL : want.split(',').map(x => x.trim()).filter(Boolean);
+  const NM = ['Ali Kaya & Veli Can', 'Can Öz & Ece Su', 'Deniz Ay & Emre Tan', 'Gül Ak & Hakan Er', 'İpek Su & Jale Kar', 'Kemal Ün & Leyla Ok', 'Mert Al & Nil Su',
+    'Oya Er & Pelin Ak', 'Rıza Tan & Selin Ay', 'Tuna Öz & Ufuk Can', 'Vedat Su & Yeşim Ok', 'Zeki Al & Aslı Er', 'Burak Ün & Cem Kar', 'Derya Ak & Ebru Tan'];
+  let first = true;
+  for (const spec of specs) {
+    const m0 = /(howell|mitchell)\D*(\d+)\s*(½|\.5|,5)?/i.exec(spec);
+    if (!m0) fail('unknown tournament: ' + spec);
+    const kind = m0[1].toLowerCase(), T = +m0[2], half = !!m0[3], bpr = 2;
+    if (!first) { await page.reload({ waitUntil: 'load' }); f = null; for (let i = 0; i < 60 && !(f = fr()); i++) await wait(250); await f.waitForFunction(() => typeof generateHowell === 'function' && typeof DB !== 'undefined', { timeout: 30000 }); }
+    first = false;
+    const r0 = await f.evaluate((kind, T, half, bpr) => { const r = kind === 'howell' ? generateHowell(T, bpr, 999, half, false) : generateMitchell(T, bpr, half); return { mv: r.movements, pairs: r.pairs, rounds: r.rounds, tc: r.tableCount || T }; }, kind, T, half, bpr);
+    let ni = 0; for (const id in r0.pairs) if (!r0.pairs[id].isPhantom) r0.pairs[id].name = NM[ni++ % NM.length];
+    const tables = Math.max(...Object.keys(r0.mv).map(k => +k.split('_')[1]));
+    const m11 = r0.mv['1_1']; if (!m11 || r0.pairs[m11.ns].isPhantom || r0.pairs[m11.ew].isPhantom) fail(spec + ': table 1 sits out in round 1');
+    const p1 = m11.ns; r0.pairs[p1].name = 'Pair ' + p1;   // table 1's NS pair has no names yet: the phone enters them
+    const started = new Date(Date.now() - 3600e3).toISOString();
+    tree.gate.clubs.tst.bm = { archives: BM().archives || [], state: { status: 'running', currentRound: 1, tableCount: r0.tc, roundCount: r0.rounds, boardsPerRound: bpr, movement: kind, phantom: half, _startedAt: started, name: 'Test ' + spec }, movements: r0.mv, pairs: r0.pairs, boards: {} };
+    await f.evaluate(async () => { for (const k of ['state', 'movements', 'pairs', 'boards', 'approvals', 'tableLocks']) await DB.get(k); });
 
-  // the phone takes table 1 (a roaming BridgeScore) and enters the NS names
-  await f.evaluate(() => { bsmRoaming('00', 1); }); await wait(2500);
-  const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));
-  if (!seated) fail('table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
-  await f.evaluate(async () => { window._bgEntry.seats.N = 'Zafer Yeni'; window._bgEntry.seats.S = 'Yasin Yeni'; await bgPlayerSit(); });
-  for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
-  if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail('table 1: the names were not saved: ' + BM().pairs[p1].name);
-  if (!BM().tableLocks || !BM().tableLocks['1_1']) fail('table 1: its BridgeScore was not locked to this phone');
+    // the phone takes table 1 (a roaming BridgeScore) and enters the NS names
+    await f.evaluate(() => { bsmRoaming('00', 1); }); await wait(2500);
+    const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));
+    if (!seated) fail(spec + ', table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
+    await f.evaluate(async () => { window._bgEntry.seats.N = 'Zafer Yeni'; window._bgEntry.seats.S = 'Yasin Yeni'; await bgPlayerSit(); });
+    for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
+    if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail(spec + ', table 1: the names were not saved: ' + BM().pairs[p1].name);
+    if (!BM().tableLocks || !BM().tableLocks['1_1']) fail(spec + ', table 1: its BridgeScore was not locked to this phone');
 
-  // every round: table 1's boards through the BridgeScore's confirmation, the others as other phones write them
-  const score = (t, r, b) => ({ status: 'done', contract: '4S', declarer: 'N', result: '=', nsScore: [420, 450, -50, 170, 620, -100][(t * 7 + r * 3 + b) % 6], boardNo: b });
-  for (let r = 1; r <= r0.rounds; r++) {
-    for (let t = 1; t <= 3; t++) {
-      const m = r0.mv[r + '_' + t]; if (!m || r0.pairs[m.ns].isPhantom || r0.pairs[m.ew].isPhantom) continue;
-      for (let b = m.boardStart; b <= m.boardEnd; b++) {
-        const key = t + '_' + r + '_' + b, v = score(t, r, b);
-        if (t === 1) { await f.evaluate(async (key, v) => { await DB.get('approvals'); const A = getApprovals(); A[key] = { ...v, status: 'pending' }; setApprovals(A); bmTableNo = 1; bmSelfApprove(key, 1); }, key, v); await wait(300); }
-        else { BM().boards = BM().boards || {}; BM().boards[key] = v; }
+    // every round: table 1's boards through the BridgeScore's confirmation, the others as other phones write them
+    const score = (t, r, b) => ({ status: 'done', contract: '4S', declarer: 'N', result: '=', nsScore: [420, 450, -50, 170, 620, -100][(t * 7 + r * 3 + b) % 6], boardNo: b });
+    const real = m => m && !r0.pairs[m.ns].isPhantom && !r0.pairs[m.ew].isPhantom;
+    for (let r = 1; r <= r0.rounds; r++) {
+      for (let t = 1; t <= tables; t++) {
+        const m = r0.mv[r + '_' + t]; if (!real(m)) continue;
+        for (let b = m.boardStart; b <= m.boardEnd; b++) {
+          const key = t + '_' + r + '_' + b, v = score(t, r, b);
+          if (t === 1) { await f.evaluate(async (key, v) => { await DB.get('approvals'); const A = getApprovals(); A[key] = { ...v, status: 'pending' }; setApprovals(A); bmTableNo = 1; bmSelfApprove(key, 1); }, key, v); await wait(300); }
+          else { BM().boards = BM().boards || {}; BM().boards[key] = v; }
+        }
+      }
+      for (let i = 0; i < 20; i++) { const m = r0.mv[r + '_1']; if (!real(m) || BM().boards[`1_${r}_${m.boardEnd}`]) break; await wait(300); }
+      if (real(r0.mv[r + '_1']) && !BM().boards[`1_${r}_${r0.mv[r + '_1'].boardEnd}`]) fail(`${spec}, round ${r}: table 1's confirmed score was not saved`);
+      if (r < r0.rounds) {
+        await f.evaluate(() => bgAutoNextRound()); for (let i = 0; i < 20 && BM().state.currentRound === r; i++) await wait(300);
+        if (BM().state.currentRound !== r + 1) fail(`${spec}: every table finished round ${r}, round ${r + 1} did not start`);
+      } else {
+        await f.evaluate(() => bgQuickFinish()); for (let i = 0; i < 20 && BM().state.status === 'running'; i++) await wait(300);
       }
     }
-    for (let i = 0; i < 20; i++) { const s = BM().boards; const m = r0.mv[r + '_1']; if (!m || r0.pairs[m.ns].isPhantom || r0.pairs[m.ew].isPhantom || s[`1_${r}_${m.boardEnd}`]) break; await wait(300); }
-    if (r < r0.rounds) {
-      await f.evaluate(() => bgAutoNextRound()); for (let i = 0; i < 20 && BM().state.currentRound === r; i++) await wait(300);
-      if (BM().state.currentRound !== r + 1) fail(`round ${r}: every table finished, round ${r + 1} did not start`);
-    } else {
-      await f.evaluate(() => bgQuickFinish()); for (let i = 0; i < 20 && BM().state.status === 'running'; i++) await wait(300);
-    }
+    const st = BM().state, arc = BM().archives;
+    if (st.status !== 'finished') fail(spec + ': the last board was played, the tournament did not finish');
+    const rec = Array.isArray(arc) ? arc.find(a => a && a.state && a.state._startedAt === started) : null;
+    if (!rec) fail(spec + ': the finished tournament is not in the archive');
+    const played = Object.values(rec.boards).filter(b => b.status === 'done').length;
+    const expect = Object.values(r0.mv).filter(real).reduce((n, m) => n + m.boardEnd - m.boardStart + 1, 0);
+    if (played !== expect) fail(`${spec}, archive: ${played} boards, ${expect} were played`);
+    // the results: matchpoints on every board add up to top × results; every pair has a score
+    const res = await f.evaluate((B, M, P) => {
+      const r = calcMP(B, M), bad = []; let mp = 0, top = 0;
+      for (const p of Object.keys(P).filter(p => !P[p].isPhantom)) { const x = r[p]; if (!x || !x.boards) bad.push(p + ' has no score'); else if (x.mp < 0 || x.mp > x.top) bad.push(p + ' ' + x.mp + '/' + x.top); }
+      for (const p in r) { mp += r[p].mp; top += r[p].top; }
+      if (Math.abs(mp * 2 - top) > 1e-9) bad.push(`match points ${mp} of ${top}: not half`);
+      return bad;
+    }, rec.boards, rec.movements, rec.pairs);
+    if (res.length) fail(spec + ', results: ' + res.join(', '));
+    console.log(`club test: ${spec}: ${r0.rounds} rounds, ${played} boards played, finished and archived`);
+    summary.push(`${spec}: ${r0.rounds} tur, ${played} board ✓`);
   }
-  const st = BM().state, arc = BM().archives;
-  if (st.status !== 'finished') fail('the last board was played, the tournament did not finish');
-  const rec = Array.isArray(arc) ? arc.find(a => a && a.state && a.state._startedAt === st._startedAt) : null;
-  if (!rec) fail('the finished tournament is not in the archive');
-  const played = Object.values(rec.boards).filter(b => b.status === 'done').length;
-  const expect = Object.values(r0.mv).filter(m => !r0.pairs[m.ns].isPhantom && !r0.pairs[m.ew].isPhantom).reduce((n, m) => n + m.boardEnd - m.boardStart + 1, 0);
-  if (played !== expect) fail(`archive: ${played} boards, ${expect} were played`);
-  // the results: matchpoints on every board add up to top × results; every pair has a score
-  const res = await f.evaluate((B, M, P) => {
-    const r = calcMP(B, M), bad = []; let mp = 0, top = 0;
-    for (const p of Object.keys(P).filter(p => !P[p].isPhantom)) { const x = r[p]; if (!x || !x.boards) bad.push(p + ' has no score'); else if (x.mp < 0 || x.mp > x.top) bad.push(p + ' ' + x.mp + '/' + x.top); }
-    for (const p in r) { mp += r[p].mp; top += r[p].top; }
-    if (Math.abs(mp * 2 - top) > 1e-9) bad.push(`match points ${mp} of ${top}: not half`);
-    return bad;
-  }, rec.boards, rec.movements, rec.pairs);
-  if (res.length) fail('results: ' + res.join(', '));
-  console.log(`club test: Howell 3½ tables, ${r0.rounds} rounds, ${played} boards played, finished and archived`);
   ok = true;
 } catch (e) {
   problems.unshift(e.message || String(e));
@@ -155,3 +173,4 @@ try {
 const real = problems.filter(p => !/favicon/i.test(p));
 if (!ok || real.length) { console.error('club test FAILED:\n  ' + real.join('\n  ')); process.exit(1); }
 console.log('club test: OK');
+try { if (process.env.GITHUB_STEP_SUMMARY || process.env.CLUB_SUMMARY) fs.writeFileSync(process.env.CLUB_SUMMARY || 'club-summary.txt', summary.join('\n')); } catch (e) {}
