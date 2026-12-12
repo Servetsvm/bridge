@@ -460,7 +460,7 @@ window.adminSetup=async function(){
   if(getState().status&&getState().status!=='setup'){ _cache['hands']=[]; DB.set('hands',[]); _cache['dd']={}; DB.set('dd',{}); }
   setMovements(result.movements);setPairs(result.pairs);setBoards({});setApprovals({});
   setTableLocks({}); DB.set('ready',{}); DB.set('kicks',{}); DB.set('boardLocks',{});   // no table taken in a new tournament
-  setLive(false);   // a new tournament is listed when it starts
+  await setLive(false);   // a new tournament is listed when it starts (awaited: a late delete must not remove the new listing)
   const s=getState();
   s.name=name;s.tableCount=tables;s.boardsPerRound=mov==='social'?totalBoards:bpr;s.totalBoards=totalBoards;s.roundCount=rounds;s.phantom=phantom;s.status='setup';s.currentRound=0;
   // Swiss with one set of boards (no dealing machine): each round's boards start on a new number (P)
@@ -493,9 +493,11 @@ window.adminStart=async function(){
   // the names come from the tables (each table enters its players), so the tournament starts without them
   s.currentRound=1;s.status='running';s._roundStartedAt=new Date().toISOString();
   { const u=window.bridgeUser&&window.bridgeUser(); s._by=u?u.key:''; }   // who started it: told when no score comes for an hour
+  // listed before the state says running: a member's phone (a TD who signed in with the club password on a table phone keeps
+  // only its member session) may write the list only while no tournament is running
+  await setLive(true, s);
   setState(s);
   await Promise.all([DB.set('tableLocks',{}),DB.set('approvals',{}),DB.del('kicks'),DB.del('tdcalls')]);
-  await setLive(true);   // listed before anyone looks for it (the quick team match opens its table list next)
   // this phone started it: BridgePlay reminds its player when no score has come for a while (and the TD may have forgotten to finish)
   if(!bgTestOn()) try{ const u=window.bridgeUser&&window.bridgeUser(); localStorage.setItem('bp_myTourn',JSON.stringify({club:CLUB_ID,sid:s._startedAt,n:String(CLUB_NAME||'').slice(0,40),k:u?u.key:''})); }catch(e){}
   addLog('ok','Round 1 started','Tournament begins');
@@ -514,10 +516,10 @@ window.saveStallMinutes=function(){
 // the players get only BridgePlay's address: Table No there finds this tournament in the list of running ones
 const playersLink=async()=>location.origin+location.pathname.replace(/(bridgegate|kulupler)\/[^/]*$/,'');
 // the running tournament in that list (gate/live/<club>): its name, the club, the tables and the table code prefix
-async function setLive(on){
+async function setLive(on,st){
   if(bgTestOn()) return;   // a test tournament is never listed
   try{
-    const s=getState(), url=await fbRootUrl('/live/'+CLUB_ID+'.json');
+    const s=st||getState(), url=await fbRootUrl('/live/'+CLUB_ID+'.json');
     const p=await getTablePrefix();
     // the tables' codes go with it: a player's phone signs in at the table chosen without typing one
     if(on){ try{ await saveTablePrefix(p); }catch(e){} let k={}; try{ k=tableKeys(await makeTableCodes(s.tableCount||0)); }catch(e){} await fetch(url,{method:'PUT',body:JSON.stringify({n:String(s.name||'').slice(0,40),c:String(CLUB_NAME||'').slice(0,40),tb:s.tableCount||0,p,ts:Date.now(),k,q:1})}); }

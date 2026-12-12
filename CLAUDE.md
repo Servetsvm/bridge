@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v948`, kulüpler `kulup-v302`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v949`, kulüpler `kulup-v303`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v948`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- Alanya'da başlatılan turnuva oyunculara görünmüyordu (kullanıcı): `gate/live/<kulüp>` boştu. Başlatan tablet BridgePlay'de "masa" adıyla, TD'ye kulüp şifresiyle (`bmTdAuth` şifreyi denetleyip csess'i siler → yalnız üye oturumu) geçmişti; `adminStart` önce state'i running yazıyor, sonra `setLive` → kural üyeye yalnız turnuva yokken izin verir → 401 (sessiz). Artık `adminStart` önce `setLive(true, s)`, sonra state; `adminSetup`'taki `setLive(false)` beklenir. Alanya'nın kaydı elle yazıldı (csess ile). v949 / kulup-v303.
 - İsimlerde nokta yok (kullanıcı: "T Demir gibi, arada nokta olmasın"): `clubNameFix` noktayı boşluğa çevirir ("T.Demir" → "T Demir"; üye listesindeki eski noktalı yazılış da noktasız döner) → BridgeScore, üyeler sayfası, İsimleri düzelt, rayting. Alanya: üye listesi (30 ad) ve 3 arşivde 23 çift noktasız (yedek scratchpad alanya/backup2-*.json). v948 / kulup-v302.
 - Kulüp raytingi isimlere göre (kullanıcı: "isimleri düzenle rayting isimlere göre düzelt"): `clubRating` (results-page.js) her adı kulüp üyelerinin yazılışına çevirir (`rtFix` = `clubNameFix`) ve kişiyi `nameKey` ile tek satırda toplar ("C Karadag" = "C.Karadağ"); rayting sayfası üye listesini de okur. Alanya'nın 5 ve 9 Aralık arşivlerinde 14 çiftin adı üye yazılışına çevrildi (yedek scratchpad alanya/backup-archives.json). 12 Aralık'ta iki çiftte E.Uyan vardı → kullanıcı onayıyla p7 "M Uyar & T Demir". v947 / kulup-v301.
 - 👥 Kulüp üyeleri sayfası yeniden (kullanıcı: düzelt/ekle/sil düğmeleri, güzel görünüm, WhatsApp): yazı kutusu yerine beyaz isim kartları (renkli baş harf yuvarlağı `memAv`, ✏️ satır içi düzelt `memEditOk`, 🗑 kırmızı onay satırı `memDelOk`), üstte ➕ Ekle (`memAdd`, aynı kişi varsa uyarı) ve 🔍 Ara, her değişiklik hemen kaydedilir (`memSave`, `clubNameFix`), altta Kapat + yeşil WhatsApp (`memShare`: kulüp adı, sayı, numaralı liste). CSS `.mem-*` (styles.css), modal `mem-modal`. 4 yeni yazı 10 dil, kılavuz 10 dil. Sahte DB: ekle/düzelt/sil/ara/WhatsApp. v946 / kulup-v300.
