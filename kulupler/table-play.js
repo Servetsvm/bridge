@@ -268,7 +268,8 @@ window.bgTakenTap=async function(prefix,n){
 // the four players at the chosen table, drawn as the table: North at the top, South at the bottom, West and East at the sides
 const BG_SEATS={N:'North',S:'South',E:'East',W:'West'};
 // only the first name on the BridgeScore's screens (the user, 2026-12-08: the full names were too long)
-const bgFirst=x=>String(x||'').trim().split(/\s+/)[0]||'';
+// the first name; an initial ("T Demir", "T.Demir") goes with the surname
+const bgFirst=x=>{ const w=String(x||'').trim().split(/\s+/); return (w[0]&&w[1]&&w[0].replace(/\.$/,'').length<=1?w[0]+' '+w[1]:w[0])||''; };
 const bgPairFirst=n=>{ const [a,b]=splitPairName(n||''); return [bgFirst(a),bgFirst(b)].filter(Boolean).join(' & ')||cleanData(n||''); };
 // a table someone else sat at this round (its lock is newer than the tournament's start): not this phone's player's
 window.bgTableTaken=async function(n){

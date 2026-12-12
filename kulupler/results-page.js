@@ -163,7 +163,7 @@ function pageHtml(withBar){
   // a pair tapped in the ranking: its boards (the opponents, the contract, the result, the points), and the points again by
   // who played the hand: as declarer, or in defence by who led, under each player's name
   const pairBoards=(id,name)=>{
-    const rows=[], who=String(name||'').split(/\s+-\s+/).map(n=>n.trim().split(/\s+/)[0]||'?'); while(who.length<2) who.push('?');
+    const rows=[], who=String(name||'').split(/\s+-\s+/).map(n=>{ const w=n.trim().split(/\s+/); return (w[0]&&w[1]&&w[0].replace(/\.$/,'').length<=1?w[0]+' '+w[1]:w[0])||'?'; }); while(who.length<2) who.push('?');
     for(const [bn,L2] of Object.entries(by)) for(const x of L2){
       if(x.ns!==id&&x.ew!==id) continue;
       const me=x.ns===id, b=x.b, ns=typeof b.nsScore==='number'?b.nsScore:null, p=pts(x), d='NESW'.indexOf(b.declarer||'');
