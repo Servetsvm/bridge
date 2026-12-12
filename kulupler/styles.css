@@ -888,3 +888,10 @@ body.dark .tp-state,body.dark .tp-mv,body.dark .tp-strip{background:#1e2a22;colo
 .bsm-b.roam{background:#23824a}
 .bsm-me{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff7e0;border:2px solid #b8860b;border-radius:12px;padding:8px 10px;margin-bottom:10px;font-weight:700}
 .bsm-me .btn{background:#23824a!important;color:#fff!important;border:0;min-height:44px}
+/* the pair sitting out the round (bye) — 2026-12-12 */
+.bye-line{margin:10px 0;padding:10px 14px;border-radius:12px;background:#fdf0e6;border:2px solid #e8a467;color:#6b3a10;font-size:1.05rem;line-height:1.45}
+.bye-line b{color:#8a4a12}.bye-big{font-size:1.2rem;margin:12px 0}.tdc-bye{text-align:center}
+body.dark .bye-line,[data-theme="dark"] .bye-line{background:#3a2a1c;border-color:#a8703a;color:#f3d7bb}body.dark .bye-line b,[data-theme="dark"] .bye-line b{color:#ffc98a}
+/* BridgeScore suits drawn as pictures (2026-12-12): every phone shows them, big on the keys */
+svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:inline-block}
+.bm3-key.suit svg.bmsv{width:34px;height:34px;vertical-align:middle}

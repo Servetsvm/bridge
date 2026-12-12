@@ -1007,12 +1007,18 @@ function bmDealNote(boardNo, editing) {
 }
 // each suit its own colour: ♠ navy, ♥ red, ♦ orange, ♣ green
 const bmSuitCls = x => ({ '♠': 'sS', '♥': 'sH', '♦': 'sD', '♣': 'sC' })[x] || '';
+// the suits drawn (not a font's letter): some phones' fonts show ♠ ♥ ♦ ♣ tiny or not at all (the user, 2026-12-12)
+const BM_SUIT_D = { '♠': 'M50 4C36 24 6 38 6 61c0 16 14 25 27 21 7-2 11-7 13-12-1 12-5 20-13 25h34c-8-5-12-13-13-25 2 5 6 10 13 12 13 4 27-5 27-21C94 38 64 24 50 4z',
+  '♥': 'M50 93C30 75 5 59 5 33 5 18 17 7 31 7c9 0 16 5 19 13 3-8 10-13 19-13 14 0 26 11 26 26 0 26-25 42-45 60z',
+  '♦': 'M50 3 89 50 50 97 11 50z',
+  '♣': 'M50 6a21 21 0 0 0-20 28A21 21 0 1 0 44 68c-1 11-5 19-12 25h36c-7-6-11-14-12-25a21 21 0 1 0 14-34A21 21 0 0 0 50 6z' };
+const bmSuitSvg = x => BM_SUIT_D[x] ? `<svg class="bmsv" viewBox="0 0 100 100" role="img" aria-label="${x}"><path d="${BM_SUIT_D[x]}"/></svg>` : x;
 function bm3Draw() {
   const L = v => window.i18nText ? i18nText(v) : v, f = boardForm, s = bmXS(), boardNo = f.boardNo;
   const m = bmXM()[bmRound() + '_' + bmTableNo] || {}, P = bmXP(), num = x => (x || '').replace(/[^0-9]/g, '') || '?';
   const vuln = f.vuln, vulCls = vuln === 'Both' ? 'both' : vuln === 'NS' ? 'ns' : vuln === 'EW' ? 'ew' : 'none', vulTxt = vuln === 'Both' ? 'BOTH VUL' : vuln === 'None' ? 'NO VUL' : vuln + ' VUL';
   const red = x => x === '♦' || x === '♥';
-  const su = x => x ? `<span class="${bmSuitCls(x)}">${x}</span>` : '';
+  const su = x => x ? `<span class="${bmSuitCls(x)}">${bmSuitSvg(x)}</span>` : '';
   const contr = f.notPlayed ? L('Not played') : f.isPass ? 'PASS' : f.level ? f.level + su(f.suit) + (f.doubled || '') + (f.declarer ? ' ' + f.declarer : '') : '—';
   const lead = f.leadSuit && f.leadRank ? su(f.leadSuit) + f.leadRank : '—', tr = bmTricks(), sc = bm3Score();
   const resTxt = f.isPass ? 'PASS' : tr == null || !f.declarer || bmStepNo === 'contract' || bmStepNo === 'decl' || bmStepNo === 'lead' || !f._tricksSet ? '—' : f.result === 0 ? '=' : f.result > 0 ? '+' + f.result : String(f.result);
@@ -1022,7 +1028,7 @@ function bm3Draw() {
     body = `${bmDealNote(boardNo, f._editing)}<div class="bm3-step">${L('Contract')}</div>
       <div class="bm3-keys k4">${[1, 2, 3, 4, 5, 6, 7].map(l => key(f.level === l && !f.isPass, l, `bmSet('lvl',${l})`)).join('')}${key(f.isPass, 'PASS', "bmSet('pass')", 'pass')}</div>
       <div class="bm3-keys k1">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}</div>
-      <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, x, `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
+      <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, bmSuitSvg(x), `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
       <div class="bm3-keys k3">${key(!f.doubled, '—', "bmSet('dbl','')")}${key(f.doubled === 'X', 'X', "bmSet('dbl','X')", 'dbl')}${key(f.doubled === 'XX', 'XX', "bmSet('dbl','XX')", 'dbl')}</div>`;
     back = `<button class="bm3-cancel" onclick="bmEntryCancel()">✕ ${L('Cancel')}</button>`;
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.isPass || f.notPlayed || (f.level && f.suit) ? '' : ' disabled'}>${L('Next')} ›</button>`;
@@ -1035,7 +1041,7 @@ function bm3Draw() {
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.declarer ? '' : ' disabled'}>${L('Next')} ›</button>`;
   } else if (bmStepNo === 'lead') {
     body = `<div class="bm3-step">${L('Opening lead')}</div>
-      <div class="bm3-keys k4">${['♣', '♦', '♥', '♠'].map(x => key(f.leadSuit === x, x, `bmSet('ls','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
+      <div class="bm3-keys k4">${['♣', '♦', '♥', '♠'].map(x => key(f.leadSuit === x, bmSuitSvg(x), `bmSet('ls','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
       <div class="bm3-keys k7">${['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2'].map(r => key(f.leadRank === r, r, `bmSet('lr','${r}')`)).join('')}</div>`;
     back = `<button class="bm3-cancel" onclick="bmGo(-1)">‹ ${L('Back')}</button>`;
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.leadSuit && f.leadRank ? '' : ' disabled'}>${L('Next')} ›</button>`;

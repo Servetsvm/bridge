@@ -80,7 +80,7 @@ function playersHtml(){
   const s=getState(), r=s.currentRound||1, M=getMovements(), P=getPairs(), n=s.tableCount||0;
   if(!n) return `<div class="bm3-note" style="padding:12px">${L('Create the tournament first')}</div>`;
   const pn=id=>{ const p=P[id]; return p?(p.isPhantom?'👻':cleanData(splitPairName(p.name||'').filter(Boolean).join(' – ')||'—')):'—'; };
-  return `<div class="bm3-step">${L('Round')} ${r} · ${L('Tap a table to enter its players')}</div><div class="tdc-plist">${Array.from({length:n},(_,i)=>i+1).map(t=>{ const m=M[r+'_'+t]||{}; return `<button class="tdc-pcard" onclick="tdNames(${t},${r},'admin')"><b>${L('Table')} ${t}</b><span><i>NS ${num(m.ns)}</i>${pn(m.ns)}</span><span><i>EW ${num(m.ew)}</i>${pn(m.ew)}</span></button>`; }).join('')}</div>`;
+  return `<div class="bm3-step">${L('Round')} ${r} · ${L('Tap a table to enter its players')}</div><div class="tdc-plist">${Array.from({length:n},(_,i)=>i+1).map(t=>{ const m=M[r+'_'+t]||{}; return `<button class="tdc-pcard" onclick="tdNames(${t},${r},'admin')"><b>${L('Table')} ${t}</b><span><i>NS ${num(m.ns)}</i>${pn(m.ns)}</span><span><i>EW ${num(m.ew)}</i>${pn(m.ew)}</span></button>`; }).join('')}</div>${byeHtml(r,'bye-line tdc-bye')}`;
 }
 const MENU=[
   ['Tournament',[['tables','🃏','Tables'],['players','👥','Players'],['boards','📊','Boards']]],
@@ -203,7 +203,7 @@ function drawRun(){ TDC.arc=null;
     tiles.push(`<button class="tdc-tile ${st}" ${qtMember()&&tdcTaken(s,t)?'disabled style="opacity:.55;cursor:default"':`onclick="${qtMember()?`tdcSit(${t})`:`tdcGo('table',{t:${t},r:${s.currentRound}})`}"`}><b>${t}</b><small>${qtMember()&&tdcTaken(s,t)?'🔒':''}${i.call?'📣 TD':i.done?'✓':i.slow?'⚠️ '+i.d+'/'+i.n:i.d+'/'+i.n}</small><i>${num(i.m.ns)}–${num(i.m.ew)}</i>${(()=>{ const l=isTableLocked(t)?(getTableLocks()||{})[s.currentRound+'_'+t]:null; return l?`<i style="font-size:.7rem">📱 ${cleanData(String(l.n||'').split(' ')[0]||'✓')}</i>`:''; })()}</button>`); }
   const all=tot>0&&dn>=tot, last=s.currentRound>=s.roundCount, social=s.movement==='social';
   const sub=`<div class="tdc-round"><b>${L('Round')} ${s.currentRound} / ${s.roundCount} · ${L((MOVS.find(m=>m[0]===s.movement)||[])[1]||s.movement||'')}</b><span>${dn}/${tot} ${L('boards')}</span><div class="tdc-bar"><i style="width:${tot?Math.round(dn/tot*100):0}%"></i></div></div>`;
-  const body=`<div class="tdc-tiles">${tiles.join('')}</div>
+  const body=`<div class="tdc-tiles">${tiles.join('')}</div>${byeHtml(s.currentRound,'bye-line tdc-bye')}
     ${legend.size?`<div class="tdc-legend">${[['pend','⏳','Waiting for OK'],['slow','⚠️','Slow'],['call','📣','Calls the TD']].filter(x=>legend.has(x[0])).map(([c,i,n])=>`<span class="${c}">${i} ${L(n)}</span>`).join('')}</div>`:''}
     ${menuHtml()}`;
   const byTd=typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.nr&&!s.online;   // Club settings → Next round: the TD starts each round

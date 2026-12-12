@@ -654,6 +654,24 @@ function pairSwissMatches(standings, history){
   return matches;
 }
 
+// the pairs sitting out round r (bye): not seated at any table, or facing the phantom (the user, 2026-12-12)
+function byePairs(r){
+  const s=getState(); if(s.movement==='social'||s.movement==='team') return [];
+  const M=getMovements(), P=getPairs(), ks=Object.keys(M).filter(k=>+k.split('_')[0]===+r); if(!ks.length) return [];
+  const seated=new Set(), out=[];
+  for(const k of ks){ const m=M[k]||{}, a=P[m.ns], b=P[m.ew]; seated.add(m.ns); seated.add(m.ew);
+    if(a&&b&&a.isPhantom&&!b.isPhantom) out.push(m.ew); else if(a&&b&&b.isPhantom&&!a.isPhantom) out.push(m.ns); }
+  for(const id of Object.keys(P)) if(P[id]&&!P[id].isPhantom&&!seated.has(id)&&!out.includes(id)) out.push(id);
+  return out;
+}
+// one line: ☕ Sits out (bye): Pair 5 · Ali & Veli
+function byeHtml(r,cls){
+  const ids=byePairs(r); if(!ids.length) return '';
+  const L=v=>window.i18nText?i18nText(v):v, P=getPairs(), no=id=>typeof window.ccPairNo==='function'?window.ccPairNo(id):String(id).replace(/\D/g,'');
+  const nm=id=>{ const n=(P[id]&&P[id].name)||''; return /^(NS|EW|Pair)\s*\d+$/i.test(n)||!n?'':' · '+cleanData(n); };
+  return `<div class="${cls||'bye-line'}">☕ ${L('Sits out (bye)')}: ${ids.map(id=>`<b>${L('Pair')} ${no(id)}</b>${nm(id)}`).join(', ')}</div>`;
+}
+window.byePairs=byePairs; window.byeHtml=byeHtml;
 // the pairs that sat out a round so far (a half table): those not seated in that round
 function swissByes(movements,ids){
   const rounds={}; for(const [k,m] of Object.entries(movements)){ const r=k.split('_')[0]; (rounds[r]=rounds[r]||new Set()).add(m.ns); rounds[r].add(m.ew); }

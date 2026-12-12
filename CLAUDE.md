@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v936`, kulüpler `kulup-v289`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v936`, kulüpler `kulup-v290`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -58,6 +58,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v936`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-12
+- Kulüp (kullanıcı): **dinlenen çift (Bye) görünmüyordu** (yarım masa/tek sayıda çift: Howell'de hayalete karşı çift hiçbir masaya yazılmıyor). `byePairs(r)`/`byeHtml(r)` (core.js: o turda masası olmayan ya da hayaletle eşleşen çiftler; social/team hariç) → TD masalar ekranı (`drawRun`) ve Oyuncular, Ekran → Masalar, eski panel `renderTables`, Hareket şeması (☕ Dinlenen (Bye) sütunu, tur tablolarında satır, çift seçilince "☕ Dinlenen"). Ayrıca **BridgeScore'da ♠♥♦♣ görünmüyordu**: kontrat/çıkış tuşları ve kontrat yazısı artık çizim (`bmSuitSvg`, SVG, tuşta 34px), yazı tipine bağlı değil. "Sits out (bye)" 10 dil. Sahte DB ile 3½ masa Howell (412px) bakıldı. kulup-v290.
 
 ### 2026-12-11
 - **♛ Rıfkı / King planı** (kullanıcı): BridgePlay içinde düğme (TR adı Rıfkı, diğer dillerde King), dosyalar ayrı klasör `rifki/` (yalnız açılınca yüklenir), online veri **ayrı Firebase projesinde** (kullanıcı açacak: Realtime Database + Anonim giriş; BridgePlay de anonim giriş kullanır, `accounts:signUp`). Online hamleler Firebase'e bir kez yazılır (Takım maçı gibi, P2P değil). Kurallar: 20 el, seçen sırayla, herkes 2 koz + 3 ceza, her ceza en çok 2 kez; El −50, Kupa −30, Erkek (K,J) −60, Kız −100, Rıfkı ♥K −320, Son iki −180, Koz +50 (kullanıcı onayladı). Online: yalnız sen + 3 robotken biri oturursa oyun sıfırdan; 2+ insanken yeni gelen izler, masadakilere sorulur; kalkanın yerine robot (öneri, kullanıcı henüz onaylamadı). Örnek ekranlar (masa, oyun seçme, puan tablosu) scratchpad rifki/mock.html → kullanıcıya gönderildi, görüşü bekleniyor. Sıradaki: onaydan sonra çevrimdışı ilk sürüm (sen + 3 robot).

@@ -213,7 +213,7 @@ function renderTablesTab(){
       ${isLocked&&role==='admin'?`<button onclick="adminForceUnlock(${t})" style="margin-top:6px;font-size:0.65rem;background:none;border:none;color:var(--text3);cursor:pointer;text-decoration:underline;">Force Unlock</button>`:''}
     </div>`;
   }
-  return html+'</div>';
+  return html+'</div>'+byeHtml(s.currentRound,'bye-line bye-big');
 }
 
 // ══════════════════════════════════════════════════════

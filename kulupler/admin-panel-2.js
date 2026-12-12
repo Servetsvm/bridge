@@ -586,7 +586,7 @@ function renderTables(){
       </div>
     </div>`;
   }
-  return html+'</div>';
+  return html+'</div>'+byeHtml(s.currentRound,'bye-line bye-big');
 }
 
 // the director takes whoever sits at table t off it: the table is free again; that device leaves it by itself
