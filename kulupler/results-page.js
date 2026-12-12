@@ -410,7 +410,9 @@ const RT_CSS=`.ccr .rtabs{display:flex;gap:6px;margin:0 0 12px}.ccr .rtabs a{pad
 .ccr .rkc.s0{color:#0f7a37}.ccr .rkc.s1{color:#e67e00}.ccr .rkc.s2{color:#d32f2f}.ccr .rkc.s3{color:#1b2a4a}
 .ccr.pp h1{display:flex;align-items:center;gap:8px}.ccr.pp .big{font-size:2.2rem;font-weight:800;color:#1d5534}.ccr.pp .sub{color:#555;margin:2px 0 14px}
 .ccr .rtg td.n b{color:#1d5534;font-size:1.05rem}.ccr.pp .big{color:#1d5534}.ccr .up{color:#1f7a3d;font-weight:700}.ccr .dn{color:#c62828;font-weight:700}`;
-const rtKey=n=>String(n||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' ');
+// a player's name as the club writes it (the members list: "C Karadag" → "C.Karadağ"), and one key per person
+const rtFix=n=>{ try{ return typeof clubNameFix==='function'?clubNameFix(n):String(n||'').trim(); }catch(e){ return String(n||'').trim(); } };
+const rtKey=n=>{ try{ if(typeof nameKey==='function') return nameKey(n); }catch(e){} return String(n||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' '); };
 function clubRating(){
   const arc=resArc().map((a,i)=>({a,i,d:+new Date(a.finished||(a.state&&a.state._finishedAt)||0)})).filter(x=>x.d>0&&!(x.a.state&&x.a.state.movement==='team')).sort((x,y)=>x.d-y.d);   // the club rating: pair tournaments (not team matches)
   const R={};
@@ -418,7 +420,7 @@ function clubRating(){
     const mp=calcMP(a.boards||{},a.movements||{}), P=a.pairs||{};
     const rows=Object.keys(P).filter(id=>!P[id].isPhantom&&mp[id]&&mp[id].top>0).map(id=>({id,pct:mp[id].mp/mp[id].top*100})).sort((x,y)=>y.pct-x.pct);
     rows.forEach((r,k)=>{
-      const [p1,p2]=splitPairName(P[r.id].name||''), delta=(r.pct-50)*0.6;
+      const [p1,p2]=splitPairName(P[r.id].name||'').map(rtFix), delta=(r.pct-50)*0.6;
       for(const [me,pa] of [[p1,p2],[p2,p1]]){ if(!me) continue; const key=rtKey(me);
         const e=R[key]||(R[key]={n:me,r:1500,g:0,h:[]}); e.r+=delta; e.g++; e.n=me;
         e.h.push({i,d,t:(a.state&&a.state.name)||'',pa,pct:r.pct,place:k+1,of:rows.length,delta,r:e.r}); }
@@ -452,6 +454,6 @@ function playerHtml(key){
     <table class="rank"><thead><tr><th>${L('Date')}</th><th>${L('Tournament')}</th><th>${L('Partner')}</th><th>%</th><th>#</th><th>±</th><th>${L('Rating')}</th></tr></thead><tbody>
     ${e.h.slice().reverse().map(h=>`<tr class="pr" onclick="ccResultsPage(${h.i})"><td>${dd(h.d)}</td><td class="nm">${esc(h.t)}</td><td class="nm">${esc(h.pa||'')}</td><td class="n">${h.pct.toFixed(1)}</td><td class="n">${h.place}/${h.of}</td><td class="n ${h.delta>=0?'up':'dn'}">${h.delta>=0?'+':''}${h.delta.toFixed(1)}</td><td class="n">${Math.round(h.r)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-window.ccRatingPage=async function(){ try{ await DB.get('archives'); }catch(e){} const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${ratingHtml()}`; el.scrollTop=0; };
+window.ccRatingPage=async function(){ try{ await Promise.all([DB.get('archives'),DB.get('playerdb')]); }catch(e){} const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${ratingHtml()}`; el.scrollTop=0; };
 window.ccPlayerPage=function(key){ const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${playerHtml(key)}`; el.scrollTop=0; };
 })();
