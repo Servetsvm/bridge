@@ -362,6 +362,7 @@ window.bgPlayerNames=function(prefix,n){
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
 window.bgSeatEdit=function(k){
   window._bgSeatK=k; if(!_cache['playerdb']) DB.get('playerdb');
+  bgFreshPairs().then(()=>{ if(window._bgSeatK===k&&(document.getElementById('peInput')?.value||'').trim()) bgSeatLook(); });   // the other tables' names now
   const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
   // Cancel (red) left of the table, OK right of it (the user, 2026-12-05): both in sight above the name list
   pe.innerHTML=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px;"><button class="btn" style="margin:0;background:#c0392b;color:#fff;border:0;font-weight:700;font-size:1.1rem;min-height:56px" onclick="bgPlayerNames('${e.prefix}',${e.n})">✕ Cancel</button><div class="bm-lcd" style="text-align:center;margin:0;"><div class="bm-lcd-row inv" style="display:inline-block;">Table ${e.n}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${BG_SEATS[k]}</div></div><button class="btn-primary" style="margin:0;font-size:1.1rem;min-height:56px" onclick="bgSeatOk('${k}')">✓ OK</button></div>
@@ -382,7 +383,9 @@ window.bgSeatLook=function(){
       if((document.getElementById('peInput')?.value||'').trim()!==v) return;
       const ck=new Set(C.map(nameKey));
       out.className='pe-found pe-list'; window._bgPicks=C;
-      out.innerHTML=C.map((n,i)=>`<button type="button" class="pe-pick" onclick="bgSeatPickName(${i})">👤 ${cleanData(n)}</button>`).join('')
+      // the user, 2026-12-12: a name already at another table shows that table (grey, not chosen)
+      const e=window._bgEntry, k=window._bgSeatK, wh=n=>e&&k?bgWhere(e,k,n):'';
+      out.innerHTML=C.map((n,i)=>{ const w=wh(n); return w?`<button type="button" class="pe-pick" disabled style="opacity:.55;display:flex;justify-content:space-between;align-items:center"><span>👤 ${cleanData(n)}</span><b style="color:#a93226;font-size:.95rem">🔒 ${cleanData(w)}</b></button>`:`<button type="button" class="pe-pick" onclick="bgSeatPickName(${i})">👤 ${cleanData(n)}</button>`; }).join('')
         +L.filter(m=>!ck.has(nameKey(m.name))).map(m=>`<button type="button" class="pe-pick" onclick="bgSeatPick('${m.num}')">👤 ${m.name} <small>${m.num}</small></button>`).join('');
       return;
     }
@@ -395,13 +398,18 @@ window.bgSeatLook=function(){
 // the pairs' names as they are now (the other tables may have entered theirs a moment ago; the user's test: duplicates got through)
 const bgFreshPairs=async()=>{ try{ await Promise.all([DB.get('pairs'),DB.get('movements')]); }catch(e){} };
 /* the user, 2026-12-12: a name already entered (another seat here, or a pair at another table) is not taken again */
-function bgDupName(e,k,v){
-  const key=nameKey(v); if(!key||bgNoName(v)) return false;
+// where a name already sits: '' (free), else "Table n" (this table's other seat, or the table of the pair it is in)
+function bgWhere(e,k,v){
+  const key=nameKey(v); if(!key||bgNoName(v)) return '';
   const L=window.i18nText?i18nText:x=>x;
-  let where=Object.keys(e.seats).some(k2=>k2!==k&&nameKey(e.seats[k2]||'')===key)?L('Table')+' '+e.n:'';
-  if(!where){ const R=bmRndOf(e.n), mv=getMovements()||{}, here=mv[R+'_'+e.n]||{}, P=getPairs()||{};
-    for(const id in P){ if(id===here.ns||id===here.ew||!P[id]||P[id].isPhantom) continue;
-      if(splitPairName(P[id].name||'').some(x=>nameKey(x)===key)){ let t=0; for(const mk in mv){ if(+mk.split('_')[0]===+R&&(mv[mk].ns===id||mv[mk].ew===id)){ t=+mk.split('_')[1]; break; } } where=t?L('Table')+' '+t:'—'; break; } } }
+  if(Object.keys(e.seats).some(k2=>k2!==k&&nameKey(e.seats[k2]||'')===key)) return L('Table')+' '+e.n;
+  const R=bmRndOf(e.n), mv=getMovements()||{}, here=mv[R+'_'+e.n]||{}, P=getPairs()||{};
+  for(const id in P){ if(id===here.ns||id===here.ew||!P[id]||P[id].isPhantom) continue;
+    if(splitPairName(P[id].name||'').some(x=>nameKey(x)===key)){ let t=0; for(const mk in mv){ if(+mk.split('_')[0]===+R&&(mv[mk].ns===id||mv[mk].ew===id)){ t=+mk.split('_')[1]; break; } } return t?L('Table')+' '+t:'☕'; } }
+  return '';
+}
+function bgDupName(e,k,v){
+  const where=bgWhere(e,k,v);
   if(!where) return false;
   try{ clearTimeout(_bgLookT); }catch(x){}   // the name search would write over the message
   const out=document.getElementById('peFound'); const msg='⛔ '+L('This name is already entered')+' ('+where+')';
