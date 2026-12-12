@@ -150,10 +150,10 @@ const clubNames=()=>Array.isArray(_cache['playerdb'])?_cache['playerdb'].filter(
 // each word of the members' names, spelled as the club spells it (the one with Turkish letters wins): "karadag" → "Karadağ"
 function clubWords(){ const W={}; for(const n of clubNames()) for(const w of n.split(/[\s.\-]+/)){ if(w.length<3) continue; const k=foldName(w); if(!W[k]||(/[^\x00-\x7f]/.test(w)&&!/[^\x00-\x7f]/.test(W[k]))) W[k]=w; } return W; }
 // a typed name as the club writes it: the same member's spelling, else each known word with its Turkish letters
-// and a capital first letter (tr): "coşkun karadag" → "Coşkun Karadağ", "c.karadag" → "C.Karadağ"
+// and a capital first letter (tr), no dots: "coşkun karadag" → "Coşkun Karadağ", "c.karadag" → "C Karadağ"
 function clubNameFix(v){
-  v=String(v||'').replace(/\s+/g,' ').trim(); if(!v||/^\d+$/.test(v)) return v;
-  const k=nameKey(v); const same=clubNames().find(n=>nameKey(n)===k); if(same) return same;
+  v=String(v||'').replace(/\.\s*/g,' ').replace(/\s+/g,' ').trim(); if(!v||/^\d+$/.test(v)) return v;   // no dots: "T.Demir" → "T Demir"
+  const k=nameKey(v); const same=clubNames().find(n=>nameKey(n)===k); if(same) return same.replace(/\.\s*/g,' ').replace(/\s+/g,' ').trim();
   const W=clubWords();
   return v.replace(/[^\s.\-]+/g,w=>{ const c=W[foldName(w)]; if(c) return c; return w.charAt(0).toLocaleUpperCase('tr')+w.slice(1); });
 }

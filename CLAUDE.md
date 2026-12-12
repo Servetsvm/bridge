@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v947`, kulüpler `kulup-v301`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v948`, kulüpler `kulup-v302`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v947`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- İsimlerde nokta yok (kullanıcı: "T Demir gibi, arada nokta olmasın"): `clubNameFix` noktayı boşluğa çevirir ("T.Demir" → "T Demir"; üye listesindeki eski noktalı yazılış da noktasız döner) → BridgeScore, üyeler sayfası, İsimleri düzelt, rayting. Alanya: üye listesi (30 ad) ve 3 arşivde 23 çift noktasız (yedek scratchpad alanya/backup2-*.json). v948 / kulup-v302.
 - Kulüp raytingi isimlere göre (kullanıcı: "isimleri düzenle rayting isimlere göre düzelt"): `clubRating` (results-page.js) her adı kulüp üyelerinin yazılışına çevirir (`rtFix` = `clubNameFix`) ve kişiyi `nameKey` ile tek satırda toplar ("C Karadag" = "C.Karadağ"); rayting sayfası üye listesini de okur. Alanya'nın 5 ve 9 Aralık arşivlerinde 14 çiftin adı üye yazılışına çevrildi (yedek scratchpad alanya/backup-archives.json). 12 Aralık'ta iki çiftte E.Uyan var (biri büyük olasılıkla M.Uyar) — kullanıcıya soruldu, değiştirilmedi. v947 / kulup-v301.
 - 👥 Kulüp üyeleri sayfası yeniden (kullanıcı: düzelt/ekle/sil düğmeleri, güzel görünüm, WhatsApp): yazı kutusu yerine beyaz isim kartları (renkli baş harf yuvarlağı `memAv`, ✏️ satır içi düzelt `memEditOk`, 🗑 kırmızı onay satırı `memDelOk`), üstte ➕ Ekle (`memAdd`, aynı kişi varsa uyarı) ve 🔍 Ara, her değişiklik hemen kaydedilir (`memSave`, `clubNameFix`), altta Kapat + yeşil WhatsApp (`memShare`: kulüp adı, sayı, numaralı liste). CSS `.mem-*` (styles.css), modal `mem-modal`. 4 yeni yazı 10 dil, kılavuz 10 dil. Sahte DB: ekle/düzelt/sil/ara/WhatsApp. v946 / kulup-v300.
 - **Kulüp üyeleri** (kullanıcı: Alanya Briç sonuçlarından üyeler, BridgeScore hatırlasın, Türkçe harfleri düzeltsin): kulübün listesi eski `bm/playerdb` (isim dizisi, ≤300). core.js `nameKey` (harf/nokta/boşluk/Türkçe harf farkı yok), `clubNameSearch` (yazılan başlangıçlar, Türkçe harfsiz de), `clubNameFix` (listedeki aynı kişi → onun yazılışı; yoksa her bilinen kelime listedeki Türkçe yazılışıyla + büyük harf: "coskun karadag" → "Coşkun Karadağ"). BridgeScore isim ekranı (oyuncu `bgSeatLook`/`bgSeatOk`, TD `tdSeatLook`/`tdSeatOk`, eski ekran, `data-member` kutuları, sonuçlarda İsimleri düzelt) önce kulüp üyelerini önerir (federasyonsuz kulüpte de), sonra federasyon listesini; masaya oturunca isimler listeye eklenir (`PlayerDB.save`: aynı anahtar bir kez, Türkçe harfli yazılış kazanır, liste okunmadan yazmaz). TD → Kulüp ayarları → 👥 Kulüp üyeleri (`tdcMembers`: her satıra bir isim, Kaydet). Alanya'ya 26 isim yazıldı (sonuçlardan; eski 18'lik liste scratchpad alanya/backup-playerdb.json). 10 dil, kılavuz 10 dil. v945 / kulup-v299.
