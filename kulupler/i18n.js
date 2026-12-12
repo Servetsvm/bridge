@@ -353,6 +353,7 @@
     '4 digits':'4 hane',
     'the same code as table':'şu masayla aynı kod:',
     'Name and surname':'Ad soyad',
+    'Correct the names':'İsimleri düzelt',
     'No federation: the names are typed':'Federasyon yok: isimler yazılır',
     'Member lists':'Üye listeleri',
     'The federations\' player files (Magic Contest .mcd): only the member number, first name and last name are kept. At a club\'s tables a player types their number and their name comes from its federation\'s list; a number not in it is kept with the name the player types.':'Federasyonların oyuncu dosyaları (Magic Contest .mcd): sadece üye numarası, ad ve soyad saklanır. Bir kulübün masalarında oyuncu numarasını yazar, adı o kulübün federasyon listesinden gelir; listede olmayan numara, oyuncunun yazdığı adla birlikte kaydedilir.',

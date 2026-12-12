@@ -124,8 +124,32 @@ const CSS=`.ccr{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 .ccr .dg .h{background:#fffdf7;border-radius:8px;padding:4px 10px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .ccr .cp{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .ccr .dd th{background:#1d5534}.ccr .dd tr:first-child th{border-bottom:3px solid #d4a017}
-@media print{.ccr .rhead{background:none;color:#000;box-shadow:none}.ccr .rt{color:#000}.ccr .dg{background:none}}`;
+.ccr .nedbar{display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px}.ccr .nedbar button{border:0;border-radius:999px;padding:9px 16px;font-size:1rem;font-weight:700;cursor:pointer}.ccr .nedgo{background:#f3f6f4;color:#1d5534;border:1px solid #cfdcd3!important}.ccr .nedsave{background:#1d5534;color:#fff}.ccr .nedno{background:#c0392b;color:#fff}.ccr .ned{display:flex;flex-wrap:wrap;gap:4px}.ccr .ned input{flex:1 1 120px;min-width:0;padding:7px 8px;font-size:1rem;border:1px solid #9fb8a7;border-radius:6px}
+@media print{.ccr .nedbar{display:none}.ccr .rhead{background:none;color:#000;box-shadow:none}.ccr .rt{color:#000}.ccr .dg{background:none}}`;
 
+// the names of a finished tournament: only the TD corrects them (the club's password, or the club's owner)
+let NED=false;
+const nedSplit=n=>{ const v=String(n||''); if(/^(NS|EW|Pair|Par|Çift)\s*\d+$/i.test(v.trim())) return ['','']; const x=v.split(' & '); return [x[0]||'',x.slice(1).join(' & ')||'']; };
+const nedCell=p=>{ const [a,b]=nedSplit(p.name); return `<span class="ned" onclick="event.stopPropagation()"><input data-ned="${esc(p.id)}" data-k="0" data-member value="${esc(a)}" maxlength="40"><input data-ned="${esc(p.id)}" data-k="1" data-member value="${esc(b)}" maxlength="40"></span>`; };
+// what may be corrected: the tournament just finished, or one in the archive (a team match's record is never changed)
+function nedCan(){ if(SRC==null) return getState().status==='finished'; return SRC<getArchives().length; }
+window.ccNamesEdit=async function(){
+  const ok=(typeof isClubAdmin==='function'&&isClubAdmin())||(typeof bmTdAuth==='function'&&await bmTdAuth());
+  if(!ok) return; NED=true; ccResultsDraw();
+};
+window.ccNamesCancel=function(){ NED=false; ccResultsDraw(); };
+window.ccNamesSave=async function(){
+  const L=v=>window.i18nText?i18nText(v):v, nm={};
+  document.querySelectorAll('#ccLayer input[data-ned]').forEach(i=>{ const id=i.getAttribute('data-ned'); (nm[id]=nm[id]||['',''])[+i.getAttribute('data-k')]=i.value.trim().slice(0,40); });
+  const put=P=>{ for(const [id,[a,b]] of Object.entries(nm)){ if(!P[id]) continue; const n=a&&b?a+' & '+b:(a||b); if(n) P[id].name=n; } };
+  try{
+    if(SRC==null){ const P=JSON.parse(JSON.stringify(getPairs())); put(P); await setPairs(P);
+      // its copy in the archive too (the list of results shows that one)
+      const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].pairs=A[k].pairs||{}; put(A[k].pairs); }); }
+    else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].pairs=A[k].pairs||{}; put(A[k].pairs); }); if(j<0) throw new Error('gone'); SRC=j; }
+  }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
+  NED=false; toast('✅ '+L('Saved')); ccResultsDraw();
+};
 function pageHtml(withBar){
   const L=v=>window.i18nText?i18nText(v):v;
   const {s,sh,ranking,by,nums,hands,dd,rounds}=collect();
@@ -152,7 +176,7 @@ function pageHtml(withBar){
     return `<div class="pbw"><table class="res pb"><tr><th rowspan="2">${L('Board')}</th><th rowspan="2" colspan="2">${L('Pair')}</th><th rowspan="2" colspan="4">${L('Contract')}</th><th rowspan="2">${L('Score')}</th><th rowspan="2">${L('Points')}</th><th colspan="2">${L('Declarer')}</th><th colspan="2">${L('Defence')}</th></tr><tr><th>${esc(who[0])}</th><th>${esc(who[1])}</th><th>${esc(who[0])}</th><th>${esc(who[1])}</th></tr>${rows.map(x=>`<tr><td><a href="#b${esc(x.bn)}" onclick="return window.ccrGo?ccrGo('${esc(x.bn)}'):true">${esc(bName(x.bn,s))}</a></td><td>${esc(x.me)}</td><td>${esc(x.opp)}</td>${conCells(x.b)}<td class="n">${x.sc==null?'':x.sc}</td><td class="n">${num(x.p)}</td>${cell(x,'dc',0)}${cell(x,'dc',1)}${cell(x,'df',0)}${cell(x,'df',1)}</tr>`).join('')}<tr class="tot"><td colspan="9"></td><td class="sp">${sum('dc',0)}</td><td class="sp">${sum('dc',1)}</td><td class="sp">${sum('df',0)}</td><td class="sp">${sum('df',1)}</td></tr></table></div>`;
   };
   const cols=sh.byImp?4:5;
-  const rank=`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm"><span class="ar">▸</span> ${esc(p.name)}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
+  const rank=`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm">${NED&&withBar?nedCell(p):`<span class="ar">▸</span> ${esc(p.name)}`}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
   const boardsHtml=nums.map(bn=>{
     const hd=hands.find(h=>String(h.board)===String(bn)), a=dd[String(bn)], L2=by[bn]||[];
     const res=L2.length?`<div class="resw"><table class="res"><tr><th colspan="2">${L('Pair')}</th><th>${L('Round')}</th><th colspan="4">${L('Contract')}</th><th colspan="2">${L('Score')}</th><th colspan="2">${L('Points')}</th></tr>${L2.map(x=>{
@@ -170,7 +194,7 @@ function pageHtml(withBar){
   const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))} ${esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
-    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
+    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`:`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit()">✏️ ${L('Correct the names')} (TD)</button></div>`):''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
 }
 /* the pages of boards (two on a wide screen, one on a phone); runs in the program and inside the saved page, so it
    uses nothing from the program */
@@ -250,7 +274,7 @@ function ccResultsDraw(){
 // one tournament's page: i = its place in the archive; nothing given: the tournament just finished (else the last one)
 window.ccResultsPage=async function(i){
   try{ await Promise.all(['hands','dd','boards','pairs','movements','state','archives','teamArch'].map(k=>DB.get(k))); }catch(e){}
-  SRC=i!=null?i:(getState().status==='finished'||!resArc().length?null:0);
+  NED=false; SRC=i!=null?i:(getState().status==='finished'||!resArc().length?null:0);
   layerEl(); ccResultsDraw();
 };
 // the list of the club's results: a tab for each year, the months newest first, each tournament's date and name
