@@ -794,23 +794,15 @@ window.bmShowRoundOver=function(tableNo,rnd){
 /* the OK at the end of a round: a player's phone goes with its pair; a phone whose player is not at this table asks
    whose it is — a pair (it goes with them) or the table (it stays here, every round) (the user, 2026-12-12) */
 function bmMoveBtns(tableNo,nextR,curM,nsNext,ewNext){
-  const L=window.i18nText?i18nText:x=>x, P=getPairs()||{}, sv=bmSeatOf(CLUB_ID)||{}, s=getState();
-  const fx=sv.fx&&+sv.t===+tableNo&&sv.sid===s._startedAt, who=fx?'':bmMeIn(curM); window._bmWho=fx?'fx':who;
+  // the user (2026-12-12): no "whose phone is this?" question. A phone signed in with a player's name goes with
+  // that pair; any other phone stays at this table (round after round), so two phones never meet at one table.
+  const L=window.i18nText?i18nText:x=>x, sv=bmSeatOf(CLUB_ID)||{}, s=getState();
+  const fx=sv.fx&&+sv.t===+tableNo&&sv.sid===s._startedAt, who=fx?'':bmMeIn(curM); window._bmWho=who||'fx';
   const go=(t,sd,f)=>`bmSetSide('${sd}');bgMoveTo(${t||0},${nextR},${tableNo}${f?',1':''})`;
   const big='min-height:60px;font-size:1.2rem;font-weight:800';
-  if(fx) return `<button class="btn btn-gold btn-full" style="${big}" onclick="${go(tableNo,'ns',1)}">OK — 📌 ${L('This phone stays at this table')}</button>`;
-  if(who){ bmSide=who; const n=who==='ew'?ewNext:nsNext;
-    return `<button class="btn btn-gold btn-full" style="${big}" onclick="${go(n,who)}">OK — ${n&&n!==tableNo?'➜ '+L('Table')+' '+n:n?L('Stay at this table')+' · '+L('Table')+' '+n:'☕ '+L('Sits out (bye)')}</button>`; }
-  // an unknown phone (the user, 2026-12-12: the old buttons were confusing): ask whose phone it is, each answer
-  // says where the phone then goes; no 'stays at this table' choice (the phone chose Gezer at the start)
-  const bs='display:block;width:100%;min-height:64px;margin-bottom:8px;line-height:1.25;padding:10px 12px;text-align:center';
-  const pb=sd=>{ const p=P[curM[sd]]; if(!p||p.isPhantom) return ''; const n=sd==='ew'?ewNext:nsNext;
-    const to=n&&n!==tableNo?L('The phone goes with them')+' ➜ '+L('Table')+' '+n:n?L('The phone stays with them')+' · '+L('Table')+' '+n:'☕ '+L('Sits out (bye)');
-    return `<button class="btn btn-gold" style="${bs}" onclick="${go(n,sd)}"><span style="display:block;font-size:1.2rem;font-weight:800">👤 ${cleanData(bgPairFirst(p.name))}</span><span style="display:block;font-size:.98rem;font-weight:600;margin-top:3px">${to}</span></button>`; };
-  return `<div style="margin:14px 2px 10px;text-align:center"><div style="font-size:1.3rem;font-weight:800">📱 ${L('Whose phone is this?')}</div>
-    <div style="font-size:.95rem;opacity:.75;margin-top:2px">${L('The phone goes with its owner')}</div></div>
-    ${pb('ns')}${pb('ew')}
-    <div style="font-size:.85rem;opacity:.65;text-align:center;margin-top:6px">${L("A phone signed in to BridgePlay with a player's name does not ask this.")}</div>`;
+  if(!who) return `<button class="btn btn-gold btn-full" style="${big}" onclick="${go(tableNo,'ns',1)}">OK</button>`;
+  bmSide=who; const n=who==='ew'?ewNext:nsNext;
+  return `<button class="btn btn-gold btn-full" style="${big}" onclick="${go(n,who)}">OK — ${n&&n!==tableNo?'➜ '+L('Table')+' '+n:n?L('Stay at this table')+' · '+L('Table')+' '+n:'☕ '+L('Sits out (bye)')}</button>`;
 }
 /* the movement guide at the end of a round (the user, 2026-12-12): this table's four players in their seats
    (North top, South bottom, West left, East right), each with the table they go to, the seat there and the boards;

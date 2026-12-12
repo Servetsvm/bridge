@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v959`, kulüpler `kulup-v313`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v960`, kulüpler `kulup-v314`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v959`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- Tur sonunda "Bu telefon kimin?" sorusu tamamen kalktı (kullanıcı: çok karışık, başta Gezer seçildi): BridgePlay adı masadaki bir oyuncuysa (`bmMeIn`) telefon o çiftle gider (OK — ➜ Masa n); değilse tek "OK", telefon bu masada kalır (`bg_seat.fx`, sonraki turlarda da) → bir masada iki telefon olmaz. Oyuncunun kendi telefonu başka adla açılmışsa yeni masada 🔢 Başka masa seç. Sahte DB: OK → tur 2'de Masa 2, isimler dolu, kilit 2_2. v960 / kulup-v314.
 - Tur sonu "Bu telefon kimin?" sadeleşti (kullanıcı: kafa karıştırıcı; telefon başta Gezer seçildi): 📌 Telefon bu masada kalır seçeneği kalktı; yalnız iki çift düğmesi, her biri iki satır (👤 adlar / "Telefon onlarla gider ➜ Masa n" ya da "Telefon onlarla kalır · Masa n"), altta "BridgePlay'e oyuncu adıyla girilmiş telefonda bu soru çıkmaz" (`bmMoveBtns`). Tanınan oyuncunun OK'inde İngilizce kalan "Show Waiting Screen" yazısı çevrildi. 10 dil. v959 / kulup-v313.
 - İsim önerilerinde başka masada oturan oyuncu (kullanıcı): `bgSeatLook` listesinde o isim gri, seçilemez, sağda "🔒 Masa n" (`bgWhere`: bu masanın başka koltuğu ya da o turda çiftin masası); koltuk açılınca çiftler yeniden okunur. Sahte DB ile denendi. v958 / kulup-v312.
 - Aynı isim engeli gerçek testte çalışmadı (kullanıcı; DB: Ş Aktürk 3 çiftte, S Yağmur 4 çiftte): isim ekranı çiftleri bir kez okuyordu, başka masaların sonradan girdiği isimleri görmüyordu → her isim onayında ve Devam'da çiftler/hareket yeniden okunur (`bgFreshPairs`), Devam dört koltuğu yeniden denetler. Kullanıcının "Devam diyince ortak listesi boş" sözü: masa ekranı (board kareleri) boş görünüyordu → v957'de karelerin altında büyük "▶ Board n · Skoru gir" düğmesi (`renderTableDetail`, 10 dil). v956 / kulup-v310; v957 / kulup-v311.
