@@ -791,6 +791,13 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   if(to){ const nm=mv[nextR+'_'+to]||{}, cm=mv[cr+'_'+to]||{}, stays=[nm.ns,nm.ew].find(id=>id&&(id===cm.ns||id===cm.ew));
     bsl=`<div class="mg2-bs">📱 ${stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table')}</div>`; }
   else if(pid&&P[pid]&&!P[pid].isPhantom) bsl=`<div class="mg2-bs mg3-byebs">📱 ☕ ${L('Your pair sits out next round: this phone does not enter scores in that round.')}</div>`;
+  // a pair coming back from the bye next round to this table (or this phone's next table): told now, its names are entered there
+  // (the user, 2026-12-12)
+  { const inR=(R,id)=>Object.keys(mv).some(k=>k.startsWith(R+'_')&&(mv[k].ns===id||mv[k].ew===id));
+    [...new Set([tableNo,to].filter(Boolean))].forEach(t=>{ const nm=mv[nextR+'_'+t]||{};
+      [nm.ns,nm.ew].forEach(id=>{ const q=P[id]; if(!q||q.isPhantom||inR(cr,id)) return;
+        const nn=splitPairName(q.name||'').filter(x=>!bgNoName(x)).map(bgFirst).join(' & ');
+        bsl+=`<div class="mg2-bs" style="background:#fdecea;color:#a93226;border:2px solid #c0392b;font-weight:800">☕➜ ${L('A pair comes from the bye to table')} ${t}${nn?' ('+cleanData(nn)+')':''}: ${L('enter their names there')}</div>`; }); }); }
   return `<div class="mg2 mg3">
     <div class="mg3-sub">${L('Table')} ${tableNo} · ${L('Where is everyone going?')}</div>
     <div class="pe-table mg3-t">${box('N',curM.ns,0,nsNext)}${box('W',curM.ew,1,ewNext)}${mid}${box('E',curM.ew,0,ewNext)}${box('S',curM.ns,1,nsNext)}</div>
