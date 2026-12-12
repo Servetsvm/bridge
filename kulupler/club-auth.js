@@ -63,7 +63,7 @@ window.tpSet=t=>{ try{ localStorage.setItem('bg_tp',JSON.stringify({c:CLUB_ID,t:
 window.tpClear=()=>{ try{ localStorage.removeItem('bg_tp'); }catch(e){} };
 // this page again at the table phone's screen (BridgePlay's language kept)
 window.tpUrl=c=>{ const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',c||CLUB_ID); o.set('tp','1'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); }); return location.pathname+'?'+o.toString(); };
-window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,sd:(typeof bmSide!=='undefined'&&bmSide==='ew')?'ew':'ns',r:(typeof bmRndOf==='function'?bmRndOf(t):getState().currentRound),sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
+window.bmSeatSave=t=>{ try{ if(role!=='table'||!CLUB_ID||!window._bgCode) return; const o=bmSeatOf(CLUB_ID)||{}; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({fx:o.fx&&+o.t===+t&&o.sid===(getState()._startedAt||'')?1:0,u:(me()||{}).key||'',c:window._bgCode,p:window.bmCodePrefix||'',t,sd:(typeof bmSide!=='undefined'&&bmSide==='ew')?'ew':'ns',r:(typeof bmRndOf==='function'?bmRndOf(t):getState().currentRound),sid:getState()._startedAt||'',at:Date.now()})); }catch(e){} };
 window.bmSeatForget=()=>{ try{ localStorage.removeItem('bg_seat:'+CLUB_ID); }catch(e){} };
 // the TD's screen hears the tables' calls (once)
 window.tdCallsWatch=()=>{ if(window._tdWatch) return; window._tdWatch=true; DB.subscribe('tdcalls',v=>{ if(typeof tdCallsShow==='function') tdCallsShow(v); }); };
