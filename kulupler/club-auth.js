@@ -731,7 +731,7 @@ function openModal(title,body,actions=''){
   document.getElementById('modalTitle').textContent=title;
   document.getElementById('modalBody').innerHTML=body;
   document.getElementById('modalActions').innerHTML=actions;
-  document.getElementById('modalBox').classList.remove('tdc-full');
+  document.getElementById('modalBox').classList.remove('tdc-full','mem-modal');
   document.getElementById('modalBg').classList.add('open');
 }
 window.closeModal=function(){document.getElementById('modalBg').classList.remove('open');};

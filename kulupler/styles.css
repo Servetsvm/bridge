@@ -917,3 +917,30 @@ svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:
 .bm3-imp{display:block;font-style:normal;font-size:.62em;font-weight:800;color:#5b6b61;margin-top:2px;white-space:nowrap}
 .bm3-imp.up{color:#1f8a4c}.bm3-imp.dn{color:#c0392b}
 .bm3-octr{font-weight:700}.bm3-octr svg.bmsv{width:1.05em;height:1.05em}
+
+/* TD → Club settings → Club members (2026-12-12): a list of name cards with edit / delete, add and search above, WhatsApp below */
+.modal.mem-modal #modalBody{flex-direction:column}
+.mem-wrap{display:flex;flex-direction:column;width:100%;flex:1;min-height:0;gap:10px}
+.mem-help{font-size:.92rem;color:#e6f3ea;text-align:center;line-height:1.35}
+.mem-add{display:flex;gap:8px}
+.mem-add input,.mem-q{flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:12px;padding:12px 14px;font-size:1.1rem;background:#fff;color:#123}
+.mem-q{flex:none;width:100%;background:rgba(255,255,255,.18);color:#fff}
+.mem-q::placeholder{color:#d7ecdf}
+.mem-addb{border:0;border-radius:12px;background:#f2c14e;color:#3a2a00;font-weight:800;font-size:1.05rem;padding:0 16px;cursor:pointer;white-space:nowrap}
+.mem-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:2px}
+.mem-row{display:flex;align-items:center;gap:10px;background:#fff;color:#1b2b22;border-radius:14px;padding:8px 8px 8px 10px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.mem-av{flex:none;width:40px;height:40px;border-radius:50%;color:#fff;font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;letter-spacing:.5px}
+.mem-nm{flex:1;min-width:0;font-size:1.15rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-row button{flex:none;border:0;border-radius:10px;min-width:46px;height:44px;font-size:1.25rem;cursor:pointer}
+.mem-ed{background:#e8f1fb}
+.mem-dl{background:#fdecea}
+.mem-ok{background:#2e9e5b;color:#fff;font-weight:800}
+.mem-no{background:#eceff1;color:#333}
+.mem-yes{background:#c0392b;color:#fff;font-weight:800;font-size:1rem!important;padding:0 14px}
+.mem-row.ed input{flex:1;min-width:0;border:2px solid #2e9e5b;border-radius:10px;padding:9px 10px;font-size:1.1rem}
+.mem-row.del{background:#fff4f2;border:2px solid #c0392b}
+.mem-row.del .mem-nm{color:#a0281c}
+.mem-empty{text-align:center;color:#e6f3ea;padding:24px 8px;font-size:1.05rem}
+.modal.mem-modal .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal.mem-modal .modal-actions .mem-wa{background:#25d366!important;color:#fff!important;border:0;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.mem-wa .ico{width:24px;height:24px}

@@ -239,19 +239,49 @@ window.tdcClub=function(){ if(qtMember()) return;
 // writes a name typed without Turkish letters as it is here ("c karadag" → "C.Karadağ"); names typed at the tables are added
 window.tdcMembers=async function(){
   await DB.get('playerdb'); if(!('playerdb' in _cache)){ toast('❌ '+L('Could not read the club info — check the connection and try again')); return; }
-  const v=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const all=clubNames().slice().sort((a,b)=>a.localeCompare(b,'tr'));
-  openModal('👥 '+L('Club members')+' ('+all.length+')',`<div style="display:flex;flex-direction:column;width:100%;flex:1;min-height:0;"><div style="font-size:0.9rem;color:var(--text2);margin-bottom:10px;">${L('One name per line. BridgeScore offers these names when the players type theirs, and puts the Turkish letters right.')}</div>
-    <textarea id="tdcMem" rows="16" style="width:100%;box-sizing:border-box;font-size:1.1rem;line-height:1.5;flex:1;font-family:inherit;">${v(all.join('\n'))}</textarea></div>`,
-    `<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button><button class="btn btn-gold" onclick="tdcMembersSave()">💾 ${L('Save')}</button>`);
-  document.getElementById('modalBox').classList.add('tdc-full');
+  window._memEd=-1; window._memDel=-1; window._memQ='';
+  openModal('👥 '+L('Club members'),`<div class="mem-wrap"><div class="mem-help">${L('BridgeScore offers these names when the players type theirs, and puts the Turkish letters right.')}</div>
+    <div class="mem-add"><input id="memNew" maxlength="40" autocomplete="off" placeholder="➕ ${L('New member: name and surname')}" onkeydown="if(event.key==='Enter')memAdd()"><button class="mem-addb" onclick="memAdd()">➕ ${L('Add')}</button></div>
+    <input id="memQ" class="mem-q" autocomplete="off" placeholder="🔍 ${L('Search')}" oninput="window._memQ=this.value;memDraw()">
+    <div id="memList" class="mem-list"></div></div>`,
+    `<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button><button class="btn mem-wa" onclick="memShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button>`);
+  document.getElementById('modalBox').classList.add('tdc-full','mem-modal');
+  memDraw();
 };
-window.tdcMembersSave=async function(){
-  const seen=new Set(), out=[];
-  for(let n of (document.getElementById('tdcMem')?.value||'').split('\n')){ n=n.replace(/\s+/g,' ').trim().slice(0,40); const k=nameKey(n); if(n.length<2||!k||seen.has(k)) continue; seen.add(k); out.push(n); }
-  _cache['playerdb']=out.slice(0,300); const ok=await DB.set('playerdb',_cache['playerdb']);
-  if(ok===false){ toast('❌ '+L('Not saved — please log in again')); return; }
-  closeModal(); toast('✅ '+L('Saved')+' · '+out.length);
+const memAll=()=>clubNames().slice().sort((a,b)=>a.localeCompare(b,'tr'));
+const memEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+// the initials in a coloured circle (the same colour for the same name)
+const memAv=n=>{ const w=String(n).split(/[\s.]+/).filter(Boolean), t=((w[0]||'')[0]||'')+((w.length>1?w[w.length-1]:'')[0]||''); let h=0; for(const c of n) h=(h*31+c.charCodeAt(0))%360; return `<span class="mem-av" style="background:hsl(${h},55%,42%)">${memEsc(t.toLocaleUpperCase('tr'))}</span>`; };
+window.memDraw=function(){
+  const box=document.getElementById('memList'); if(!box) return;
+  const all=memAll(), q=foldName(window._memQ||'').trim(), list=q?all.filter(n=>foldName(n).includes(q)):all;
+  const h=document.getElementById('modalTitle'); if(h) h.textContent='👥 '+L('Club members')+' ('+all.length+')';
+  box.innerHTML=list.length?list.map(n=>{ const i=all.indexOf(n);
+    if(window._memEd===i) return `<div class="mem-row ed">${memAv(n)}<input id="memEdit" maxlength="40" value="${memEsc(n)}" onkeydown="if(event.key==='Enter')memEditOk(${i});if(event.key==='Escape')memEditNo()"><button class="mem-ok" onclick="memEditOk(${i})">✓</button><button class="mem-no" onclick="memEditNo()">✕</button></div>`;
+    if(window._memDel===i) return `<div class="mem-row del"><span class="mem-nm">🗑 ${memEsc(n)}?</span><button class="mem-yes" onclick="memDelOk(${i})">${L('Delete')}</button><button class="mem-no" onclick="window._memDel=-1;memDraw()">✕</button></div>`;
+    return `<div class="mem-row">${memAv(n)}<span class="mem-nm">${memEsc(n)}</span><button class="mem-ed" onclick="window._memEd=${i};window._memDel=-1;memDraw();setTimeout(()=>{const e=document.getElementById('memEdit');if(e){e.focus();e.select();}},50)">✏️</button><button class="mem-dl" onclick="window._memDel=${i};window._memEd=-1;memDraw()">🗑</button></div>`; }).join('')
+    :`<div class="mem-empty">${q?'—':L('No members yet: add the first one above.')}</div>`;
+  box.querySelector('.mem-row.ed,.mem-row.del')?.scrollIntoView({block:'nearest'});
+};
+// every change saved at once (the club's whole list)
+async function memSave(list){
+  const seen=new Set(), out=[]; for(let n of list){ n=String(n||'').replace(/\s+/g,' ').trim().slice(0,40); const k=nameKey(n); if(n.length<2||!k||seen.has(k)) continue; seen.add(k); out.push(n); }
+  _cache['playerdb']=out.slice(0,300); try{ await DB.set('playerdb',_cache['playerdb']); toast('✅ '+L('Saved')); }catch(e){ toast('❌ '+L('Not saved — please log in again')); }
+  memDraw();
+}
+window.memAdd=function(){
+  const el=document.getElementById('memNew'); let n=clubNameFix(el?.value||''); if(n.length<2) return;
+  if(clubNames().some(x=>nameKey(x)===nameKey(n))){ toast('ℹ️ '+n+': '+L('already in the list')); return; }
+  el.value=''; window._memQ=''; const q=document.getElementById('memQ'); if(q) q.value=''; memSave([n,...clubNames()]);
+};
+window.memEditOk=function(i){ const all=memAll(), n=clubNameFix(document.getElementById('memEdit')?.value||''); window._memEd=-1; if(n.length<2||n===all[i]){ memDraw(); return; } all[i]=n; memSave(all); };
+window.memEditNo=function(){ window._memEd=-1; memDraw(); };
+window.memDelOk=function(i){ const all=memAll(); all.splice(i,1); window._memDel=-1; memSave(all); };
+// the list sent on WhatsApp: the club's name, the count, one numbered name per line
+window.memShare=function(){
+  const all=memAll(), cn=(typeof CLUB_NAME!=='undefined'&&CLUB_NAME)||'';
+  const t='👥 '+(cn?cn+' — ':'')+L('Club members')+' ('+all.length+')\n\n'+all.map((n,i)=>(i+1)+'. '+n).join('\n')+'\n\n🃏 BridgePlay';
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');
 };
 // the club's info for BridgePlay's Clubs page: address (players open it in their maps), contact person, phone (call / SMS).
 // Kept in the club's own data (gate/clubs/<id>/bm/info), like the logo
