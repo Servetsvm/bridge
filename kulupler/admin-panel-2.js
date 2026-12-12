@@ -128,20 +128,6 @@ window.deleteFromRegistry=async function(name,idx){
 // ── Pair name input with player search dropdown ──
 let _searchTarget={pairId:null,slot:null,inp:null};
 let _hideDropTimer=null;
-window.showPlayerSearch=function(inp,pairId,slot){
-  _searchTarget={pairId,slot,inp};
-  const drop=document.getElementById('playerSearchDrop');
-  if(!drop)return;
-  if(_hideDropTimer){clearTimeout(_hideDropTimer);_hideDropTimer=null;}
-  const rect=inp.getBoundingClientRect();
-  drop.style.left=rect.left+'px';
-  drop.style.top=(rect.bottom+4)+'px';
-  drop.style.width=Math.max(rect.width,200)+'px';
-  updatePlayerSearchDrop(inp.value);
-  drop.style.display='block';
-  inp.oninput=()=>updatePlayerSearchDrop(inp.value);
-  inp.onblur=()=>{ _hideDropTimer=setTimeout(hidePlayerSearch,200); };
-};
 function updatePlayerSearchDrop(val){
   const drop=document.getElementById('playerSearchDrop');if(!drop)return;
   const all=PlayerDB.getAll();
@@ -167,14 +153,7 @@ function hidePlayerSearch(){
   _hideDropTimer=null;
 }
 
-window.clearAllPairNames=async function(){
-  if(!await confirmDialog('Clear all pair names? This cannot be undone.',{title:'Clear All Names'}))return;
-  const p=getPairs();
-  Object.keys(p).forEach(k=>{if(!p[k].isPhantom)p[k].name='';});
-  setPairs(p);toast('🗑 All names cleared');renderAdminTab();
-};
 
-window.updatePairName=function(id,name){const p=getPairs();if(p[id]){p[id].name=name.trim();setPairs(p);}};
 
 window.updatePairSlot=function(id,slot,val){
   const p=getPairs();if(!p[id])return;
@@ -184,32 +163,6 @@ window.updatePairSlot=function(id,slot,val){
   if(val.trim())PlayerDB.save([val.trim()]);
 };
 
-window.addPair=function(){
-  const p=getPairs();
-  const s=getState();
-  const nsKeys=Object.keys(p).filter(k=>k.startsWith('ns_'));
-  const ewKeys=Object.keys(p).filter(k=>k.startsWith('ew_'));
-  const pKeys=Object.keys(p).filter(k=>k.startsWith('p')&&!k.startsWith('phantom'));
-  const mov=s.movement||'mitchell';
-  if(mov==='mitchell'){
-    const nextNS=nsKeys.length+1;
-    const nextEW=ewKeys.length+1;
-    if(nextNS!==nextEW){toast('❌ NS/EW counts mismatch — cannot add');return;}
-    openModal('Add Pair',`
-      <p style="font-size:0.82rem;color:var(--text2);margin-bottom:12px;">Table ${nextNS} — NS + EW pair</p>
-      <div class="field"><label>NS Player Name</label><input id="addNsName" placeholder="Full Name" autofocus></div>
-      <div class="field"><label>EW Player Name</label><input id="addEwName" placeholder="Full Name"></div>`,
-      `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-       <button class="btn btn-green" onclick="confirmAddMitchell(${nextNS})">Add</button>`);
-  } else {
-    const next=pKeys.length+1;
-    openModal('Add Pair',`
-      <p style="font-size:0.82rem;color:var(--text2);margin-bottom:12px;">Pair ${next}</p>
-      <div class="field"><label>Player Name</label><input id="addPName" placeholder="Full Name" autofocus></div>`,
-      `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-       <button class="btn btn-green" onclick="confirmAddHowell(${next})">Add</button>`);
-  }
-};
 
 window.confirmAddMitchell=function(n){
   const nsName=document.getElementById('addNsName')?.value.trim()||('NS '+n);
@@ -235,23 +188,6 @@ window.confirmAddHowell=function(n){
   closeModal();renderAdminTab();
 };
 
-window.removePair=async function(id){
-  const p=getPairs();
-  const name=p[id]?.name||id;
-  if(!await confirmDialog(`Remove pair "${name}"? This cannot be undone.`,{title:'Remove Pair'}))return;
-  const s=getState();
-  const mov=s.movement||'mitchell';
-  if(mov==='mitchell'){
-    const num=id.split('_')[1];
-    const paired=id.startsWith('ns_')?'ew_'+num:'ns_'+num;
-    if(p[paired]&&await confirmDialog(`Also remove paired player "${p[paired].name}"?`,{title:'Remove Partner Too?',danger:false})){delete p[paired];}
-  }
-  delete p[id];
-  setPairs(p);
-  addLog('warn','Pair removed',name);
-  toast('🗑 Removed: '+name);
-  renderAdminTab();
-};
 
 window.adminLoadBoardsFile=function(inp){
   const f=inp.files[0];if(!f)return;
@@ -530,29 +466,6 @@ function renderMovement(){
   return html;
 }
 
-window.adminPrintMovement=function(){
-  const s=getState();const mv=getMovements();const pairs=getPairs();
-  let rows='';
-  for(let r=1;r<=s.roundCount;r++){
-    rows+=`<tr><td colspan="4" style="background:#eee;font-weight:bold;padding:6px 8px;">Round ${r}</td></tr>`;
-    for(let t=1;t<=s.tableCount;t++){
-      const m=mv[r+'_'+t]||{};
-      const ns=pairs[m.ns]||{name:m.ns||'—'};
-      const ew=pairs[m.ew]||{name:m.ew||'—'};
-      rows+=`<tr><td>Table ${t}</td><td>${ns.name}</td><td>${ew.name}</td><td>B${m.boardStart||'?'}–B${m.boardEnd||'?'}</td></tr>`;
-    }
-  }
-  const win=window.open('','_blank');
-  win.document.write(`<!DOCTYPE html><html><head><title>${s.name} — Movement</title>
-  <style>body{font-family:Arial,sans-serif;font-size:11px;margin:20px;}h1{font-size:16px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;}th{background:#f5f5f5;font-weight:bold;}tr:nth-child(even)td{background:#fafafa;}</style>
-  </head><body><h1>${s.name} — Movement Chart</h1>
-  <p>${s.tableCount} tables · ${s.roundCount} rounds · ${s.boardsPerRound} boards/round · ${scoringName(s)} · ${s.movement}</p>
-  <table><thead><tr><th>Table</th><th>North–South</th><th>East–West</th><th>Boards</th></tr></thead><tbody>${rows}</tbody></table>
-  </body></html>`);
-  win.document.close();
-  if(window.localizePrintWindow)window.localizePrintWindow(win);
-  else setTimeout(()=>win.print(),80);
-};
 
 // ── Tables (admin) ──
 function renderTables(){
@@ -617,16 +530,6 @@ window.adminEditTable=function(t){
   openModal(`Table ${t} — Round ${s.currentRound}`,rows,`<button class="btn btn-ghost" onclick="closeModal()">Close</button><button class="btn" onclick="closeModal();tdNames(${t},null,'admin')">👥 ${i18nText('Players')}</button><button class="btn btn-purple" onclick="closeModal();adminAdjScore(${t})">⚖️ ADJ</button>`);
 };
 
-window.adminSaveBoard=function(key,t){
-  const boards=getBoards();const d=boards[key]||{};
-  const contract=document.getElementById('ebContract').value.trim();
-  const nsScore=parseInt(document.getElementById('ebNS').value)||0;
-  const ewScore=parseInt(document.getElementById('ebEW').value)||0;
-  const note=document.getElementById('ebNote').value.trim();
-  boards[key]={...d,contract,nsScore,ewScore,note,status:'done',manualEdit:true,time:new Date().toISOString()};
-  setBoards(boards);addLog('warn','Board edited: '+key,contract+' NS:'+nsScore);
-  toast('✅ Saved');closeModal();renderAdminTab();
-};
 window.adminDelBoard=function(key){
   const boards=getBoards();delete boards[key];setBoards(boards);
   addLog('warn','Board deleted: '+key,'');
@@ -765,46 +668,6 @@ window.viewArchive=function(i){
      <button class="btn btn-gold btn-sm" onclick="exportArchivePBN(${i})">🃏 PBN</button>`);
 };
 
-window.archivePDF=function(i){
-  const a=getArchives()[i];if(!a)return;
-  const mpData=calcMPFromData(a.boards,a.movements);
-  const pairs=a.pairs||{};
-  const rows=Object.values(pairs).filter(p=>!p.isPhantom).map(p=>{
-    const mp=mpData[p.id]||{mp:0,boards:0,top:0};
-    const pct=mp.top>0?(mp.mp/mp.top*100).toFixed(1):0;
-    return{...p,mp:mp.mp,pct:parseFloat(pct)};
-  }).sort((x,y)=>y.pct-x.pct);
-  let rankRows='';
-  rows.forEach((r,idx)=>{
-    const bg=idx===0?'#fff8e1':idx%2===0?'#fafafa':'#fff';
-    rankRows+=`<tr style="background:${bg}"><td style="font-weight:700;">${idx+1}</td><td style="font-weight:600;">${r.name}</td><td style="color:${r.dir==='NS'?'#1565c0':'#e65100'};">${r.dir}</td><td style="font-weight:700;">${r.mp}</td><td style="font-weight:700;color:${r.pct>=60?'#2e7d32':r.pct>=45?'#e65100':'#c62828'};">${r.pct}%</td></tr>`;
-  });
-  const bkeys=Object.keys(a.boards||{}).filter(k=>a.boards[k].status==='done').sort();
-  let bRows='';
-  bkeys.forEach(k=>{
-    const d=a.boards[k];const[t,r,b]=k.split('_');
-    const m=(a.movements||{})[r+'_'+t]||{};
-    const ns=pairs[m.ns]||{name:m.ns||'?'};const ew=pairs[m.ew]||{name:m.ew||'?'};
-    const sc=typeof d.nsScore==='number'?((d.nsScore>0?'+':'')+d.nsScore):d.nsScore||'?';
-    const bg=typeof d.nsScore==='number'?(d.nsScore>0?'#e8f5e9':d.nsScore<0?'#ffebee':'#fff8e1'):'#f5f5f5';
-    bRows+=`<tr style="background:${bg}"><td>M${t}/T${r}/B${b}</td><td>${ns.name}</td><td>${ew.name}</td><td style="font-family:monospace;">${d.contract||'PASS'}</td><td style="font-family:monospace;">${d.lead||'-'}</td><td style="font-weight:700;">${sc}</td></tr>`;
-  });
-  const st=a.state||{};
-  const win=window.open('','_blank');
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${st.name} Results</title>
-  <style>body{font-family:Arial,sans-serif;font-size:11px;margin:16px;color:#222;}h1{font-size:17px;color:#1a237e;margin-bottom:3px;}h2{font-size:12px;color:#1a237e;border-bottom:1px solid #1a237e;padding-bottom:2px;margin:14px 0 5px;}.meta{font-size:10px;color:#666;margin-bottom:12px;}table{width:100%;border-collapse:collapse;margin-bottom:10px;}th{background:#1a237e;color:#fff;padding:4px 7px;text-align:left;font-size:9px;text-transform:uppercase;}td{padding:4px 7px;border-bottom:1px solid #e0e0e0;}</style>
-  </head><body>
-  <h1>♠ ${st.name||'Tournament'}</h1>
-  <div class="meta">${st.tableCount||'?'} tables · ${st.roundCount||'?'} rounds · ${scoringName(st)} · Finished: ${a.finished?new Date(a.finished).toLocaleString(window.getLanguage?.()||'en'):''}</div>
-  <h2>Overall Rankings</h2>
-  <table><thead><tr><th>#</th><th>Full Name</th><th>Dir</th><th>MP</th><th>%</th></tr></thead><tbody>${rankRows}</tbody></table>
-  <h2>Board Results (${bkeys.length} boards)</h2>
-  <table><thead><tr><th>Table/Round/B</th><th>NS</th><th>EW</th><th>Contract</th><th>Opening Lead</th><th>NS Score</th></tr></thead><tbody>${bRows}</tbody></table>
-  </body></html>`);
-  win.document.close();
-  if(window.localizePrintWindow)window.localizePrintWindow(win);
-  else setTimeout(()=>win.print(),80);
-};
 
 function calcMPFromData(boards,movements){ return calcMP(boards||{},movements||{}); }
 

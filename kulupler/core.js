@@ -1,3 +1,20 @@
+// errors on a phone running the club program go to the same list as BridgePlay's (the robots' Worker, /err): the message,
+// where, the version and the browser, never a name; at most 5 a visit, none from a test server on this computer
+(() => {
+  const URL_ = 'https://bridge-bots.bridgeplay.workers.dev/err', seen = new Set(); let left = 5, ver = '';
+  try { caches.keys().then(k => { ver = (k.find(x => /^kulup-v\d+$/.test(x)) || '').replace('kulup-', ''); }).catch(() => {}); } catch (e) {}
+  if (/^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:') return;
+  const send = (msg, src, line, stack) => {
+    msg = String(msg || '').slice(0, 300); if (!msg || left <= 0 || /^Script error\.?$|ResizeObserver loop|Load failed|NetworkError|Failed to fetch|AbortError|The operation was aborted/i.test(msg)) return;
+    src = String(src || '').replace(location.origin, '').replace(/\?.*$/, '') + (line ? ':' + line : '');
+    if (src && /^(chrome|moz|safari)-extension:|^https?:/.test(src)) return;
+    const k = msg + src; if (seen.has(k)) return; seen.add(k); left--;
+    let lang = ''; try { lang = localStorage.getItem('bricskor_language') || ''; } catch (e) {}
+    try { fetch(URL_, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, src, ver, lang, stack: String(stack || '').slice(0, 1200), ua: navigator.userAgent.slice(0, 120), page: (location.pathname + '?' + (new URLSearchParams(location.search).get('role') || '')).slice(0, 80), app: 'club' }) }).catch(() => {}); } catch (e) {}
+  };
+  window.addEventListener('error', e => { if (e && e.message) send(e.message, e.filename, e.lineno, e.error && e.error.stack); });
+  window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send(r && r.message || String(r), r && r.fileName || '', 0, r && r.stack); });
+})();
 // ══════════════════════════════════════════════════════
 //  THEME
 // ══════════════════════════════════════════════════════

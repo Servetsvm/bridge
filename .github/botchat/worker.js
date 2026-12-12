@@ -136,29 +136,57 @@ const sameKey = (a, b) => { a = String(a || ''); b = String(b || ''); if (!a || 
 
 // a page's error: kept once per kind (the message and where), counted; the oldest go after 30 days
 async function takeError(b, env, ctx, json) {
-  if (!env.DB) return json({ ok: false });
   const msg = clip(b.msg, 300), src = clip(b.src, 160), ver = clip(b.ver, 20);
   if (!msg) return json({ error: 'empty' }, 400);
   const k = (msg + '|' + src).slice(0, 460), now = Date.now();
+  if (env.DB) {
+    ctx.waitUntil((async () => {
+      await env.DB.prepare('INSERT INTO errs (k, first, last, n, ver, msg, src, stack, ua, lang, page) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1, last = excluded.last, ver = excluded.ver, stack = excluded.stack, ua = excluded.ua')
+        .bind(k, now, now, ver, msg, src, clip(b.stack, 1200), clip(b.ua, 120), clip(b.lang, 5), clip(b.page, 80)).run();
+      if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM errs WHERE last < ?').bind(now - 30 * 864e5).run();
+    })().catch(() => {}));
+    return json({ ok: true });
+  }
+  if (!env.PUSH) return json({ ok: false });
+  /* no D1: the reports are kept in Workers KV (the notifications' namespace) as err:<hash of message + place>, 30 days.
+     The free plan takes 1000 writes a day for everything, so one kind of error is written at most once in 10 minutes by
+     this copy of the Worker, and at most 150 kinds are kept a day */
+  const id = 'err:' + (await epId(k)).slice(0, 20);
+  if ((ERR_SEEN.get(id) || 0) > now - 600e3) return json({ ok: true });
+  ERR_SEEN.set(id, now); if (ERR_SEEN.size > 500) ERR_SEEN.clear();
   ctx.waitUntil((async () => {
-    await env.DB.prepare('INSERT INTO errs (k, first, last, n, ver, msg, src, stack, ua, lang, page) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1, last = excluded.last, ver = excluded.ver, stack = excluded.stack, ua = excluded.ua')
-      .bind(k, now, now, ver, msg, src, clip(b.stack, 1200), clip(b.ua, 120), clip(b.lang, 5), clip(b.page, 80)).run();
-    if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM errs WHERE last < ?').bind(now - 30 * 864e5).run();
+    const o = JSON.parse(await env.PUSH.get(id) || 'null');
+    if (!o) { const day = new Date(now).toISOString().slice(0, 10), c = +(await env.PUSH.get('errday:' + day) || 0); if (c >= 150) return; await env.PUSH.put('errday:' + day, String(c + 1), { expirationTtl: 2 * 86400 }); }
+    const v = { first: o ? o.first : now, last: now, n: (o ? o.n : 0) + 1, ver, msg, src, stack: clip(b.stack, 1200), ua: clip(b.ua, 120), lang: clip(b.lang, 5), page: clip(b.page, 80), app: clip(b.app, 10) };
+    await env.PUSH.put(id, JSON.stringify(v), { expirationTtl: 30 * 86400, metadata: { last: now, n: v.n } });
   })().catch(() => {}));
   return json({ ok: true });
 }
+const ERR_SEEN = new Map();
+// the administrator: the review key, or his database sign-in (Authorization: Firebase <id token>)
+async function isAdmin(req, env) {
+  const ah = req.headers.get('Authorization') || '', key = ah.replace(/^Bearer\s+/i, '');
+  return !!(env.REVIEW_KEY && sameKey(key, env.REVIEW_KEY)) || (/^Firebase\s/i.test(ah) && await fbAdmin(env, ah));
+}
+async function kvErrors(env) {
+  if (!env.PUSH) return [];
+  const keys = []; let cursor;
+  do { const r = await env.PUSH.list({ prefix: 'err:', cursor }); keys.push(...r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor && keys.length < 1000);
+  keys.sort((a, b) => ((b.metadata || {}).last || 0) - ((a.metadata || {}).last || 0));
+  const rows = await Promise.all(keys.slice(0, 200).map(k => env.PUSH.get(k.name).then(v => JSON.parse(v || 'null')).catch(() => null)));
+  return rows.filter(Boolean);
+}
 async function errors(req, env, json) {
-  const key = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!env.REVIEW_KEY || !sameKey(key, env.REVIEW_KEY)) return json({ error: 'forbidden' }, 403);
-  if (!env.DB) return json({ error: 'no log' }, 500);
+  if (!(await isAdmin(req, env))) return json({ error: 'forbidden' }, 403);
+  if (!env.DB) return json({ rows: await kvErrors(env) });
   const rows = await env.DB.prepare('SELECT last, first, n, ver, msg, src, stack, ua, lang, page FROM errs ORDER BY last DESC LIMIT 200').all();
   return json({ rows: rows.results || [] });
 }
 
 async function usage(req, env, json) {
-  const key = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!env.REVIEW_KEY || !sameKey(key, env.REVIEW_KEY)) return json({ error: 'forbidden' }, 403);
-  if (!env.DB) return json({ error: 'no log' }, 500);
+  if (!(await isAdmin(req, env))) return json({ error: 'forbidden' }, 403);
+  if (!env.DB) { const day = Date.now() - 864e5, rows = await kvErrors(env).catch(() => []), r = rows.filter(x => x.last > day);
+    return json({ days: [], errors: { kinds: r.length, n: r.reduce((a, x) => a + (x.n || 0), 0) }, gemini: !!env.GEMINI_KEY, model: env.GEMINI_MODEL || '', ai: env.MODEL || '' }); }
   const since = Date.now() - 7 * 864e5;
   const days = await env.DB.prepare("SELECT date(ts / 1000, 'unixepoch') AS d, src, COUNT(*) AS n FROM chat WHERE ts > ? GROUP BY d, src ORDER BY d").bind(since).all();
   const er = await env.DB.prepare('SELECT COUNT(*) AS kinds, SUM(n) AS n FROM errs WHERE last > ?').bind(Date.now() - 864e5).first();
@@ -348,6 +376,8 @@ export default {
     if (path === '/review' && req.method === 'GET') return review(req, env, json);
     if (path === '/errors' && req.method === 'GET') return errors(req, env, json);
     if (path === '/usage' && req.method === 'GET') return usage(req, env, json);
+    // the administrator clears the error list (after a fix)
+    if (path === '/errors/clear' && req.method === 'POST') { if (!(await isAdmin(req, env))) return json({ error: 'forbidden' }, 403); if (env.PUSH) { const ks = await pushList(env, 'err:'); await Promise.all(ks.map(k => env.PUSH.delete(k))); } if (env.DB) await env.DB.prepare('DELETE FROM errs').run(); return json({ ok: true }); }
     // push: the public key, and (for a phone's service worker) what its last push was about
     if (path === '/push/key' && req.method === 'GET') { const j = vapidJwk(env); return j ? json({ key: vapidPublic(j) }) : json({ error: 'push not set up' }, 501); }
     if (path === '/push/last' && req.method === 'GET') {

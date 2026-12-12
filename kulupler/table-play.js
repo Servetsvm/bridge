@@ -487,16 +487,6 @@ window.bgPlayerSit=async function(){
   setTimeout(()=>document.getElementById('pwInput')?.focus(),80);   // no code known: the player types it
 };
 
-// this phone moves to another table (its player changes tables after a round): the table number again, then the players
-window.bgChangeTable=async function(){
-  const p=window.bmCodePrefix; if(!p) return;
-  try{ await unlockAllMyTables(); }catch(e){}
-  if(bmPollInterval){ clearInterval(bmPollInterval); bmPollInterval=null; }
-  bmTableNo=null; window.bmCodeTable=null; window._bgEntry=null;
-  document.getElementById('app').style.display='none';
-  document.getElementById('loginScreen').style.display='flex';
-  bgPlayerEntry(p);
-};
 
 window.bmSetSide=function(side){bmSide=side;};
 window.bmSelectTable=async function(){
@@ -619,54 +609,6 @@ function renderTableDetail(tableNo){
       <div id="boardsSection">${actionHTML}</div>
     </div>`;
 
-  // Other tables — same boards (all rounds, all tournament types)
-  function buildDetailOtherHTML(){
-    const boards2=getBoards();const movements2=getMovements();const pairs2=getPairs();const approvals2=getApprovals();
-    const myBoards=[];
-    for(let b=m.boardStart||1;b<=(m.boardEnd||3);b++)myBoards.push(b);
-    if(!myBoards.length)return '';
-    let html='';
-    myBoards.forEach(function(boardNo){
-      // Only show other results if THIS table has already completed this board
-      const myKey=tableNo+'_'+R+'_'+boardNo;
-      const myBoard=boards2[myKey];
-      if(!myBoard||myBoard.status!=='done')return; // not yet played by us → hide
-
-      const results=[];
-      Object.entries(movements2).forEach(function([mk,mv]){
-        const parts=mk.split('_');if(parts.length!==2)return;
-        const r=parseInt(parts[0]);const t=parseInt(parts[1]);
-        if(t===tableNo&&r===R)return;
-        if(boardNo>=(mv.boardStart||1)&&boardNo<=(mv.boardEnd||999)){
-          const bkey=t+'_'+r+'_'+boardNo;
-          const bd=boards2[bkey];
-          if(bd&&bd.status==='done'&&typeof bd.nsScore==='number'){
-            results.push({table:t,round:r,nsScore:bd.nsScore,contract:bd.contract||'?'});return;
-          }
-        }
-      });
-      if(!results.length)return;
-      html+='<div style="margin-top:6px;margin-bottom:2px;font-size:0.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Board '+boardNo+' — Other tables ('+results.length+')</div>';
-      // this table's result against them, in MP and IMP together (N-S; E-W is the other side of it)
-      if(typeof myBoard.nsScore==='number'){
-        let mp=0,imp=0;
-        results.forEach(function(o){mp+=myBoard.nsScore>o.nsScore?2:myBoard.nsScore===o.nsScore?1:0;imp+=scoreToIMP(myBoard.nsScore-o.nsScore);});
-        const pct=Math.round(mp/(2*results.length)*1000)/10,im=imp/results.length;
-        const side=(d,p,v)=>'<span><b>'+d+'</b> MP '+p+'% · IMP '+fmtImp(v)+'</span>';
-        html+='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--golddim);border:1px solid var(--gold);border-radius:6px;padding:5px 10px;margin-bottom:4px;font-size:0.77rem;">'+side('NS',pct,im)+side('EW',Math.round((100-pct)*10)/10,-im)+'</div>';
-      }
-      results.forEach(function(o){
-        const sc=o.nsScore>0?'var(--green)':o.nsScore<0?'var(--red)':'var(--gold)';
-        html+='<div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:6px;padding:5px 10px;margin-bottom:3px;font-size:0.77rem;">'
-          +'<span style="color:var(--text3);white-space:nowrap;">T'+o.table+' R'+o.round+'</span>'
-          +'<span style="font-family:\'Share Tech Mono\',monospace;flex:1;text-align:center;padding:0 6px;">'+(o.contract!=='?'?o.contract:'—')+'</span>'
-          +'<span style="font-weight:700;color:'+sc+';white-space:nowrap;">'+(o.nsScore>0?'+':'')+o.nsScore+'</span>'
-          +'</div>';
-      });
-    });
-    if(!html)return '';
-    return '<div class="card" style="margin-top:10px;"><div class="card-title"><span>📊</span> Same board — other results</div>'+html+'</div>';
-  }
 
   // the other tables' results and the double dummy are on each finished board's own screen (tap its tile)
   if(typeof DB!=='undefined'&&Date.now()-(window._bgHandsAt||0)>15000){ window._bgHandsAt=Date.now(); Promise.all([DB.get('hands'),DB.get('dd')]).catch(()=>{}); }
@@ -847,13 +789,6 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
     ${bsl}
   </div>`;
 }
-// the standings after this round: every pair's matchpoints (%) and IMPs so far, best first
-function bgStandingsHtml(){
-  const P=getPairs(), mp=calcMP(), L=(window.i18nText?i18nText:x=>x);
-  const rows=Object.entries(mp).filter(([id])=>P[id]&&!P[id].isPhantom).map(([id,x])=>({name:P[id].name||id,pct:x.top?Math.round(x.mp/x.top*1000)/10:0,imp:x.imp})).sort((a,b)=>b.pct-a.pct||b.imp-a.imp);
-  if(!rows.length) return '';
-  return `<div class="ro-move-card" style="margin-bottom:14px;text-align:left;"><div class="ro-move-label">🏆 ${L('Standings')}</div><table style="width:100%;font-size:0.8rem;border-collapse:collapse;">${rows.map((r,i)=>`<tr style="border-top:1px solid var(--border);"><td style="padding:3px 4px;">${i+1}</td><td style="padding:3px 4px;">${cleanData(r.name)}</td><td style="padding:3px 4px;text-align:right;">${r.pct}%</td><td style="padding:3px 4px;text-align:right;">${fmtImp(r.imp)}</td></tr>`).join('')}</table></div>`;
-}
 // the names of a table not sat at yet: back to BridgePlay's Clubs (or this program's table numbers) to choose again
 window.bgLeaveEntry=function(prefix){
   { const e=window._bgEntry; if(e&&e.n){ try{ unlockTable(e.n); }catch(err){} } }   // the table taken on choosing it: free again
@@ -924,24 +859,6 @@ window.bgAutoSit=async function(t,nextR,from){
   lockTable(t,nextR); bmTableNo=t; window.bmCodeTable=t;
   try{ if(typeof bgTestOn==='function'&&bgTestOn()) sessionStorage.setItem('bgTestMine:'+CLUB_ID,String(t)); }catch(e){}
   bmShowWaiting(t,nextR);
-};
-window.bgNewTableEntry=async function(t,nextR,from){
-  if(!await bmTdAuth()){ const o=bmLockOther(t,nextR); if(o){ bmViewer(t,nextR,o); return; } lockTable(t,nextR); bmTableNo=t; window.bmCodeTable=t; bmShowWaiting(t,nextR); return; }
-  if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
-  const s=getState(), n=s.tableCount||0;
-  document.getElementById('panelContent').innerHTML=`
-    <div class="bm-device" style="max-width:360px;">
-      <div class="bm-lcd">
-        <div class="bm-lcd-row inv">Round ${String(nextR).padStart(2,' ')}</div>
-        <div class="bm-lcd-row">→ Table ${t}</div>
-      </div>
-      <div class="waiting-screen">
-        <div class="waiting-icon">🚶</div>
-        <div class="waiting-title">Go to your new table</div>
-        <div class="waiting-sub">At the table, type its number</div>
-      </div>
-      <div class="bm3-keys k4" style="padding:0;margin-top:12px;">${Array.from({length:n},(_,i)=>i+1).map(k=>`<button class="bm3-key" onclick="bgNewTablePick(${k},${t},${nextR})">${k}</button>`).join('')}</div>
-    </div>`;
 };
 window.bgNewTablePick=async function(k,t,nextR){
   const L=window.i18nText?i18nText:x=>x;
@@ -1090,15 +1007,6 @@ window.bmStartNewRound=function(tableNo,roundNo){
   renderTableDetail(tableNo);
 };
 
-window.bmEditPairNames=function(tableNo){
-  const m=getMovements()[bmRndOf(tableNo)+'_'+tableNo]||{};
-  const pairs=getPairs();
-  openModal('Edit Pair Names',`
-    <div class="field"><label>NS Pair (${m.ns||'—'})</label><input id="ePairNS" value="${pairs[m.ns]?.name||''}"></div>
-    <div class="field"><label>EW Pair (${m.ew||'—'})</label><input id="ePairEW" value="${pairs[m.ew]?.name||''}"></div>`,
-    `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
-     <button class="btn btn-gold" onclick="savePairNames('${m.ns}','${m.ew}',${tableNo})">Save</button>`);
-};
 window.savePairNames=function(nsId,ewId,tableNo){
   const p=getPairs();
   const nsName=document.getElementById('ePairNS').value.trim();
@@ -1276,30 +1184,6 @@ window.bmAskNext = function () {
 };
 
 const bm3Mark=(prefix,id)=>{ document.querySelectorAll('[id^="'+prefix+'"]').forEach(b=>b.classList.remove('active')); document.getElementById(id)?.classList.add('active'); };
-function setLvl(l){
-  boardForm.level=l;boardForm.isPass=false;
-  ['lv1','lv2','lv3','lv4','lv5','lv6','lv7','lvP'].forEach(i=>document.getElementById(i)?.classList.remove('active'));
-  document.getElementById('lv'+l)?.classList.add('active');
-  // a new level: the result keys change (from all tricks lost to all made)
-  if(boardForm.result<-(l+6)||boardForm.result>7-l) boardForm.result=0;
-  renderResTiles();updateLCD();updateScore();
-}
-function setPass(){
-  boardForm.isPass=true;boardForm.level=null;
-  ['lv1','lv2','lv3','lv4','lv5','lv6','lv7'].forEach(i=>document.getElementById(i)?.classList.remove('active'));
-  document.getElementById('lvP')?.classList.add('active');
-  renderResTiles();updateLCD();updateScore();
-}
-window.setDbl=function(d){
-  boardForm.doubled=d||'';
-  ['lvN','lvX','lvXX'].forEach(i=>document.getElementById(i)?.classList.remove('active'));
-  document.getElementById(d==='X'?'lvX':d==='XX'?'lvXX':'lvN')?.classList.add('active');
-  updateLCD();updateScore();
-};
-function setSuit(s){ boardForm.suit=s; bm3Mark('s','s'+s); updateLCD();updateScore(); }
-function setDecl(d){ boardForm.declarer=d; ['dN','dE','dS','dW'].forEach(i=>document.getElementById(i)?.classList.remove('active')); document.getElementById('d'+d)?.classList.add('active'); updateLCD();updateScore(); }
-function setLeadSuit(s){ boardForm.leadSuit=s; bm3Mark('ld','ld'+s); updateLCD(); bm3ShowScore(); }
-function setLeadRank(r){ boardForm.leadRank=r; bm3Mark('lr','lr'+r); updateLCD(); bm3ShowScore(); }
 // the scoring part of the BridgeScore screen, once the opening lead is complete (or PASS)
 function bm3ShowScore(){
   const f=boardForm, show=(id,on)=>{ const el=document.getElementById(id); if(!el) return; const was=el.style.display!=='none'; el.style.display=on?'':'none'; if(on&&!was) el.scrollIntoView({behavior:'smooth',block:'start'}); };
@@ -1307,7 +1191,6 @@ function bm3ShowScore(){
   show('bm3Lead',contract&&!nl); show('bm3Res',lead);
 }
 window.setRes=function(n){ boardForm.result=n; renderResTiles(); updateLCD(); updateScore(); };
-window.adjRes=function(n){ setRes(boardForm.result+n); };
 // the result keys: every possible number of tricks for this contract (= made exactly, +1 … overtricks, -1 … down)
 function renderResTiles(){
   const box=document.getElementById('resTiles'); if(!box) return;
@@ -1320,7 +1203,6 @@ function renderResTiles(){
   const r=boardForm.result;
   if(lb) lb.textContent=window.i18nText?window.i18nText(r>0?`+${r} overtrick${r>1?'s':''}`:r<0?`${Math.abs(r)} down`:'made exactly'):(r>0?`+${r} overtrick${r>1?'s':''}`:r<0?`${Math.abs(r)} down`:'made exactly');
 }
-function updateResDisp(){ renderResTiles(); }
 function updateScore(){
   bm3ShowScore();   // the next step (lead, result) as soon as this one is complete
   const el=document.getElementById('spVal');if(!el)return;
@@ -1554,13 +1436,6 @@ window.bmTdTableOk=function(k){
 };
 // the players' names at this table: a member number (NBF / TBF) or a name
 window.bmTdPlayers=function(){ tdNames(bmTableNo,_tdR,'menu'); };
-window.bmTdPlayersOld=function(){
-  const s=getState(), m=getMovements()[(_tdR||bmRndOf(bmTableNo))+'_'+bmTableNo]||{}, P=getPairs();
-  const [n,so]=splitPairName((P[m.ns]||{}).name||''), [e,w]=splitPairName((P[m.ew]||{}).name||'');
-  const f=(id,lab,v)=>`<div class="field"><label>${lab}</label><input id="${id}" value="${cleanData(v||'')}" data-member placeholder="${BM_L('Member number or name')}"></div>`;
-  openModal('👥 '+BM_L('Players'),f('tdpN',BM_L('North'),n)+f('tdpS',BM_L('South'),so)+f('tdpE',BM_L('East'),e)+f('tdpW',BM_L('West'),w),
-    `<button class="btn btn-ghost" onclick="closeModal()">${BM_L('Cancel')}</button><button class="btn btn-gold" onclick="bmTdPlayersOk('${m.ns||''}','${m.ew||''}')">OK</button>`);
-};
 window.bmTdPlayersOk=async function(ns,ew){
   const v=async id=>{ let x=(document.getElementById(id)?.value||'').trim(); if(/^[0-9]{1,8}$/.test(x)) x=(await memberName(x))||x; else x=clubNameFix(x); return x.slice(0,40); };
   const N=await v('tdpN'), S=await v('tdpS'), E=await v('tdpE'), W=await v('tdpW'), P=getPairs();

@@ -258,7 +258,6 @@ window.quickSocialPick=function(){
     <div class="bm3-body"><div class="bm3-note" style="padding:14px 12px;text-align:center;font-size:1.05rem;line-height:1.45">${L('The number of tables and boards is not fixed: everything is ready for up to 10 tables and 24 boards. When the tournament ends, tables nobody played at and boards nobody played are left out.')}</div></div>
     <div class="bm3-actions"><button class="closeb bm3-cancel" onclick="location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID))">${L('Close')}</button><button class="bm3-ok" onclick="quickSocialGo()">▶ ${L('Start now')}</button></div></div></div>`;
 };
-window._qsSet=(k,v)=>{ _qsW[k]=v; quickSocialPick(); };
 window.quickSocialGo=async function(){
   const box=document.createElement('div'); box.style.display='none'; box.id='qsForm';
   box.innerHTML=`<input id="aName"><select id="aMovement"><option value="social" selected>social</option></select><input id="aBPR" value="3"><input id="aPlayers" value="${_qsW.pl}"><input id="aSocBoards" value="${_qsW.nb}">`;
@@ -603,44 +602,6 @@ let _stalledTablesAlerted={}; // key: `${round}_${table}` -> true once beeped
 let _stalledBannerDismissed=false;
 function checkStalledTables(){ return;   // the slow-table warning is gone (asked by the clubs)
 }
-function checkStalledTablesOld(){
-  const s=getState();
-  if(s.status!=='running'||!s.tableCount)return;
-  const thresholdMin=s.stallAlertMinutes||15;
-  const boards=getBoards();
-  const movements=getMovements();
-  const roundStart=s._roundStartedAt?new Date(s._roundStartedAt).getTime():Date.now();
-  const now=Date.now();
-  const stalled=[];
-  let hasNew=false;
-  for(let t=1;t<=s.tableCount;t++){
-    const m=movements[s.currentRound+'_'+t]||{};
-    let lastActivity=roundStart;
-    let allDone=true,anyBoard=false;
-    for(let b=m.boardStart||1;b<=(m.boardEnd||3);b++){
-      anyBoard=true;
-      const bd=boards[t+'_'+s.currentRound+'_'+b];
-      if(bd?.status==='done'&&bd.time){
-        const bt=new Date(bd.time).getTime();
-        if(bt>lastActivity)lastActivity=bt;
-      } else allDone=false;
-    }
-    if(!anyBoard||allDone)continue; // nothing assigned yet, or table already finished
-    const elapsedMin=(now-lastActivity)/60000;
-    if(elapsedMin>=thresholdMin){
-      stalled.push({table:t,elapsedMin});
-      const key=s.currentRound+'_'+t;
-      if(!_stalledTablesAlerted[key]){
-        _stalledTablesAlerted[key]=true;
-        playAlertBeep();
-        hasNew=true;
-      }
-    }
-  }
-  if(hasNew)_stalledBannerDismissed=false;
-  updateStalledBanner(stalled);
-  return stalled;
-}
 
 function updateStalledBanner(stalled){
   let el=document.getElementById('stalledTableAlert');
@@ -906,18 +867,6 @@ const PlayerDB = {
   clear(){ _cache['playerdb'] = []; DB.set('playerdb', []); }
 };
 
-// Save names from pairs to PlayerDB
-function syncNamesToPlayerDB(){
-  const pairs = getPairs();
-  const names = [];
-  Object.values(pairs).forEach(p=>{
-    if(p.isPhantom||!p.name)return;
-    const [p1,p2] = splitPairName(p.name);
-    if(p1)names.push(p1);
-    if(p2)names.push(p2);
-  });
-  PlayerDB.save(names);
-}
 
 // ── Players Admin ──
 function splitPairName(name){

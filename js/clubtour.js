@@ -178,15 +178,6 @@ const ctPairTxt = p => p.robot || (!p.ka && !p.kb && !p.a && !p.b) ? '🤖 ' + T
 // a club's evening to show: the one being played, else the soonest
 const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date.now()) || a.d - b.d)[0];
 function ctOnePerClub(L) { const by = {}; for (const x of L) (by[x.club] || (by[x.club] = [])).push(x); return Object.values(by).map(ctFirst).sort((a, b) => a.d - b.d); }
-function ctCardHtml() {
-  const L = ctOnePerClub(ctList()); if (!L.length || !myNm()) return '';
-  return L.slice(0, 3).map(x => {
-    const mine = ctMine(x), seeking = x.seek.some(s => s.k === ctMe()), started = x.d <= Date.now();
-    if (started && !x.plan) ctEnsurePlan(x);
-    if (x.i.open && x.plan) return `<button class="hcard ctcard short reg" data-ct="${esc(x.club + '|' + x.id)}"><b>🏛 ${esc(x.i.cn || x.club)} <span class="ctonl">🟢 Online</span> ${T('Sit down')}<i class="ctmore">›</i></b></button>`;
-    return `<button class="hcard ctcard short${mine ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🏛 ${esc(x.i.cn || x.club)} <span class="ctonl">Online</span><i class="ctmore">›</i></b></button>`;
-  }).join('');
-}
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel

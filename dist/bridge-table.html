@@ -2413,6 +2413,7 @@ body.four .bmsy.s0{color:#1a8a3a}body.four .bmsy.s1{color:#e07000}
 .errrow summary{cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .errrow summary small,.errrow>small{opacity:.7;font-size:12px;word-break:break-all}
 .errrow pre{white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto;margin:6px 0}
+.errrow.new{border-left:4px solid #c0392b}
 
 /* your card: the privacy page and "delete my account" */
 .pprivacy{margin-top:8px}
@@ -6966,6 +6967,7 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Clear the list": "Listeyi temizle",
     "By the table": "Tabloya göre",
     "normal score {0}": "normalde {0} olmalı",
     "This score": "Bu skor",
@@ -7595,6 +7597,38 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Usage and limits": "Bruk og grenser",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini er nær den gratis daglige grensen: Llama svarer når den er brukt opp.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI er nær den gratis daglige grensen: da svarer robotene med korte ferdige setninger.",
+    "Many players online at once: the free database allows 100 connections.": "Mange spillere pålogget samtidig: den gratis databasen tillater 100 tilkoblinger.",
+    "Everything is well within the free limits.": "Alt er godt innenfor de gratis grensene.",
+    "Robots' chat today": "Robotprat i dag",
+    "about {0} answers a day on the free plan": "ca. {0} svar om dagen på gratisplanen",
+    "the free plan has 10,000 Neurons a day": "gratisplanen har 10 000 Neurons om dagen",
+    "Last 24 hours": "Siste 24 timer",
+    "{0} kinds": "{0} typer",
+    "Online database": "Nettdatabase",
+    "Players online now": "Spillere pålogget nå",
+    "the free plan allows 100 connections at once": "gratisplanen tillater 100 samtidige tilkoblinger",
+    "Clear the list": "Tøm listen",
+    "Learning report": "Læringsrapport",
+    "Missed game": "Tapt utgang",
+    "Missed slam": "Tapt slem",
+    "Overbid": "Meldt for høyt",
+    "Wrong contract": "Feil kontrakt",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Hva robotene gjorde feil i spillene alle har spilt, målt mot double dummy: kortspillet deres, og kontraktene robotbordene nådde mot beste kontrakt med alle hender åpne. Kopier for Claude: robotene forbedres ut fra den.",
+    "Last 7 days": "Siste 7 dager",
+    "Card play": "Kortspill",
+    "Declarer play": "Spilleførerspill",
+    "Defence": "Forsvar",
+    "Bidding": "Melding",
+    "No bidding lessons yet.": "Ingen meldingsleksjoner ennå.",
+    "Costliest examples": "Dyreste eksempler",
+    "best": "beste",
+    "Copy the report for Claude": "Kopier rapporten for Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Kryss av spillerne som får resultathistorikken slettet: spillene, resultatene og ratingen deres starter på nytt (navn, innstillinger og mesterskapsresultater blir). Spill spilt etter dette beholdes.",
+    "Delete the ticked ({0})": "Slett de avkryssede ({0})",
+    "Delete the score history of {0}?": "Slette resultathistorikken til {0}?",
     "By the table": "Etter tabellen",
     "normal score {0}": "normalt {0}",
     "This score": "Denne scoren",
@@ -8221,6 +8255,63 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Usage and limits": "Uso y límites",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini está cerca de su límite diario gratuito: después responde Llama.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI está cerca de su límite diario gratuito: después los robots responden con frases cortas preparadas.",
+    "Many players online at once: the free database allows 100 connections.": "Muchos jugadores en línea a la vez: la base de datos gratuita permite 100 conexiones.",
+    "Everything is well within the free limits.": "Todo está muy por debajo de los límites gratuitos.",
+    "Robots' chat today": "Chat de los robots hoy",
+    "about {0} answers a day on the free plan": "unas {0} respuestas al día en el plan gratuito",
+    "the free plan has 10,000 Neurons a day": "el plan gratuito tiene 10.000 Neurons al día",
+    "Errors on devices": "Errores en los dispositivos",
+    "Last 24 hours": "Últimas 24 horas",
+    "{0} kinds": "{0} tipos",
+    "Online database": "Base de datos en línea",
+    "Players online now": "Jugadores en línea ahora",
+    "the free plan allows 100 connections at once": "el plan gratuito permite 100 conexiones a la vez",
+    "first": "primero",
+    "Last 30 days": "Últimos 30 días",
+    "Clear the list": "Vaciar la lista",
+    "No errors reported. 🎉": "No se han reportado errores. 🎉",
+    "What the robots learned": "Lo que aprendieron los robots",
+    "Learning report": "Informe de aprendizaje",
+    "Missed game": "Manga perdida",
+    "Missed slam": "Slam perdido",
+    "Overbid": "Sobrevalorado",
+    "Wrong contract": "Contrato equivocado",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Lo que los robots hicieron mal en los tableros jugados por todos, comparado con el doble muerto: su carteo y los contratos de las mesas de robots frente al mejor contrato con todas las manos abiertas. Cópialo para Claude: con él se mejoran los robots.",
+    "Last 7 days": "Últimos 7 días",
+    "Card play": "Carteo",
+    "Declarer play": "Juego del declarante",
+    "Defence": "Defensa",
+    "Bidding": "Subasta",
+    "No bidding lessons yet.": "Aún no hay lecciones de subasta.",
+    "Costliest examples": "Ejemplos más caros",
+    "best": "mejor",
+    "Copy the report for Claude": "Copiar el informe para Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Marca los jugadores cuyo historial de resultados se borra: sus tableros, resultados y clasificación empiezan de nuevo (su nombre, ajustes y resultados de campeonato se mantienen). Los tableros jugados después se conservan.",
+    "Delete the ticked ({0})": "Borrar los marcados ({0})",
+    "Delete the score history of {0}?": "¿Borrar el historial de resultados de {0}?",
+    "Message to the ticked ({0})": "Mensaje a los marcados ({0})",
+    "Message to everyone ({0})": "Mensaje a todos ({0})",
+    "Each player finds it in their messages from the administrator, and can answer there.": "Cada jugador lo encuentra en sus mensajes del administrador y puede responder allí.",
+    "Your message…": "Tu mensaje…",
+    "Write a message first.": "Escribe primero un mensaje.",
+    "Sending…": "Enviando…",
+    "Sent to {0} players": "Enviado a {0} jugadores",
+    "Bid for {0}": "Subasta para {0}",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "Subastas las dos manos; los rivales pasan. Luego tu contrato se compara con el mejor (doble muerto) y con la subasta de los robots.",
+    "North (partner)": "Norte (compañero)",
+    "South (you)": "Sur (tú)",
+    "Best contract": "Mejor contrato",
+    "The best contract!": "¡El mejor contrato!",
+    "The robots' auction": "La subasta de los robots",
+    "Your calls and your system": "Tus voces y tu sistema",
+    "From here the auction left your system: no more suggestions.": "Desde aquí la subasta salió de tu sistema: no hay más sugerencias.",
+    "your system": "tu sistema",
+    "Tricks double dummy": "Bazas en doble muerto",
+    "This session: {0} deals, {1} IMP": "Esta sesión: {0} manos, {1} IMP",
+    "New deal": "Nueva mano",
     "By the table": "Según la tabla",
     "normal score {0}": "lo normal: {0}",
     "This score": "Esta puntuación",
@@ -8917,6 +9008,63 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Usage and limits": "Utilisation et limites",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini approche de sa limite quotidienne gratuite : ensuite Llama répond.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI approche de sa limite quotidienne gratuite : ensuite les robots répondent par de courtes phrases toutes faites.",
+    "Many players online at once: the free database allows 100 connections.": "Beaucoup de joueurs en ligne en même temps : la base de données gratuite permet 100 connexions.",
+    "Everything is well within the free limits.": "Tout est bien en dessous des limites gratuites.",
+    "Robots' chat today": "Chat des robots aujourd'hui",
+    "about {0} answers a day on the free plan": "environ {0} réponses par jour avec l’offre gratuite",
+    "the free plan has 10,000 Neurons a day": "l’offre gratuite a 10 000 Neurons par jour",
+    "Errors on devices": "Erreurs sur les appareils",
+    "Last 24 hours": "Dernières 24 heures",
+    "{0} kinds": "{0} types",
+    "Online database": "Base de données en ligne",
+    "Players online now": "Joueurs en ligne maintenant",
+    "the free plan allows 100 connections at once": "l’offre gratuite permet 100 connexions simultanées",
+    "first": "première",
+    "Last 30 days": "30 derniers jours",
+    "Clear the list": "Vider la liste",
+    "No errors reported. 🎉": "Aucune erreur signalée. 🎉",
+    "What the robots learned": "Ce que les robots ont appris",
+    "Learning report": "Rapport d’apprentissage",
+    "Missed game": "Manche manquée",
+    "Missed slam": "Chelem manqué",
+    "Overbid": "Enchère trop haute",
+    "Wrong contract": "Mauvais contrat",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Ce que les robots ont mal fait sur les donnes jouées par tous, comparé au double mort : leur jeu de la carte et les contrats des tables de robots face au meilleur contrat mains ouvertes. Copiez-le pour Claude : les robots sont améliorés à partir de là.",
+    "Last 7 days": "7 derniers jours",
+    "Card play": "Jeu de la carte",
+    "Declarer play": "Jeu du déclarant",
+    "Defence": "Défense",
+    "Bidding": "Enchères",
+    "No bidding lessons yet.": "Pas encore de leçons d’enchères.",
+    "Costliest examples": "Exemples les plus coûteux",
+    "best": "meilleur",
+    "Copy the report for Claude": "Copier le rapport pour Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Cochez les joueurs dont l’historique des scores est effacé : leurs donnes, résultats et classement repartent de zéro (nom, réglages et résultats de championnat restent). Les donnes jouées ensuite sont conservées.",
+    "Delete the ticked ({0})": "Effacer les cochés ({0})",
+    "Delete the score history of {0}?": "Effacer l’historique des scores de {0} ?",
+    "Message to the ticked ({0})": "Message aux cochés ({0})",
+    "Message to everyone ({0})": "Message à tous ({0})",
+    "Each player finds it in their messages from the administrator, and can answer there.": "Chaque joueur le trouve dans ses messages de l’administrateur et peut y répondre.",
+    "Your message…": "Votre message…",
+    "Write a message first.": "Écrivez d’abord un message.",
+    "Sending…": "Envoi…",
+    "Sent to {0} players": "Envoyé à {0} joueurs",
+    "Bid for {0}": "Enchérir pour {0}",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "Vous enchérissez les deux mains ; les adversaires passent. Votre contrat est ensuite comparé au meilleur (double mort) et aux enchères des robots.",
+    "North (partner)": "Nord (partenaire)",
+    "South (you)": "Sud (vous)",
+    "Best contract": "Meilleur contrat",
+    "The best contract!": "Le meilleur contrat !",
+    "The robots' auction": "Les enchères des robots",
+    "Your calls and your system": "Vos enchères et votre système",
+    "From here the auction left your system: no more suggestions.": "À partir d’ici les enchères ont quitté votre système : plus de suggestions.",
+    "your system": "votre système",
+    "Tricks double dummy": "Levées en double mort",
+    "This session: {0} deals, {1} IMP": "Cette séance : {0} donnes, {1} IMP",
+    "New deal": "Nouvelle donne",
     "By the table": "Selon la table",
     "normal score {0}": "normalement {0}",
     "This score": "Ce score",
@@ -9613,6 +9761,63 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Usage and limits": "Utilizzo e limiti",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini è vicino al limite giornaliero gratuito: poi risponde Llama.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI è vicino al limite giornaliero gratuito: poi i robot rispondono con brevi frasi pronte.",
+    "Many players online at once: the free database allows 100 connections.": "Molti giocatori online insieme: il database gratuito consente 100 connessioni.",
+    "Everything is well within the free limits.": "Tutto è ben entro i limiti gratuiti.",
+    "Robots' chat today": "Chat dei robot oggi",
+    "about {0} answers a day on the free plan": "circa {0} risposte al giorno con il piano gratuito",
+    "the free plan has 10,000 Neurons a day": "il piano gratuito ha 10.000 Neurons al giorno",
+    "Errors on devices": "Errori sui dispositivi",
+    "Last 24 hours": "Ultime 24 ore",
+    "{0} kinds": "{0} tipi",
+    "Online database": "Database online",
+    "Players online now": "Giocatori online ora",
+    "the free plan allows 100 connections at once": "il piano gratuito consente 100 connessioni contemporanee",
+    "first": "prima",
+    "Last 30 days": "Ultimi 30 giorni",
+    "Clear the list": "Svuota la lista",
+    "No errors reported. 🎉": "Nessun errore segnalato. 🎉",
+    "What the robots learned": "Cosa hanno imparato i robot",
+    "Learning report": "Rapporto di apprendimento",
+    "Missed game": "Manche mancata",
+    "Missed slam": "Slam mancato",
+    "Overbid": "Licitazione eccessiva",
+    "Wrong contract": "Contratto sbagliato",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Cosa hanno sbagliato i robot nelle smazzate giocate da tutti, rispetto al doppio morto: il loro gioco della carta e i contratti dei tavoli robot rispetto al miglior contratto a carte scoperte. Copialo per Claude: da qui si migliorano i robot.",
+    "Last 7 days": "Ultimi 7 giorni",
+    "Card play": "Gioco della carta",
+    "Declarer play": "Gioco del dichiarante",
+    "Defence": "Difesa",
+    "Bidding": "Licitazione",
+    "No bidding lessons yet.": "Ancora nessuna lezione di licitazione.",
+    "Costliest examples": "Esempi più costosi",
+    "best": "migliore",
+    "Copy the report for Claude": "Copia il rapporto per Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Spunta i giocatori il cui storico dei punteggi viene cancellato: smazzate, risultati e classifica ripartono da zero (nome, impostazioni e risultati di campionato restano). Le smazzate giocate dopo restano.",
+    "Delete the ticked ({0})": "Cancella gli spuntati ({0})",
+    "Delete the score history of {0}?": "Cancellare lo storico dei punteggi di {0}?",
+    "Message to the ticked ({0})": "Messaggio agli spuntati ({0})",
+    "Message to everyone ({0})": "Messaggio a tutti ({0})",
+    "Each player finds it in their messages from the administrator, and can answer there.": "Ogni giocatore lo trova nei messaggi dell’amministratore e può rispondere lì.",
+    "Your message…": "Il tuo messaggio…",
+    "Write a message first.": "Scrivi prima un messaggio.",
+    "Sending…": "Invio…",
+    "Sent to {0} players": "Inviato a {0} giocatori",
+    "Bid for {0}": "Licita per {0}",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "Liciti entrambe le mani; gli avversari passano. Poi il tuo contratto viene confrontato con il migliore (doppio morto) e con la licitazione dei robot.",
+    "North (partner)": "Nord (compagno)",
+    "South (you)": "Sud (tu)",
+    "Best contract": "Miglior contratto",
+    "The best contract!": "Il miglior contratto!",
+    "The robots' auction": "La licitazione dei robot",
+    "Your calls and your system": "Le tue dichiarazioni e il tuo sistema",
+    "From here the auction left your system: no more suggestions.": "Da qui la licitazione è uscita dal tuo sistema: niente più suggerimenti.",
+    "your system": "il tuo sistema",
+    "Tricks double dummy": "Prese a doppio morto",
+    "This session: {0} deals, {1} IMP": "Questa sessione: {0} smazzate, {1} IMP",
+    "New deal": "Nuova smazzata",
     "By the table": "Secondo la tabella",
     "normal score {0}": "normalmente {0}",
     "This score": "Questo punteggio",
@@ -10309,6 +10514,63 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Usage and limits": "Nutzung und Grenzen",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini ist nahe am kostenlosen Tageslimit: danach antwortet Llama.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI ist nahe am kostenlosen Tageslimit: danach antworten die Roboter mit kurzen fertigen Sätzen.",
+    "Many players online at once: the free database allows 100 connections.": "Viele Spieler gleichzeitig online: die kostenlose Datenbank erlaubt 100 Verbindungen.",
+    "Everything is well within the free limits.": "Alles liegt deutlich innerhalb der kostenlosen Grenzen.",
+    "Robots' chat today": "Roboter-Chat heute",
+    "about {0} answers a day on the free plan": "etwa {0} Antworten pro Tag im kostenlosen Plan",
+    "the free plan has 10,000 Neurons a day": "der kostenlose Plan hat 10.000 Neurons pro Tag",
+    "Errors on devices": "Fehler auf Geräten",
+    "Last 24 hours": "Letzte 24 Stunden",
+    "{0} kinds": "{0} Arten",
+    "Online database": "Online-Datenbank",
+    "Players online now": "Spieler jetzt online",
+    "the free plan allows 100 connections at once": "der kostenlose Plan erlaubt 100 gleichzeitige Verbindungen",
+    "first": "zuerst",
+    "Last 30 days": "Letzte 30 Tage",
+    "Clear the list": "Liste leeren",
+    "No errors reported. 🎉": "Keine Fehler gemeldet. 🎉",
+    "What the robots learned": "Was die Roboter gelernt haben",
+    "Learning report": "Lernbericht",
+    "Missed game": "Verpasste Partie",
+    "Missed slam": "Verpasster Schlemm",
+    "Overbid": "Überreizt",
+    "Wrong contract": "Falscher Kontrakt",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Was die Roboter in den von allen gespielten Boards falsch gemacht haben, gemessen an Double Dummy: ihr Kartenspiel und die Kontrakte der Robotertische gegenüber dem besten Kontrakt bei offenen Händen. Für Claude kopieren: daraus werden die Roboter verbessert.",
+    "Last 7 days": "Letzte 7 Tage",
+    "Card play": "Kartenspiel",
+    "Declarer play": "Alleinspiel",
+    "Defence": "Gegenspiel",
+    "Bidding": "Reizung",
+    "No bidding lessons yet.": "Noch keine Reizlektionen.",
+    "Costliest examples": "Teuerste Beispiele",
+    "best": "beste",
+    "Copy the report for Claude": "Bericht für Claude kopieren",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Markiere die Spieler, deren Ergebnisverlauf gelöscht wird: ihre Boards, Ergebnisse und Wertung beginnen neu (Name, Einstellungen und Meisterschaftsergebnisse bleiben). Danach gespielte Boards bleiben erhalten.",
+    "Delete the ticked ({0})": "Markierte löschen ({0})",
+    "Delete the score history of {0}?": "Ergebnisverlauf von {0} löschen?",
+    "Message to the ticked ({0})": "Nachricht an Markierte ({0})",
+    "Message to everyone ({0})": "Nachricht an alle ({0})",
+    "Each player finds it in their messages from the administrator, and can answer there.": "Jeder Spieler findet sie in seinen Nachrichten vom Administrator und kann dort antworten.",
+    "Your message…": "Deine Nachricht…",
+    "Write a message first.": "Schreibe zuerst eine Nachricht.",
+    "Sending…": "Wird gesendet…",
+    "Sent to {0} players": "An {0} Spieler gesendet",
+    "Bid for {0}": "Reize für {0}",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "Du reizt beide Hände, die Gegner passen. Dann wird dein Kontrakt mit dem besten (Double Dummy) und mit der Reizung der Roboter verglichen.",
+    "North (partner)": "Nord (Partner)",
+    "South (you)": "Süd (du)",
+    "Best contract": "Bester Kontrakt",
+    "The best contract!": "Der beste Kontrakt!",
+    "The robots' auction": "Die Reizung der Roboter",
+    "Your calls and your system": "Deine Gebote und dein System",
+    "From here the auction left your system: no more suggestions.": "Ab hier hat die Reizung dein System verlassen: keine Vorschläge mehr.",
+    "your system": "dein System",
+    "Tricks double dummy": "Stiche Double Dummy",
+    "This session: {0} deals, {1} IMP": "Diese Sitzung: {0} Verteilungen, {1} IMP",
+    "New deal": "Neue Verteilung",
     "By the table": "Laut Tabelle",
     "normal score {0}": "normal wäre {0}",
     "This score": "Dieses Ergebnis",
@@ -11005,6 +11267,63 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Usage and limits": "Использование и лимиты",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini близок к бесплатному дневному лимиту: затем отвечает Llama.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI близок к бесплатному дневному лимиту: затем роботы отвечают короткими готовыми фразами.",
+    "Many players online at once: the free database allows 100 connections.": "Много игроков онлайн одновременно: бесплатная база данных допускает 100 подключений.",
+    "Everything is well within the free limits.": "Всё далеко в пределах бесплатных лимитов.",
+    "Robots' chat today": "Чат роботов сегодня",
+    "about {0} answers a day on the free plan": "около {0} ответов в день на бесплатном плане",
+    "the free plan has 10,000 Neurons a day": "на бесплатном плане 10 000 Neurons в день",
+    "Errors on devices": "Ошибки на устройствах",
+    "Last 24 hours": "Последние 24 часа",
+    "{0} kinds": "{0} видов",
+    "Online database": "Онлайн-база данных",
+    "Players online now": "Игроки онлайн сейчас",
+    "the free plan allows 100 connections at once": "бесплатный план допускает 100 одновременных подключений",
+    "first": "впервые",
+    "Last 30 days": "Последние 30 дней",
+    "Clear the list": "Очистить список",
+    "No errors reported. 🎉": "Ошибок нет. 🎉",
+    "What the robots learned": "Чему научились роботы",
+    "Learning report": "Отчёт об обучении",
+    "Missed game": "Пропущенная игра",
+    "Missed slam": "Пропущенный шлем",
+    "Overbid": "Переторговка",
+    "Wrong contract": "Неверный контракт",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Что роботы сделали неправильно в сдачах, сыгранных всеми, по сравнению с дабл-дамми: их розыгрыш и контракты столов роботов против лучшего контракта в открытую. Скопируйте для Claude: по нему улучшаются роботы.",
+    "Last 7 days": "Последние 7 дней",
+    "Card play": "Розыгрыш",
+    "Declarer play": "Игра разыгрывающего",
+    "Defence": "Защита",
+    "Bidding": "Торговля",
+    "No bidding lessons yet.": "Уроков торговли пока нет.",
+    "Costliest examples": "Самые дорогие примеры",
+    "best": "лучший",
+    "Copy the report for Claude": "Скопировать отчёт для Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Отметьте игроков, чья история результатов удаляется: их сдачи, результаты и рейтинг начнутся заново (имя, настройки и результаты чемпионатов остаются). Сдачи, сыгранные после этого, сохранятся.",
+    "Delete the ticked ({0})": "Удалить отмеченных ({0})",
+    "Delete the score history of {0}?": "Удалить историю результатов {0}?",
+    "Message to the ticked ({0})": "Сообщение отмеченным ({0})",
+    "Message to everyone ({0})": "Сообщение всем ({0})",
+    "Each player finds it in their messages from the administrator, and can answer there.": "Каждый игрок найдёт его в сообщениях от администратора и сможет там ответить.",
+    "Your message…": "Ваше сообщение…",
+    "Write a message first.": "Сначала напишите сообщение.",
+    "Sending…": "Отправка…",
+    "Sent to {0} players": "Отправлено {0} игрокам",
+    "Bid for {0}": "Торговля за {0}",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "Вы торгуете за обе руки, противники пасуют. Затем ваш контракт сравнивается с лучшим (дабл-дамми) и с торговлей роботов.",
+    "North (partner)": "Север (партнёр)",
+    "South (you)": "Юг (вы)",
+    "Best contract": "Лучший контракт",
+    "The best contract!": "Лучший контракт!",
+    "The robots' auction": "Торговля роботов",
+    "Your calls and your system": "Ваши заявки и ваша система",
+    "From here the auction left your system: no more suggestions.": "Отсюда торговля вышла за рамки вашей системы: подсказок больше нет.",
+    "your system": "ваша система",
+    "Tricks double dummy": "Взятки дабл-дамми",
+    "This session: {0} deals, {1} IMP": "Эта сессия: {0} сдач, {1} IMP",
+    "New deal": "Новая сдача",
     "By the table": "По таблице",
     "normal score {0}": "обычно {0}",
     "This score": "Этот результат",
@@ -11701,6 +12020,63 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Usage and limits": "Użycie i limity",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini jest blisko darmowego limitu dziennego: potem odpowiada Llama.",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI jest blisko darmowego limitu dziennego: potem roboty odpowiadają krótkimi gotowymi zdaniami.",
+    "Many players online at once: the free database allows 100 connections.": "Wielu graczy online jednocześnie: darmowa baza danych pozwala na 100 połączeń.",
+    "Everything is well within the free limits.": "Wszystko jest daleko w granicach darmowych limitów.",
+    "Robots' chat today": "Czat robotów dziś",
+    "about {0} answers a day on the free plan": "około {0} odpowiedzi dziennie w darmowym planie",
+    "the free plan has 10,000 Neurons a day": "darmowy plan ma 10 000 Neurons dziennie",
+    "Errors on devices": "Błędy na urządzeniach",
+    "Last 24 hours": "Ostatnie 24 godziny",
+    "{0} kinds": "{0} rodzajów",
+    "Online database": "Baza danych online",
+    "Players online now": "Gracze online teraz",
+    "the free plan allows 100 connections at once": "darmowy plan pozwala na 100 połączeń naraz",
+    "first": "pierwszy raz",
+    "Last 30 days": "Ostatnie 30 dni",
+    "Clear the list": "Wyczyść listę",
+    "No errors reported. 🎉": "Brak zgłoszonych błędów. 🎉",
+    "What the robots learned": "Czego nauczyły się roboty",
+    "Learning report": "Raport nauki",
+    "Missed game": "Przegapiona końcówka",
+    "Missed slam": "Przegapiony szlem",
+    "Overbid": "Za wysoko",
+    "Wrong contract": "Zły kontrakt",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "Co roboty zrobiły źle w rozdaniach granych przez wszystkich, w porównaniu z double dummy: ich rozgrywka i kontrakty stołów robotów wobec najlepszego kontraktu w otwarte karty. Skopiuj dla Claude: na tej podstawie roboty są ulepszane.",
+    "Last 7 days": "Ostatnie 7 dni",
+    "Card play": "Rozgrywka",
+    "Declarer play": "Gra rozgrywającego",
+    "Defence": "Obrona",
+    "Bidding": "Licytacja",
+    "No bidding lessons yet.": "Brak jeszcze lekcji licytacji.",
+    "Costliest examples": "Najdroższe przykłady",
+    "best": "najlepszy",
+    "Copy the report for Claude": "Skopiuj raport dla Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "Zaznacz graczy, których historia wyników zostanie usunięta: ich rozdania, wyniki i ranking zaczną się od nowa (nazwa, ustawienia i wyniki mistrzostw zostają). Rozdania zagrane później zostaną zachowane.",
+    "Delete the ticked ({0})": "Usuń zaznaczonych ({0})",
+    "Delete the score history of {0}?": "Usunąć historię wyników {0}?",
+    "Message to the ticked ({0})": "Wiadomość do zaznaczonych ({0})",
+    "Message to everyone ({0})": "Wiadomość do wszystkich ({0})",
+    "Each player finds it in their messages from the administrator, and can answer there.": "Każdy gracz znajdzie ją w wiadomościach od administratora i może tam odpowiedzieć.",
+    "Your message…": "Twoja wiadomość…",
+    "Write a message first.": "Najpierw napisz wiadomość.",
+    "Sending…": "Wysyłanie…",
+    "Sent to {0} players": "Wysłano do {0} graczy",
+    "Bid for {0}": "Licytuj za {0}",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "Licytujesz za obie ręce, przeciwnicy pasują. Potem twój kontrakt jest porównywany z najlepszym (double dummy) i z licytacją robotów.",
+    "North (partner)": "Północ (partner)",
+    "South (you)": "Południe (ty)",
+    "Best contract": "Najlepszy kontrakt",
+    "The best contract!": "Najlepszy kontrakt!",
+    "The robots' auction": "Licytacja robotów",
+    "Your calls and your system": "Twoje odzywki i twój system",
+    "From here the auction left your system: no more suggestions.": "Od tego miejsca licytacja wyszła poza twój system: brak dalszych podpowiedzi.",
+    "your system": "twój system",
+    "Tricks double dummy": "Lewy double dummy",
+    "This session: {0} deals, {1} IMP": "Ta sesja: {0} rozdań, {1} IMP",
+    "New deal": "Nowe rozdanie",
     "By the table": "Według tabeli",
     "normal score {0}": "normalnie {0}",
     "This score": "Ten wynik",
@@ -12397,6 +12773,63 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Usage and limits": "使用量与限制",
+    "Gemini is near its free daily limit: Llama answers when it is used up.": "Gemini 接近每日免费上限：用完后由 Llama 回答。",
+    "Workers AI is near its free daily limit: then the robots answer with short ready lines.": "Workers AI 接近每日免费上限：之后机器人用简短的固定句回答。",
+    "Many players online at once: the free database allows 100 connections.": "同时在线玩家很多：免费数据库允许 100 个连接。",
+    "Everything is well within the free limits.": "一切都远在免费限制之内。",
+    "Robots' chat today": "今天的机器人聊天",
+    "about {0} answers a day on the free plan": "免费计划每天约 {0} 次回答",
+    "the free plan has 10,000 Neurons a day": "免费计划每天 10,000 Neurons",
+    "Errors on devices": "设备上的错误",
+    "Last 24 hours": "最近 24 小时",
+    "{0} kinds": "{0} 种",
+    "Online database": "在线数据库",
+    "Players online now": "当前在线玩家",
+    "the free plan allows 100 connections at once": "免费计划允许同时 100 个连接",
+    "first": "首次",
+    "Last 30 days": "最近 30 天",
+    "Clear the list": "清空列表",
+    "No errors reported. 🎉": "没有报告错误。🎉",
+    "What the robots learned": "机器人学到了什么",
+    "Learning report": "学习报告",
+    "Missed game": "错过成局",
+    "Missed slam": "错过满贯",
+    "Overbid": "叫过头",
+    "Wrong contract": "错误的定约",
+    "What the robots got wrong on the boards played by everyone, against double dummy: their cards, and the contracts the robot tables reached against the best contract with all hands open. Copy it for Claude: the robots are improved from it.": "机器人在所有人都打过的牌中做错的地方，与双明手对比：它们的打牌，以及机器人牌桌的定约与明牌最佳定约的对比。复制给 Claude：据此改进机器人。",
+    "Last 7 days": "最近 7 天",
+    "Card play": "打牌",
+    "Declarer play": "庄家打牌",
+    "Defence": "防守",
+    "Bidding": "叫牌",
+    "No bidding lessons yet.": "还没有叫牌课。",
+    "Costliest examples": "代价最大的例子",
+    "best": "最佳",
+    "Copy the report for Claude": "复制报告给 Claude",
+    "Tick the players whose score history is deleted: their boards, results and rating start again (their name, settings and championship results stay). Boards played after this are kept.": "勾选要删除成绩记录的玩家：他们的牌局、成绩和等级分将重新开始（名字、设置和锦标赛成绩保留）。之后打的牌会保留。",
+    "Delete the ticked ({0})": "删除勾选的（{0}）",
+    "Delete the score history of {0}?": "删除 {0} 的成绩记录？",
+    "Message to the ticked ({0})": "发消息给勾选的（{0}）",
+    "Message to everyone ({0})": "发消息给所有人（{0}）",
+    "Each player finds it in their messages from the administrator, and can answer there.": "每位玩家会在管理员消息中看到，并可在那里回复。",
+    "Your message…": "你的消息…",
+    "Write a message first.": "请先写一条消息。",
+    "Sending…": "正在发送…",
+    "Sent to {0} players": "已发送给 {0} 位玩家",
+    "Bid for {0}": "为 {0} 叫牌",
+    "You bid both hands; the opponents pass. Then your contract is compared with the best one (double dummy) and with the robots' auction.": "你为两手牌叫牌，对手都不叫。然后把你的定约与最佳定约（双明手）和机器人的叫牌比较。",
+    "North (partner)": "北（同伴）",
+    "South (you)": "南（你）",
+    "Best contract": "最佳定约",
+    "The best contract!": "最佳定约！",
+    "The robots' auction": "机器人的叫牌",
+    "Your calls and your system": "你的叫品与你的体系",
+    "From here the auction left your system: no more suggestions.": "从这里起叫牌超出了你的体系：不再有建议。",
+    "your system": "你的体系",
+    "Tricks double dummy": "双明手墩数",
+    "This session: {0} deals, {1} IMP": "本次：{0} 副牌，{1} IMP",
+    "New deal": "新的一副",
     "By the table": "按表格",
     "normal score {0}": "正常应为 {0}",
     "This score": "此成绩",
@@ -13934,7 +14367,7 @@ const BID_PH = [
     if (src && /^(chrome|moz|safari)-extension:|^https?:/.test(src)) return;   // another site's or an extension's
     const k = msg + src; if (seen.has(k)) return; seen.add(k); left--;
     let lang = ''; try { lang = (typeof SET !== 'undefined' && SET.lang) || ''; } catch (e) {}
-    try { fetch(URL_, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, src, ver, lang, stack: String(stack || '').slice(0, 1200), ua: navigator.userAgent.slice(0, 120), page: location.pathname.slice(0, 80) }) }).catch(() => {}); } catch (e) {}
+    try { fetch(URL_, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, src, ver, lang, stack: String(stack || '').slice(0, 1200), ua: navigator.userAgent.slice(0, 120), page: location.pathname.slice(0, 80), app: 'app' }) }).catch(() => {}); } catch (e) {}
   };
   window.addEventListener('error', e => { if (e && e.message) send(e.message, e.filename, e.lineno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send(r && r.message || String(r), r && r.fileName || '', 0, r && r.stack); });
@@ -14380,21 +14813,6 @@ function rankBig(p, name) {
   else if (r.i >= r.cap) next = T('{0} more boards to reach {1}', Math.max(1, boardsFor(r.i + 1) - r.boards), rankTxt(r.i + 1));
   else { const need = Math.max(1, Math.ceil(1350 + 8 * (r.i - r.bonus + 1) - 4 - r.rt)); next = T('{0} rating points to {1}', need, rankTxt(r.i + 1)); }
   return `<span class="rkbig s${Math.floor(r.i / 13)}">${rankTxt(r.i)}</span> <small class="muted">${next}</small>`;
-}
-// the home page card: the leader, your place, start or go on
-function champCardHtml() {
-  if (typeof Net === 'undefined' || !Net.Cloud.on) return '';
-  if (!CH.tree || Date.now() - CH.at > 60000) champLoad();
-  const L = CH.tree ? champRank(CH.tree) : [], me = Net.fbKey(myNm() || ''), i = L.findIndex(p => p.k === me), lead = L[0];
-  const w = CH.tree && myNm() ? champWhere(CH.tree, null) : null;
-  const mo = CH.tree ? champMonths(CH.tree)[0] : null, fresh = mo && ymNext(mo.ym) === ymOf(Date.now()) && new Date().getUTCDate() <= 7;
-  if (mo) setTimeout(champMonthNote, 0);
-  return `<div class="h2chh"><span class="h2cht">🏆 ${T('Championship')}</span>${L.length ? `<small>${T('{0} players', L.length)}</small>` : ''}</div>
-    ${fresh ? `<div class="h2chnew">🎉 ${T('The champions of {0}: {1} (IMP) · {2} (MP)', ymName(mo.ym), mo.imp[0] ? esc(mo.imp[0].name) : '—', mo.mp[0] ? esc(mo.mp[0].name) : '—')}</div>` : ''}
-    <div class="h2chtag">${T('Same boards for everyone, one crown. Can you take it?')}</div>
-    ${lead ? `<div class="h2chl">👑 <b>${esc(lead.name)}</b> <small>${fmtSigned(Math.round(lead.ai * 100) / 100)} IMP · ${Math.round(lead.am)}%</small></div>` : ''}
-    ${i >= 0 ? `<div class="h2chm">${T('You: place {0}', i + 1)}</div>` : ''}
-    <div class="h2chb"><button class="btn h2go" id="chGo">▶ ${w && w.n ? T('Continue round {0} ({1}/8)', w.r, w.n) : T('Round {0}', w ? w.r : 1)}</button><button class="btn h2chs" id="chShow">${T('Standings')}</button></div>`;
 }
 // the championship page: the standings (every player) and your rounds
 async function showChamp() {
@@ -15123,13 +15541,6 @@ function fanHtml(seat, max) {
   const h = sortHand(handsNow()[seat]);
   return `<div class="fan" data-max="${max}">${h.map(c => cardHtml(c, (ctl ? (leg.includes(c) ? 'play' : 'dim') : '') + (c === ui.hintCard ? ' hint' : ''))).join('')}</div>`;
 }
-function dummyCols(seat) {
-  const { ctl, leg } = ctlInfo(seat), h = handsNow()[seat];
-  // the card size follows the screen height, so the longest suit fits and the page never has to scroll
-  const n = Math.max(1, ...ORDER.map(s => E.inSuit(h, s).length)), fit = ui.dwFit && ui.dwFit.h === innerHeight && ui.dwFit.w === innerWidth ? ui.dwFit.dw : 99;
-  const dw = Math.round(Math.max(26, Math.min(innerWidth <= 600 ? 40 : 52, fit, innerHeight * 0.25 / (1.3 + (n - 1) * 0.5))));
-  return `<div class="dcols" style="--dw:${dw}" data-dw="${dw}" data-n="${n}">${ORDER.map(s => `<div class="dcol">${E.desc(E.inSuit(h, s)).map(c => cardHtml(c, 'dc' + (ctl ? (leg.includes(c) ? ' play' : ' dim') : '') + (c === ui.hintCard ? ' hint' : ''))).join('')}</div>`).join('')}</div>`;
-}
 function vHand(seat) {
   const { ctl, leg } = ctlInfo(seat);
   let o = '<div class="vh">';
@@ -15280,18 +15691,14 @@ async function botAI(seat, text) {
     return { reply: String(j.reply).slice(0, 280), id: /^[0-9a-f-]{36}$/.test(j.id || '') ? j.id : null };
   } finally { clearTimeout(tm); }
 }
-/* the administrator's review of the robots' chats (the Worker's log, read with the review key kept on this device):
-   the 👎 answers first, then all, the 👍 ones and the answers that were held back (the model said it was a person) */
 /* the administrator: how much of the free services is used — the robots' chat (Gemini and Workers AI, a day), the
    errors, and the online database (players online at once against its limit, players, logins today); a bar turns
    orange from 70% and red from 90% of a limit. The limits are the free plans' (Nov 2026): check the providers' pages */
 const USE_LIMITS = { gemini: 1000, ai: 2000, online: 100 };
 async function showUsage() {
-  let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
   const shell = body => openOv('use', `<h2>📈 ${T('Usage and limits')}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  if (!key) { showBotReview('bad'); return; }
   shell(`<div class="muted">${T('Loading…')}</div>`);
-  let d = null; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/usage', { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); } catch (e) { d = { err: String(e.message || e) }; }
+  let d = null; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/usage', { headers: await adminAuth() }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); } catch (e) { d = { err: String(e.message || e) }; }
   if (ui.overlay !== 'use') return;
   const bar = (label, n, lim, note) => { const p = lim ? Math.min(100, Math.round(100 * n / lim)) : 0, c = p >= 90 ? 'bad' : p >= 70 ? 'warn' : 'ok';
     return `<div class="userow"><div><b>${label}</b> <span>${n}${lim ? ' / ' + lim : ''}</span></div>${lim ? `<div class="usebar ${c}"><i style="width:${p}%"></i></div>` : ''}${note ? `<small>${note}</small>` : ''}</div>`; };
@@ -15308,32 +15715,27 @@ async function showUsage() {
     <div class="grp"><span>🐞 ${T('Errors on devices')}</span>${bar(T('Last 24 hours'), (d && d.errors && d.errors.n) || 0, 0, T('{0} kinds', (d && d.errors && d.errors.kinds) || 0))}</div>
     <div class="grp"><span>🗄 ${T('Online database')}</span>${bar(T('Players online now'), onl, USE_LIMITS.online, T('the free plan allows 100 connections at once'))}${bar(T('Players'), c.users == null ? '—' : c.users, 0)}${bar(T('Logins today'), c.logins == null ? '—' : c.logins, 0)}</div>`);
 }
-/* the administrator: the errors the players' devices reported (the Worker's list, read with the same review key) */
-async function showErrs() {
+/* the administrator: the errors the players' devices reported (BridgePlay and the club program), read from the Worker with
+   his database sign-in (no separate key): newest first, how many times, the version, the device; 🗑 clears the list */
+async function adminAuth() {
+  try { await Net.Cloud.session(myNm(), SET.pinH); } catch (e) {}
+  const t = await Net.Cloud.idToken().catch(() => ''); if (t) return { Authorization: 'Firebase ' + t };
   let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
+  return key ? { Authorization: 'Bearer ' + key } : {};
+}
+const uaShort = ua => { ua = String(ua || ''); const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '?';
+  const br = /SamsungBrowser/.test(ua) ? 'Samsung' : /EdgA?\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : ''; return os + (br ? ' · ' + br : ''); };
+async function showErrs() {
   const shell = body => openOv('errs', `<h2>🐞 ${T('Errors on devices')}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  if (!key) { showBotReview('bad'); return; }   // the key is asked for there, once
   shell(`<div class="muted">${T('Loading…')}</div>`);
-  let d; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/errors', { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
+  let d; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/errors', { headers: await adminAuth() }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
   catch (e) { shell(`<div class="muted">⚠ ${esc(String(e.message || e))}</div>`); return; }
   if (ui.overlay !== 'errs') return;
   const day = ts => new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rows = (d.rows || []).map(x => `<details class="errrow"><summary><b>${esc(x.msg)}</b><small>${day(x.last)} · ${x.n}× · ${esc(x.ver || '?')} · ${esc(x.src || '')}</small></summary><pre>${esc(x.stack || '')}</pre><small>${esc(x.ua || '')} · ${esc(x.lang || '')} · ${esc(x.page || '')} · ${T('first')} ${day(x.first)}</small></details>`).join('');
-  shell(rows ? `<div class="muted">${T('Last 30 days')}: ${(d.rows || []).length}</div><div class="errlist">${rows}</div>` : `<div class="muted">${T('No errors reported. 🎉')}</div>`);
-}
-async function showBotReview(f) {
-  let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
-  const tabs = [['bad', '👎'], ['all', T('All')], ['good', '👍'], ['blocked', '⛔']].map(([k, l]) => `<button class="btn mini-btn${k === f ? ' gold' : ''}" data-brf="${k}">${l}</button>`).join('');
-  const shell = body => openOv('botrev', `<h2>💬 ${T("Robots' chats")}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  if (!key) { shell(`<div class="muted">${T('The review key (set once on the Worker) is kept on this device only.')}</div><div class="row2"><input class="tok" id="brKey" type="password" autocomplete="off" placeholder="${T('Review key')}"><button class="btn gold" id="brKeySave">${T('Save')}</button></div>`); return; }
-  shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">${T('Loading…')}</div>`);
-  let d;
-  try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/review?days=30&f=' + f, { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
-  catch (e) { shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">⚠ ${esc(String(e.message || e))}</div><div class="row2"><button class="btn mini-btn" id="brKeyForget">${T('Change the key')}</button></div>`); return; }
-  if (ui.overlay !== 'botrev') return;
-  const st = d.stats || {}, day = ts => new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rows = (d.rows || []).map(x => `<div class="brrow${x.rate < 0 ? ' bad' : x.rate > 0 ? ' good' : ''}"><small>${day(x.ts)} · ${esc(x.lang || '')} · ${esc(x.bot || '')} (${x.role === 'partner' ? T('partner') : T('opponent')}) · ${esc(x.phase || '')}${x.src === 'blocked' ? ' · ⛔' : x.src === 'fixed' ? ' · 🔒' : ''}${x.rate ? ' · ' + (x.rate > 0 ? '👍' : '👎') : ''}</small><div>🙂 ${esc(x.text || '')}</div><div>🤖 ${esc(x.reply || '')}</div></div>`).join('') || `<div class="muted">${T('Nothing here yet.')}</div>`;
-  shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">${T('Last {0} days', d.days)}: ${st.n || 0} ${T('answers')} · 👍 ${st.up || 0} · 👎 ${st.down || 0} · ⛔ ${st.blocked || 0}</div><div class="brlist">${rows}</div>`);
+  const L = (d.rows || []).sort((a, b) => b.last - a.last), now = Date.now(), d1 = L.filter(x => now - x.last < 864e5).length;
+  const rows = L.map(x => `<details class="errrow${now - x.last < 864e5 ? ' new' : ''}"><summary><b>${esc(x.msg)}</b><small>${x.app === 'club' ? '🏛 ' + T('Clubs') : '🃏 BridgePlay'} · ${day(x.last)} · ${x.n}× · ${esc(x.ver || '?')} · ${esc(uaShort(x.ua))}</small><small>${esc(x.src || '')}</small></summary><pre>${esc(x.stack || '')}</pre><small>${esc(x.ua || '')} · ${esc(x.lang || '')} · ${esc(x.page || '')} · ${T('first')} ${day(x.first)}</small></details>`).join('');
+  shell(rows ? `<div class="muted">${T('Last 30 days')}: ${L.length} · ${T('Last 24 hours')}: ${d1}</div><div class="errlist">${rows}</div><div class="row2"><button class="btn" id="errClear">🗑 ${T('Clear the list')}</button></div>` : `<div class="okmsg">${T('No errors reported. 🎉')}</div>`);
+  const c = document.getElementById('errClear'); if (c) c.onclick = () => askYes(T('Clear the list') + '?', async () => { try { await fetch(BOT_AI.replace(/\/$/, '') + '/errors/clear', { method: 'POST', headers: await adminAuth() }); } catch (e) {} showErrs(); });
 }
 // the end of a board: now and then a word from the table, as people do
 function botBoardEnd(e) {
@@ -15632,12 +16034,6 @@ function render() {
 }
 /* ---- chat while playing: a column on the right on a wide screen; on a phone (or a narrow window) a panel that
    opens from the bottom with 💬 and closes after Send. At an online table there are two tabs: table and lobby. ---- */
-// who is in the lobby: tap a name to write to that player privately
-function whoHtml() {
-  friendsCheck();
-  const names = Net.knownNames().sort((a, b) => isFriend(b) - isFriend(a)), un = n => { const c = Object.entries(Net.st.dmUnread).find(([k, v]) => v && Net.st.dms[k] && Net.st.dms[k].name.toLowerCase() === n.toLowerCase()); return c ? ` <span class="badge">${c[1]}</span>` : ''; };
-  return names.length ? `<small>${T('In the lobby')}:</small> ${names.map(n => `<button class="whob" data-who="${esc(n)}">${isFriend(n) ? '★' : '●'} ${esc(n)}${(s => s ? ` <small>${s}</small>` : '')(Net.sysShort(Net.profOf(n)))} 💬${un(n)}</button>`).join('')}` : `<small>${T('Nobody else is in the lobby right now.')}</small>`;
-}
 const dockWide = () => window.matchMedia('(min-width:1100px)').matches;
 function toggleDock() {
   if (dockWide()) { const i = $('dMsg'); if (i) i.focus(); return; }
@@ -15881,8 +16277,6 @@ function setPractice(k) {
   Store.saveSettings(SET); save();
   flash(c ? '📚 ' + T('Practising {0}: the next deals use it', c.n) : T('Practice ended — normal random deals'), 2200);
 }
-function startPractice(k) { setPractice(k); }
-function stopPractice() { SET.practice = ''; Store.saveSettings(SET); save(); render(); flash(T('Practice ended — normal random deals'), 2000); }
 function homeShell() { return homeShell2(); }
 // the new home page: the you strip, the Play card (a fan of four cards) with three tiles, the practice box, the open
 // tables; the lobby chat beside them (under them on a phone). Same ids as the classic page.
@@ -16898,19 +17292,6 @@ const ROBOT_LEARNED = [
   { v: 380, tr: 'Konvansiyon çalışan her oyuncunun masasında da bütün elleri görüyorum (deklarede ortağın gerçek eli, oyunda dört el).', en: 'I also see every hand at the table of any player practising conventions.' },
   { v: 379, tr: 'Servet açınca (Ayarlar → Robotlar tüm elleri görsün) bütün elleri görüyorum: deklarede ortağımın gerçek elini, kart oyununda ve defansta dört eli (double dummy en iyi kart). Rakip robotlar için de geçerli.', en: 'With Servet\'s switch on I see every hand: partner\'s real hand in the bidding, all four in the play and defence (the double-dummy best card). The opponents too.' },
 ];
-// the lesson book the robots learned by themselves (accepted on the system tables): our games' robots use it
-let LESSONS = null;
-fetch('https://raw.githubusercontent.com/Servetsvm/bridge/robots-data/lessons.json?t=' + Math.floor(Date.now() / 600e3), { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
-  .then(d => { if (d && d.acc && d.acc.book) { LESSONS = d.acc; BOT_OPT.lessons = d.acc.book; } }).catch(() => {});
-function learnedMsg() {
-  if (typeof Net === 'undefined' || !Net.isAdmin()) return;
-  const seen = SET.learnedSeen || 0, L = ROBOT_LEARNED.filter(x => x.v > seen);
-  // what the robots learned by themselves since Servet last looked
-  if (LESSONS && LESSONS.v > (SET.lessonSeen || 0) && LESSONS.tr) L.push({ tr: `Robotlar kendi hatalarından öğrendi (ders defteri ${LESSONS.v}): kaybedilen levée %${LESSONS.gain} azaldı. ` + LESSONS.tr.join(' · ') });
-  if (!L.length || ui.overlay) return;
-  SET.learnedSeen = Math.max(...ROBOT_LEARNED.map(x => x.v)); if (LESSONS) SET.lessonSeen = LESSONS.v; Store.saveSettings(SET); save();
-  openOv('learned', `<h2>🤖 Robot yeni öğrendi</h2>${L.map(x => `<div class="cvreq"><div class="cvb">${esc(x.tr)}</div></div>`).join('')}<div class="row2"><button class="btn gold" id="oClose">Kapat</button></div>`);
-}
 // the notes no longer pop up (Servet's wish): Admin → What the robots learned lists them all, newest first
 function showLearned() {
   const L = ROBOT_LEARNED.slice().sort((a, b) => b.v - a.v);
@@ -17228,14 +17609,6 @@ const rtShown = () => { const el = $('hRobot'); return !!(el && el.offsetParent 
 // the card needs none of the tables' files: drawn at once; a table's file comes when its button is tapped
 setTimeout(() => { const el = $('hRobot'); if (el) { el.innerHTML = rtCardHtml(); if (!el.innerHTML) el.style.display = 'none'; } }, 300);
 /* Settings: can the app open without internet (on a plane)? Every file it needs to start is in the phone's offline copy */
-async function offReadyCheck() {
-  const el = $('offReady'); if (!el) return;
-  if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) { el.textContent = location.protocol === 'file:' ? '' : '⏳ ' + T('Not ready to play without internet yet: keep the app open with internet for a minute.'); return; }
-  const need = ['./', 'css/style.css', 'js/core.js', 'js/bidding.js', 'js/play.js', 'js/app.js', 'js/net.js', 'js/dds.js', 'js/lang/' + (SET.lang || 'en') + '.js'];
-  let ok = true; try { for (const f of need) if (!(await caches.match(f, { ignoreSearch: true }))) { ok = false; break; } } catch (e) { ok = false; }
-  el.className = 'offready ' + (ok ? 'ok' : 'muted');
-  el.textContent = ok ? '✈️ ' + T('Ready to play without internet (on a plane too)') + ' ✓' : '⏳ ' + T('Not ready to play without internet yet: keep the app open with internet for a minute.');
-}
 function showSettings() {
   setTimeout(pushStateShow, 0);
   if (typeof Net !== 'undefined' && SET.notify !== false) setTimeout(() => pushSetup(true), 50);   // looked at again each time Settings opens
@@ -18252,7 +18625,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'instGo') { instGo(); return; }
   if (t.id === 'welGo' || t.id === 'welClose') { welcomeClose(t.id === 'welGo'); return; }
   if (t.dataset.pldet) { ev_.preventDefault(); ui.plOpen = ui.plOpen === t.dataset.pldet ? null : t.dataset.pldet; showPlayers(); return; }
-  if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admBotChat">💬 ${T('Robots\' chats')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'admPlayers') { ui.plList = null; ui.plSel = new Set(); ui.plQ = ''; ui.plFocus = 0; showPlayers(); return; }
   if (t.id === 'plDel') { playersDelete(); return; }
   if (t.dataset && t.dataset.plshow) { ev_.preventDefault(); ui.plBack = true; showPlayer(t.dataset.plshow); return; }   // All players: a name opens the player's card (Close goes back to the list)
@@ -18407,13 +18780,9 @@ document.addEventListener('click', ev_ => {
   if (t.id === "bStart") { if (online() && !guest() && G.phase === "lobby") { Net.note((Net.st.names[SET.seat] || "Host") + " started the game"); if (Net.st.tour) tableBoard(); else newBoard(); } return; }
   if (t.dataset.ai != null) { ui.lastExpl = ui.lastExpl === +t.dataset.ai ? null : +t.dataset.ai; ui.hintBid = null; if (ui.overlay === 'auc') showAuction(); else render(); return; }
   if (t.dataset.brate) { const [id, v] = t.dataset.brate.split(':'), m = BOT.chat.find(x => x.aiId === id); if (m && !m.rate) { m.rate = +v; renderDock(); fetch(BOT_AI.replace(/\/$/, '') + '/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, v: +v }) }).catch(() => {}); } return; }
-  if (t.id === 'admBotChat') { showBotReview('bad'); return; }
   if (t.id === 'admErrs') { showErrs(); return; }
   if (t.id === 'admUse') { showUsage(); return; }
   if (t.id === 'admLearned') { showLearned(); return; }
-  if (t.dataset.brf) { showBotReview(t.dataset.brf); return; }
-  if (t.id === 'brKeySave') { const i = $('brKey'); try { localStorage.setItem('bridge-bot-review', (i && i.value || '').trim()); } catch (e) {} showBotReview('bad'); return; }
-  if (t.id === 'brKeyForget') { try { localStorage.removeItem('bridge-bot-review'); } catch (e) {} showBotReview('bad'); return; }
   if (t.dataset.lvl) { ui.selLvl = +t.dataset.lvl; renderBidbox(); return; }
   if (t.dataset.call != null && G.phase === 'bid' && bidTurn() === U()) { const v = t.dataset.call; const c = (v === 'P' || v === 'X' || v === 'XX') ? v : +v; if (c !== -1) { const al = ui.alertOn ? (ui.alertTxt || '').trim() || T('Alert') : null; ui.alertOn = false; ui.alertTxt = ''; makeCall(U(), c, undefined, al); } return; }
   if (t.dataset.c != null && t.classList.contains('play')) { const c = +t.dataset.c; const seat = G.play.turn; if (G.play.hands[seat].includes(c)) playCard(seat, c); return; }
@@ -22344,15 +22713,6 @@ const ctPairTxt = p => p.robot || (!p.ka && !p.kb && !p.a && !p.b) ? '🤖 ' + T
 // a club's evening to show: the one being played, else the soonest
 const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date.now()) || a.d - b.d)[0];
 function ctOnePerClub(L) { const by = {}; for (const x of L) (by[x.club] || (by[x.club] = [])).push(x); return Object.values(by).map(ctFirst).sort((a, b) => a.d - b.d); }
-function ctCardHtml() {
-  const L = ctOnePerClub(ctList()); if (!L.length || !myNm()) return '';
-  return L.slice(0, 3).map(x => {
-    const mine = ctMine(x), seeking = x.seek.some(s => s.k === ctMe()), started = x.d <= Date.now();
-    if (started && !x.plan) ctEnsurePlan(x);
-    if (x.i.open && x.plan) return `<button class="hcard ctcard short reg" data-ct="${esc(x.club + '|' + x.id)}"><b>🏛 ${esc(x.i.cn || x.club)} <span class="ctonl">🟢 Online</span> ${T('Sit down')}<i class="ctmore">›</i></b></button>`;
-    return `<button class="hcard ctcard short${mine ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🏛 ${esc(x.i.cn || x.club)} <span class="ctonl">Online</span><i class="ctmore">›</i></b></button>`;
-  }).join('');
-}
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
@@ -23941,19 +24301,6 @@ const SB = (() => {
   const gameLink = () => appLink() + '#sb=' + sb.id;
   const linkText = () => `🃏 ${sb.g.m.n}\n${gameLink()}`;
   const sendBtns = t => `<span class="sbsend"><button class="btn mini-btn sbwa" data-sbsend="wa:${t}" title="WhatsApp">${ICON_WA}</button><button class="btn mini-btn sbsms" data-sbsend="sms:${t}" title="SMS">${ICON_SMS}</button></span>`;
-  // a table's players: a member number typed into a box becomes the member's name
-  // the players at the table, drawn as the table; or the box for one seat
-  function compassHtml(t) {
-    if (!sb.seats || sb.seats.t !== t) sb.seats = { t, n: '', s: '', e: '', w: '' };
-    const st = sb.seats;
-    if (sb.seatK) return `<div class="sbc-edit"><div class="sbc-head">${T('Table {0}', t)} · <b>${SEAT[SEATK[sb.seatK]]}</b></div>
-      <input id="sbSeatIn" class="sbc-input" maxlength="40" autocomplete="off" placeholder="${T('Member number or name')}" value="${esc(st[sb.seatK] || '')}">
-      <div id="sbSeatFound" class="sbc-found"></div>
-      <div class="row2"><button class="btn" id="sbSeatCancel">✕ ${T('Cancel')}</button><button class="btn new" id="sbSeatOk">✓ OK</button></div></div>`;
-    const seat = k => `<button class="sbc-pos sbc-${k}" data-sbseat="${k}"><small>${SEAT[SEATK[k]]}</small><b>${st[k] ? esc(st[k]) : '＋'}</b></button>`;
-    return `<div class="grp"><span>${T('Players')}</span><div class="sbc-table">${seat('n')}${seat('w')}<div class="sbc-mid">${T('Table {0}', t)}</div>${seat('e')}${seat('s')}</div>
-      <div class="row2"><button class="btn new" id="sbSeatsGo">${T('Continue')} →</button></div></div>`;
-  }
   // a member number in the seat's box: the name under it at once, or ❓ (then a name is typed)
   let seatLookT = 0;
   document.addEventListener('input', e => {
@@ -24116,26 +24463,6 @@ const SB = (() => {
     sb.simBusy = false;
   }
   setInterval(simTick, 3000);
-  async function simFill() {
-    const g = sb.g, m = g.m; if (!m.test || sb.busy) return;
-    sb.busy = true; let up = {}, n = 0;
-    try {
-      await signIn();
-      for (let b = 1; b <= m.bd; b++) {
-        const deal = simDeal(b), mine = myTable(b);
-        for (let t = 1; t <= m.tb; t++) {
-          if (t === mine || (((g.r || {})[b] || {})[t]) || (moving(m) && !seatsAt(roundOf(b), t))) continue;
-          const r = simResult(b, t, deal); r.sc = nsScore(b, r); r.ts = Date.now(); r.ok = true; r.sim = 1;
-          up['sb/' + sb.id + '/r/' + b + '/' + t] = r; n++;
-        }
-        sb.simMsg = T('Filling in… {0}/{1}', b, m.bd); show(); await new Promise(res => setTimeout(res, 0));
-        if (Object.keys(up).length >= 60) { await C().patch('', up); up = {}; }
-      }
-      if (Object.keys(up).length) await C().patch('', up);
-      sb.err = '';
-    } catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
-    sb.busy = false; sb.simMsg = ''; try { await loadGame(sb.id); } catch (e) {} flash('🤖 ' + T('{0} scores entered', n), 2200); show();
-  }
   // the other pair has checked the score at the table
   async function confirmScore() {
     const b = sb.board, mt = myTable(); if (!b || !mt || sb.busy) return;

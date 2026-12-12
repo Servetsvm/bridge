@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v962`, kulüpler `kulup-v316`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v963`, kulüpler `kulup-v317`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v962`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- Hata izleme, temizlik, çeviriler (kullanıcı; Rıfkı önemsiz): Yönetici → Cihazlardaki hatalar yeniden çalışıyor — Worker `/err` D1 yokken KV `PUSH`'a yazar (`err:<tür>`, 30 gün, tür başına 10 dk'da bir, günde en çok 150 yeni tür), `/errors` ve `/usage` yönetici Firebase oturumuyla (`isAdmin`; review key gerekmez), `/errors/clear`; kulüp programı da hata yollar (core.js başı, `app:'club'`); ekranda 🏛/🃏, son 24 saat kırmızı, 🗑 Listeyi temizle. Çalışmayan Robot sohbetleri ekranı (D1 yok) ve lessons.json indirmesi (`acc` false, kullanılmıyordu) kalktı; ~35 kullanılmayan fonksiyon silindi (app/social/clubtour, kulupler table-play/admin-panel). Çeviriler: ana uygulamada eksik 57 yazı (yönetici ekranları, öğrenme raporu, teklif alıştırması) 8 dilde, kulüp programında 44 yazı 7 dilde → eksik 0. v963 / kulup-v317.
 - Genel kontrol (kullanıcı: "sistemi komple kontrol et"): çiftlerin isimleri bütün liste olarak yazılıyordu (`setPairs` → PUT) → aynı anda isim giren iki masa birbirinin isimlerini silebiliyordu; artık yalnız değişen çiftler (`DB.setDiff('pairs')`, skorlar gibi). Kökteki yanlışlıkla girmiş `close-ask.png` silindi. Rapor: yönetici hesabı 4 haneli PIN (deneme sınırı yok), Rıfkı DB kısa kurallar (herkes silebilir), veritabanı yedeği yok, kulüp testleri depoda yok, `logs` dizisi de bütün yazılıyor (kayıt kaybolabilir), ~40 kullanılmayan fonksiyon. v962 / kulup-v316.
 - 2. turdan sonra girilen isimler kaydedilmiyordu (kullanıcı: Bye'dan gelen çiftin adını girdi, sonraki masada yine soruldu; DB'de p7 hâlâ "Pair 7"): telefon tur sonunda kendiliğinden yeni masaya geçince (`bg_seat` t/r zaten yeni masa) Devam → `bgPlayerEntry` sonrası "masasına dönen telefon" dalı doğrudan `renderTableDetail`'e gidiyor, bekleyen isimleri (`BG_PENDING`) kaydeden `bmShowNewPlayers` atlanıyordu → bekleyen isim varsa o dal kullanılmaz. Sahte DB ile denendi. v961 / kulup-v315.
 - Tur sonunda "Bu telefon kimin?" sorusu tamamen kalktı (kullanıcı: çok karışık, başta Gezer seçildi): BridgePlay adı masadaki bir oyuncuysa (`bmMeIn`) telefon o çiftle gider (OK — ➜ Masa n); değilse tek "OK", telefon bu masada kalır (`bg_seat.fx`, sonraki turlarda da) → bir masada iki telefon olmaz. Oyuncunun kendi telefonu başka adla açılmışsa yeni masada 🔢 Başka masa seç. Sahte DB: OK → tur 2'de Masa 2, isimler dolu, kilit 2_2. v960 / kulup-v314.

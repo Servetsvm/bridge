@@ -12,7 +12,7 @@
     if (src && /^(chrome|moz|safari)-extension:|^https?:/.test(src)) return;   // another site's or an extension's
     const k = msg + src; if (seen.has(k)) return; seen.add(k); left--;
     let lang = ''; try { lang = (typeof SET !== 'undefined' && SET.lang) || ''; } catch (e) {}
-    try { fetch(URL_, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, src, ver, lang, stack: String(stack || '').slice(0, 1200), ua: navigator.userAgent.slice(0, 120), page: location.pathname.slice(0, 80) }) }).catch(() => {}); } catch (e) {}
+    try { fetch(URL_, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg, src, ver, lang, stack: String(stack || '').slice(0, 1200), ua: navigator.userAgent.slice(0, 120), page: location.pathname.slice(0, 80), app: 'app' }) }).catch(() => {}); } catch (e) {}
   };
   window.addEventListener('error', e => { if (e && e.message) send(e.message, e.filename, e.lineno, e.error && e.error.stack); });
   window.addEventListener('unhandledrejection', e => { const r = e && e.reason; send(r && r.message || String(r), r && r.fileName || '', 0, r && r.stack); });
@@ -458,21 +458,6 @@ function rankBig(p, name) {
   else if (r.i >= r.cap) next = T('{0} more boards to reach {1}', Math.max(1, boardsFor(r.i + 1) - r.boards), rankTxt(r.i + 1));
   else { const need = Math.max(1, Math.ceil(1350 + 8 * (r.i - r.bonus + 1) - 4 - r.rt)); next = T('{0} rating points to {1}', need, rankTxt(r.i + 1)); }
   return `<span class="rkbig s${Math.floor(r.i / 13)}">${rankTxt(r.i)}</span> <small class="muted">${next}</small>`;
-}
-// the home page card: the leader, your place, start or go on
-function champCardHtml() {
-  if (typeof Net === 'undefined' || !Net.Cloud.on) return '';
-  if (!CH.tree || Date.now() - CH.at > 60000) champLoad();
-  const L = CH.tree ? champRank(CH.tree) : [], me = Net.fbKey(myNm() || ''), i = L.findIndex(p => p.k === me), lead = L[0];
-  const w = CH.tree && myNm() ? champWhere(CH.tree, null) : null;
-  const mo = CH.tree ? champMonths(CH.tree)[0] : null, fresh = mo && ymNext(mo.ym) === ymOf(Date.now()) && new Date().getUTCDate() <= 7;
-  if (mo) setTimeout(champMonthNote, 0);
-  return `<div class="h2chh"><span class="h2cht">🏆 ${T('Championship')}</span>${L.length ? `<small>${T('{0} players', L.length)}</small>` : ''}</div>
-    ${fresh ? `<div class="h2chnew">🎉 ${T('The champions of {0}: {1} (IMP) · {2} (MP)', ymName(mo.ym), mo.imp[0] ? esc(mo.imp[0].name) : '—', mo.mp[0] ? esc(mo.mp[0].name) : '—')}</div>` : ''}
-    <div class="h2chtag">${T('Same boards for everyone, one crown. Can you take it?')}</div>
-    ${lead ? `<div class="h2chl">👑 <b>${esc(lead.name)}</b> <small>${fmtSigned(Math.round(lead.ai * 100) / 100)} IMP · ${Math.round(lead.am)}%</small></div>` : ''}
-    ${i >= 0 ? `<div class="h2chm">${T('You: place {0}', i + 1)}</div>` : ''}
-    <div class="h2chb"><button class="btn h2go" id="chGo">▶ ${w && w.n ? T('Continue round {0} ({1}/8)', w.r, w.n) : T('Round {0}', w ? w.r : 1)}</button><button class="btn h2chs" id="chShow">${T('Standings')}</button></div>`;
 }
 // the championship page: the standings (every player) and your rounds
 async function showChamp() {
@@ -1201,13 +1186,6 @@ function fanHtml(seat, max) {
   const h = sortHand(handsNow()[seat]);
   return `<div class="fan" data-max="${max}">${h.map(c => cardHtml(c, (ctl ? (leg.includes(c) ? 'play' : 'dim') : '') + (c === ui.hintCard ? ' hint' : ''))).join('')}</div>`;
 }
-function dummyCols(seat) {
-  const { ctl, leg } = ctlInfo(seat), h = handsNow()[seat];
-  // the card size follows the screen height, so the longest suit fits and the page never has to scroll
-  const n = Math.max(1, ...ORDER.map(s => E.inSuit(h, s).length)), fit = ui.dwFit && ui.dwFit.h === innerHeight && ui.dwFit.w === innerWidth ? ui.dwFit.dw : 99;
-  const dw = Math.round(Math.max(26, Math.min(innerWidth <= 600 ? 40 : 52, fit, innerHeight * 0.25 / (1.3 + (n - 1) * 0.5))));
-  return `<div class="dcols" style="--dw:${dw}" data-dw="${dw}" data-n="${n}">${ORDER.map(s => `<div class="dcol">${E.desc(E.inSuit(h, s)).map(c => cardHtml(c, 'dc' + (ctl ? (leg.includes(c) ? ' play' : ' dim') : '') + (c === ui.hintCard ? ' hint' : ''))).join('')}</div>`).join('')}</div>`;
-}
 function vHand(seat) {
   const { ctl, leg } = ctlInfo(seat);
   let o = '<div class="vh">';
@@ -1358,18 +1336,14 @@ async function botAI(seat, text) {
     return { reply: String(j.reply).slice(0, 280), id: /^[0-9a-f-]{36}$/.test(j.id || '') ? j.id : null };
   } finally { clearTimeout(tm); }
 }
-/* the administrator's review of the robots' chats (the Worker's log, read with the review key kept on this device):
-   the 👎 answers first, then all, the 👍 ones and the answers that were held back (the model said it was a person) */
 /* the administrator: how much of the free services is used — the robots' chat (Gemini and Workers AI, a day), the
    errors, and the online database (players online at once against its limit, players, logins today); a bar turns
    orange from 70% and red from 90% of a limit. The limits are the free plans' (Nov 2026): check the providers' pages */
 const USE_LIMITS = { gemini: 1000, ai: 2000, online: 100 };
 async function showUsage() {
-  let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
   const shell = body => openOv('use', `<h2>📈 ${T('Usage and limits')}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  if (!key) { showBotReview('bad'); return; }
   shell(`<div class="muted">${T('Loading…')}</div>`);
-  let d = null; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/usage', { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); } catch (e) { d = { err: String(e.message || e) }; }
+  let d = null; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/usage', { headers: await adminAuth() }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); } catch (e) { d = { err: String(e.message || e) }; }
   if (ui.overlay !== 'use') return;
   const bar = (label, n, lim, note) => { const p = lim ? Math.min(100, Math.round(100 * n / lim)) : 0, c = p >= 90 ? 'bad' : p >= 70 ? 'warn' : 'ok';
     return `<div class="userow"><div><b>${label}</b> <span>${n}${lim ? ' / ' + lim : ''}</span></div>${lim ? `<div class="usebar ${c}"><i style="width:${p}%"></i></div>` : ''}${note ? `<small>${note}</small>` : ''}</div>`; };
@@ -1386,32 +1360,27 @@ async function showUsage() {
     <div class="grp"><span>🐞 ${T('Errors on devices')}</span>${bar(T('Last 24 hours'), (d && d.errors && d.errors.n) || 0, 0, T('{0} kinds', (d && d.errors && d.errors.kinds) || 0))}</div>
     <div class="grp"><span>🗄 ${T('Online database')}</span>${bar(T('Players online now'), onl, USE_LIMITS.online, T('the free plan allows 100 connections at once'))}${bar(T('Players'), c.users == null ? '—' : c.users, 0)}${bar(T('Logins today'), c.logins == null ? '—' : c.logins, 0)}</div>`);
 }
-/* the administrator: the errors the players' devices reported (the Worker's list, read with the same review key) */
-async function showErrs() {
+/* the administrator: the errors the players' devices reported (BridgePlay and the club program), read from the Worker with
+   his database sign-in (no separate key): newest first, how many times, the version, the device; 🗑 clears the list */
+async function adminAuth() {
+  try { await Net.Cloud.session(myNm(), SET.pinH); } catch (e) {}
+  const t = await Net.Cloud.idToken().catch(() => ''); if (t) return { Authorization: 'Firebase ' + t };
   let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
+  return key ? { Authorization: 'Bearer ' + key } : {};
+}
+const uaShort = ua => { ua = String(ua || ''); const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '?';
+  const br = /SamsungBrowser/.test(ua) ? 'Samsung' : /EdgA?\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : ''; return os + (br ? ' · ' + br : ''); };
+async function showErrs() {
   const shell = body => openOv('errs', `<h2>🐞 ${T('Errors on devices')}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  if (!key) { showBotReview('bad'); return; }   // the key is asked for there, once
   shell(`<div class="muted">${T('Loading…')}</div>`);
-  let d; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/errors', { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
+  let d; try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/errors', { headers: await adminAuth() }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
   catch (e) { shell(`<div class="muted">⚠ ${esc(String(e.message || e))}</div>`); return; }
   if (ui.overlay !== 'errs') return;
   const day = ts => new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rows = (d.rows || []).map(x => `<details class="errrow"><summary><b>${esc(x.msg)}</b><small>${day(x.last)} · ${x.n}× · ${esc(x.ver || '?')} · ${esc(x.src || '')}</small></summary><pre>${esc(x.stack || '')}</pre><small>${esc(x.ua || '')} · ${esc(x.lang || '')} · ${esc(x.page || '')} · ${T('first')} ${day(x.first)}</small></details>`).join('');
-  shell(rows ? `<div class="muted">${T('Last 30 days')}: ${(d.rows || []).length}</div><div class="errlist">${rows}</div>` : `<div class="muted">${T('No errors reported. 🎉')}</div>`);
-}
-async function showBotReview(f) {
-  let key = ''; try { key = localStorage.getItem('bridge-bot-review') || ''; } catch (e) {}
-  const tabs = [['bad', '👎'], ['all', T('All')], ['good', '👍'], ['blocked', '⛔']].map(([k, l]) => `<button class="btn mini-btn${k === f ? ' gold' : ''}" data-brf="${k}">${l}</button>`).join('');
-  const shell = body => openOv('botrev', `<h2>💬 ${T("Robots' chats")}</h2>${body}<div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  if (!key) { shell(`<div class="muted">${T('The review key (set once on the Worker) is kept on this device only.')}</div><div class="row2"><input class="tok" id="brKey" type="password" autocomplete="off" placeholder="${T('Review key')}"><button class="btn gold" id="brKeySave">${T('Save')}</button></div>`); return; }
-  shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">${T('Loading…')}</div>`);
-  let d;
-  try { const r = await fetch(BOT_AI.replace(/\/$/, '') + '/review?days=30&f=' + f, { headers: { Authorization: 'Bearer ' + key } }); d = await r.json(); if (!r.ok) throw new Error(d.error || r.status); }
-  catch (e) { shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">⚠ ${esc(String(e.message || e))}</div><div class="row2"><button class="btn mini-btn" id="brKeyForget">${T('Change the key')}</button></div>`); return; }
-  if (ui.overlay !== 'botrev') return;
-  const st = d.stats || {}, day = ts => new Date(ts).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rows = (d.rows || []).map(x => `<div class="brrow${x.rate < 0 ? ' bad' : x.rate > 0 ? ' good' : ''}"><small>${day(x.ts)} · ${esc(x.lang || '')} · ${esc(x.bot || '')} (${x.role === 'partner' ? T('partner') : T('opponent')}) · ${esc(x.phase || '')}${x.src === 'blocked' ? ' · ⛔' : x.src === 'fixed' ? ' · 🔒' : ''}${x.rate ? ' · ' + (x.rate > 0 ? '👍' : '👎') : ''}</small><div>🙂 ${esc(x.text || '')}</div><div>🤖 ${esc(x.reply || '')}</div></div>`).join('') || `<div class="muted">${T('Nothing here yet.')}</div>`;
-  shell(`<div class="row2 brtabs">${tabs}</div><div class="muted">${T('Last {0} days', d.days)}: ${st.n || 0} ${T('answers')} · 👍 ${st.up || 0} · 👎 ${st.down || 0} · ⛔ ${st.blocked || 0}</div><div class="brlist">${rows}</div>`);
+  const L = (d.rows || []).sort((a, b) => b.last - a.last), now = Date.now(), d1 = L.filter(x => now - x.last < 864e5).length;
+  const rows = L.map(x => `<details class="errrow${now - x.last < 864e5 ? ' new' : ''}"><summary><b>${esc(x.msg)}</b><small>${x.app === 'club' ? '🏛 ' + T('Clubs') : '🃏 BridgePlay'} · ${day(x.last)} · ${x.n}× · ${esc(x.ver || '?')} · ${esc(uaShort(x.ua))}</small><small>${esc(x.src || '')}</small></summary><pre>${esc(x.stack || '')}</pre><small>${esc(x.ua || '')} · ${esc(x.lang || '')} · ${esc(x.page || '')} · ${T('first')} ${day(x.first)}</small></details>`).join('');
+  shell(rows ? `<div class="muted">${T('Last 30 days')}: ${L.length} · ${T('Last 24 hours')}: ${d1}</div><div class="errlist">${rows}</div><div class="row2"><button class="btn" id="errClear">🗑 ${T('Clear the list')}</button></div>` : `<div class="okmsg">${T('No errors reported. 🎉')}</div>`);
+  const c = document.getElementById('errClear'); if (c) c.onclick = () => askYes(T('Clear the list') + '?', async () => { try { await fetch(BOT_AI.replace(/\/$/, '') + '/errors/clear', { method: 'POST', headers: await adminAuth() }); } catch (e) {} showErrs(); });
 }
 // the end of a board: now and then a word from the table, as people do
 function botBoardEnd(e) {
@@ -1710,12 +1679,6 @@ function render() {
 }
 /* ---- chat while playing: a column on the right on a wide screen; on a phone (or a narrow window) a panel that
    opens from the bottom with 💬 and closes after Send. At an online table there are two tabs: table and lobby. ---- */
-// who is in the lobby: tap a name to write to that player privately
-function whoHtml() {
-  friendsCheck();
-  const names = Net.knownNames().sort((a, b) => isFriend(b) - isFriend(a)), un = n => { const c = Object.entries(Net.st.dmUnread).find(([k, v]) => v && Net.st.dms[k] && Net.st.dms[k].name.toLowerCase() === n.toLowerCase()); return c ? ` <span class="badge">${c[1]}</span>` : ''; };
-  return names.length ? `<small>${T('In the lobby')}:</small> ${names.map(n => `<button class="whob" data-who="${esc(n)}">${isFriend(n) ? '★' : '●'} ${esc(n)}${(s => s ? ` <small>${s}</small>` : '')(Net.sysShort(Net.profOf(n)))} 💬${un(n)}</button>`).join('')}` : `<small>${T('Nobody else is in the lobby right now.')}</small>`;
-}
 const dockWide = () => window.matchMedia('(min-width:1100px)').matches;
 function toggleDock() {
   if (dockWide()) { const i = $('dMsg'); if (i) i.focus(); return; }
@@ -1959,8 +1922,6 @@ function setPractice(k) {
   Store.saveSettings(SET); save();
   flash(c ? '📚 ' + T('Practising {0}: the next deals use it', c.n) : T('Practice ended — normal random deals'), 2200);
 }
-function startPractice(k) { setPractice(k); }
-function stopPractice() { SET.practice = ''; Store.saveSettings(SET); save(); render(); flash(T('Practice ended — normal random deals'), 2000); }
 function homeShell() { return homeShell2(); }
 // the new home page: the you strip, the Play card (a fan of four cards) with three tiles, the practice box, the open
 // tables; the lobby chat beside them (under them on a phone). Same ids as the classic page.
@@ -2976,19 +2937,6 @@ const ROBOT_LEARNED = [
   { v: 380, tr: 'Konvansiyon çalışan her oyuncunun masasında da bütün elleri görüyorum (deklarede ortağın gerçek eli, oyunda dört el).', en: 'I also see every hand at the table of any player practising conventions.' },
   { v: 379, tr: 'Servet açınca (Ayarlar → Robotlar tüm elleri görsün) bütün elleri görüyorum: deklarede ortağımın gerçek elini, kart oyununda ve defansta dört eli (double dummy en iyi kart). Rakip robotlar için de geçerli.', en: 'With Servet\'s switch on I see every hand: partner\'s real hand in the bidding, all four in the play and defence (the double-dummy best card). The opponents too.' },
 ];
-// the lesson book the robots learned by themselves (accepted on the system tables): our games' robots use it
-let LESSONS = null;
-fetch('https://raw.githubusercontent.com/Servetsvm/bridge/robots-data/lessons.json?t=' + Math.floor(Date.now() / 600e3), { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
-  .then(d => { if (d && d.acc && d.acc.book) { LESSONS = d.acc; BOT_OPT.lessons = d.acc.book; } }).catch(() => {});
-function learnedMsg() {
-  if (typeof Net === 'undefined' || !Net.isAdmin()) return;
-  const seen = SET.learnedSeen || 0, L = ROBOT_LEARNED.filter(x => x.v > seen);
-  // what the robots learned by themselves since Servet last looked
-  if (LESSONS && LESSONS.v > (SET.lessonSeen || 0) && LESSONS.tr) L.push({ tr: `Robotlar kendi hatalarından öğrendi (ders defteri ${LESSONS.v}): kaybedilen levée %${LESSONS.gain} azaldı. ` + LESSONS.tr.join(' · ') });
-  if (!L.length || ui.overlay) return;
-  SET.learnedSeen = Math.max(...ROBOT_LEARNED.map(x => x.v)); if (LESSONS) SET.lessonSeen = LESSONS.v; Store.saveSettings(SET); save();
-  openOv('learned', `<h2>🤖 Robot yeni öğrendi</h2>${L.map(x => `<div class="cvreq"><div class="cvb">${esc(x.tr)}</div></div>`).join('')}<div class="row2"><button class="btn gold" id="oClose">Kapat</button></div>`);
-}
 // the notes no longer pop up (Servet's wish): Admin → What the robots learned lists them all, newest first
 function showLearned() {
   const L = ROBOT_LEARNED.slice().sort((a, b) => b.v - a.v);
@@ -3306,14 +3254,6 @@ const rtShown = () => { const el = $('hRobot'); return !!(el && el.offsetParent 
 // the card needs none of the tables' files: drawn at once; a table's file comes when its button is tapped
 setTimeout(() => { const el = $('hRobot'); if (el) { el.innerHTML = rtCardHtml(); if (!el.innerHTML) el.style.display = 'none'; } }, 300);
 /* Settings: can the app open without internet (on a plane)? Every file it needs to start is in the phone's offline copy */
-async function offReadyCheck() {
-  const el = $('offReady'); if (!el) return;
-  if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) { el.textContent = location.protocol === 'file:' ? '' : '⏳ ' + T('Not ready to play without internet yet: keep the app open with internet for a minute.'); return; }
-  const need = ['./', 'css/style.css', 'js/core.js', 'js/bidding.js', 'js/play.js', 'js/app.js', 'js/net.js', 'js/dds.js', 'js/lang/' + (SET.lang || 'en') + '.js'];
-  let ok = true; try { for (const f of need) if (!(await caches.match(f, { ignoreSearch: true }))) { ok = false; break; } } catch (e) { ok = false; }
-  el.className = 'offready ' + (ok ? 'ok' : 'muted');
-  el.textContent = ok ? '✈️ ' + T('Ready to play without internet (on a plane too)') + ' ✓' : '⏳ ' + T('Not ready to play without internet yet: keep the app open with internet for a minute.');
-}
 function showSettings() {
   setTimeout(pushStateShow, 0);
   if (typeof Net !== 'undefined' && SET.notify !== false) setTimeout(() => pushSetup(true), 50);   // looked at again each time Settings opens
@@ -4330,7 +4270,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'instGo') { instGo(); return; }
   if (t.id === 'welGo' || t.id === 'welClose') { welcomeClose(t.id === 'welGo'); return; }
   if (t.dataset.pldet) { ev_.preventDefault(); ui.plOpen = ui.plOpen === t.dataset.pldet ? null : t.dataset.pldet; showPlayers(); return; }
-  if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admBotChat">💬 ${T('Robots\' chats')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.id === 'admTog') { const N = Net; openOv('adm', `<h2>👑 ${T('Admin')}</h2><div class="admmenu"><button class="btn" data-stats="1">📊 ${T('Visitor statistics')}</button><button class="btn" id="admPlayers">👥 ${T('All players')}</button><button class="btn" id="hSupIn">📨 ${T('Messages')}${N.supNew ? ` <b class="supc">${N.supNew}</b>` : ''}</button><button class="btn" id="hConvReq">📥 ${T('Convention requests')}${N.cvNew ? ` <b class="supc">${N.cvNew}</b>` : ''}</button><button class="btn" id="hRoboErr">🤖 ${T('Robot mistakes')}</button><button class="btn" id="admErrs">🐞 ${T('Errors on devices')}</button><button class="btn" id="admUse">📈 ${T('Usage and limits')}</button><button class="btn" id="admLearned">🤖 ${T('What the robots learned')}</button><button class="btn" id="hLearn">📈 ${T('Learning report')}${ui.learnNew ? ` <b class="supc">${ui.learnNew}</b>` : ''}</button></div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'admPlayers') { ui.plList = null; ui.plSel = new Set(); ui.plQ = ''; ui.plFocus = 0; showPlayers(); return; }
   if (t.id === 'plDel') { playersDelete(); return; }
   if (t.dataset && t.dataset.plshow) { ev_.preventDefault(); ui.plBack = true; showPlayer(t.dataset.plshow); return; }   // All players: a name opens the player's card (Close goes back to the list)
@@ -4485,13 +4425,9 @@ document.addEventListener('click', ev_ => {
   if (t.id === "bStart") { if (online() && !guest() && G.phase === "lobby") { Net.note((Net.st.names[SET.seat] || "Host") + " started the game"); if (Net.st.tour) tableBoard(); else newBoard(); } return; }
   if (t.dataset.ai != null) { ui.lastExpl = ui.lastExpl === +t.dataset.ai ? null : +t.dataset.ai; ui.hintBid = null; if (ui.overlay === 'auc') showAuction(); else render(); return; }
   if (t.dataset.brate) { const [id, v] = t.dataset.brate.split(':'), m = BOT.chat.find(x => x.aiId === id); if (m && !m.rate) { m.rate = +v; renderDock(); fetch(BOT_AI.replace(/\/$/, '') + '/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, v: +v }) }).catch(() => {}); } return; }
-  if (t.id === 'admBotChat') { showBotReview('bad'); return; }
   if (t.id === 'admErrs') { showErrs(); return; }
   if (t.id === 'admUse') { showUsage(); return; }
   if (t.id === 'admLearned') { showLearned(); return; }
-  if (t.dataset.brf) { showBotReview(t.dataset.brf); return; }
-  if (t.id === 'brKeySave') { const i = $('brKey'); try { localStorage.setItem('bridge-bot-review', (i && i.value || '').trim()); } catch (e) {} showBotReview('bad'); return; }
-  if (t.id === 'brKeyForget') { try { localStorage.removeItem('bridge-bot-review'); } catch (e) {} showBotReview('bad'); return; }
   if (t.dataset.lvl) { ui.selLvl = +t.dataset.lvl; renderBidbox(); return; }
   if (t.dataset.call != null && G.phase === 'bid' && bidTurn() === U()) { const v = t.dataset.call; const c = (v === 'P' || v === 'X' || v === 'XX') ? v : +v; if (c !== -1) { const al = ui.alertOn ? (ui.alertTxt || '').trim() || T('Alert') : null; ui.alertOn = false; ui.alertTxt = ''; makeCall(U(), c, undefined, al); } return; }
   if (t.dataset.c != null && t.classList.contains('play')) { const c = +t.dataset.c; const seat = G.play.turn; if (G.play.hands[seat].includes(c)) playCard(seat, c); return; }

@@ -743,19 +743,6 @@ const SB = (() => {
   const gameLink = () => appLink() + '#sb=' + sb.id;
   const linkText = () => `🃏 ${sb.g.m.n}\n${gameLink()}`;
   const sendBtns = t => `<span class="sbsend"><button class="btn mini-btn sbwa" data-sbsend="wa:${t}" title="WhatsApp">${ICON_WA}</button><button class="btn mini-btn sbsms" data-sbsend="sms:${t}" title="SMS">${ICON_SMS}</button></span>`;
-  // a table's players: a member number typed into a box becomes the member's name
-  // the players at the table, drawn as the table; or the box for one seat
-  function compassHtml(t) {
-    if (!sb.seats || sb.seats.t !== t) sb.seats = { t, n: '', s: '', e: '', w: '' };
-    const st = sb.seats;
-    if (sb.seatK) return `<div class="sbc-edit"><div class="sbc-head">${T('Table {0}', t)} · <b>${SEAT[SEATK[sb.seatK]]}</b></div>
-      <input id="sbSeatIn" class="sbc-input" maxlength="40" autocomplete="off" placeholder="${T('Member number or name')}" value="${esc(st[sb.seatK] || '')}">
-      <div id="sbSeatFound" class="sbc-found"></div>
-      <div class="row2"><button class="btn" id="sbSeatCancel">✕ ${T('Cancel')}</button><button class="btn new" id="sbSeatOk">✓ OK</button></div></div>`;
-    const seat = k => `<button class="sbc-pos sbc-${k}" data-sbseat="${k}"><small>${SEAT[SEATK[k]]}</small><b>${st[k] ? esc(st[k]) : '＋'}</b></button>`;
-    return `<div class="grp"><span>${T('Players')}</span><div class="sbc-table">${seat('n')}${seat('w')}<div class="sbc-mid">${T('Table {0}', t)}</div>${seat('e')}${seat('s')}</div>
-      <div class="row2"><button class="btn new" id="sbSeatsGo">${T('Continue')} →</button></div></div>`;
-  }
   // a member number in the seat's box: the name under it at once, or ❓ (then a name is typed)
   let seatLookT = 0;
   document.addEventListener('input', e => {
@@ -918,26 +905,6 @@ const SB = (() => {
     sb.simBusy = false;
   }
   setInterval(simTick, 3000);
-  async function simFill() {
-    const g = sb.g, m = g.m; if (!m.test || sb.busy) return;
-    sb.busy = true; let up = {}, n = 0;
-    try {
-      await signIn();
-      for (let b = 1; b <= m.bd; b++) {
-        const deal = simDeal(b), mine = myTable(b);
-        for (let t = 1; t <= m.tb; t++) {
-          if (t === mine || (((g.r || {})[b] || {})[t]) || (moving(m) && !seatsAt(roundOf(b), t))) continue;
-          const r = simResult(b, t, deal); r.sc = nsScore(b, r); r.ts = Date.now(); r.ok = true; r.sim = 1;
-          up['sb/' + sb.id + '/r/' + b + '/' + t] = r; n++;
-        }
-        sb.simMsg = T('Filling in… {0}/{1}', b, m.bd); show(); await new Promise(res => setTimeout(res, 0));
-        if (Object.keys(up).length >= 60) { await C().patch('', up); up = {}; }
-      }
-      if (Object.keys(up).length) await C().patch('', up);
-      sb.err = '';
-    } catch (e) { sb.err = T('Could not save. Check the internet connection and try again.'); }
-    sb.busy = false; sb.simMsg = ''; try { await loadGame(sb.id); } catch (e) {} flash('🤖 ' + T('{0} scores entered', n), 2200); show();
-  }
   // the other pair has checked the score at the table
   async function confirmScore() {
     const b = sb.board, mt = myTable(); if (!b || !mt || sb.busy) return;
