@@ -392,6 +392,8 @@ window.bgSeatLook=function(){
   },250);
 };
 // one of the club's members chosen: seated at once
+// the pairs' names as they are now (the other tables may have entered theirs a moment ago; the user's test: duplicates got through)
+const bgFreshPairs=async()=>{ try{ await Promise.all([DB.get('pairs'),DB.get('movements')]); }catch(e){} };
 /* the user, 2026-12-12: a name already entered (another seat here, or a pair at another table) is not taken again */
 function bgDupName(e,k,v){
   const key=nameKey(v); if(!key||bgNoName(v)) return false;
@@ -406,11 +408,11 @@ function bgDupName(e,k,v){
   if(out){ out.className='pe-found no'; out.textContent=msg; } toast(msg);
   return true;
 }
-window.bgSeatPickName=function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; if(bgDupName(e,k,n)) return; e.seats[k]=n.slice(0,40); bgPlayerNames(e.prefix,e.n); };
+window.bgSeatPickName=async function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; await bgFreshPairs(); if(bgDupName(e,k,n)) return; e.seats[k]=n.slice(0,40); bgPlayerNames(e.prefix,e.n); };
 // a member chosen from the names found: seated at once
 window.bgSeatPick=async function(num){
   const e=window._bgEntry, k=window._bgSeatK; if(!e||!k) return;
-  const name=await memberName(num); if(!name) return; if(bgDupName(e,k,name)) return;
+  const name=await memberName(num); if(!name) return; await bgFreshPairs(); if(bgDupName(e,k,name)) return;
   e.seats[k]=name.slice(0,40); bgPlayerNames(e.prefix,e.n);
 };
 window.bgSeatOk=async function(k){
@@ -427,7 +429,7 @@ window.bgSeatOk=async function(k){
     v=name;
   }
   else v=clubNameFix(v);   // the club's spelling of a member typed without Turkish letters ("c karadag" → "C.Karadağ")
-  if(v&&bgDupName(e,k,v)) return;
+  if(v){ await bgFreshPairs(); if(bgDupName(e,k,v)) return; }
   e.seats[k]=v.slice(0,40);
   bgPlayerNames(e.prefix,e.n);
 };
@@ -445,6 +447,9 @@ window.bgPlayerSit=async function(){
   // names missing for the pair from the bye: asked once more before going on
   { const st=e.seats, miss=bgMissNames(e.n).filter(sd=>sd==='ns'?!st.N||!st.S:!st.E||!st.W);
     if(miss.length&&!e.warned){ e.warned=1; toast('⚠️ '+(window.i18nText?i18nText('Enter the names of the pair coming from the bye'):'')); return; } }
+  // once more with the names as they are now: two tables typing the same name at the same time
+  await bgFreshPairs();
+  for(const k of ['N','S','E','W']){ const v=e.seats[k]; if(v&&bgDupName(e,k,v)){ bgPlayerNames(e.prefix,e.n); return; } }
   { const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(), has=k=>nm&&String(e.seats[k]||'').trim().toLowerCase()===nm;
     if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns'; }   // which pair this phone goes with
   if(await bgTableTaken(e.n)){ const l=(getTableLocks()||{})[bmRndOf(e.n)+'_'+e.n]; if(l&&l.by){ bgTakenHere(e.prefix,e.n,l); return; } toast('🔒 '+i18nText('This table is taken')); window._bgEntry=null; bgPlayerEntry(e.prefix); return; }
