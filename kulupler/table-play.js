@@ -604,6 +604,7 @@ function renderTableDetail(tableNo){
       ${isPhantom?`<div class="bm3t-note">👻 Phantom pair — sit out</div>`:''}
       ${allDone?`<div class="bm3-step">All Boards Complete ✓</div>`:''}
       <div class="sbgrid">${tiles}</div>
+      ${nextBoard&&!approvalPending&&!allDone&&!isPhantom&&!busyAt(nextBoard.boardNo)?`<button class="btn btn-gold btn-full" style="margin:16px 0 4px;min-height:72px;font-size:1.35rem;font-weight:800" onclick="bmEnterBoard(${nextBoard.boardNo})">▶ ${(window.i18nText?i18nText('Board'):'Board')} ${bName(nextBoard.boardNo)} · ${(window.i18nText?i18nText('Enter the score'):'Enter the score')}</button>`:''}
       ${approvalPending?`<div class="bm3t-pendrow">${boardsHTML}</div>`:''}
       <div id="boardsSection">${actionHTML}</div>
     </div>`;
