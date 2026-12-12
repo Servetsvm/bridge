@@ -201,6 +201,10 @@ window.bgPlayerEntry=async function(prefix){
     // reopened sat at another table): that table is its own, no other
     if(!mine&&!window._bgFree){ const k=Object.keys(lk).find(k=>k.startsWith(s.currentRound+'_')&&lk[k]&&lk[k].by===BM_DEV&&(lk[k].lockedAt||0)>=t0); if(k) mine={t:+k.split('_')[1],sd:''}; }
     if(mine){ if(mine.t&&mine.sd) bmSide=mine.sd;
+      // came here by OK at the end of a round: the new table's BridgeScore opens by itself once its round has started
+      { let a=null; try{ a=sessionStorage.getItem('bg-auto:'+CLUB_ID); }catch(e){}
+        if(a&&!mine.wait&&mine.t&&+s.currentRound>=+a){ try{ sessionStorage.removeItem('bg-auto:'+CLUB_ID); }catch(e){} bgPlayerNames(prefix,mine.t); return; }
+        if(a&&!mine.wait&&!mine.t){ try{ sessionStorage.removeItem('bg-auto:'+CLUB_ID); }catch(e){} } }
       if(mine.wait){   // the next round has not started: the other tables are still playing (checked again every 5 seconds)
         // every phone waiting here also starts the next round once every table has played (the user, 2026-12-05: the other tables
         // had finished and the round did not start — the table that entered the last score had left)
@@ -772,7 +776,11 @@ window.bgMoveTo=function(t,nextR,from){
     try{ const sv=bmSeatOf(CLUB_ID)||{u:(me()||{}).key||'',c:window._bgCode||'',p:window.bmCodePrefix||'',sid:getState()._startedAt||''}; localStorage.setItem('bg_seat:'+CLUB_ID,JSON.stringify({...sv,c:'',t,r:nextR,sd:bmSide==='ew'?'ew':'ns',at:Date.now()})); }catch(e){}
     if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
     bmTableNo=null; window.bmCodeTable=null;
-    Promise.resolve().then(()=>endSession()).catch(()=>{}).then(()=>{ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ bgToClubs(); return; } }catch(e){} location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID)); });
+    // the user, 2026-12-12: fully automatic — no going back to the club's card; this page opens the new table's
+    // "Table No" screen itself, which waits for the round and then opens that table's BridgeScore by itself
+    try{ sessionStorage.setItem('bg-auto:'+CLUB_ID,String(nextR)); }catch(e){}
+    const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',CLUB_ID); o.set('role','table'); o.set('p',window.bmCodePrefix||'00'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); });
+    Promise.resolve().then(()=>endSession()).catch(()=>{}).then(()=>{ location.replace(location.pathname+'?'+o.toString()); });
     return;
   }
   if(t!==from){ try{ unlockTable(from); }catch(e){} bmTableNo=null; window.bmCodeTable=null; bgAutoSit(t,nextR,from); return; }
