@@ -331,15 +331,17 @@ window.bgPlayerNames=function(prefix,n){
   const st=window._bgEntry.seats;
   // the pairs' names known from an earlier round: already in their seats (the players only check them)
   if(!window._bgEntry.pre){ const m1=getMovements()[bmRndOf(n)+'_'+n], P=getPairs();
-    if(m1&&P&&Object.keys(P).length){ window._bgEntry.pre=1; if(!st.N&&!st.S&&!st.E&&!st.W){ const [a,b]=splitPairName((P[m1.ns]||{}).name||''), [c,d]=splitPairName((P[m1.ew]||{}).name||''); st.N=a; st.S=b; st.E=c; st.W=d; } }
+    if(m1&&P&&Object.keys(P).length){ window._bgEntry.pre=1; if(!st.N&&!st.S&&!st.E&&!st.W){ const [a,b]=splitPairName((P[m1.ns]||{}).name||''), [c,d]=splitPairName((P[m1.ew]||{}).name||''); const dn=x=>bgNoName(x)?'':x; st.N=dn(a); st.S=dn(b); st.E=dn(c); st.W=dn(d); } }
     else if(!window._bgPairLoad){ window._bgPairLoad=1; Promise.all([DB.get('pairs'),DB.get('movements'),DB.get('state')]).then(()=>{ window._bgPairLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&!window._bgEntry.pre){ window._bgEntry.pre=1; bgPlayerNames(prefix,n); } }).catch(()=>{ window._bgPairLoad=0; }); } }
-  const seat=k=>`<button class="pe-pos pe-${k}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):'＋'}</b></button>`;
+  const miss=bgMissNames(n), red=k=>miss.includes(k==='N'||k==='S'?'ns':'ew')&&!st[k];
+  const seat=k=>`<button class="pe-pos pe-${k}" ${red(k)?'style="border:3px solid #c0392b;background:#fdecea"':''} onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):red(k)?'<span style="color:#c0392b">＋</span>':'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), R0=bmRndOf(n), mv=getMovements()[R0+'_'+n];
   if(!mv&&!window._bgMovLoad){ window._bgMovLoad=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
   const brd=mv?`<div class="pe-boards"><div><span>Boards</span> <b>${bName(mv.boardStart)}${mv.boardEnd!==mv.boardStart?' – '+bName(mv.boardEnd):''}</b></div><small>Take these boards to the table</small></div>`:'';
   const Lt=window.i18nText?i18nText:x=>x;
-  pe.innerHTML=`<div class="pe-tno">${Lt('Table')} ${n}<small>${Lt('Round')} ${R0||1}</small></div>${brd}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
+  const warn=miss.some(sd=>sd==='ns'?!st.N||!st.S:!st.E||!st.W)?`<div style="background:#fdecea;color:#a93226;border:2px solid #c0392b;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:800;font-size:1.1rem;text-align:center">⚠️ ${Lt('Enter the names of the pair coming from the bye')}</div>`:'';
+  pe.innerHTML=`<div class="pe-tno">${Lt('Table')} ${n}<small>${Lt('Round')} ${R0||1}</small></div>${brd}${warn}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;">${tpHere()?`<button class="btn btn-ghost" onclick="tpTd()">🔑 TD</button>`:`<button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button>`}<button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
 };
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
@@ -400,8 +402,19 @@ window.bgSeatOk=async function(k){
   bgPlayerNames(e.prefix,e.n);
 };
 // sign this phone in at that table (prefix + number); its names go to the pairs sitting there
+/* a pair with no names yet after round 1 (it sat out — the bye — when the names were entered; the user, 2026-12-12):
+   its seats are red and a warning asks for the names; "Pair 7" (the program's own name) counts as no name */
+const bgNoName=x=>!String(x||'').trim()||/^\s*(pair|çift|par|paar|paire|pareja|coppia|para|пара)\s*\d+\s*$/i.test(String(x||''));
+function bgMissNames(n){
+  const R=bmRndOf(n); if(!(R>1)) return [];
+  const m=getMovements()[R+'_'+n]||{}, P=getPairs()||{};
+  return ['ns','ew'].filter(sd=>{ const p=P[m[sd]]; return p&&!p.isPhantom&&splitPairName(p.name||'').every(bgNoName); });
+}
 window.bgPlayerSit=async function(){
   const e=window._bgEntry; if(!e) return;
+  // names missing for the pair from the bye: asked once more before going on
+  { const st=e.seats, miss=bgMissNames(e.n).filter(sd=>sd==='ns'?!st.N||!st.S:!st.E||!st.W);
+    if(miss.length&&!e.warned){ e.warned=1; toast('⚠️ '+(window.i18nText?i18nText('Enter the names of the pair coming from the bye'):'')); return; } }
   { const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(), has=k=>nm&&String(e.seats[k]||'').trim().toLowerCase()===nm;
     if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns'; }   // which pair this phone goes with
   if(await bgTableTaken(e.n)){ const l=(getTableLocks()||{})[bmRndOf(e.n)+'_'+e.n]; if(l&&l.by){ bgTakenHere(e.prefix,e.n,l); return; } toast('🔒 '+i18nText('This table is taken')); window._bgEntry=null; bgPlayerEntry(e.prefix); return; }
