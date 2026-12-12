@@ -56,7 +56,21 @@ window.bmViewer=function(t,nextR,l){
     <div class="bm3-display" style="text-align:center"><div class="bm3-contract" style="font-size:2.6rem">${L('Table')} ${t}</div><div class="bm3-sub" style="justify-content:center"><span>${L('Round')} ${nextR||s.currentRound}</span></div></div>
     <div class="bm3-note" style="margin:14px 12px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>
     <div class="bm3-actions"><button class="bm3-cancel" onclick="bmViewerTd(${t},${nextR||0})">🔑 TD</button><button class="bm3-ok" onclick="bmViewerRetry(${t},${nextR||0})">↻ ${L('Try again')}</button></div>
+    ${tpHere()?'':`<button class="btn btn-full" style="margin-top:12px;min-height:56px;font-size:1.15rem;font-weight:700" onclick="bmViewerOther()">🔢 ${L('Choose another table')}</button>`}
   </div></div>`;
+};
+/* the user, 2026-12-12 (a phone wanted table 2 and was kept on table 3's "another phone" screen): back to the table numbers,
+   all free to choose; this phone's own tables this round are let go and its seat is forgotten */
+window.bmViewerOther=async function(){
+  clearInterval(window._bmViewT); if(bmPollInterval){ clearInterval(bmPollInterval); bmPollInterval=null; }
+  let lk={}; try{ lk=await DB.get('tableLocks')||{}; }catch(e){}
+  let ch=0; Object.keys(lk).forEach(x=>{ if(+x.split('_')[0]===bmRndOf(+x.split('_')[1])&&lk[x]&&lk[x].by===BM_DEV){ delete lk[x]; ch=1; } });
+  if(ch){ _cache['tableLocks']=lk; try{ await DB.set('tableLocks',lk); }catch(e){} }
+  bmSeatForget(); bmTableNo=null; window.bmCodeTable=null;
+  try{ sessionStorage.setItem('bg-free:'+CLUB_ID,'1'); sessionStorage.removeItem('bg-auto:'+CLUB_ID); }catch(e){}
+  const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',CLUB_ID); o.set('role','table'); o.set('p',window.bmCodePrefix||'00'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); });
+  try{ await endSession(); }catch(e){}
+  location.replace(location.pathname+'?'+o.toString());
 };
 window.bmViewerRetry=async function(t,nextR){ try{ await DB.get('tableLocks'); await DB.get('state'); }catch(e){} const s=getState(); if(nextR&&nextR<=bmRndOf(t)) nextR=0; const l=bmLockOther(t,nextR||0); if(l){ bmViewer(t,nextR,l); toast('📱 '+(window.i18nText?i18nText("This table's BridgeScore is on another phone"):'')); return; } lockTable(t,nextR||0); bmTableNo=t; window.bmCodeTable=t; if(nextR) bmShowWaiting(t,nextR); else renderTableDetail(t); };
 window.bmViewerTd=async function(t,nextR){ if(!await bmTdAuth()) return; const s=getState(); if(nextR&&nextR<=bmRndOf(t)) nextR=0; lockTable(t,nextR||0); bmTableNo=t; window.bmCodeTable=t; addLog('warn','TD: table taken over by this phone','T'+t); if(nextR) bmShowWaiting(t,nextR); else renderTableDetail(t); };
@@ -216,6 +230,7 @@ window.bgEntryTd=async function(prefix){ if(!await bmTdAuth()) return; window._b
 // the tournament now running: its table numbers; a tap asks for the four players at that table
 window.bgPlayerEntry=async function(prefix){
   document.body.classList.add('bg-device'); window._bmPin=null;
+  try{ if(sessionStorage.getItem('bg-free:'+CLUB_ID)){ sessionStorage.removeItem('bg-free:'+CLUB_ID); window._bgFree=1; } }catch(e){}   // "Choose another table": every number
   const box=document.querySelector('#loginScreen .login-box'); if(!box) return;
   ['clubGate','loginForm'].forEach(id=>{const el=document.getElementById(id); if(el) el.style.display='none';});
   let pe=document.getElementById('playerEntry');
@@ -377,11 +392,25 @@ window.bgSeatLook=function(){
   },250);
 };
 // one of the club's members chosen: seated at once
-window.bgSeatPickName=function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; e.seats[k]=n.slice(0,40); bgPlayerNames(e.prefix,e.n); };
+/* the user, 2026-12-12: a name already entered (another seat here, or a pair at another table) is not taken again */
+function bgDupName(e,k,v){
+  const key=nameKey(v); if(!key||bgNoName(v)) return false;
+  const L=window.i18nText?i18nText:x=>x;
+  let where=Object.keys(e.seats).some(k2=>k2!==k&&nameKey(e.seats[k2]||'')===key)?L('Table')+' '+e.n:'';
+  if(!where){ const R=bmRndOf(e.n), mv=getMovements()||{}, here=mv[R+'_'+e.n]||{}, P=getPairs()||{};
+    for(const id in P){ if(id===here.ns||id===here.ew||!P[id]||P[id].isPhantom) continue;
+      if(splitPairName(P[id].name||'').some(x=>nameKey(x)===key)){ let t=0; for(const mk in mv){ if(+mk.split('_')[0]===+R&&(mv[mk].ns===id||mv[mk].ew===id)){ t=+mk.split('_')[1]; break; } } where=t?L('Table')+' '+t:'—'; break; } } }
+  if(!where) return false;
+  try{ clearTimeout(_bgLookT); }catch(x){}   // the name search would write over the message
+  const out=document.getElementById('peFound'); const msg='⛔ '+L('This name is already entered')+' ('+where+')';
+  if(out){ out.className='pe-found no'; out.textContent=msg; } toast(msg);
+  return true;
+}
+window.bgSeatPickName=function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; if(bgDupName(e,k,n)) return; e.seats[k]=n.slice(0,40); bgPlayerNames(e.prefix,e.n); };
 // a member chosen from the names found: seated at once
 window.bgSeatPick=async function(num){
   const e=window._bgEntry, k=window._bgSeatK; if(!e||!k) return;
-  const name=await memberName(num); if(!name) return;
+  const name=await memberName(num); if(!name) return; if(bgDupName(e,k,name)) return;
   e.seats[k]=name.slice(0,40); bgPlayerNames(e.prefix,e.n);
 };
 window.bgSeatOk=async function(k){
@@ -398,6 +427,7 @@ window.bgSeatOk=async function(k){
     v=name;
   }
   else v=clubNameFix(v);   // the club's spelling of a member typed without Turkish letters ("c karadag" → "C.Karadağ")
+  if(v&&bgDupName(e,k,v)) return;
   e.seats[k]=v.slice(0,40);
   bgPlayerNames(e.prefix,e.n);
 };

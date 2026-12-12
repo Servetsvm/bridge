@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v953`, kulüpler `kulup-v307`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v954`, kulüpler `kulup-v308`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v953`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- Kullanıcı (yeni test turnuvası: bir telefon masa 2'yi alamadı, "Masa 3 başka telefonda: Masa" ekranında kaldı; nedeni DB'den kesinleşmedi — kilitler yalnız Masa 1 Emin, Masa 3 Masa): "başka telefonda" ekranına 🔢 Başka masa seç (`bmViewerOther`: bu telefonun bu turdaki kilidi bırakılır, `bg_seat` unutulur, `bg-free` → masa numaraları hepsi seçilebilir). Ayrıca isim girişinde aynı isim iki kez girilmez (`bgDupName`: bu masadaki başka koltuk ya da başka masadaki çift, `nameKey`; "⛔ Bu isim zaten girilmiş (Masa n)", 10 dil). Sahte DB ile denendi. v954 / kulup-v308.
 - Bye'dan gelecek çift önceden bildirilir (kullanıcı): tur sonu ekranında (`bgMoveGuideHtml`) bu masaya ya da telefonun gideceği masaya sonraki turda dinlenmekten dönen çift geliyorsa kırmızı satır "☕➜ Bye'dan gelecek çift: Masa n (adlar): isimlerini orada girin" (10 dil). v953 / kulup-v307.
 - 3½ masada Bye'dan gelen çiftin adı yoktu (kullanıcı: masa 1'de kimse görünmüyordu; isimler 1. turda girilir, dinlenen çift hiç girmemiş, adı "Pair 7"): 2. turdan sonra isim ekranında (`bgPlayerNames`) adı olmayan çift (`bgMissNames`, "Pair n"/"Çift n" = adsız, `bgNoName`) kırmızı koltuklar + "⚠️ Bye'dan gelen çiftin isimlerini girin" (10 dil); Devam ilk basışta uyarır, ikincide geçer. Sahte DB ile denendi. v952 / kulup-v306.
 - Tur sonunda telefon yanlış masaya gidiyordu (kullanıcının testi: "Masa" ve "Emin" telefonları oyuncu değil → ikisi de varsayılan KG çiftini izleyip Masa 1'e düştü; dinlenen çiftin telefonu masada kalıp kilidi alıyordu). Artık `bmMeIn` (giriş adı masadaki adlardan biri mi) → oyuncunun telefonu çiftiyle gider; değilse tur sonunda "Bu telefon kimin?" (`bmMoveBtns`): her çift (➜ Masa n / Bu masada kal / ☕) ya da 📌 Telefon bu masada kalır (`bg_seat.fx` → `bgMine` her turda o masa, sonraki turlarda sormaz). `bg_seat.pid` çifti tutar (dinlenen turda masa yok). Skor onay ekranında kontrat ve çıkış renkli (`bmCtrHtml`). Sahte DB ile denendi. v951 / kulup-v305.
