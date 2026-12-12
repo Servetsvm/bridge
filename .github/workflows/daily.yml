@@ -46,3 +46,8 @@ jobs:
           for l in en tr no es fr it de ru pl zh; do U="$U\"${S}$l/daily/\",\"${S}$l/daily/$D.html\","; done
           curl -s -o /dev/null -w "indexnow %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" \
             -d "{\"host\":\"servetsvm.github.io\",\"key\":\"df3428f5f57693a7fe35066dfbc430e0\",\"keyLocation\":\"${S}df3428f5f57693a7fe35066dfbc430e0.txt\",\"urlList\":[${U%,}]}"
+      - name: Tell the administrator in BridgePlay (a failure)
+        if: failure()
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+        run: node .github/notify/notify.mjs fail "Günün eli"

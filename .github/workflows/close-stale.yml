@@ -33,3 +33,8 @@ jobs:
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry == '1' && '1' || '' }}
         run: node .github/stale/autostart.js
+      - name: Tell the administrator in BridgePlay (a failure)
+        if: failure()
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+        run: node .github/notify/notify.mjs fail "Unutulan turnuvayı kapatma"

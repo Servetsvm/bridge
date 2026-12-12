@@ -42,3 +42,8 @@ jobs:
           path: db.tgz.enc
           retention-days: 90
           compression-level: 0
+      - name: Tell the administrator in BridgePlay (a failure)
+        if: failure()
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+        run: node .github/notify/notify.mjs fail "Veritabanı yedeği"

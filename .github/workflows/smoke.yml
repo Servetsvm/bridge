@@ -1,6 +1,6 @@
 # The smoke test on GitHub too: after a push of the site's files, Chrome plays two boards (tools/smoke/smoke.mjs).
 # Then the club program's test (tools/smoke/club.mjs): a whole Howell tournament on a fake database.
-# A failed run is mailed to the repository's owner by GitHub.
+# A failed run is told to the administrator inside BridgePlay (✉️ Messages + phone, .github/notify/notify.mjs); a run started by hand also when it passed.
 name: Smoke test
 on:
   push:
@@ -28,3 +28,13 @@ jobs:
         env:
           CHROME: /usr/bin/google-chrome
         run: node tools/smoke/club.mjs
+      - name: Tell the administrator in BridgePlay (a failure)
+        if: failure()
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+        run: node .github/notify/notify.mjs fail "Otomatik test"
+      - name: Tell the administrator in BridgePlay (a run started by hand that passed)
+        if: success() && github.event_name == 'workflow_dispatch'
+        env:
+          FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+        run: node .github/notify/notify.mjs ok "Otomatik test"
