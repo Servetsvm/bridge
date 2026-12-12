@@ -138,7 +138,9 @@ function renderTablePanel(){
     const seat=bmSeatOf(CLUB_ID);
     if(seat&&seat.sd&&seat.sid===s._startedAt&&+seat.t===+n) bmSide=seat.sd;   // the pair this phone goes with (kept when the phone slept)
     { const o=bmLockOther(n); if(o){ bmViewer(n,0,o); return; } }   // one BridgeScore a table
-    if(seat&&+seat.t===+n&&+seat.r===+bmRndOf(n)&&seat.sid&&seat.sid===s._startedAt&&Date.now()-seat.at<12*3600e3){ lockTable(n); bmTableNo=n; renderTableDetail(n); return; }   // back at its table (the phone slept)
+    // names just typed on the name screen for this table (also after the phone moved here by itself): saved first (bmShowNewPlayers)
+    let pn=null; try{ pn=JSON.parse(sessionStorage.getItem(BG_PENDING)||'null'); }catch(e){}
+    if(!(pn&&+pn.t===+n)&&seat&&+seat.t===+n&&+seat.r===+bmRndOf(n)&&seat.sid&&seat.sid===s._startedAt&&Date.now()-seat.at<12*3600e3){ lockTable(n); bmTableNo=n; renderTableDetail(n); return; }   // back at its table (the phone slept)
     lockTable(n); bmTableNo=n; bmShowNewPlayers(n, bmRndOf(n));
     return;
   }
@@ -979,7 +981,7 @@ window.bmShowNewPlayers=function(tableNo,roundNo){
   const m=movements[roundNo+'_'+tableNo]||{};
   // the players came in through "Table No" and gave their names first: they sit down at once
   let pend=null; try{ pend=JSON.parse(sessionStorage.getItem(BG_PENDING)||'null'); sessionStorage.removeItem(BG_PENDING); }catch(e){}
-  if(pend&&pend.t===tableNo){
+  if(pend&&+pend.t===+tableNo){
     const p=getPairs();
     if(m.ns&&p[m.ns]&&(pend.N||pend.S)) p[m.ns].name=joinPairName(pend.N||'',pend.S||'');
     if(m.ew&&p[m.ew]&&(pend.E||pend.W)) p[m.ew].name=joinPairName(pend.E||'',pend.W||'');
