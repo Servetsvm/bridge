@@ -27,7 +27,7 @@ async function renderSuperAdminPanel(){
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
           <div>
             <div style="font-weight:700;font-size:0.95rem;">${cl.name}${cl.active?'':' <span style="color:var(--red);font-size:0.7rem;">(inactive)</span>'}</div>
-            <div style="font-size:0.72rem;color:var(--text3);margin-top:2px;">${cl.fed==='tbf'?'🇹🇷 TBF':'🇳🇴 NBF'} · 👤 ${cl.owner||'—'} · ID: ${cl.id}${cl.created?' · Created: '+new Date(cl.created).toLocaleDateString():''}</div>
+            <div style="font-size:0.72rem;color:var(--text3);margin-top:2px;">${cl.fed==='tbf'?'🇹🇷 TBF':cl.fed==='none'?'— No federation':'🇳🇴 NBF'} · 👤 ${cl.owner||'—'} · ID: ${cl.id}${cl.created?' · Created: '+new Date(cl.created).toLocaleDateString():''}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" onclick="saNamePrompt(${i})">✏️ Name</button>
@@ -55,7 +55,7 @@ async function renderSuperAdminPanel(){
       <div class="card-title"><span>➕</span> New club</div>
       <div style="font-size:0.8rem;color:var(--text2);margin-bottom:8px;">Only you open clubs. The club gets a password: give it with the club ID to the club's admin.</div>
       <div class="pw-wrap"><input type="text" id="saNewClubName" maxlength="40" placeholder="Club name" onkeydown="if(event.key==='Enter')saNewClub()"></div>
-      <div class="pw-wrap"><select id="saNewClubFed" style="width:100%;padding:10px;border-radius:8px;background:var(--surface2);color:var(--text);border:1px solid var(--border);"><option value="nbf">🇳🇴 NBF (Norway)</option><option value="tbf">🇹🇷 TBF (Turkey)</option></select></div>
+      <div class="pw-wrap"><select id="saNewClubFed" style="width:100%;padding:10px;border-radius:8px;background:var(--surface2);color:var(--text);border:1px solid var(--border);"><option value="nbf">🇳🇴 NBF (Norway)</option><option value="tbf">🇹🇷 TBF (Turkey)</option><option value="none">— No federation</option></select></div>
       <div class="login-err" id="saClubErr"></div>
       <button class="btn btn-gold btn-full" onclick="saNewClub()">➕ Create club</button>
     </div>
@@ -68,7 +68,7 @@ const saL=v=>window.i18nText?i18nText(v):v;
 // a player's club request (BridgePlay's messages → Open the club): the new club's name and federation filled in, and
 // whose request it is; once the club is opened its ID and password go to that player's messages
 const SA_REQ=(()=>{ const q=new URLSearchParams(location.search), n=(q.get('nc')||'').trim().slice(0,40);
-  return n?{n,f:q.get('nf')==='tbf'?'tbf':'nbf',k:(q.get('for')||'').replace(/[.#$\[\]\/]/g,''),pn:(q.get('forn')||'').slice(0,20),done:false}:null; })();
+  return n?{n,f:['tbf','none'].includes(q.get('nf'))?q.get('nf'):'nbf',k:(q.get('for')||'').replace(/[.#$\[\]\/]/g,''),pn:(q.get('forn')||'').slice(0,20),done:false}:null; })();
 function saFillRequest(){
   if(!SA_REQ||SA_REQ.done) return;
   const n=document.getElementById('saNewClubName'), f=document.getElementById('saNewClubFed'); if(!n) return;

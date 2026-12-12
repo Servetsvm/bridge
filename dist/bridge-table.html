@@ -18285,7 +18285,7 @@ document.addEventListener('click', ev_ => {
   }
   if (t.dataset.klopen) {   // the super admin: the clubs program with the new club's name and federation filled in; its ID and password go back to the player
     let r = {}; try { r = JSON.parse(t.dataset.klopen); } catch (e) {}
-    closeOv(); openClubs('?sa=1&nc=' + encodeURIComponent(r.n || '') + '&nf=' + (r.f === 'tbf' ? 'tbf' : 'nbf') + '&for=' + encodeURIComponent(r.k || ui.supK || '') + '&forn=' + encodeURIComponent(r.pn || ui.supThN || ''));
+    closeOv(); openClubs('?sa=1&nc=' + encodeURIComponent(r.n || '') + '&nf=' + (r.f === 'tbf' || r.f === 'nbf' ? r.f : 'none') + '&for=' + encodeURIComponent(r.k || ui.supK || '') + '&forn=' + encodeURIComponent(r.pn || ui.supThN || ''));
     return;
   }
   if (t.id === 'supReply') { sendSupReply(); return; }
@@ -18983,7 +18983,7 @@ function showClubAsk() {
   openOv('clubask', `<h2>🏛️ ${T('Start your own club')}</h2>
     <div class="muted">${T('Your club plays its own tournaments in BridgePlay: tables, results, IMP/MP. Free.')} ${T('Write your club\'s name: the administrator opens the club and sends you its ID and password in your messages (✉️).')}</div>
     <label class="fld">${T('Club name')} *<input id="kaN" class="tok wide" maxlength="40" autocomplete="off"></label>
-    <label class="fld">${T('Federation')} *<select id="kaF" class="tok wide"><option value="">—</option><option value="nbf">🇳🇴 NBF (Norge)</option><option value="tbf">🇹🇷 TBF (Türkiye)</option><option value="other">${T('Other')}</option></select></label>
+    <label class="fld">${T('Federation')}<select id="kaF" class="tok wide"><option value="">— ${T('None')}</option><option value="nbf">🇳🇴 NBF (Norge)</option><option value="tbf">🇹🇷 TBF (Türkiye)</option><option value="other">${T('Other')}</option></select></label>
     <label class="fld">${T('Town or country')}<input id="kaC" class="tok wide" maxlength="40" autocomplete="off"></label>
     <label class="fld">${T('Note (how often you play, how many tables …)')}<textarea id="kaO" class="tok wide" rows="2" maxlength="300"></textarea></label>
     <div class="err" id="kaErr"></div>
@@ -18994,7 +18994,6 @@ async function sendClubAsk() {
   const v = id => ($(id) && $(id).value || '').trim(), err = $('kaErr'), b = $('clubAskSend');
   const r = { n: v('kaN'), f: v('kaF'), c: v('kaC'), o: v('kaO') };
   if (!r.n) { err.textContent = T('Write the club\'s name.'); return; }
-  if (!r.f) { err.textContent = T('Choose the federation.'); return; }
   if (b) b.disabled = true;
   try { await Net.clubAsk(r); closeOv(); flash('✅ ' + T('Thank you! Your request was sent to the administrator.') + ' ' + T('The answer comes in your messages (✉️).'), 4000); }
   catch (e) {

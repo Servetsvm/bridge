@@ -19,7 +19,7 @@ async function checkClubExists(id){
     if(!(v && v.name)) return null;
     // the club's own settings (TD → Club settings): the federation and whether the opening lead is asked
     try{ const o=await fetch(await fbRootUrl('/clubs/'+encodeURIComponent(id)+'/bm/opt.json'),{cache:'no-store'}); const x=o.ok?await o.json():null;
-      if(x){ if(x.fed==='tbf'||x.fed==='nbf') v.fed=x.fed; if(x.nl) v.nl=1; } }catch(e){}
+      if(x){ if(x.fed==='tbf'||x.fed==='nbf'||x.fed==='none') v.fed=x.fed; if(x.nl) v.nl=1; } }catch(e){}
     return cleanData(v);
   }catch(e){ return null; }
 }
@@ -119,7 +119,7 @@ window.createMyClub=async function(inPanel){
   const id=slug+'-'+Math.random().toString(36).slice(2,6);
   const put=async(path,v)=>{ const r=await fetch(await fbRootUrl(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}); if(!r.ok) throw new Error('Firebase '+r.status); };
   try{
-    const fed=inPanel&&document.getElementById('saNewClubFed')?.value==='tbf'?'tbf':'nbf';   // whose member list its tables use
+    const fv=inPanel&&document.getElementById('saNewClubFed')?.value, fed=fv==='tbf'||fv==='none'?fv:'nbf';   // whose member list its tables use
     await put('/clubs/'+id+'/info.json',{name,owner:u.key,ownerName:u.name,created:new Date().toISOString(),active:true,fed});
     var pw=newClubPw(); await put('/clubs/'+id+'/secret.json',{tprefix:'00',pw});
     await put('/owners/'+encodeURIComponent(u.key)+'/'+id+'.json',name);

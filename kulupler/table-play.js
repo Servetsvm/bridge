@@ -333,7 +333,7 @@ window.bgSeatEdit=function(k){
   const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
   // Cancel (red) left of the table, OK right of it (the user, 2026-12-05): both in sight above the name list
   pe.innerHTML=`<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:10px;"><button class="btn" style="margin:0;background:#c0392b;color:#fff;border:0;font-weight:700;font-size:1.1rem;min-height:56px" onclick="bgPlayerNames('${e.prefix}',${e.n})">✕ Cancel</button><div class="bm-lcd" style="text-align:center;margin:0;"><div class="bm-lcd-row inv" style="display:inline-block;">Table ${e.n}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${BG_SEATS[k]}</div></div><button class="btn-primary" style="margin:0;font-size:1.1rem;min-height:56px" onclick="bgSeatOk('${k}')">✓ OK</button></div>
-    <input id="peInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="Member number or name" value="${cleanData(e.seats[k]||'')}" oninput="bgSeatLook()" onkeydown="if(event.key==='Enter')bgSeatOk('${k}')">
+    <input id="peInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="${(typeof fedNone==='function'&&fedNone())?i18nText('Name and surname'):'Member number or name'}" value="${cleanData(e.seats[k]||'')}" oninput="bgSeatLook()" onkeydown="if(event.key==='Enter')bgSeatOk('${k}')">
     <div id="peFound" class="pe-found"></div>`;
   setTimeout(()=>document.getElementById('peInput')?.focus(),80);
 };
@@ -343,6 +343,7 @@ window.bgSeatLook=function(){
   clearTimeout(_bgLookT);
   _bgLookT=setTimeout(async()=>{
     const v=(document.getElementById('peInput')?.value||'').trim(), out=document.getElementById('peFound'); if(!out) return;
+    if(fedNone()){ out.textContent=''; return; }
     if(!/^\d{1,8}$/.test(v)){
       // a name or surname: the members it fits, with their numbers
       if(v.length<2){ out.textContent=''; return; }
@@ -366,7 +367,7 @@ window.bgSeatPick=async function(num){
 window.bgSeatOk=async function(k){
   const e=window._bgEntry; if(!e) return;
   let v=(document.getElementById('peInput')?.value||'').trim();
-  if(/^\d{1,8}$/.test(v)){
+  if(!fedNone()&&/^\d{1,8}$/.test(v)){
     let name=await memberName(v);
     if(!name){
       // not in the list: the player's name, kept with the number for the next time
@@ -1508,7 +1509,7 @@ function tdNamesDraw(){
 window.tdSeatEdit=function(k){
   _tdN.k=k;
   document.getElementById('panelContent').innerHTML=`<div class="bm3t tdnames"><div class="sbchg"><span class="sbtno">${BM_L('Table')} ${_tdN.t} · ${BM_L(BG_SEATS[k])}</span></div>
-    <input id="tdpeInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="${BM_L('Member number or name')}" value="${cleanData(_tdN.seats[k]||'')}" oninput="tdSeatLook()" onkeydown="if(event.key==='Enter')tdSeatOk()">
+    <input id="tdpeInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="${BM_L(fedNone()?'Name and surname':'Member number or name')}" value="${cleanData(_tdN.seats[k]||'')}" oninput="tdSeatLook()" onkeydown="if(event.key==='Enter')tdSeatOk()">
     <div id="tdpeFound" class="pe-found"></div>
     <div class="bm3-actions"><button class="bm3-cancel" onclick="tdNamesDraw()">✕ ${BM_L('Cancel')}</button><button class="bm3-ok" onclick="tdSeatOk()">✓ OK</button></div></div>`;
   setTimeout(()=>{ const i=document.getElementById('tdpeInput'); if(i){ i.focus(); i.select(); } },60);

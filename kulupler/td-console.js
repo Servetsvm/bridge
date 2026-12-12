@@ -332,13 +332,13 @@ window.tdcOpt=async function(k){
     ${big('ask',!x.nl,L('Yes — ask the opening lead'))}${big('no',!!x.nl,L('No — the opening lead is not asked'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   else if(k==='nr') openModal('⏭ '+L('Next round'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('When every table has finished a round:')}</div>
     ${big('auto',!x.nr,L('Go on — the next round starts by itself'))}${big('td',!!x.nr,L('Do not go on — the TD starts the next round'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
-  else { const f=x.fed||((typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed)==='tbf'?'tbf':'nbf');
+  else { const cf=typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed, f=x.fed||(cf==='tbf'||cf==='none'?cf:'nbf');
     openModal('🏳️ '+L('Federation'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Players\' names come from this federation\'s member list; the club\'s clock is this country\'s.')}</div>
-    ${big('nbf',f==='nbf','🇳🇴 NBF (Norge)')}${big('tbf',f==='tbf','🇹🇷 TBF (Türkiye)')}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); }
+    ${big('nbf',f==='nbf','🇳🇴 NBF (Norge)')}${big('tbf',f==='tbf','🇹🇷 TBF (Türkiye)')}${big('none',f==='none','— '+L('No federation: the names are typed'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); }
 };
 window.tdcOptSave=async function(k,v){
   const x=Object.assign({},window._tdcOptX||{});
-  if(k==='tp'){ if(v==='on') x.tp=1; else delete x.tp; } else if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else x.fed=v==='tbf'?'tbf':'nbf';
+  if(k==='tp'){ if(v==='on') x.tp=1; else delete x.tp; } else if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else x.fed=v==='tbf'||v==='none'?v:'nbf';
   try{ const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); if(!r.ok) throw new Error(String(r.status)); }
   catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
   if(typeof CLUB_INFO!=='undefined'&&CLUB_INFO){ if(k==='nl'){ if(x.nl) CLUB_INFO.nl=1; else delete CLUB_INFO.nl; } else CLUB_INFO.fed=x.fed; }
