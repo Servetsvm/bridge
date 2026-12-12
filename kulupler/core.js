@@ -275,7 +275,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=
 const getState=()=>_cache['state']||{name:'Bridge Tournament',tableCount:0,boardsPerRound:3,totalBoards:0,roundCount:0,currentRound:0,status:'setup',movement:'mitchell',phantom:false,scoring:'MP'};
 const setState=s=>DB.set('state',s);
 const getPairs=()=>_cache['pairs']||{};
-const setPairs=p=>DB.set('pairs',p);
+const setPairs=p=>DB.setDiff('pairs',p);   // only the pairs that changed: two tables typing names at once no longer wipe each other's
 const getBoards=()=>_cache['boards']||{};
 const setBoards=b=>DB.setDiff('boards',b);   // only the boards that changed: another table's new score is never written over
 const getMovements=()=>_cache['movements']||{};

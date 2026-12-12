@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v961`, kulüpler `kulup-v315`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v962`, kulüpler `kulup-v316`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v961`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- Genel kontrol (kullanıcı: "sistemi komple kontrol et"): çiftlerin isimleri bütün liste olarak yazılıyordu (`setPairs` → PUT) → aynı anda isim giren iki masa birbirinin isimlerini silebiliyordu; artık yalnız değişen çiftler (`DB.setDiff('pairs')`, skorlar gibi). Kökteki yanlışlıkla girmiş `close-ask.png` silindi. Rapor: yönetici hesabı 4 haneli PIN (deneme sınırı yok), Rıfkı DB kısa kurallar (herkes silebilir), veritabanı yedeği yok, kulüp testleri depoda yok, `logs` dizisi de bütün yazılıyor (kayıt kaybolabilir), ~40 kullanılmayan fonksiyon. v962 / kulup-v316.
 - 2. turdan sonra girilen isimler kaydedilmiyordu (kullanıcı: Bye'dan gelen çiftin adını girdi, sonraki masada yine soruldu; DB'de p7 hâlâ "Pair 7"): telefon tur sonunda kendiliğinden yeni masaya geçince (`bg_seat` t/r zaten yeni masa) Devam → `bgPlayerEntry` sonrası "masasına dönen telefon" dalı doğrudan `renderTableDetail`'e gidiyor, bekleyen isimleri (`BG_PENDING`) kaydeden `bmShowNewPlayers` atlanıyordu → bekleyen isim varsa o dal kullanılmaz. Sahte DB ile denendi. v961 / kulup-v315.
 - Tur sonunda "Bu telefon kimin?" sorusu tamamen kalktı (kullanıcı: çok karışık, başta Gezer seçildi): BridgePlay adı masadaki bir oyuncuysa (`bmMeIn`) telefon o çiftle gider (OK — ➜ Masa n); değilse tek "OK", telefon bu masada kalır (`bg_seat.fx`, sonraki turlarda da) → bir masada iki telefon olmaz. Oyuncunun kendi telefonu başka adla açılmışsa yeni masada 🔢 Başka masa seç. Sahte DB: OK → tur 2'de Masa 2, isimler dolu, kilit 2_2. v960 / kulup-v314.
 - Tur sonu "Bu telefon kimin?" sadeleşti (kullanıcı: kafa karıştırıcı; telefon başta Gezer seçildi): 📌 Telefon bu masada kalır seçeneği kalktı; yalnız iki çift düğmesi, her biri iki satır (👤 adlar / "Telefon onlarla gider ➜ Masa n" ya da "Telefon onlarla kalır · Masa n"), altta "BridgePlay'e oyuncu adıyla girilmiş telefonda bu soru çıkmaz" (`bmMoveBtns`). Tanınan oyuncunun OK'inde İngilizce kalan "Show Waiting Screen" yazısı çevrildi. 10 dil. v959 / kulup-v313.
