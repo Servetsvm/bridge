@@ -895,3 +895,19 @@ body.dark .bye-line,[data-theme="dark"] .bye-line{background:#3a2a1c;border-colo
 /* BridgeScore suits drawn as pictures (2026-12-12): every phone shows them, big on the keys */
 svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:inline-block}
 .bm3-key.suit svg.bmsv{width:34px;height:34px;vertical-align:middle}
+/* round-end guide: this table's four players, each with the table, seat and boards to go to (2026-12-12) */
+.mg3-sub{text-align:center;font-size:1.05rem;font-weight:700;color:#5b6b61;margin:0 0 12px}
+.mg3-t{grid-template-columns:1fr 1fr 1fr;align-items:stretch}
+.mg3-p{border:2px solid #c9c3ad;border-radius:14px;background:#fff;color:#1c2a22;padding:8px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.mg3-p small{font-size:.72rem;font-weight:800;color:#b08a12;letter-spacing:.5px;text-transform:uppercase}
+.mg3-nm{font-size:1rem;font-weight:700;word-break:break-word}
+.mg3-go{margin-top:4px;background:#1f5d36;color:#fff;border-radius:10px;padding:4px 2px 5px;line-height:1.05}
+.mg3-go span{display:block;font-size:.72rem;font-weight:600;opacity:.92}
+.mg3-go b{display:block;font-size:1.45rem;font-weight:900;white-space:nowrap}
+.mg3-go.stay{background:#2d6fb5}.mg3-go.bye{background:#e67e22}
+.mg3-bd{margin-top:4px;background:linear-gradient(135deg,#d4a017,#f3d36b);color:#2a2108;border-radius:8px;font-size:.85rem;font-weight:800;padding:3px 2px}
+.mg3-p.me{border:3px solid #d4a017;background:#fff8dc}
+.mg3-mid{grid-area:m;border-radius:14px;background:#1f5d36;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;padding:6px;min-width:0}
+.mg3-mid .t{font-size:1.1rem}.mg3-mid .nw{font-size:.75rem;opacity:.85;font-weight:600}
+.mg3-mid .bx{margin-top:6px;background:#f3d36b;color:#2a2108;border-radius:8px;padding:4px 6px;font-size:.78rem;line-height:1.2;text-align:center}
+.mg3-mid .bx b{font-size:1rem}

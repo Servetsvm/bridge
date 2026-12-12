@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v936`, kulüpler `kulup-v290`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v937`, kulüpler `kulup-v291`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v936`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- Kulüp tur sonu ekranı (kullanıcı, önce örnek resim onaylandı): `bgMoveGuideHtml` artık bu masanın dört oyuncusunu pusulada (Kuzey üst, Güney alt, Batı sol, Doğu sağ) gösterir; her kutuda ad, gideceği masa (yeşil ➜ Git / mavi Bu masada kal / turuncu ☕ Dinlenen), oradaki yeri ve oynayacağı board'lar; ortada bu masa + board'larının gideceği masa; telefonun çifti altın çerçeve (`.mg3*`). "Where is everyone going?" 10 dil. Sahte DB ile 3½ masa Howell. kulup-v291.
 - Kulüp (kullanıcı): **dinlenen çift (Bye) görünmüyordu** (yarım masa/tek sayıda çift: Howell'de hayalete karşı çift hiçbir masaya yazılmıyor). `byePairs(r)`/`byeHtml(r)` (core.js: o turda masası olmayan ya da hayaletle eşleşen çiftler; social/team hariç) → TD masalar ekranı (`drawRun`) ve Oyuncular, Ekran → Masalar, eski panel `renderTables`, Hareket şeması (☕ Dinlenen (Bye) sütunu, tur tablolarında satır, çift seçilince "☕ Dinlenen"). Ayrıca **BridgeScore'da ♠♥♦♣ görünmüyordu**: kontrat/çıkış tuşları ve kontrat yazısı artık çizim (`bmSuitSvg`, SVG, tuşta 34px), yazı tipine bağlı değil. "Sits out (bye)" 10 dil. Sahte DB ile 3½ masa Howell (412px) bakıldı. kulup-v290.
 
 ### 2026-12-11
