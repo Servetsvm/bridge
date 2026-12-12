@@ -1,10 +1,11 @@
 # The smoke test on GitHub too: after a push of the site's files, Chrome plays two boards (tools/smoke/smoke.mjs).
+# Then the club program's test (tools/smoke/club.mjs): a whole Howell tournament on a fake database.
 # A failed run is mailed to the repository's owner by GitHub.
 name: Smoke test
 on:
   push:
     branches: [main]
-    paths: ['js/**', 'css/**', 'index.html', 'sw.js', 'tools/smoke/**']
+    paths: ['js/**', 'css/**', 'index.html', 'sw.js', 'kulupler/**', 'tools/smoke/**']
   workflow_dispatch:
 jobs:
   play:
@@ -23,3 +24,7 @@ jobs:
           CHROME: /usr/bin/google-chrome
           SMOKE_BOARDS: '2'
         run: node tools/smoke/smoke.mjs
+      - name: The club program (a Howell tournament)
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: node tools/smoke/club.mjs

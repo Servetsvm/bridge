@@ -1,0 +1,157 @@
+// The club program's test (kulupler/): a real Chrome (headless) opens the club page from this folder with a fake database
+// in memory, then
+//   1. checks the movements: Howell (2–10 tables, with and without a half table), its shortened form, Mitchell — no pair at
+//      two tables in a round, no pair meets the same opponents twice, nor plays the same boards twice;
+//   2. plays a whole Howell tournament of 3½ tables: a phone takes table 1, its players' names are entered and saved,
+//      its scores go through the BridgeScore's confirmation, the other tables' scores are written as other phones would,
+//      the rounds advance by themselves, the last board finishes and archives the tournament, and its results add up.
+// Exit code 0 = fine, 1 = something is broken. Run: node tools/smoke/club.mjs   (Chrome from CHROME, as smoke.mjs)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const FRAME = '<body style="margin:0"><iframe src="/kulupler/index.html?embed=1&lang=tr&club=tst&role=table&p=00" style="width:412px;height:860px;border:0"></iframe></body>';
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p === '/frame.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(FRAME); return; }
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const chrome = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p => fs.existsSync(p) && !fs.statSync(p).isDirectory());
+if (!chrome) { console.error('club test: no Chrome found (set CHROME)'); process.exit(1); }
+
+// the fake database: the club program's REST reads and writes (GET/PUT/PATCH/DELETE …/x.json) on one object
+const tree = { gate: { clubs: { tst: { info: { name: 'Test kulübü', owner: 'tester' }, bm: {} } } } };
+const segs = u => decodeURIComponent(new URL(u).pathname).replace(/\.json$/, '').split('/').filter(Boolean).filter((x, i) => !(i < 2 && (x === 'test' || x === 'dev')));   // the program's test/dev prefix
+const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, tree);
+const setP = (s, v) => { let o = tree; for (let i = 0; i < s.length - 1; i++) { if (!o[s[i]] || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } if (v === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = v; };
+const BM = () => tree.gate.clubs.tst.bm;
+
+const problems = [], fail = m => { throw new Error(m); };
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 300000, args: ['--no-sandbox', '--disable-gpu'] });
+let ok = false;
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 412, height: 860 });
+  await page.evaluateOnNewDocument(() => {
+    window.EventSource = undefined;   // no live stream: the program reads every few seconds instead
+    const def = (k, v) => Object.defineProperty(window, k, { get() { return v; }, set() {}, configurable: true });
+    def('bridgeUser', () => ({ key: 'tester', name: 'Tester' })); def('bridgeSession', async () => true); def('_getAuthToken', async () => 'tok');
+    try { localStorage.setItem('bricskor_language', 'tr'); } catch (e) {}
+  });
+  await page.setRequestInterception(true);
+  page.on('request', r => {
+    const u = r.url();
+    if (u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+    if (/\.json$/.test(new URL(u).pathname)) {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,PUT,PATCH,DELETE,POST,OPTIONS', 'Access-Control-Allow-Headers': '*' };
+      if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: cors });
+      const s = segs(u), m = r.method(), v = r.postData() ? JSON.parse(r.postData()) : null;
+      if (m === 'PUT') setP(s, v); else if (m === 'DELETE') setP(s, null);
+      else if (m === 'PATCH') { const o = getP(s) || {}; for (const k in v) { if (v[k] === null) delete o[k]; else o[k] = v[k]; } setP(s, o); }
+      return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(m === 'GET' ? getP(s) ?? null : v) });
+    }
+    r.abort();
+  });
+  page.on('pageerror', e => problems.push('page error: ' + (e.message || e)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/i.test(m.text())) problems.push('console: ' + m.text()); });
+  await page.goto(base + 'frame.html', { waitUntil: 'load', timeout: 60000 });
+  const fr = () => page.frames().find(f => f.url().includes('/kulupler/'));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let f; for (let i = 0; i < 60 && !(f = fr()); i++) await wait(250);
+  await f.waitForFunction(() => typeof generateHowell === 'function' && typeof DB !== 'undefined', { timeout: 30000 });
+
+  // 1. the movements
+  const mv = await f.evaluate(() => {
+    const bad = [];
+    const check = (name, r, full) => {
+      const M = r.movements, P = r.pairs, met = {}, sets = {};
+      for (let k = 1; k <= r.rounds; k++) {
+        const here = {};
+        for (const key in M) { if (+key.split('_')[0] !== k) continue; const m = M[key];
+          for (const p of [m.ns, m.ew]) { if (here[p]) bad.push(`${name}: ${p} at two tables in round ${k}`); here[p] = 1; }
+          if (!(m.boardStart >= 1 && m.boardEnd >= m.boardStart)) bad.push(`${name}: boards ${m.boardStart}-${m.boardEnd} at ${key}`);
+          const pair = [m.ns, m.ew].sort().join('|'); if (met[pair] && !(P[m.ns] || {}).isPhantom && !(P[m.ew] || {}).isPhantom) bad.push(`${name}: ${pair} meet twice`); met[pair] = 1;
+          for (const p of [m.ns, m.ew]) { if ((P[p] || {}).isPhantom) continue; const s = p + '#' + m.boardStart; if (sets[s]) bad.push(`${name}: ${p} plays boards ${m.boardStart} twice`); sets[s] = 1; } } }
+      if (full) { const real = Object.keys(P).filter(p => !P[p].isPhantom); for (let i = 0; i < real.length; i++) for (let j = i + 1; j < real.length; j++) if (!met[[real[i], real[j]].sort().join('|')]) bad.push(`${name}: ${real[i]} never meets ${real[j]}`); }
+    };
+    let n = 0;
+    for (let t = 2; t <= 10; t++) for (const ph of [false, true]) { if (t === 2 && ph) continue; check(`Howell ${t}${ph ? '½' : ''}`, generateHowell(t, 2, 999, ph, false), true); n++; }
+    for (const [t, R] of [[4, 5], [5, 4], [6, 6], [8, 7], [10, 6]]) { check(`Howell ${t} tables ${R} rounds`, generateHowell(t, 3, R * 3, false, false), false); n++; }
+    for (const t of [3, 4, 5, 6, 7, 8]) { check(`Mitchell ${t}`, generateMitchell(t, 3, false), false); n++; }
+    return { bad: bad.slice(0, 10), n };
+  });
+  if (mv.bad.length) fail('movements:\n  ' + mv.bad.join('\n  '));
+  console.log(`club test: ${mv.n} movements checked`);
+
+  // 2. a Howell tournament of 3½ tables (7 pairs, one sits out each round)
+  const r0 = await f.evaluate(() => { const r = generateHowell(3, 2, 999, true, false); return { mv: r.movements, pairs: r.pairs, rounds: r.rounds }; });
+  const NM = ['', 'Ali Kaya & Veli Can', 'Can Öz & Ece Su', 'Deniz Ay & Emre Tan', 'Gül Ak & Hakan Er', 'İpek Su & Jale Kar', 'Kemal Ün & Leyla Ok', 'Mert Al & Nil Su'];
+  for (const id in r0.pairs) if (!r0.pairs[id].isPhantom) r0.pairs[id].name = NM[+id.slice(1)] || id;
+  const p1 = r0.mv['1_1'].ns; r0.pairs[p1].name = 'Pair ' + p1.slice(1);   // table 1's NS pair has no names yet: the phone enters them
+  Object.assign(BM(), { state: { status: 'running', currentRound: 1, tableCount: 3, roundCount: r0.rounds, boardsPerRound: 2, movement: 'howell', phantom: true, _startedAt: new Date(Date.now() - 3600e3).toISOString(), name: 'Test' }, movements: r0.mv, pairs: r0.pairs, boards: {} });
+  await f.evaluate(async () => { for (const k of ['state', 'movements', 'pairs', 'boards']) await DB.get(k); });
+
+  // the phone takes table 1 (a roaming BridgeScore) and enters the NS names
+  await f.evaluate(() => { bsmRoaming('00', 1); }); await wait(2500);
+  const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));
+  if (!seated) fail('table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
+  await f.evaluate(async () => { window._bgEntry.seats.N = 'Zafer Yeni'; window._bgEntry.seats.S = 'Yasin Yeni'; await bgPlayerSit(); });
+  for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
+  if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail('table 1: the names were not saved: ' + BM().pairs[p1].name);
+  if (!BM().tableLocks || !BM().tableLocks['1_1']) fail('table 1: its BridgeScore was not locked to this phone');
+
+  // every round: table 1's boards through the BridgeScore's confirmation, the others as other phones write them
+  const score = (t, r, b) => ({ status: 'done', contract: '4S', declarer: 'N', result: '=', nsScore: [420, 450, -50, 170, 620, -100][(t * 7 + r * 3 + b) % 6], boardNo: b });
+  for (let r = 1; r <= r0.rounds; r++) {
+    for (let t = 1; t <= 3; t++) {
+      const m = r0.mv[r + '_' + t]; if (!m || r0.pairs[m.ns].isPhantom || r0.pairs[m.ew].isPhantom) continue;
+      for (let b = m.boardStart; b <= m.boardEnd; b++) {
+        const key = t + '_' + r + '_' + b, v = score(t, r, b);
+        if (t === 1) { await f.evaluate(async (key, v) => { await DB.get('approvals'); const A = getApprovals(); A[key] = { ...v, status: 'pending' }; setApprovals(A); bmTableNo = 1; bmSelfApprove(key, 1); }, key, v); await wait(300); }
+        else { BM().boards = BM().boards || {}; BM().boards[key] = v; }
+      }
+    }
+    for (let i = 0; i < 20; i++) { const s = BM().boards; const m = r0.mv[r + '_1']; if (!m || r0.pairs[m.ns].isPhantom || r0.pairs[m.ew].isPhantom || s[`1_${r}_${m.boardEnd}`]) break; await wait(300); }
+    if (r < r0.rounds) {
+      await f.evaluate(() => bgAutoNextRound()); for (let i = 0; i < 20 && BM().state.currentRound === r; i++) await wait(300);
+      if (BM().state.currentRound !== r + 1) fail(`round ${r}: every table finished, round ${r + 1} did not start`);
+    } else {
+      await f.evaluate(() => bgQuickFinish()); for (let i = 0; i < 20 && BM().state.status === 'running'; i++) await wait(300);
+    }
+  }
+  const st = BM().state, arc = BM().archives;
+  if (st.status !== 'finished') fail('the last board was played, the tournament did not finish');
+  const rec = Array.isArray(arc) ? arc.find(a => a && a.state && a.state._startedAt === st._startedAt) : null;
+  if (!rec) fail('the finished tournament is not in the archive');
+  const played = Object.values(rec.boards).filter(b => b.status === 'done').length;
+  const expect = Object.values(r0.mv).filter(m => !r0.pairs[m.ns].isPhantom && !r0.pairs[m.ew].isPhantom).reduce((n, m) => n + m.boardEnd - m.boardStart + 1, 0);
+  if (played !== expect) fail(`archive: ${played} boards, ${expect} were played`);
+  // the results: matchpoints on every board add up to top × results; every pair has a score
+  const res = await f.evaluate((B, M, P) => {
+    const r = calcMP(B, M), bad = []; let mp = 0, top = 0;
+    for (const p of Object.keys(P).filter(p => !P[p].isPhantom)) { const x = r[p]; if (!x || !x.boards) bad.push(p + ' has no score'); else if (x.mp < 0 || x.mp > x.top) bad.push(p + ' ' + x.mp + '/' + x.top); }
+    for (const p in r) { mp += r[p].mp; top += r[p].top; }
+    if (Math.abs(mp * 2 - top) > 1e-9) bad.push(`match points ${mp} of ${top}: not half`);
+    return bad;
+  }, rec.boards, rec.movements, rec.pairs);
+  if (res.length) fail('results: ' + res.join(', '));
+  console.log(`club test: Howell 3½ tables, ${r0.rounds} rounds, ${played} boards played, finished and archived`);
+  ok = true;
+} catch (e) {
+  problems.unshift(e.message || String(e));
+} finally {
+  await browser.close(); server.close();
+}
+const real = problems.filter(p => !/favicon/i.test(p));
+if (!ok || real.length) { console.error('club test FAILED:\n  ' + real.join('\n  ')); process.exit(1); }
+console.log('club test: OK');

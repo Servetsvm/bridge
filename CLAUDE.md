@@ -22,7 +22,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 | `.github/robots/` | sistem masaları (live-*.json, errors-*.json) — 2 saatte bir Actions |
 | `.github/botchat/` | robot sohbeti: Cloudflare Worker, Gemini Flash Lite + Workers AI |
 | `.github/daily/`, `daily/` | günün eli (her gün Actions commit'ler) |
-| `tools/smoke/` | headless Chrome ile bir el oynatan smoke test |
+| `tools/smoke/` | headless Chrome ile bir el oynatan smoke test (`smoke.mjs`) + kulüp testi (`club.mjs`) |
 | `tools/og/og.mjs` | paylaşım görselleri (icons/og-*.png) |
 | `firebase-rules.json` | veritabanı kuralları |
 
@@ -33,6 +33,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - Ardından `dist/bridge-table.html`'i yeniden üret (`node tools/build.mjs` — build.ps1 ile birebir aynı çıktı;
   Windows'ta `build.ps1` de olur). Her site commit'i dist'i de içerir.
 - Push öncesi smoke test: `git config core.hooksPath .githooks` (klon başına bir kez). Atlamak: `SKIP_SMOKE=1`.
+  `kulupler/` değişince ayrıca kulüp testi: `node tools/smoke/club.mjs` (~10 sn; sahte DB'de hareket kontrolü + 3½ masa Howell baştan sona). GitHub'da da (smoke.yml).
 - Commit mesajları İngilizce, tek satır, kullanıcının gözünden ne değiştiğini anlatır
   ("Home: …", "Robots: …", "Admin → …: …"). Robot düzeltmelerinde test sonucu yazılır
   (ör. "6000 deals: 24 contracts changed, +52 IMP") ve lesson entry sürümü / robot fix tarihi güncellenir.
@@ -60,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v963`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- **Kulüp programı testi** (kullanıcı): `tools/smoke/club.mjs` — gerçek Chrome, bellekte sahte Firebase (istek yakalama, CORS dahil). (1) 28 hareket: Howell 2–10 masa (½ dahil; kimse aynı turda iki masada değil, aynı rakiple iki kez yok, aynı board seti iki kez yok, tam Howell'de herkes herkesle), kısaltılmış Howell, Mitchell 3–8; (2) 3½ masa Howell 7 tur: masa 1 telefonu oturur (`bsmRoaming`), KG isimleri girilip kaydedilir, kilit alınır, skorlar onay ekranından (`bmSelfApprove`), diğer masalar DB'ye, her tur `bgAutoNextRound`, son board `bgQuickFinish` → bitti + arşiv (42 board), `calcMP` toplamı tutarlı. ~10 sn. Bozma denemesi: setPairs boş → yakaladı; tur geçişi bozuk → yakaladı. Pre-push kancası kulupler/ değişince çalıştırır, smoke.yml'de de (kulupler/** yolu eklendi).
 - **Veritabanı yedeği** (kullanıcı): `.github/workflows/db-backup.yml` her gece 02:41 UTC (elle de) `.github/backup/backup.mjs` ile bütün BridgePlay veritabanını (FIREBASE_DB_SECRET; her üst anahtar ayrı, çok büyükse parça parça) okur, `tar` + `openssl aes-256-cbc -pbkdf2 -iter 200000` ile **BACKUP_KEY** sırrıyla şifreler, Actions artifact'ı olarak 90 gün tutar (depo herkese açık → şifresiz kopya asla; BACKUP_KEY yoksa iş durur). Açmak: artifact'ı indir, `openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in db.tgz.enc -out db.tgz && tar xzf db.tgz`. Geri yükleme elle, yalnız kullanıcı isterse. BACKUP_KEY kullanıcı ekledi (8 karakter); ilk yedek 12.12 20:33 UTC başarılı: 16 anahtar, 2,4 MB → şifreli 0,6 MB. Rıfkı DB'si yedeklenmez. Sahte DB ile denendi.
 - Hata izleme, temizlik, çeviriler (kullanıcı; Rıfkı önemsiz): Yönetici → Cihazlardaki hatalar yeniden çalışıyor — Worker `/err` D1 yokken KV `PUSH`'a yazar (`err:<tür>`, 30 gün, tür başına 10 dk'da bir, günde en çok 150 yeni tür), `/errors` ve `/usage` yönetici Firebase oturumuyla (`isAdmin`; review key gerekmez), `/errors/clear`; kulüp programı da hata yollar (core.js başı, `app:'club'`); ekranda 🏛/🃏, son 24 saat kırmızı, 🗑 Listeyi temizle. Çalışmayan Robot sohbetleri ekranı (D1 yok) ve lessons.json indirmesi (`acc` false, kullanılmıyordu) kalktı; ~35 kullanılmayan fonksiyon silindi (app/social/clubtour, kulupler table-play/admin-panel). Çeviriler: ana uygulamada eksik 57 yazı (yönetici ekranları, öğrenme raporu, teklif alıştırması) 8 dilde, kulüp programında 44 yazı 7 dilde → eksik 0. v963 / kulup-v317.
 - Genel kontrol (kullanıcı: "sistemi komple kontrol et"): çiftlerin isimleri bütün liste olarak yazılıyordu (`setPairs` → PUT) → aynı anda isim giren iki masa birbirinin isimlerini silebiliyordu; artık yalnız değişen çiftler (`DB.setDiff('pairs')`, skorlar gibi). Kökteki yanlışlıkla girmiş `close-ask.png` silindi. Rapor: yönetici hesabı 4 haneli PIN (deneme sınırı yok), Rıfkı DB kısa kurallar (herkes silebilir), veritabanı yedeği yok, kulüp testleri depoda yok, `logs` dizisi de bütün yazılıyor (kayıt kaybolabilir), ~40 kullanılmayan fonksiyon. v962 / kulup-v316.
