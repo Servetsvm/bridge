@@ -1053,6 +1053,8 @@ const BM_SUIT_D = { '♠': 'M50 4C36 24 6 38 6 61c0 16 14 25 27 21 7-2 11-7 13-1
   '♦': 'M50 3 89 50 50 97 11 50z',
   '♣': 'M50 6a21 21 0 0 0-20 28A21 21 0 1 0 44 68c-1 11-5 19-12 25h36c-7-6-11-14-12-25a21 21 0 1 0 14-34A21 21 0 0 0 50 6z' };
 const bmSuitSvg = x => BM_SUIT_D[x] ? `<svg class="bmsv" viewBox="0 0 100 100" role="img" aria-label="${x}"><path d="${BM_SUIT_D[x]}"/></svg>` : x;
+// a contract as text ("4♠X N +1", or "4S" from another program): its suit drawn in its own colour (the user, 2026-12-12)
+const bmCtrHtml = c => cleanData(String(c || '').replace(/^(\d)([SHDC])(?=X|\s|$)/, (m, l, x) => l + { S: '♠', H: '♥', D: '♦', C: '♣' }[x])).replace(/[♠♥♦♣]\uFE0F?/g, m => `<span class="${bmSuitCls(m[0])}">${bmSuitSvg(m[0])}</span>`);
 function bm3Draw() {
   const L = v => window.i18nText ? i18nText(v) : v, f = boardForm, s = bmXS(), boardNo = f.boardNo;
   const m = bmXM()[bmRound() + '_' + bmTableNo] || {}, P = bmXP(), num = x => (x || '').replace(/[^0-9]/g, '') || '?';
@@ -1146,7 +1148,7 @@ window.bmShowOthers = function (boardNo, back) {
   // each table's IMPs (North–South), cross-IMPs averaged over the other results, as in the standings (the user, 2026-12-12)
   const all = (mine ? [mine.nsScore] : []).concat(o.map(x => x.nsScore)).filter(x => typeof x === 'number');
   const impOf = sc => { if (typeof sc !== 'number' || all.length < 2) return ''; let t = 0, i = all.indexOf(sc); all.forEach((x, j) => { if (j !== i) t += scoreToIMP(sc - x); }); const v = Math.round(t / (all.length - 1) * 10) / 10; return `<i class="bm3-imp${v > 0 ? ' up' : v < 0 ? ' dn' : ''}">${v > 0 ? '+' : ''}${v.toLocaleString(document.documentElement.lang || undefined)} IMP</i>`; };
-  const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span>${cleanData(c || '')}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}${impOf(sc)}</b></div>`;
+  const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span class="bm3-octr">${bmCtrHtml(c)}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}${impOf(sc)}</b></div>`;
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
       <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${R}</div>${bmBarBtns()}</div>

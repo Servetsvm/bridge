@@ -42,7 +42,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v941`, kulüpler `kulup-v295`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v942`, kulüpler `kulup-v296`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -60,6 +60,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v941`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-12
+- BridgeScore "Bu eldeki diğer masalar" ekranında kontratın rengi (kullanıcı: kağıt renkleri düzgün değildi): `bmCtrHtml` (table-play.js) ♠♥♦♣'yi tuşlardaki gibi çizer (`bmSuitSvg`, maça lacivert, kupa kırmızı, karo turuncu, sinek yeşil), başka programdan gelen "4S" de çevrilir; kontrat kalın (`.bm3-octr`). 412px'te bakıldı. kulup-v296.
 - **Masa diğer masaları beklemez** (kullanıcı: "diğer masa bitmeden BridgeScore devam etsin"): `bmRndOf(t)` (table-play.js) = masanın oynadığı tur: tur r, ya da r+1 eğer `bmEarlyOk` — masanın kendi r board'ları bitti, r+1'de oraya gelecek iki çiftin r masaları bitti, r+1 board setini r'de oynayan masa(lar) bitti (hayalet masası bitmiş sayılır; en çok bir tur önde; sosyal/takım, online, TD "Devam etme" `opt.nr`, test hariç; İsviçre'de sonraki tur hareketi yok → olmaz). Kilit, board anahtarı, onay, skor, kicks, tur başlığı, `bmSeatSave`, giriş/bekleme ekranları, sabit masa telefonu (`tpRun`) hep bununla; `bgPairAt` çiftin masası (bitmişse sonraki masa, hazırsa beklemesiz). Masadaki telefon kendi turunda kalır (`window._bmPin`, Devam/yeni tur başlatınca sıfırlanır) → masadan ayrılan çiftin telefonu masanın yeni turuna atlamaz. `currentRound` yine bütün masalar bitince artar; turnuvayı kapatan (`bgQuickFinish`) yine son turda. Bekleme yazısı "Masanız, oraya gelecek çiftler ve boardlar boşalır boşalmaz başlar" (10 dil), kılavuz 10 dil. TD Masalar ekranı hâlâ yalnız `currentRound`'u gösterir (erken başlayan masa orada "bitti"). Sahte DB 3½ masa Howell: masa 3 tur 1'deyken masa 1 tur 2'yi açtı (kilit 2_1, skor 1_2_17), masa 3 bitince tur 2'ye geçti, masa 1 kaldığı yerden. kulup-v295.
 - Tur sonu tamamen otomatik (kullanıcı): `bgMoveTo` OK'ten sonra kulüp kartına dönmez; aynı sayfa `?club&role=table&p=` ile yeni masanın Masa No ekranını açar (`bg-auto:<kulüp>` sessionStorage), tur başlamadıysa "Masanız n" bekleme (4 sn'de bir `bgAutoNextRound`), başlayınca `bgPlayerEntry` doğrudan `bgPlayerNames` → isimler dolu, kilit alınır (başka telefon almışsa "başka telefonda"). Kılavuz 10 dil. Sahte DB: masa 2 → masa 1, tur 2 başlayınca kendiliğinden açıldı, kilit 2_1. kulup-v294.
 - BridgeScore "Bu eldeki diğer masalar" (`bmShowOthers`): her skorun altında KG IMP'si (kullanıcı), sıralamadaki gibi diğer sonuçlara karşı ortalama cross-IMP (`.bm3-imp`, artı yeşil eksi kırmızı; tek sonuç varken yok). Sahte DB: +420/+400/−50 → +5,5/+4,5/−10. kulup-v293.
