@@ -252,7 +252,7 @@ async function ctSeek(key) {
    closes five minutes before the start. */
 CT.mem = {}; CT.pick = {};
 async function ctMembers(club) {
-  const c = CT.mem[club]; if (c && Date.now() - c.at < 5 * 60e3) return c.list;
+  const c = CT.mem[club]; if (c && Date.now() - c.at < 60e3) return c.list;
   let L; try { L = await Net.Cloud.get('gate/clubs/' + encodeURIComponent(club) + '/bm/playerdb'); } catch (e) { return c ? c.list : []; }
   const seen = {}, out = [];
   for (const n of (Array.isArray(L) ? L : Object.values(L || {}))) { if (typeof n !== 'string') continue; const v = n.replace(/\./g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20), k = ctNK(v); if (k && !seen[k]) { seen[k] = 1; out.push(v); } }
@@ -282,6 +282,7 @@ function ctMemPlan(x, P) {
 }
 async function ctShowMem(key, x, err) {
   if (!CT.mem[x.club]) { openOv('ctour', `<h2>🌐 ${esc(x.i.n)}</h2><div class="muted">${T('Loading…')}</div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); await ctMembers(x.club); if (ui.overlay !== 'ctour') return; }
+  if (Date.now() - CT.mem[x.club].at > 60e3) ctMembers(x.club).then(() => { if (ui.overlay === 'ctour' && ui.ctKey === key && !document.activeElement?.matches?.('input')) ctShow(key); });   // a name added since: on every phone within a minute
   const L = CT.mem[x.club].list, me = ctMe(), mine = ctMine(x), seeking = x.seek.some(s => s.k === me), closed = ctClosed(x);
   const col = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ['#8e44ad', '#2980b9', '#16a085', '#d35400', '#27ae60', '#c0392b', '#2c3e50', '#7d6608'][h % 8]; };
   const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
