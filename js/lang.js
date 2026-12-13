@@ -3,6 +3,7 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Test BridgeScore": "Deneme BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Şimdi oyna: 15 saniye sonra senin yerine robot oynar",
     "The TD ended the tournament. The boards played count.": "TD turnuvayı bitirdi. Oynanmış boardlar sayılır.",
     "Back at your tournament table": "Turnuva masana geri döndün",
@@ -666,6 +667,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Test BridgeScore": "Test-BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Spill nå: om 15 sekunder spiller roboten for deg",
     "The TD ended the tournament. The boards played count.": "TL avsluttet turneringen. Spilte spill teller.",
     "Back at your tournament table": "Tilbake ved turneringsbordet ditt",
@@ -1357,6 +1359,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Test BridgeScore": "BridgeScore de prueba",
     "Play now: in 15 seconds the robot plays for you": "Juega ya: en 15 segundos el robot juega por ti",
     "The TD ended the tournament. The boards played count.": "El director terminó el torneo. Cuentan los tableros jugados.",
     "Back at your tournament table": "De vuelta en tu mesa del torneo",
@@ -2143,6 +2146,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Test BridgeScore": "BridgeScore de test",
     "Play now: in 15 seconds the robot plays for you": "Joue maintenant : dans 15 secondes le robot joue pour toi",
     "The TD ended the tournament. The boards played count.": "L'arbitre a terminé le tournoi. Les donnes jouées comptent.",
     "Back at your tournament table": "De retour à ta table du tournoi",
@@ -2929,6 +2933,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Test BridgeScore": "BridgeScore di prova",
     "Play now: in 15 seconds the robot plays for you": "Gioca ora: tra 15 secondi il robot gioca per te",
     "The TD ended the tournament. The boards played count.": "L'arbitro ha terminato il torneo. Contano le smazzate giocate.",
     "Back at your tournament table": "Di nuovo al tuo tavolo del torneo",
@@ -3715,6 +3720,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Test BridgeScore": "Test-BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Jetzt spielen: in 15 Sekunden spielt der Roboter für dich",
     "The TD ended the tournament. The boards played count.": "Der Turnierleiter hat das Turnier beendet. Gespielte Boards zählen.",
     "Back at your tournament table": "Zurück an deinem Turniertisch",
@@ -4501,6 +4507,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Test BridgeScore": "Тестовый BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Играй сейчас: через 15 секунд за тебя сыграет робот",
     "The TD ended the tournament. The boards played count.": "Судья завершил турнир. Сыгранные сдачи засчитываются.",
     "Back at your tournament table": "Ты снова за своим турнирным столом",
@@ -5287,6 +5294,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Test BridgeScore": "Testowy BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Zagraj teraz: za 15 sekund robot zagra za ciebie",
     "The TD ended the tournament. The boards played count.": "Sędzia zakończył turniej. Rozegrane rozdania się liczą.",
     "Back at your tournament table": "Z powrotem przy twoim stole turniejowym",
@@ -6073,6 +6081,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Test BridgeScore": "测试 BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "请现在出牌：15秒后机器人将替你出牌",
     "The TD ended the tournament. The boards played count.": "裁判已结束比赛。已打的牌局计分。",
     "Back at your tournament table": "已回到你的比赛牌桌",

@@ -32,7 +32,10 @@ const bgTestKey=id=>'bgTest:'+id;
 // (opened from BridgePlay's Clubs, the super admin's Test column: the address says test=1)
 // the super admin's test tournament (opened from BridgePlay's Clubs → 🧪 Test): its own place in the database (bm/test),
 // this tab only; the club's real tournament is not touched
-function bgTestOn(id){ try{ return !!(id||CLUB_ID)&&new URLSearchParams(location.search).get('test')==='1'; }catch(e){ return false; } }
+// (BridgePlay's 🧪 Test BridgeScore, the administrator only: the club's id in sessionStorage 'bgTest', so the moves between pages keep it;
+// BridgePlay clears it whenever a club is opened the usual way)
+function bgTestOn(id){ try{ const c=id||CLUB_ID; if(!c) return false; const u=window.bridgeUser&&window.bridgeUser(); if(!u||u.key!=='servet') return false;
+  return new URLSearchParams(location.search).get('test')==='1'||sessionStorage.getItem('bgTest')===c; }catch(e){ return false; } }
 function setClub(id){
   CLUB_ID=id;
   FBURL=FB_BASE+'/clubs/'+id+'/bm'+(bgTestOn(id)?'/test':'');
@@ -200,7 +203,7 @@ async function initClubGate(){
       // a player from BridgePlay's "Table No" (the club's table code prefix in the link): the players' names, then the table
       // a table number already chosen on the entry screen (&tn=3): straight to the players
       const pp=params.get('p'), tn=+params.get('tn')||0; if(roleParam==='table'&&!tc&&/^\d{2}$/.test(pp||'')){ const mine=await bgMineNow(); if(tn&&mine&&!window._bgFree) bgPlayerEntry(pp); else if(tn&&!(await bgTableTaken(tn))) bgPlayerNames(pp,tn); else { if(tn) toast('🔒 '+i18nText('This table is taken')); bgPlayerEntry(pp); } }
-      if(roleParam==='table'&&tn&&bgTestOn()&&isSuper()){ window._bgTestTable=tn; setTimeout(()=>doLogin(),50); }
+      if(roleParam==='table'&&tn&&!pp&&bgTestOn()&&isSuper()){ window._bgTestTable=tn; setTimeout(()=>doLogin(),50); }
       return;
     }
     if(!info||(info.active===false&&!isSuper())){ try{ localStorage.removeItem('bg_clubId'); }catch(e){} }
@@ -418,7 +421,7 @@ window.selRole=function(r){
   document.getElementById('pwWrap').style.display=r==='screen'?'none':'block';
   const pin=false;   // the TD (the club's owner too): the club's password, once on this device
   inp.type=r==='table'?'text':'password';
-  inp.placeholder=r==='table'?(window._bgWantTable?'Your table\'s code (4 digits)':'Table code (4 digits)'):r==='superadmin'?'Super admin password (at least 6)':pin?'Your BridgePlay PIN':'Club password'; inp.inputMode=r==='superadmin'?'text':'numeric'; inp.maxLength=r==='table'||pin?4:40;
+  inp.placeholder=r==='table'?(window._bgWantTable?'Your table\'s code (4 digits)':'Table code (4 digits)'):r==='superadmin'||(r==='admin'&&bgTestOn())?'🧪 Super admin password (at least 6)':pin?'Your BridgePlay PIN':'Club password'; inp.inputMode=r==='superadmin'?'text':'numeric'; inp.maxLength=r==='table'||pin?4:40;
   const sw=document.getElementById('roleSwitch'); if(sw){ sw.style.display=r==='table'?'':'none'; sw.textContent=r==='admin'?'🃏 Table':'🧑‍⚖️ TD'; }   // the admin's sign-in has no Table switch (the tables open from BridgePlay)
 };
 window.switchAdminRole=()=>selRole(role==='admin'?'table':'admin');
@@ -501,8 +504,12 @@ window.doLogin=async function(){
   // Check password
   if(loginBtn){loginBtn.disabled=true;loginBtn.textContent='Checking...';}
   let ok=false;
+  // the test tournament (bm/test): only the super admin writes there, with the super admin password
+  const tstAdm=role==='admin'&&bgTestOn();
+  if(tstAdm){ try{ ok=await startSession('superadmin', CLUB_ID, pw); }catch(e){ ok=false; } if(loginBtn){loginBtn.disabled=false;loginBtn.textContent='Login';}
+    if(!ok){ err.textContent=String(pw).length<6?'❌ At least 6 characters':'❌ Wrong password'; return; } }
   const testT=role==='table'&&bgTestOn()&&isSuper()&&window._bgTestTable;   // the super admin at a test table: no code
-  try{ ok = testT ? true : (role==='admin'&&window._quickTeam&&me())||(role==='admin'&&window._ownerAuto&&isClubAdmin()&&me())||(role==='table'&&window._quickSeat&&me()) ? !!(await window.bridgeSession()) : await startSession(role, CLUB_ID, pw); }   // a quick team match: the BridgePlay session is enough for the rules
+  if(!tstAdm) try{ ok = testT ? true : (role==='admin'&&window._quickTeam&&me())||(role==='admin'&&window._ownerAuto&&isClubAdmin()&&me())||(role==='table'&&window._quickSeat&&me()) ? !!(await window.bridgeSession()) : await startSession(role, CLUB_ID, pw); }   // a quick team match: the BridgePlay session is enough for the rules
   catch(e){ if(loginBtn){loginBtn.disabled=false;loginBtn.textContent='Login';} err.textContent='❌ '+e.message; return; }
   if(loginBtn){loginBtn.disabled=false;loginBtn.textContent='Login';}
   // the TD signed in with the club's password (not the quick team match's no-password way): the club's TD, full panel

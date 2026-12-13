@@ -14,7 +14,7 @@ window.tdcSet=on=>{ try{ localStorage.setItem('bg_tdc2',on?'1':'0'); }catch(e){}
 // the full panel and its tabs come only when chosen; the TD's screen is drawn again when the tournament changes
 const _rap=window.renderAdminPanel||renderAdminPanel;
 renderAdminPanel=window.renderAdminPanel=function(){
-  if(role==='admin'&&tdcOn()&&!bgTestOn()){ if(typeof setupOnline!=='undefined'&&setupOnline){ setupOnline=false; window._tdcOnline=1; TDC.w=null; if(typeof tdcInitW==='function'){ tdcInitW(); TDC.v='home'; } } return tdcDraw(); }
+  if(role==='admin'&&tdcOn()){ if(typeof setupOnline!=='undefined'&&setupOnline){ setupOnline=false; window._tdcOnline=1; TDC.w=null; if(typeof tdcInitW==='function'){ tdcInitW(); TDC.v='home'; } } return tdcDraw(); }
   _rap();
   const tabs=document.querySelector('.admin-tabs');
   if(tabs&&!document.getElementById('tdcBack')){ const b=document.createElement('button'); b.id='tdcBack'; b.className='admin-tab'; b.textContent='📱 BridgeScore'; b.onclick=()=>tdcSet(true); tabs.prepend(b); }
@@ -34,12 +34,19 @@ const MOVS=[['mitchell','Mitchell','NS fixed, EW moves'],['howell','Howell','All
 // a member running a quick team match (not the club's admin): the tables, the score and Finish only — no club settings,
 // no menu, no new tournament, no old tournaments
 const qtMember=()=>role==='admin'&&!window._tdPw&&!!getState()._quickTeam&&typeof isClubAdmin==='function'&&!isClubAdmin();
+// 🧪 the administrator's test BridgeScore (BridgePlay → club → 🧪 Test BridgeScore): its own tournament (bm/test), the club's real one
+// and its players untouched; the tables: this phone sits at one (the BridgeScore as at a real table), the robots play the others
+function tdcTestBar(){ if(typeof bgTestOn!=='function'||!bgTestOn()) return '';
+  const s=getState(), run=s.status==='running'&&s.tableCount>0;
+  return `<div class="tdc-test"><b>🧪 ${L('Test BridgeScore')}</b><small>${L('Only you see it: the club\'s real tournament is not touched. Set up a tournament, then sit at a table; the robots play the other tables.')}</small>`
+    +(run?`<div class="tdc-testt">${Array.from({length:s.tableCount},(_,i)=>`<button class="btn" onclick="tdcSit(${i+1})">🪑 ${L('Table')} ${i+1}</button>`).join('')}</div>`:'')
+    +(s.status?`<button class="btn tdc-red" onclick="bgTestDelete()">🗑 ${L('Delete the test tournament')}</button>`:'')+`</div>`; }
 function frame(title,body,actions,sub){
   const s=getState(), td=typeof tdName==='function'?tdName():'';
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w tdc"><div class="bm3-screen">
     <div class="bm3-bar">${qtMember()?'<span class="td tdbtn">🧑‍⚖️ TD</span>':`<button class="td tdbtn" onclick="tdcClub()" title="${L('Club settings')}">🧑‍⚖️ TD ⚙️</button>`}<div class="ev"><b>${cleanData(CLUB_NAME||'')}${td?' · '+cleanData(td):''}</b>${cleanData(title||'')}</div><span class="td" style="visibility:hidden" aria-hidden="true">🧑‍⚖️ TD ⚙️</span></div>
     ${sub||''}
-    <div class="bm3-body">${typeof tpHere==='function'&&tpHere()?`<div class="bsm-me" id="bsmMe"><span>📌 ${L('This phone')}: BridgeScore ${L('Fixed')} · ${L('Table')} ${tpHere().t}</span><button class="btn" onclick="tdcTpOff()">🚶 ${L('Make it roaming')}</button></div>`:''}${qtMember()||typeof tpStripHtml!=='function'?'':tpStripHtml()}${body}</div>
+    <div class="bm3-body">${tdcTestBar()}${typeof tpHere==='function'&&tpHere()?`<div class="bsm-me" id="bsmMe"><span>📌 ${L('This phone')}: BridgeScore ${L('Fixed')} · ${L('Table')} ${tpHere().t}</span><button class="btn" onclick="tdcTpOff()">🚶 ${L('Make it roaming')}</button></div>`:''}${qtMember()||typeof tpStripHtml!=='function'?'':tpStripHtml()}${body}</div>
     <div class="bm3-actions">${actions||''}</div></div></div>`;
   if(TDC.v!=='tab') tdcFill(false);   // the menu's chosen section, drawn into its box
 }

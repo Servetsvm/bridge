@@ -4388,6 +4388,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.clubtm) { openClubs('?club=' + encodeURIComponent(t.dataset.clubtm) + '&role=admin&quick=social'); return; }   // Social Bridge: at the club, started at once (2026-12-05)
   if (t.dataset.clubtmon) { if (typeof ctQuickPick === 'function') ctQuickPick(t.dataset.clubtmon); return; }
   if (t.dataset.clubsocial) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubsocial) + '&role=admin&quick=social'); return; }
+  if (t.dataset.clubtest) { if (!Net.isAdmin()) return; closeOv(); try { sessionStorage.setItem('bgTest', t.dataset.clubtest); } catch (e) {} openClubs('?club=' + encodeURIComponent(t.dataset.clubtest) + '&role=admin&test=1'); return; }
   if (t.dataset.clubadmin) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubadmin) + '&role=admin'); return; }
   if (t.dataset.clubonline) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubonline) + '&role=admin&online=1'); return; }
   if (t.dataset.clubtn) { const [c, p, n] = t.dataset.clubtn.split('|'); closeOv(); openClubs('?club=' + encodeURIComponent(c) + '&role=table&p=' + p + '&tn=' + n); return; }
@@ -5422,8 +5423,9 @@ async function showClubs() {
     const logo = id => { let c = (ui.clubLogos || {})[id]; if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(c || '')) return `<img class="clogo clogo-img" src="${c}" alt="">`; if (!/^[AKQJT2-9][SHDC]$/.test(c || '')) c = DEF[Math.max(0, ids.indexOf(id)) % DEF.length];
       return `<span class="clogo${c[1] === 'H' || c[1] === 'D' ? ' r' : ''}"><span class="cr">${c[0] === 'T' ? '10' : c[0]}</span><span class="cs">${SU[c[1]]}</span></span>`; };
     const clubCol = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 6; };   // each club its own colour (always the same)
-    const rows = shown.map(t => `<div class="clubrow cc${clubCol(t.club)}${ui.clubOpen === t.club ? ' open' : ''}${t.tb ? ' live' : ''}"><button class="clubname" data-clubopen="${esc(t.club)}"><b>${logo(t.club)} ${esc(t.c || t.club)}</b>${t.tb ? `<small>🟢 ${esc(t.n || T('Running'))}</small>` : ''}${otOf(t.club).length ? `<small>🌐 ${esc(otOf(t.club)[0].i.n)} · ${esc(ctWhen(otOf(t.club)[0].d))}</small>` : ''}${!t.tb && clubNext((ui.clubInfo || {})[t.club]) ? `<small class="clubnext">⏰ ${esc(clubNext(ui.clubInfo[t.club]))}</small>` : ''}<span class="clubarr">${ui.clubOpen === t.club ? '▾' : '▸'}</span></button>` + (ui.clubOpen === t.club ? otRows(t.club) : '') +
-      (ui.clubOpen !== t.club ? '' : (t.tb ? `<div class="row2"><button class="btn gold" data-clubplay="${esc(t.club)}">🪑 ${T('Table No')}</button></div>` : otLive(t.club) ? '' : `<div class="muted">${T('No tournament at this club now.')}</div>`) +
+    const rows = shown.map(t => `<div class="clubrow cc${clubCol(t.club)}${ui.clubOpen === t.club ? ' open' : ''}${t.tb ? ' live' : ''}"><button class="clubname" data-clubopen="${esc(t.club)}"><b>${logo(t.club)} ${esc(t.c || t.club)}</b>${t.tb ? `<small>🟢 ${esc(t.n || T('Running'))}</small>` : ''}${otOf(t.club).length ? `<small>🌐 ${esc(otOf(t.club)[0].i.n)} · ${esc(ctWhen(otOf(t.club)[0].d))}</small>` : ''}${!t.tb && clubNext((ui.clubInfo || {})[t.club]) ? `<small class="clubnext">⏰ ${esc(clubNext(ui.clubInfo[t.club]))}</small>` : ''}<span class="clubarr">${ui.clubOpen === t.club ? '▾' : '▸'}</span></button>` +
+      (ui.clubOpen !== t.club ? '' : (t.tb ? `<div class="row2"><button class="btn gold" data-clubplay="${esc(t.club)}">🪑 ${T('Table No')}</button></div>` : '') + otRows(t.club) + (t.tb || otLive(t.club) ? '' : `<div class="muted">${T('No tournament at this club now.')}</div>`)) +   // Table No first, then the online card (the user, 2026-12-13)
+      (ui.clubOpen !== t.club ? '' :
         (x => `<div class="row4 clubtools ct4"><button class="btn" data-clubadmin="${esc(t.club)}">🧑‍⚖️ ${T('TD')}</button>` + (x ? `<button class="btn" data-ctresopen="${esc(x.club + '|' + x.id)}" data-cttab="pair">🔀 ${T('Pairings')}</button>` : `<button class="btn" data-clubmov="${esc(t.club)}">🔀 ${T('Movement')}</button>`) + `<button class="btn" data-clubscr="${esc(t.club)}">📺 ${T('Screen')}</button><button class="btn" data-clubres="${esc(t.club)}">📄 ${T('Results')}</button></div>`)(otLive(t.club))
         // the club's info (address, contact person, phone): a button under the tools, the card opens under it
         // a team match: only when the club's admin turned its button on (Club info → Team match button)
@@ -5432,7 +5434,8 @@ async function showClubs() {
         + ((((ui.clubInfo || {})[t.club] || {}).dl) ? `<button class="btn clubinfob" data-dealer="${esc(t.club)}" data-dealername="${esc(t.c || t.club)}" data-dealerlive="${t.tb ? 1 : 0}">🃏 Dealer</button>` : '')   // the phone as a dealing machine: only when the club's TD turned it on (Club info; the user, 2026-12-06)
         + ((((ui.clubInfo || {})[t.club] || {}).cd) ? `<button class="btn clubinfob" data-pracfile="1">🃏 Convention Dealer</button>` : '')   // boards for a dealing machine: only when the club's TD turned it on (Club info)
         + ((((ui.clubInfo || {})[t.club] || {}).one) ? `<button class="btn clubinfob clubone" data-sbone="${esc(t.club)}" data-sbonename="${esc(t.c || t.club)}">🪑 ${T('Single table')}</button>` : '')   // pairs take turns at one table: only when the club's TD turned it on (Club info; the user, 2026-12-08)
-        + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')) + `</div>`).join('');
+        + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')
+        + (typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
@@ -5504,7 +5507,8 @@ function openClubs(q) {
     v.querySelector('#cvClubs').addEventListener('click', () => { if (history.state && history.state.clubs) history.back(); else closeClubs(); setTimeout(() => { ui.overlay = null; showClubs(); }, 60); });
   }
   { const lv = $('cvLive'); if (lv) lv.remove(); }   // a new page in the frame: its own badge, if any
-  const p = new URLSearchParams(String(q || '').replace(/^\?/, '')); p.set('embed', '1'); p.set('lang', SET.lang || 'en');   // the clubs program in BridgePlay's language
+  const p = new URLSearchParams(String(q || '').replace(/^\?/, '')); if (p.get('test') !== '1') try { sessionStorage.removeItem('bgTest'); } catch (e) {}   // the test BridgeScore only from its own button
+  p.set('embed', '1'); p.set('lang', SET.lang || 'en');   // the clubs program in BridgePlay's language
   const fr = document.createElement('iframe'); fr.id = 'cvFrame'; fr.title = T('Clubs'); fr.src = 'kulupler/index.html?' + p.toString();   // a new frame: its first page adds no step to Back
   $('cvFrame').replaceWith(fr);
   v.hidden = false; document.body.classList.add('clubsopen'); document.body.classList.toggle('tpphone', !!tpPhone());

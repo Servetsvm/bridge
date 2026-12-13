@@ -10,7 +10,6 @@ function renderAdminPanel(){
   // BridgePlay's 🌐 Online button on the club's card: the online setup at once (its ▶ Start now starts it with robots in the seats)
   if(new URLSearchParams(location.search).get('online')==='1'&&!window._otOpened&&typeof OT!=='undefined'){ window._otOpened=1; adminTab='setup'; setupOnline=true; OT.edit=null; }
   // the test page (Clubs → Test → Beykoz → Admin): only the online test with robots (cards played in BridgePlay)
-  if(bgTestOn()){ document.getElementById('panelContent').innerHTML=`<div class="admin-wrap"><div id="adminContent">${typeof otTestCard==='function'?otTestCard():''}</div></div>`; return; }
   document.getElementById('panelContent').innerHTML=`
     <div class="admin-wrap">
       ${isSuper()?testBarHtml():''}
@@ -39,7 +38,6 @@ window.setAdminTab=function(tab,btn){
 };
 function renderAdminTab(){
   const c=document.getElementById('adminContent');if(!c)return;
-  if(bgTestOn()){ c.innerHTML=typeof otTestCard==='function'?otTestCard():''; return; }   // the test page: the online test only
   // the online tournament's form being filled in is never drawn again: only the list of tournaments above it
   if(adminTab==='setup'&&typeof setupOnline!=='undefined'&&setupOnline&&document.getElementById('otFormBox')&&typeof OT!=='undefined'&&!OT.force){ otManageRefresh(); return; }
   if(typeof OT!=='undefined') OT.force=false;
@@ -826,7 +824,7 @@ window.adminReset=async function(one){
   setLive(false);
   Object.keys(_cache).filter(k=>k!=='playerdb').forEach(k=>delete _cache[k]);
   toast(one?'🗑 '+i18nText('Deleted'):'🗑 Reset complete — Player Registry preserved');refreshTopbar();
-  if(!(typeof tdcOn==='function'&&tdcOn()&&!bgTestOn())) renderAdminTab();   // the TD console redraws itself (no old setup form under its menu)
+  if(!(typeof tdcOn==='function'&&tdcOn())) renderAdminTab();   // the TD console redraws itself (no old setup form under its menu)
   return true;
 };
 
