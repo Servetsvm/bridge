@@ -201,7 +201,7 @@ function ctShow(key, err) {
   openOv('ctour', `<h2>🏛 ${esc(i.cn || x.club)}</h2><div class="big">${esc(i.n)}</div>
     <div class="grp"><span>${T('When')}</span><b>${esc(ctWhen(x.d))}</b><div>${[i.rep ? '🔁 ' + T('every week') : '', x.d > Date.now() ? '⏳ ' + ctLeft(x.d) : '🟢 ' + T('Started')].filter(Boolean).join(' · ')}</div></div>
     <div class="grp"><span>${T('What is played')}</span>${T('{0} boards', i.b)} · ${T('{0} boards a round', i.bpr)} · ${(i.sc === 'imp' ? 'IMP' : i.sc === 'both' ? 'IMP - MP' : 'MP')} · ${T('pairs against each other')}
-      <div><b>${esc(sys)}</b>${convs ? ' · ' + esc(convs) : ''}</div><div class="muted">${T('Always played')}: ${esc(PRAC_BASICS.map(pracName).join(', '))}</div><div class="muted">${T('Everyone bids with this card, the robots too.')}</div></div>
+      <div><b>${esc(sys)}</b>${convs ? ' · ' + esc(convs) : ''}</div>${x.i.mem ? '' : `<div class="muted">${T('Always played')}: ${esc(PRAC_BASICS.map(pracName).join(', '))}</div><div class="muted">${T('Everyone bids with this card, the robots too.')}</div>`}</div>
     <div class="grp"><span>${T('Pairs registered')} (${x.pairs.length}${i.np ? ' / ' + Math.floor(i.np / 2) : ''})</span>${x.pairs.length ? x.pairs.map((p, k) => `<div>${k + 1}. ${esc(p.a)} – ${esc(p.b)}</div>`).join('') : `<div class="muted">${T('Nobody yet.')}</div>`}</div>
     ${x.seek.length && !x.plan ? `<div class="grp"><span>🔎 ${T('Looking for a partner')}</span>${x.seek.map(s => esc(s.n)).join(', ')}<div class="muted">${T('Write to one of them, or the director pairs you.')}</div></div>` : ''}
     ${x.plan ? ctPlanHtml(x) : x.d <= Date.now() ? `<div class="grp"><span>🪑 ${T('Tables')}</span><div class="muted">${!x.pairs.length ? T('Nobody yet.') : '⏳ ' + T('The tables are being made…')}</div></div>` : ''}
@@ -295,7 +295,7 @@ async function ctShowMem(key, x, err) {
   if (!x.myM && !mine) {   // first: which member is this player
     const sel = CT.pick[key + ':me'] || '';
     const rows = L.map(n => { const k = ctMemKey(x, n), taken = k && k !== me;
-      return `<button class="ctmit${sel === n ? ' sel' : ''}${taken ? ' off' : ''}" data-ctmme="${esc(n)}" data-n="${esc(ctNK(n))}"${taken ? ' disabled' : ''}>${av(n)}<span>${esc(n)}${ctBpName(x, n) ? `<small class="ctmbp">📱 ${esc(ctBpName(x, n))}</small>` : ''}</span>${taken ? `<em>🔗 ${T('another account')}</em>` : sel === n ? `<em>✓ ${T('Mine')}</em>` : ''}</button>`; }).join('');
+      return `<button class="ctmit${sel === n ? ' sel' : ''}${taken ? ' off' : ''}" data-ctmme="${esc(n)}" data-n="${esc(ctNK(n))}"${taken ? ' disabled' : ''}>${av(n)}<span>${esc(n)}${ctBpName(x, n) ? `<small class="ctmbp">📱 ${esc(ctBpName(x, n))}</small>` : ''}</span>${taken ? `<em>🔗 ${T('another account')}</em>` : sel === n ? '<em>✓</em>' : ''}</button>`; }).join('');
     body = `<h3 class="ctmq">${T('Which one are you in the club\'s list?')}</h3><div class="muted">${T('Your BridgePlay name: {0}. You choose once; it is remembered.', '<b>' + esc(myNm() || '') + '</b>')}</div>
       <input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows || `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>${errH}
       <div class="row2">${sel ? `<button class="btn new" data-ctmlink="${esc(key)}">✓ ${T('Yes, I am {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key + ':me')}">✖ ${T('Wrong name')}</button>` : ''}${close}</div><div class="muted">${T('Not in the list? Write to the club\'s director.')}</div>`;

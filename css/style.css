@@ -3082,3 +3082,13 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 [data-theme="dark"] .ctmpair.me{background:#4a3f17}
 [data-theme="dark"] .ctmok{background:#1f3d2c}
 .ctmbp{display:block;font-size:12px;color:#6b7c72;font-weight:600}
+/* Pazar Online on a phone: the list fills the screen, the buttons below it (the user's screen: Close over the list, empty space under it) */
+@media (max-width:760px){
+  #ov:not(.float)>.sheet[data-ov="ctour"]:has(.ctmem){display:flex;flex-direction:column;overflow:hidden}
+  .sheet[data-ov="ctour"] .ctmem{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+  .sheet[data-ov="ctour"] .ctmem .ctmscroll{flex:1 1 auto;max-height:none;min-height:180px}
+  .sheet[data-ov="ctour"] .ctmem .row2{position:static;flex:none}
+}
+/* the home page's Pazar Online card: the whole row (the user: half a row before) */
+#hOtour:not(:empty){display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+#hOtour .hcard{width:100%;max-width:none;box-sizing:border-box;margin:0}
