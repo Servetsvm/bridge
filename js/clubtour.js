@@ -19,6 +19,7 @@ async function ctLoad(force) {
   CT.at = Date.now();
   try { await Net.Cloud.uid(); CT.all = await Net.Cloud.get('ot') || {}; } catch (e) { CT.all = CT.all || {}; }
   ctRemind(); if (typeof render === 'function') render();
+  for (const x of ctList()) if (x.i.mem && !x.plan && x.d <= Date.now() && Date.now() - x.d < 3 * 3600e3) ctEnsurePlan(x);
 }
 // the tournaments coming up (the next two weeks; one that started less than 4 hours ago is still shown)
 function ctList() {
@@ -28,13 +29,17 @@ function ctList() {
     if (t.info.test && ctMe() !== 'servet') continue;   // Servet's robot test
     if (d + 4 * 3600e3 < Date.now() || d - Date.now() > 14 * 864e5) continue;
     const pairs = Object.entries(t.pairs || {}).filter(([, p]) => p && p.d === d).map(([pid, p]) => ({ pid, ...p }));
-    const seek = Object.entries(t.seek || {}).filter(([, p]) => p && p.d === d).map(([k, p]) => ({ k, ...p }));
+    let seek = Object.entries(t.seek || {}).filter(([, p]) => p && p.d === d).map(([k, p]) => ({ k, ...p }));
+    const links = {}; for (const [k, p] of Object.entries(t.seek || {}).sort((a, b) => ((a[1] || {}).ts || 0) - ((b[1] || {}).ts || 0))) if (p && typeof p.m === 'string' && p.m && !Object.values(links).some(m => ctNK(m) === ctNK(p.m))) links[k] = p.m;   // a member taken by two accounts: the first keeps it
+    if (t.info.mem) seek = seek.filter(s => !pairs.some(p => p.ka === s.k || p.kb === s.k || (links[s.k] && (ctNK(p.a) === ctNK(links[s.k]) || ctNK(p.b) === ctNK(links[s.k])))));   // chosen as someone's partner: no longer looking
     const run = (t.run || {})[d] || null;
-    out.push({ club, id, i: t.info, d, pairs, seek, run, plan0: run && run.plan || null, plan: run && run.plan ? ctFill(ctSeatsApply(run.plan, run.seats), run.t) : null });
+    out.push({ club, id, i: t.info, d, pairs, seek, links, myM: links[ctMe()] || '', run, plan0: run && run.plan || null, plan: run && run.plan ? ctFill(ctSeatsApply(run.plan, run.seats), run.t) : null });
   }
   return out.sort((a, b) => a.d - b.d);
 }
 const ctMe = () => Net.ruleKey(myNm() || '');
+// a name as a key: no case, dots, spaces or Turkish letters ("C.Karadağ" = "c karadag")
+const ctNK = n => String(n || '').toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 // a Team match waits in its lobby until the one who opened it starts it: the players sit down, the opener sees who has, empty seats get robots
 const ctLobby = x => !!(x && x.i && x.i.lobby && !(x.run && x.run.go));
 const ctOpener = x => !!(x && x.i && (x.i.byk ? x.i.byk === ctMe() : Net.ruleKey(x.i.by || '') === ctMe()));
@@ -47,7 +52,7 @@ function ctSeatsApply(plan, seats) {
   for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && !p.sys) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; } }   // the pair bids the card of its (first) player
   return { ...plan, pairs: P };
 }
-const ctMine = x => x.pairs.find(p => p.ka === ctMe() || p.kb === ctMe());
+const ctMine = x => x.pairs.find(p => p.ka === ctMe() || p.kb === ctMe() || (x.myM && (ctNK(p.a) === ctNK(x.myM) || ctNK(p.b) === ctNK(x.myM))));   // a members' tournament: also the member this player is
 /* the plan of the evening, made once when the start time has come (by the first app of a registered player that sees
    it; the database keeps only the first): the pairs in the order they registered (an odd number gets a robot pair), and
    the rounds by the circle method — every pair meets another pair each round, every table of a round plays the same
@@ -125,8 +130,10 @@ function ctMakePlan(x) {
   const P = x.pairs.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.pid).localeCompare(String(b.pid))).map(p => ({ a: p.a, b: p.b, ka: p.ka, kb: p.kb, ...(p.sys ? { sys: p.sys } : {}) }));
   // an open evening: as many empty pairs as the players asked for (an even number), the players sit down later
   if (x.i && x.i.open) { P.length = 0; const n0 = Math.max(2, Math.ceil((+x.i.np || 8) / 2)); for (let k = 0; k < n0 + (n0 % 2); k++) P.push({ a: '', b: '', ka: '', kb: '', open: 1 }); }
+  if (x.i && x.i.mem) ctMemPlan(x, P);
   if (P.length < 1) return null;   // one pair plays the robot pair
-  if (P.length % 2) P.push({ a: 'Robot', b: 'Robot', ka: '', kb: '', robot: 1 });
+  if (P.length % 2 && x.i && x.i.mem) { const rp = { a: ctBotPick(x, P), b: '', ka: '', kb: '', robot: 1 }; P.push(rp); rp.b = ctBotPick(x, P); }
+  if (P.length % 2) P.push(x.i && x.i.mem ? null : { a: 'Robot', b: 'Robot', ka: '', kb: '', robot: 1 });
   const n = P.length, R = Math.max(1, Math.floor((+x.i.b || 18) / (+x.i.bpr || 3)));   // after everyone has met everyone the circle goes on (the same opponents, other boards)
   const rounds = []; let arr = [...Array(n).keys()];
   if (x.i.mov === 'mitchell') { const tn = n / 2; for (let r = 0; r < R; r++) rounds.push([...Array(tn).keys()].map(i => [i, tn + (i + r) % tn])); }
@@ -152,7 +159,8 @@ function ctMakePlan(x) {
 function ctMirror(plan, info, tmap, at, tid) { return window.CTMIR ? CTMIR.build(E, plan, info, tmap, at, tid) : null; }
 function ctFill(plan, tmap) { return plan && plan.mov === 'swiss' && window.CTSW ? CTSW.fill(plan, tmap, E) : plan; }
 async function ctEnsurePlan(x) {
-  if (x.plan || x.d > Date.now() || !ctMine(x) || CT.planning) return;
+  if (x.plan || x.d > Date.now() || !(ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe()))) || CT.planning) return;
+  if (x.i.mem) x.mlist = await ctMembers(x.club);
   const p = ctMakePlan(x); if (!p) return;
   CT.planning = true;
   try { await ctSession(); await Net.Cloud.patch(ctPath(x, '/run/' + x.d), p); } catch (e) {}   // another app was first: its plan stays
@@ -173,7 +181,7 @@ function ctSched(plan, pi) {
   return out;
 }
 const ctMyPair = plan => { const me = ctMe(); return me ? plan.pairs.findIndex(p => p.ka === me || p.kb === me) : -1; };   // a robot's empty key is nobody's
-const ctPairTxt = p => p.robot || (!p.ka && !p.kb && !p.a && !p.b) ? '🤖 ' + T('Robot pair') : esc(p.a || '🤖') + ' – ' + esc(p.b || '🤖');
+const ctPairTxt = p => (p.robot && (!p.a || p.a === 'Robot')) || (!p.ka && !p.kb && !p.a && !p.b) ? '🤖 ' + T('Robot pair') : esc(p.a || '🤖') + ' – ' + esc(p.b || '🤖');
 // the home page card: each tournament coming up, its countdown and whether you are registered
 // a club's evening to show: the one being played, else the soonest
 const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date.now()) || a.d - b.d)[0];
@@ -183,7 +191,9 @@ const ctFind = key => { const [club, id] = String(key).split('|'); return ctList
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {
   const x = ctFind(key); if (!x) { closeOv(); return; }
+  ui.ctKey = key; if (x.i.mem) ctHomeAdd(x.club);
   if (x.i.open && x.plan) return ctShowOpen(key, x, err);
+  if (x.i.mem && !x.plan) return ctShowMem(key, x, err);
   const i = x.i, mine = ctMine(x), seeking = x.seek.some(s => s.k === ctMe());
   const convs = (i.conv || []).map(k => typeof pracName === 'function' ? pracName(k) : k).join(', ');
   const sys = E.sysOf(i.sys) ? E.sysOf(i.sys).n : i.sys;
@@ -193,7 +203,7 @@ function ctShow(key, err) {
     <div class="grp"><span>${T('What is played')}</span>${T('{0} boards', i.b)} · ${T('{0} boards a round', i.bpr)} · ${(i.sc === 'imp' ? 'IMP' : i.sc === 'both' ? 'IMP - MP' : 'MP')} · ${T('pairs against each other')}
       <div><b>${esc(sys)}</b>${convs ? ' · ' + esc(convs) : ''}</div><div class="muted">${T('Always played')}: ${esc(PRAC_BASICS.map(pracName).join(', '))}</div><div class="muted">${T('Everyone bids with this card, the robots too.')}</div></div>
     <div class="grp"><span>${T('Pairs registered')} (${x.pairs.length}${i.np ? ' / ' + Math.floor(i.np / 2) : ''})</span>${x.pairs.length ? x.pairs.map((p, k) => `<div>${k + 1}. ${esc(p.a)} – ${esc(p.b)}</div>`).join('') : `<div class="muted">${T('Nobody yet.')}</div>`}</div>
-    ${x.seek.length ? `<div class="grp"><span>🔎 ${T('Looking for a partner')}</span>${x.seek.map(s => esc(s.n)).join(', ')}<div class="muted">${T('Write to one of them, or the director pairs you.')}</div></div>` : ''}
+    ${x.seek.length && !x.plan ? `<div class="grp"><span>🔎 ${T('Looking for a partner')}</span>${x.seek.map(s => esc(s.n)).join(', ')}<div class="muted">${T('Write to one of them, or the director pairs you.')}</div></div>` : ''}
     ${x.plan ? ctPlanHtml(x) : x.d <= Date.now() ? `<div class="grp"><span>🪑 ${T('Tables')}</span><div class="muted">${!x.pairs.length ? T('Nobody yet.') : '⏳ ' + T('The tables are being made…')}</div></div>` : ''}
     ${err ? `<div class="err">${esc(err)}</div>` : ''}
     ${x.d <= Date.now() && !mine ? `<div class="row2">` : mine ? `<div class="okmsg">✅ ${T('You are registered with {0}', esc(nameKeyEq(mine.a) ? mine.b : mine.a))}</div><div class="row2">${x.d > Date.now() ? `<button class="btn" data-ctcancel="${esc(key)}">${T('Cancel the registration')}</button>` : ''}`
@@ -232,6 +242,150 @@ async function ctSeek(key) {
   const x = ctFind(key); if (!x) return; const on = x.seek.some(s => s.k === ctMe());
   try { await ctSession(); await Net.Cloud.put(ctPath(x, '/seek/' + Net.fbKey(myNm())), on ? null : { n: myNm(), d: x.d, ts: Date.now() }); await ctLoad(true); ctShow(key); }
   catch (e) { ctShow(key, T('The online database could not be reached.')); }
+}
+/* ---- a members-only tournament (info.mem; Alanya's Sunday Online, 2026-12-13) ----
+   Only the club's members (its list: gate/clubs/<club>/bm/playerdb) play, under their names in that list. Each
+   BridgePlay player picks once which member they are (kept as seek/<their key>.m: the only place in ot/ they may write
+   for themselves; d 0 = not looking for a partner). A pair registers with the partner chosen from the list (kb = the
+   partner's key when they have picked themselves, else found when the tables are made). Whoever is still looking for a
+   partner at the start plays all the same, the robot partner under a first name (no member's name). Registration
+   closes five minutes before the start. */
+CT.mem = {}; CT.pick = {};
+async function ctMembers(club) {
+  const c = CT.mem[club]; if (c && Date.now() - c.at < 5 * 60e3) return c.list;
+  let L; try { L = await Net.Cloud.get('gate/clubs/' + encodeURIComponent(club) + '/bm/playerdb'); } catch (e) { return c ? c.list : []; }
+  const seen = {}, out = [];
+  for (const n of (Array.isArray(L) ? L : Object.values(L || {}))) { if (typeof n !== 'string') continue; const v = n.replace(/\./g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20), k = ctNK(v); if (k && !seen[k]) { seen[k] = 1; out.push(v); } }
+  out.sort((a, b) => a.localeCompare(b, 'tr')); CT.mem[club] = { at: Date.now(), list: out }; return out;
+}
+const ctBpName = (x, m) => { const k = ctMemKey(x, m); const e = k && ((CT.all[x.club] || {})[x.id] || {}).seek; const n = e && e[k] && e[k].n; return n && ctNK(n) !== ctNK(m) ? n : ''; };   // the member's BridgePlay user name, when another
+const ctMemKey = (x, m) => Object.keys(x.links || {}).find(k => ctNK(x.links[k]) === ctNK(m)) || '';
+const ctInPair = (x, m) => x.pairs.find(p => ctNK(p.a) === ctNK(m) || ctNK(p.b) === ctNK(m));
+const ctClosed = x => x.d - Date.now() < 5 * 60e3;
+const ctHM = t => new Date(t).toLocaleTimeString(SET.lang || undefined, { hour: '2-digit', minute: '2-digit' });
+const ctLink = x => location.origin + location.pathname.replace(/[^/]*$/, '') + '?ot=' + x.club + '.' + x.id;
+// a robot partner's name: a first name no member of the club has (the same plan on every device: picked in order)
+function ctBotPick(x, P) {
+  const L = Array.isArray(x.i.bots) && x.i.bots.length ? x.i.bots : ['Feride', 'Rasim', 'Nevin', 'Haldun', 'Leman', 'Nihat', 'Gönül', 'Turgut', 'Melek', 'Oktay', 'Nermin', 'Sabri', 'Hülya', 'Cevdet', 'Saadet', 'Rüştü'];   // uncommon first names (no player's)
+  const words = new Set(); for (const m of (x.mlist || [])) for (const w of String(m).split(/\s+/)) words.add(ctNK(w));
+  const used = new Set(P.flatMap(p => [ctNK(p.a), ctNK(p.b)]));
+  return L.find(n => !words.has(ctNK(n)) && !used.has(ctNK(n))) || L.find(n => !used.has(ctNK(n))) || 'Robot';
+}
+// the plan's pairs: the partners' keys found, and everyone still looking for a partner with a robot partner
+function ctMemPlan(x, P) {
+  for (const p of P) { if (!p.kb && p.b) p.kb = ctMemKey(x, p.b); if (!p.ka && p.a) p.ka = ctMemKey(x, p.a); }
+  for (const s of (x.seek || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0))) {
+    if (P.some(p => p.ka === s.k || p.kb === s.k)) continue;
+    P.push({ a: String((x.links || {})[s.k] || s.n || '').slice(0, 20), b: '', ka: s.k, kb: '' });
+    P[P.length - 1].b = ctBotPick(x, P);
+  }
+}
+async function ctShowMem(key, x, err) {
+  if (!CT.mem[x.club]) { openOv('ctour', `<h2>🌐 ${esc(x.i.n)}</h2><div class="muted">${T('Loading…')}</div><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); await ctMembers(x.club); if (ui.overlay !== 'ctour') return; }
+  const L = CT.mem[x.club].list, me = ctMe(), mine = ctMine(x), seeking = x.seek.some(s => s.k === me), closed = ctClosed(x);
+  const col = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ['#8e44ad', '#2980b9', '#16a085', '#d35400', '#27ae60', '#c0392b', '#2c3e50', '#7d6608'][h % 8]; };
+  const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
+  const av = n => `<span class="ctmav" style="background:${col(n)}">${esc(ini(n))}</span>`;
+  const head = `<div class="ctmhead"><b>${esc(ctWhen(x.d))}</b><div>${esc(x.i.mov === 'mitchell' ? 'Mitchell' : 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 5 * 60e3)) : ''}</div></div>`;
+  const pairsH = `<div class="ctmsec">👥 ${T('Pairs registered')} (${x.pairs.length})</div><div class="ctmlist">${x.pairs.length ? x.pairs.map((p, k) => { const bp = [ctBpName(x, p.a), ctBpName(x, p.b)].filter(Boolean); return `<div class="ctmpair${p === mine ? ' me' : ''}">${k + 1}. ${esc(p.a)} – ${esc(p.b)}${p === mine ? ' ⭐' : ''}${bp.length ? `<small class="ctmbp">📱 ${esc(bp.join(', '))}</small>` : ''}</div>`; }).join('') : `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>`;
+  const seekH = x.seek.length ? `<div class="ctmsec">🔎 ${T('Looking for a partner')}</div><div class="ctmlist">${x.seek.map(s => `<div class="ctmpair">${esc(x.links[s.k] || s.n)}</div>`).join('')}</div>` : '';
+  const errH = err ? `<div class="err">${esc(err)}</div>` : '';
+  const close = `<button class="btn closeb" id="oClose">${T('Close')}</button>`;
+  let body;
+  if (!x.myM && !mine) {   // first: which member is this player
+    const sel = CT.pick[key + ':me'] || '';
+    const rows = L.map(n => { const k = ctMemKey(x, n), taken = k && k !== me;
+      return `<button class="ctmit${sel === n ? ' sel' : ''}${taken ? ' off' : ''}" data-ctmme="${esc(n)}" data-n="${esc(ctNK(n))}"${taken ? ' disabled' : ''}>${av(n)}<span>${esc(n)}${ctBpName(x, n) ? `<small class="ctmbp">📱 ${esc(ctBpName(x, n))}</small>` : ''}</span>${taken ? `<em>🔗 ${T('another account')}</em>` : sel === n ? `<em>✓ ${T('Mine')}</em>` : ''}</button>`; }).join('');
+    body = `<h3 class="ctmq">${T('Which one are you in the club\'s list?')}</h3><div class="muted">${T('Your BridgePlay name: {0}. You choose once; it is remembered.', '<b>' + esc(myNm() || '') + '</b>')}</div>
+      <input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows || `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>${errH}
+      <div class="row2">${sel ? `<button class="btn new" data-ctmlink="${esc(key)}">✓ ${T('Yes, I am {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key + ':me')}">✖ ${T('Wrong name')}</button>` : ''}${close}</div><div class="muted">${T('Not in the list? Write to the club\'s director.')}</div>`;
+  } else if (mine) {   // registered
+    const other = ctNK(mine.a) === ctNK(x.myM) || mine.ka === me ? mine.b : mine.a, canCancel = (mine.ka === me || mine.kb === me) && !closed;
+    body = `<div class="ctmok"><b>✓ ${T('You are registered')}</b><div class="ctmokp">${esc(mine.a)} – ${esc(mine.b)}</div><div class="muted">${T('At the start time tap this card: you sit at your table.')}</div></div>${head}${pairsH}${seekH}${errH}
+      <div class="row2">${canCancel ? `<button class="btn red" data-ctcancel="${esc(key)}">✖ ${T('Cancel the registration')}</button>` : ''}<button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button>${close}</div>`;
+    void other;
+  } else {   // choose a partner
+    const sel = CT.pick[key] || '';
+    const rows = L.filter(n => ctNK(n) !== ctNK(x.myM)).map(n => { const inP = ctInPair(x, n), sk = x.seek.some(s => ctNK(x.links[s.k] || s.n) === ctNK(n)), bp = ctBpName(x, n);
+      return `<button class="ctmit${sel === n ? ' sel' : ''}${inP ? ' off' : ''}" data-ctmpick="${esc(key + '|' + n)}" data-n="${esc(ctNK(n) + ' ' + ctNK(bp))}"${inP || closed ? ' disabled' : ''}>${av(n)}<span>${esc(n)}${bp ? `<small class="ctmbp">📱 ${esc(bp)}</small>` : ''}</span>${inP ? `<em class="t2">${T('registered')}</em>` : sk ? `<em class="t1">🔎 ${T('looking for a partner')}</em>` : ''}</button>`; }).sort((a, b) => (b.includes('class="t1"') - a.includes('class="t1"'))).join('');
+    body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button></div>
+      ${closed ? `<div class="err">${T('Registration is closed')}</div>` : `<div class="ctmsec">🤝 ${T('Choose your partner')}</div><input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows}</div>
+      ${sel ? `<div class="row2"><button class="btn new" data-ctmreg="${esc(key)}">✍️ ${T('Register with {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key)}">✖ ${T('Wrong name')}</button></div>` : ''}
+      <div class="row2"><button class="btn" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
+      <div class="muted">${seeking ? '✅ ' : ''}${T('No partner by the start? You play all the same: the computer is your partner.')}</div>`}
+      ${pairsH}${seekH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button><button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button>${close}</div>`;
+  }
+  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${body}</div>`);
+  const q = $('ctMemQ'); if (q) { q.value = CT.q || ''; q.oninput = () => { CT.q = q.value; const v = ctNK(q.value); document.querySelectorAll('.ctmem .ctmit').forEach(b => { b.style.display = !v || b.dataset.n.includes(v) || b.dataset.n.split('').length && String(b.textContent).toLocaleLowerCase('tr').split(/\s+/).some(w => ctNK(w).startsWith(v)) ? '' : 'none'; }); }; if (CT.q) q.oninput(); }
+}
+async function ctMemSave(key, m, d) {   // this player's member (and whether looking for a partner: d = the start, else 0)
+  const x = ctFind(key); if (!x) return; ctHomeAdd(x.club);
+  try { await ctSession(); await Net.Cloud.put(ctPath(x, '/seek/' + Net.fbKey(myNm())), m ? { n: myNm(), d: d || 0, m: m.slice(0, 20), ts: Date.now() } : null); await ctLoad(true); CT.q = ''; ctShow(key); if (typeof clubDayCheck === 'function') clubDayCheck(); }
+  catch (e) { ctShow(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.')); }
+}
+async function ctMemRegister(key) {
+  const x = ctFind(key), b = CT.pick[key]; if (!x || !b || CT.busy || !x.myM) return;
+  if (ctClosed(x)) { ctShow(key, T('Registration is closed')); return; }
+  if (ctInPair(x, b)) { ctShow(key, T('{0} is already registered with another partner', b)); return; }
+  if (ctMine(x)) { ctShow(key); return; }
+  CT.busy = true;
+  try {
+    await ctSession();
+    const pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    await Net.Cloud.put(ctPath(x, '/pairs/' + pid), { a: x.myM, b, ka: ctMe(), kb: ctMemKey(x, b), na: String(myNm() || '').slice(0, 20), nb: ctBpName(x, b).slice(0, 20), d: x.d, ts: Date.now() });
+    try { await Net.Cloud.put(ctPath(x, '/seek/' + Net.fbKey(myNm())), { n: myNm(), d: 0, m: x.myM, ts: Date.now() }); } catch (e) {}
+    CT.pick[key] = ''; CT.q = ''; await ctLoad(true); flash('✅ ' + T('Registered: {0} – {1}', x.myM, b), 2500); ctShow(key); if (typeof clubDayCheck === 'function') clubDayCheck();
+  } catch (e) { ctShow(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.')); }
+  finally { CT.busy = false; }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
+  const ov = ui.ctKey;
+  if (t.dataset.ctmundo) { CT.pick[t.dataset.ctmundo] = ''; ctShow(ov); return; }
+  if (t.dataset.ctmme != null) { CT.pick[ov + ':me'] = t.dataset.ctmme; ctShow(ov); return; }
+  if (t.dataset.ctmlink) { const k = t.dataset.ctmlink, m = CT.pick[k + ':me']; if (m) { const x = ctFind(k); if (x && ctMemKey(x, m) && ctMemKey(x, m) !== ctMe()) { ctShow(k, T('This name belongs to another account. Ask the club\'s director.')); return; } ctMemSave(k, m, 0); } return; }
+  if (t.dataset.ctmpick) { const i = t.dataset.ctmpick.indexOf('|', t.dataset.ctmpick.indexOf('|') + 1), k = t.dataset.ctmpick.slice(0, i); CT.pick[k] = t.dataset.ctmpick.slice(i + 1); ctShow(k); return; }
+  // the reminder before the start comes as a notification (an app that is closed too): the browser's question with this tap
+  if ((t.dataset.ctmreg || t.dataset.ctmseek || t.dataset.ctmlink) && 'Notification' in window && Notification.permission === 'default' && SET.notify !== false) Notification.requestPermission().then(p => { if (p === 'granted') { SET.notify = true; Store.saveSettings(SET); save(); if (typeof pushSetup === 'function') pushSetup(true); } }).catch(() => {});
+  if (t.dataset.ctmreg) { ctMemRegister(t.dataset.ctmreg); return; }
+  if (t.dataset.ctmseek) { const x = ctFind(t.dataset.ctmseek); if (!x || ctClosed(x)) return; ctMemSave(t.dataset.ctmseek, x.myM, x.seek.some(s => s.k === ctMe()) ? 0 : x.d); return; }
+  if (t.dataset.ctmunlink) { CT.pick[t.dataset.ctmunlink + ':me'] = ''; ctMemSave(t.dataset.ctmunlink, '', 0); return; }
+  if (t.dataset.ctmwa) { const x = ctFind(t.dataset.ctmwa); if (!x) return; const txt = '🌐 ' + x.i.n + (x.i.cn ? ' · ' + x.i.cn : '') + '\n' + ctWhen(x.d) + (x.i.rep ? ' · 🔁' : '') + '\n' + ctLink(x); window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
+});
+
+/* the home page's card (the user: "from the home page too"): a members' tournament of the clubs this player plays at
+   (a table taken there, or this tournament opened from its link: bp-otclubs). Only those clubs are read. */
+// at a members' tournament's table nobody writes to other players (the user: partners must not message each other); the administrator's messages stay
+function ctPushList(tz) {
+  if (typeof ctList !== 'function') return [];
+  return ctList().filter(x => x.i.mem && (x.myM || ctMine(x))).slice(0, 2).map(x => {
+    let wd = 0, hm = '';
+    try { const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz || undefined, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(x.d)), g = t => (f.find(q => q.type === t) || {}).value;
+      wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(g('weekday')) + 1; hm = g('hour') + ':' + g('minute'); } catch (e) {}
+    return wd && /^\d\d:\d\d$/.test(hm) ? { i: x.club, n: (x.i.n + (x.i.cn ? ' · ' + x.i.cn : '')).slice(0, 30), a: '', s: [[x.i.rep ? wd : wd, hm]] } : null;
+  }).filter(Boolean);
+}
+function ctNoTalk() { const t = CT.tbl; if (!t || t.watch) return false; const x = ctFind(t.key); return !!(x && x.i.mem); }
+const ctHomeClubs = () => { let L = []; try { L = JSON.parse(localStorage.getItem('bp-otclubs') || '[]') || []; } catch (e) {} try { if (typeof myClubIds === 'function') L = L.concat(myClubIds()); } catch (e) {} return [...new Set(L.filter(c => /^[\w-]{1,40}$/.test(c)))].slice(0, 8); };
+function ctHomeAdd(club) { try { const L = JSON.parse(localStorage.getItem('bp-otclubs') || '[]') || []; if (!L.includes(club)) { L.unshift(club); localStorage.setItem('bp-otclubs', JSON.stringify(L.slice(0, 6))); } } catch (e) {} }
+async function ctHomeLoad() {
+  if (typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || ui.overlay === 'clubs') return;
+  const C = ctHomeClubs(); if (!C.length) return;
+  try { await Net.Cloud.uid(); } catch (e) { return; }
+  CT.all = CT.all || {};
+  for (const c of C) { try { const v = await Net.Cloud.get('ot/' + encodeURIComponent(c)); if (v) CT.all[c] = v; else delete CT.all[c]; } catch (e) {} }
+  ctRemind(); if (typeof render === 'function' && !ui.overlay) render();
+  for (const x of ctList()) if (x.i.mem && !x.plan && x.d <= Date.now() && Date.now() - x.d < 3 * 3600e3) ctEnsurePlan(x);
+}
+setTimeout(ctHomeLoad, 6000); setInterval(ctHomeLoad, 4 * 60e3);
+function ctHomeHtml() {
+  if (typeof ctList !== 'function') return '';
+  const C = ctHomeClubs();
+  return ctList().filter(x => x.i.mem && C.includes(x.club) && !(x.run && x.run.done)).slice(0, 2).map(x => {
+    const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), key = x.club + '|' + x.id, go = x.plan && x.d <= Date.now();
+    const st = go ? (mine || sk ? '🟢 ' + T('Started') + ' · 🪑 ' + T('Sit down') : '🟢 ' + T('Started')) : mine ? '✓ ' + T('You are registered') + ': ' + mine.a + ' – ' + mine.b : sk ? '🔎 ' + T('I am looking for a partner') : '✍️ ' + T('Choose your partner');
+    return `<button class="hcard ctcard reg${go ? ' ctlive' : ''}" data-ct="${esc(key)}"><b>🌐 ${esc(x.i.n)}${x.i.cn ? ' · ' + esc(x.i.cn) : ''}</b><span>${esc(ctWhen(x.d))}</span><em>${esc(st)} ›</em></button>`;
+  }).join('');
 }
 function ctPlanHtml(x) {
   const P = x.plan, pi = ctMyPair(P), S = pi >= 0 ? ctSched(P, pi) : [];
@@ -298,7 +452,7 @@ async function ctTakeSeat(v) {
 function ctRemind() {
   for (const x of ctList()) {
     const left = x.d - Date.now(), k = x.club + x.id + x.d;
-    if (ctMine(x) && left > 0 && left <= 15 * 60e3 && !CT.told[k]) {
+    if ((ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe()))) && left > 0 && left <= 15 * 60e3 && !CT.told[k]) {
       CT.told[k] = 1; flash('🏛 ' + T('{0} starts in {1}', x.i.n, ctLeft(x.d)), 8000);
       try { if (typeof sfx === 'function') sfx('good'); } catch (e) {}
     }
@@ -321,7 +475,7 @@ function ctCardsOf(plan, r, ti) { const t = r != null && plan.rounds[r] && plan.
 function ctBotNm(plan, pi, w) { const L = (typeof BOT_NAMES !== 'undefined' && (BOT_NAMES[SET.lang] || BOT_NAMES.en)) || ['Robot']; return L[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0) * 7) % L.length]; }
 function ctSeatsOf(plan, r, ti) {
   const [ns, ew] = plan.rounds[r][ti], A = plan.pairs[ns], B = plan.pairs[ew];
-  const s = (p, w) => p.robot ? { n: T('Robot'), k: '' } : { n: (w ? p.b : p.a) || ctBotNm(plan, plan.pairs.indexOf(p), w), k: w ? p.kb : p.ka, bn: ctBotNm(plan, plan.pairs.indexOf(p), w) };   // an empty seat of an open evening: a robot with a name
+  const s = (p, w) => p.robot ? { n: (w ? p.b : p.a) && (w ? p.b : p.a) !== 'Robot' ? (w ? p.b : p.a) : T('Robot'), k: '' } : { n: (w ? p.b : p.a) || ctBotNm(plan, plan.pairs.indexOf(p), w), k: w ? p.kb : p.ka, bn: ctBotNm(plan, plan.pairs.indexOf(p), w) };   // an empty seat of an open evening: a robot with a name
   return [s(A, 1), s(B, 0), s(A, 0), s(B, 1)];
 }
 const ctBoards = (plan, r, ti) => { const s = ctSetOf(plan, r, ti); return [...Array(plan.bpr).keys()].map(i => s * plan.bpr + i + 1); };
@@ -675,7 +829,7 @@ document.addEventListener('click', e => {
   if (t.dataset.ctrobot) { ctRegister(t.dataset.ctrobot, true); return; }
   if (t.dataset.ctsit) { ctSit(t.dataset.ctsit); return; }
   if (t.dataset.ctskip && CT.waiting) { const w = CT.waiting; CT.waiting = null; clearInterval(CT.waitT); closeOv(); ctSit(w.key, w.next); return; }
-  if (t.dataset.ct) ctShow(t.dataset.ct);
+  if (t.dataset.ct) { const x = ctFind(t.dataset.ct); if (x && x.i.mem && !x.plan && x.d <= Date.now()) ctEnsurePlan(x); ctShow(t.dataset.ct); }
   else if (t.dataset.ctreg) ctRegister(t.dataset.ctreg);
   else if (t.dataset.ctcancel) ctCancel(t.dataset.ctcancel);
   else if (t.dataset.ctseek) ctSeek(t.dataset.ctseek);
@@ -750,9 +904,9 @@ const ctCon = v => v.pass ? T('Pass') : v.c ? v.c[0] + CT_SN[v.c[1]] + (v.c[2] =
 function ctShowResults(club, id, d, tab, only) {
   const x = ctRuns(club).find(y => y.id === id && (!d || y.d === +d)); if (!x) { flash(T('No results yet.'), 2000); return; }
   CT.res = { club, id, d: x.d, tab: only ? 'pair' : tab || CT.res && CT.res.tab || 'rank', only: !!only };
-  if (CT.res.tab === 'live' && !(x.i.watch || CT.adminView)) CT.res.tab = 'rank';   // watching only when the director allowed it (or for the director)
+  if (CT.res.tab === 'live' && !(ctCanWatch(x))) CT.res.tab = 'rank';   // watching only when the director allowed it (or for the director)
   const S = ctScore(x), SR = ctScore(x, true), P = x.plan, pn = p => p.robot ? '🤖 ' + T('Robot pair') : esc(p.a) + ' – ' + esc(p.b), t = CT.res.tab;
-  const tabs = `<div class="seg" data-seg="ctrestab">${[['pair', '🔀 ' + T('Pairings')], ['rank', '🏆 ' + T('Ranking')], ['boards', '🃏 ' + T('The boards')], ['rating', '🏅 ' + T('Club rating')], ...(x.i.watch || CT.adminView ? [['live', '👁 ' + T('Watch')]] : [])].map(([v, l]) => `<button data-ctres="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg" data-seg="ctrestab">${[['pair', '🔀 ' + T('Pairings')], ['rank', '🏆 ' + T('Ranking')], ['boards', '🃏 ' + T('The boards')], ['rating', '🏅 ' + T('Club rating')], ...(ctCanWatch(x) ? [['live', '👁 ' + T('Watch')]] : [])].map(([v, l]) => `<button data-ctres="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   let body = '';
   if (t === 'pair') body = ctPairsHtml(x);
   else if (t === 'rank') body = SR.rank.length ? `<table class="res"><thead><tr><th>#</th><th>${T('Pair')}</th><th>MP %</th><th>IMP</th><th>${T('Boards')}</th></tr></thead><tbody>${SR.rank.map((r, k) => `<tr${[r.p.ka, r.p.kb].includes(ctMe()) ? ' class="me"' : ''}><td>${k + 1}</td><td>${pn(r.p)}</td><td>${SR.imp ? '' : '<b>'}${r.pct.toFixed(1)}%${SR.imp ? '' : '</b>'}</td><td>${SR.imp ? '<b>' : ''}${fmtSigned(r.imp)}${SR.imp ? '</b>' : ''}</td><td>${r.n}</td></tr>`).join('')}</tbody></table><div class="muted">${T('Ranked by {0}', SR.imp ? 'IMP' : 'MP %')}</div>` : `<div class="muted">${T('No results yet.')}</div>`;
@@ -793,8 +947,10 @@ function ctPBN() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\n')], { type: 'text/plain' })); a.download = (x.i.n || 'club') .replace(/[^\w-]+/g, '_') + '-' + new Date(x.d).toISOString().slice(0, 10) + '.pbn'; a.click();
 }
 // watching a table (its round still going): the game read from the list as the players see it, every hand open
+// watching: when the director allowed it; a members' tournament only the site's administrator (the user, 2026-12-13)
+const ctCanWatch = x => x.i.mem ? (typeof Net !== 'undefined' && Net.isAdmin()) : !!(x.i.watch || CT.adminView);
 async function ctWatch(tid) {
-  const r = CT.res, x = r && ctRuns(r.club).find(y => y.id === r.id && y.d === r.d); if (!x) return;
+  const r = CT.res, x = r && ctRuns(r.club).find(y => y.id === r.id && y.d === r.d); if (!x || !ctCanWatch(x)) return;
   const [rr, ti] = tid.split('_').map(Number);
   clearInterval(CT.pollT); clearInterval(CT.beatT);
   CT.tbl = { key: r.club + '|' + r.id, id: r.id, d: r.d, p: 'ot/' + encodeURIComponent(r.club) + '/' + encodeURIComponent(r.id) + '/run/' + r.d, plan: x.plan, r: rr, ti, tid, seats: ctSeatsOf(x.plan, rr, ti), seat: 2, boards: ctBoards(x.plan, rr, ti), n: 0, hb: {}, name: x.i.n, rounds: x.plan.rounds.length, watch: true };

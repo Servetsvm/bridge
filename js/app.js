@@ -1944,7 +1944,7 @@ function homeShell2() {
   return `<div class="home v2">
   <header class="h2head"><div class="brand"><span class="suits">♠<i>♥</i><i>♦</i>♣</span>${T('BridgePlay')}</div><button class="h2lobby" data-hsec="chat" title="${T('Lobby chat')}">💬 ${T('Lobby')} <b class="h2unr" id="hChatN"></b></button></header>
   <div class="hgrid">
-    <section class="hmain"><div class="h2cola"><div id="hPend"></div><div id="hClubDay"></div>
+    <section class="hmain"><div class="h2cola"><div id="hPend"></div><div id="hClubDay"></div><div id="hOtour"></div>
       <div class="h2me"><button id="hNameBtn" class="h2name" title="${T('Edit my card')}"></button><div class="h2mid"><div class="h2chips" id="hMe"></div><span id="hAdm"></span></div><button class="hstats" id="hStats" title="${T('Your rating')}"></button></div>
       <div class="h2pr"><div class="h2play">
         <button class="h2fan h2fango" id="bGoFan" aria-hidden="true" tabindex="-1">${fan}</button>
@@ -2002,7 +2002,8 @@ function renderHome() {
   set('hPrac', ui.pracOpen ? pracHtml() : '');   // practise a convention: opened with 📚 Practise conventions
   set('hRobot', rtCardHtml());   // the robots' table, live
   set('hInst', instHtml());
-  set('hClubDay', clubDayHtml());   // a club's tournament today (the clubs this player plays at)
+  set('hClubDay', clubDayHtml());
+  set('hOtour', typeof ctHomeHtml === 'function' ? ctHomeHtml() : '');   // a members' online tournament (Pazar Online)   // a club's tournament today (the clubs this player plays at)
   { const b = $('hNameBtn'), v2 = b && b.classList.contains('h2name'), nm = myNm(), p = typeof Net !== 'undefined' ? Net.prof() : null;
     const h = v2 ? `<span class="h2av">${p && p.av ? p.av : esc(((nm || '?').trim()[0] || '?').toUpperCase())}</span>` : (nm ? esc(nm) : `<i>${T('Name')}</i>`) + ' ✏️';
     if (b && b.innerHTML !== h) b.innerHTML = h; }   // your name (the new page: your picture or initial), after a change on your card
@@ -4522,7 +4523,7 @@ document.addEventListener('click', ev_ => {
     case 'lSend': { const i = $('lMsg'); if (i && i.value.trim()) { lobbySend(i.value); i.value = ""; } break; }
     case 'lSend2': { const i = $('lMsg2'); if (i && i.value.trim()) { lobbySend(i.value); i.value = ""; } break; }
     case 'lClear': Net.lclear(); break;
-    case 'dmSend': { const i = $('dmMsg'); if (i && i.value.trim() && ui.dmWith) { Net.dmSend(ui.dmWith, i.value); i.value = ''; showDm(ui.dmWith); } break; }
+    case 'dmSend': { const i = $('dmMsg'); if (i && i.value.trim() && ui.dmWith && !adminTalk(ui.dmWith) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); break; } if (i && i.value.trim() && ui.dmWith) { Net.dmSend(ui.dmWith, i.value); i.value = ''; showDm(ui.dmWith); } break; }
     case 'lFab': showLChat(); break;
     case 'oClose': if (ui.overlay === 'player' && ui.plBack) { ui.plBack = false; closeOv(); showPlayers(); break; } ui.plBack = false; closeOv(); break;
     case 'sReset': if (typeof Net !== 'undefined' && Net.isAdmin()) showWipe(); break;   // the administrator only: whose history
@@ -4628,6 +4629,9 @@ function checkSharedDeal() {
   // an invitation to a ♛ Rıfkı / King table (?rk=<table>)
   const rk = location.search.match(/[?&]rk=([a-z0-9]{4,12})/);
   if (rk) { try { history.replaceState(null, '', location.pathname); } catch (e) {} rifkiOpen(rk[1]); return; }
+  // a club's online tournament (?ot=<club>.<id>: Alanya's Sunday Online, sent in the club's WhatsApp group)
+  const ot = location.search.match(/[?&]ot=([\w-]{2,40})\.([\w-]{1,40})/);
+  if (ot && typeof ctShow === 'function') { try { history.replaceState(null, '', location.pathname); } catch (e) {} ctLoad(true).then(() => { if (ctFind(ot[1] + '|' + ot[2])) ctShow(ot[1] + '|' + ot[2]); else flash(T('The online database could not be reached.'), 3000); }); return; }
   // a link that opens ♛ Rıfkı / King itself (the search pages: ?rifki=1)
   if (/[?&]rifki=1/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} rifkiOpen(); return; }
   // a Social bridge table's own link: that game opens with the table chosen
@@ -4853,6 +4857,7 @@ async function lobbyBot(text) {
 function lobbySend(text) {
   text = String(text || '').trim(); if (!text) return;
   if (champLive()) { flash(T('The lobby chat is closed while you play in the championship.'), 2600); return; }
+  if (!(ui.pmTo && adminTalk(ui.pmTo)) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); return; }
   if (ui.pmTo && adminTalk(ui.pmTo)) adminTalkSend(ui.pmTo, text); else if (ui.pmTo) Net.dmSend(ui.pmTo, text); else { Net.lsend(text); if (Net.lobbyOthers && !Net.lobbyOthers()) lobbyBot(text); else { const t0 = Date.now(), me = myNm(); setTimeout(() => { if (!(Net.st.lchat || []).some(m => m.ts > t0 && !m.bot && m.from !== me)) lobbyBot(text); }, 25000); } }   // others here: the robot answers when nobody has in 25 s
   // the new home page: the lobby panel closes once the message is sent (a reply lights the Lobby button)
   if (ui.hsec === 'chat' && document.body.classList.contains('homev2')) { ui.hsec = null; flash('✓ ' + T('Message sent'), 1500); }
@@ -5354,14 +5359,16 @@ const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.g
 function clubDayText(c) { return T(c.at.getHours() >= 17 ? 'Bridge tonight at {0}' : 'Bridge today at {0}', c.r.t) + ' – ' + c.name; }
 async function clubDayCheck() {
   if (typeof Net === 'undefined' || !Net.Cloud) return;
-  const ids = myClubIds(); if (!ids.length) { ui.clubDay = null; return; }
+  const ids = myClubIds(); if (!ids.length && !(typeof ctPushList === 'function' && ctPushList('').length)) { ui.clubDay = null; return; }
   let x = null; try { x = localStorage.getItem('bp-clubday-x'); } catch (e) {}
   const [inf, cl] = await Promise.all([Promise.all(ids.map(id => Net.Cloud.get('gate/clubs/' + id + '/bm/info').catch(() => null))), Net.Cloud.get('gate/clubList').catch(() => null)]);
   const out = [];
   // the clubs' tournament days, sent with this phone's notification subscription: the Worker reminds a closed app too
   const cd = ids.map((id, i) => ({ i: id, n: String((cl && cl[id] && cl[id].n) || id).slice(0, 30), a: String((inf[i] || {}).adr || '').split('\n')[0].trim().slice(0, 30),
     s: (inf[i] && Array.isArray(inf[i].sch) ? inf[i].sch : []).filter(r => r && r.d >= 0 && r.d <= 9 && /^\d\d:\d\d$/.test(r.t || '')).map(r => [r.d, r.t]) })).filter(x => x.s.length && !(cl && cl[x.i] && cl[x.i].a === false)).slice(0, 3);
-  { const sig = JSON.stringify(cd); ui.pushTz = (cd.length && (inf[ids.indexOf(cd[0].i)] || {}).tz) || '';   // the times are the club's own (its Club info's time zone)
+  { const tz = (cd.length && (inf[ids.indexOf(cd[0].i)] || {}).tz) || (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '';   // the times are the club's own (its Club info's time zone)
+    if (typeof ctPushList === 'function') { const ot = ctPushList(tz); cd.splice(0, cd.length, ...ot, ...cd.filter(c => !ot.some(o => o.i === c.i))); cd.length = Math.min(cd.length, 3); }   // a members' online tournament this player is in (Pazar Online): reminded too, at its own time
+    const sig = JSON.stringify(cd); ui.pushTz = tz;
     if (sig !== SET.pushCd) { ui.pushCd = cd; ui.pushCdSig = sig; pushSetup(true); } }
   ids.forEach((id, i) => { const c = clubToday(inf[i]); if (c && !(cl && cl[id] && cl[id].a === false)) out.push({ id, ...c, name: (cl && cl[id] && cl[id].n) || id, adr: String((inf[i] || {}).adr || '').split('\n')[0].trim() }); });
   out.sort((a, b) => a.at - b.at);

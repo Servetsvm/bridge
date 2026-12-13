@@ -308,11 +308,12 @@ function indexHtml(){
   const L=v=>window.i18nText?i18nText(v):v;
   const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
   // the team matches are listed apart (their own tab), with the teams' score
-  const all=resArc().map((a,i)=>({i,a,team:!!(a.state&&a.state.movement==='team'),name:(a.state&&a.state.name)||L('Tournament'),d:new Date(a.finished||(a.state&&a.state._finishedAt)||0)})).filter(x=>x.d.getTime()>0).sort((a,b)=>b.d-a.d);
+  const all=resArc().map((a,i)=>({i,a,team:!!(a.state&&a.state.movement==='team'),onl:!!(a.state&&a.state.online),name:(a.state&&a.state.name)||L('Tournament'),d:new Date(a.finished||(a.state&&a.state._finishedAt)||0)})).filter(x=>x.d.getTime()>0).sort((a,b)=>b.d-a.d);
   const hasTeam=all.some(x=>x.team); if(IDXT==='team'&&!hasTeam) IDXT='res';
+  const hasOnl=all.some(x=>x.onl&&!x.team); if(IDXT==='onl'&&!hasOnl) IDXT='res';
   const hasOne=!!(ONE&&ONE.length); if(IDXT==='one'&&!hasOne) IDXT='res';
   if(IDXT==='one') return oneIdxHtml(L,loc,hasTeam);
-  const list=all.filter(x=>IDXT==='team'?x.team:!x.team);
+  const list=all.filter(x=>IDXT==='team'?x.team:IDXT==='onl'?(x.onl&&!x.team):(!x.team&&!x.onl));   // online tournaments: their own tab
   for(const x of list) if(x.team){ const t=teamScoreOf(x.a); x.name=`${t.ta} ${t.a} – ${t.b} ${t.tb}`; }
   const years=[...new Set(list.map(x=>x.d.getFullYear()))];
   if(!years.includes(IDXY)) IDXY=years[0];
@@ -320,7 +321,7 @@ function indexHtml(){
   const dd=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
-    <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
+    <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasOnl?`<a class="${IDXT==='onl'?'on':''}" onclick="ccResultsTab('onl')">🌐 ${L('Online tournament')}</a>`:''}${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
     ${years.length?`<div class="ytabs">${years.map(y=>`<a class="${y===IDXY?'on':''}" onclick="ccResultsYear(${y})">${y}</a>`).join('')}</div>
     ${months.map(m=>`<div class="imon">${esc(m.t)}</div><div>${m.rows.map(x=>`<div class="ir" onclick="ccResultsPage(${x.i})"><span>${dd(x.d)}</span><a href="#" onclick="return false">${esc(x.name)}</a></div>`).join('')}</div>`).join('')}`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }

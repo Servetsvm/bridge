@@ -3052,3 +3052,33 @@ body.homev2 .h2orow .h2tile.h2online{grid-column:auto;min-width:0}
 body.homev2 .h2orow .h2tile.h2rifki{grid-column:auto;flex-direction:column;justify-content:center;gap:4px;padding:10px 6px;min-width:0}
 body.homev2 .h2orow .h2tile.h2rifki .h2ti{width:40px;height:40px;font-size:24px;margin:0}
 body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
+/* a members-only online tournament (Pazar Online): who am I, partner list, registered */
+.ctmem h2 small{font-size:14px;color:#6b7c72;font-weight:600;margin-left:6px}
+.ctmem .ctmq{font-size:20px;margin:6px 0 4px}
+.ctmhead{background:linear-gradient(135deg,#1d5534,#2e7d4f);color:#fff;border-radius:14px;padding:12px 14px;margin:6px 0 10px;font-size:15px}
+.ctmhead b{font-size:18px;display:block;text-transform:capitalize}
+.ctmcd{margin-top:6px;color:#ffd866;font-weight:700}
+.ctmme{font-size:16px;margin:4px 0 8px}
+.ctmsec{font-weight:800;margin:12px 0 6px;font-size:16px}
+.ctmlist{display:flex;flex-direction:column;gap:6px}
+.ctmscroll{max-height:42vh;overflow:auto;padding-right:2px}
+.ctmit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid #dfe8e2;border-radius:12px;padding:9px 12px;font-size:17px;color:#1b2a22;cursor:pointer}
+.ctmit span:not(.ctmav){flex:1;font-weight:700}
+.ctmit em{font-style:normal;font-size:13px;font-weight:700;color:#6b7c72}
+.ctmit em.t1{color:#c26a00}.ctmit em.t2{color:#8a8a8a}
+.ctmit.sel{border-color:#1d5534;background:#e8f5ec;box-shadow:0 0 0 2px #1d553433}
+.ctmit.off{opacity:.5;cursor:default}
+.ctmav{width:34px;height:34px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.ctmpair{background:#f4f8f5;border-radius:10px;padding:8px 12px;font-size:16px}
+.ctmpair.me{background:#fff6d6;font-weight:800}
+.ctmok{background:#e8f5ec;border:2px solid #2e7d4f;border-radius:14px;padding:12px 14px;margin:6px 0 10px}
+.ctmok b{font-size:20px;color:#1d5534}
+.ctmokp{font-size:19px;font-weight:800;margin:4px 0}
+.ctmem .btn.ctmwa{background:#25d366!important;color:#fff!important;border-color:#25d366!important}
+.ctmem .linkb{background:none;border:0;color:#2980b9;text-decoration:underline;font-size:15px;cursor:pointer;padding:0}
+[data-theme="dark"] .ctmit{background:#22302a;border-color:#3a4a42;color:#e8efe9}
+[data-theme="dark"] .ctmit.sel{background:#1f3d2c}
+[data-theme="dark"] .ctmpair{background:#22302a;color:#e8efe9}
+[data-theme="dark"] .ctmpair.me{background:#4a3f17}
+[data-theme="dark"] .ctmok{background:#1f3d2c}
+.ctmbp{display:block;font-size:12px;color:#6b7c72;font-weight:600}
