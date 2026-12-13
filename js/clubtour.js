@@ -321,7 +321,8 @@ async function ctShowMem(key, x, err) {
   let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {}
   const admH = !adm ? '' : CT.edit === key ? `<div class="ctmadm"><b>⏰ ${T('Day and time')}</b><div class="ctmadmr"><input type="date" id="ctmD" value="${dv}"><input type="time" id="ctmT" value="${tv}"></div>${pw ? '' : `<input id="ctmPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}<div class="row2"><button class="btn new" data-ctmat="${esc(key)}">💾 ${T('Save')}</button><button class="btn" data-ctmatx="1">${T('Cancel')}</button></div><div class="muted">🔁 ${T('Then every week on the same day and time.')}</div></div>`
     : `<button class="btn ctmadmb" data-ctmedit="${esc(key)}">⏰ ${T('Change the day and time')}</button>`;
-  const addH = adm ? `<div class="ctmadd"><input id="ctmAddN" class="tok" maxlength="20" placeholder="➕ ${T('Add a member to the club list')}"><button class="btn new" data-ctmadd="${esc(key)}">➕ ${T('Add')}</button></div>` : '';
+  const td = adm || ctIsTd(x);
+  const addH = td ? `<div class="ctmadd"><input id="ctmAddN" class="tok" maxlength="20" placeholder="➕ ${T('Add a member to the club list')}"><button class="btn new" data-ctmadd="${esc(key)}">➕ ${T('Add')}</button></div>` : '';
   openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${admH}${body}${addH}</div>`);
   const q = $('ctMemQ'); if (q) { q.value = CT.q || ''; q.oninput = () => { CT.q = q.value; const v = ctNK(q.value); document.querySelectorAll('.ctmem .ctmit').forEach(b => { b.style.display = !v || b.dataset.n.includes(v) || b.dataset.n.split('').length && String(b.textContent).toLocaleLowerCase('tr').split(/\s+/).some(w => ctNK(w).startsWith(v)) ? '' : 'none'; }); }; if (CT.q) q.oninput(); }
 }
@@ -346,8 +347,20 @@ async function ctMemSetAt(key) {   // the administrator moves the tournament (th
     CT.edit = null; await ctLoad(true); flash('✅ ' + ctWhen(at), 2500); ctShow(key);
   } catch (e) { try { localStorage.removeItem('bp-cpw:' + x.club); } catch (q) {} ctShow(key, T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
 }
-async function ctMemAdd(key) {   // the administrator adds a name to the club's member list (the user: a player missing from it)
+/* Adding members (the user, 2026-12-13): only the administrator and the club's TD — the owner, or a phone that gave the
+   club password — never a player. Players' own names at BridgeScore tables no longer go into the list either. */
+function ctIsTd(x) {
+  let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {}
+  if (pw) return true;
+  CT.own = CT.own || {};
+  if (!(x.club in CT.own)) { CT.own[x.club] = ''; Net.Cloud.get('gate/clubs/' + encodeURIComponent(x.club) + '/info/owner').then(o => { CT.own[x.club] = o || ''; if (o && ctOwnMe(o) && ui.ctKey) { const k = ui.ctKey, y = ctFind(k); if (y && y.club === x.club && document.querySelector('.ctmem') && !document.querySelector('.ctmem input:focus')) ctShow(k); } }).catch(() => {}); }
+  return !!CT.own[x.club] && ctOwnMe(CT.own[x.club]);
+}
+function ctOwnMe(o) { const n = myNm() || ''; return !!n && (o === Net.nameKey(n) || o === Net.fbKey(n));
+}
+async function ctMemAdd(key) {   // the administrator or the TD adds a name to the club's member list (the user: a player missing from it)
   const x = ctFind(key), el = $('ctmAddN'); if (!x || !el) return;
+  if (!(Net.isAdmin() || ctIsTd(x))) return;
   const n = el.value.replace(/\./g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); if (!n) return;
   try {
     const p = 'gate/clubs/' + encodeURIComponent(x.club) + '/bm/playerdb', cur = await Net.Cloud.get(p), L = Array.isArray(cur) ? cur.filter(v => typeof v === 'string') : Object.values(cur || {}).filter(v => typeof v === 'string');

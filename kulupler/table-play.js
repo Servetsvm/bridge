@@ -902,7 +902,7 @@ window.bmShowNewPlayers=function(tableNo,roundNo){
     const p=getPairs();
     if(m.ns&&p[m.ns]&&(pend.N||pend.S)) p[m.ns].name=joinPairName(pend.N||'',pend.S||'');
     if(m.ew&&p[m.ew]&&(pend.E||pend.W)) p[m.ew].name=joinPairName(pend.E||'',pend.W||'');
-    setPairs(p); PlayerDB.save([pend.N,pend.S,pend.E,pend.W].filter(Boolean));
+    setPairs(p);   // players' names are not added to the club's member list (only the TD adds members)
     if(pend.N||pend.S||pend.E||pend.W) addLog('ok','Player names entered',`T${tableNo} R${roundNo}: ${joinPairName(pend.N||'',pend.S||'')} vs ${joinPairName(pend.E||'',pend.W||'')}`);
     { const o=bmLockOther(tableNo,roundNo); if(o){ bmViewer(tableNo,0,o); return; } }
     lockTable(tableNo,roundNo); bmStartNewRound(tableNo,roundNo); return;
@@ -979,8 +979,6 @@ window.bmConfirmPlayersAndStart=async function(tableNo,roundNo,nsId,ewId){
   if(nsId&&p[nsId]){p[nsId].name=joinPairName(ns1,ns2);}
   if(ewId&&p[ewId]){p[ewId].name=joinPairName(ew1,ew2);}
   setPairs(p);
-  // Save to local player memory
-  PlayerDB.save([ns1,ns2,ew1,ew2].filter(Boolean));
   if(ns1||ns2||ew1||ew2)addLog('ok','Player names entered',`T${tableNo} R${roundNo}: ${joinPairName(ns1,ns2)} vs ${joinPairName(ew1,ew2)}`);
   // Re-lock for the new round (unless another phone has this table's BridgeScore already)
   { const o=bmLockOther(tableNo,roundNo); if(o){ bmViewer(tableNo,0,o); return; } }
