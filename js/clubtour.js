@@ -50,7 +50,7 @@ function ctSeatsApply(plan, seats) {
   if (!plan || !seats) return plan;
   const P = plan.pairs.map(p => ({ ...p }));
   for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && !p.sys) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; } }   // the pair bids the card of its (first) player
-  return { ...plan, pairs: P };
+  return { ...plan, pairs: P, ...(+seats._end ? { end: +seats._end } : {}) };   // the TD ended the evening (seats/_end): over, what was played counts
 }
 const ctMine = x => x.pairs.find(p => p.ka === ctMe() || p.kb === ctMe() || (x.myM && (ctNK(p.a) === ctNK(x.myM) || ctNK(p.b) === ctNK(x.myM))));   // a members' tournament: also the member this player is
 /* the plan of the evening, made once when the start time has come (by the first app of a registered player that sees
@@ -588,7 +588,7 @@ function ctBackCheck() {
 // an action made here goes to the table's list; if another app was quicker the table is read again
 function ctAct(a) {
   const t = CT.tbl; if (!t || t.watch || CT.replay || !G || !G.ct) return;
-  const n = t.n++; t.wait = (t.wait || 0) + 1;
+  const n = t.n++; t.got = (t.got || 0) + 1; t.wait = (t.wait || 0) + 1;
   Net.Cloud.put(t.p + '/t/' + t.tid + '/a/' + n, a).then(() => { t.wait--; }, () => { t.wait--; ctRebuild(); });
 }
 // a board started at the table (its deal from the plan's seed); id fixed so its result is kept once
@@ -614,15 +614,20 @@ function ctApply(a) {
   } finally { CT.replay = false; }
   return G && G.ct && (G.ct.i !== i0 || ctStep() > st0);
 }
-// read the table again from the start (entering it, coming back, or after a clash)
+// the table's actions by their number; a number may be empty (a write that never arrived while the next one did)
+const ctActs = raw => { const L = []; if (Array.isArray(raw)) raw.forEach((a, i) => { if (a) L[i] = a; }); else for (const k of Object.keys(raw || {})) if (/^\d+$/.test(k) && raw[k]) L[+k] = raw[k]; return L; };
+// read the table again from the start (entering it, coming back, or after a clash). Every phone reads the same list the
+// same way: an empty number is passed over and an action that does not fit (made after a lost one) is left out, so all
+// phones end in the same place (2026-12-13, Pazar Online: a lost write left a hole, every phone rebuilt the table every
+// 1.5 s — the hand dealt again and again and the table stood still)
 async function ctRebuild() {
   const t = CT.tbl; if (!t || t.busy) return; t.busy = true;
   try {
-    const raw = await Net.Cloud.get(t.p + '/t/' + t.tid + '/a'), L = Array.isArray(raw) ? raw : Object.keys(raw || {}).sort((a, b) => a - b).map(k => raw[k]);
-    ctStartBoard(0); t.n = 0;
-    for (const a of L) { if (!a || !ctApply(a)) break; t.n++; }
+    const L = ctActs(await Net.Cloud.get(t.p + '/t/' + t.tid + '/a')), st0 = G && G.ct ? ctStep() : -2;
+    ctStartBoard(0); t.n = L.length; t.got = 0;
+    for (const a of L) { if (!a) continue; t.got++; ctApply(a); }
     if (G && G.play && G.play.trick.length === 4) collectTrick();
-    save(); render(); tick();
+    save(); if (ctStep() !== st0 || !t.shown) { t.shown = 1; render(); } tick();
   } catch (e) {} finally { t.busy = false; }
 }
 // what the others did since: applied in order
@@ -631,10 +636,12 @@ async function ctPoll() {
   // a board over: its result is shown 10 s, then the next board starts by itself (a phone left on the result screen held the whole table)
   if (G.phase === 'done' && !t.watch && !ctBmOn() && G.ct.i + 1 < t.boards.length) { if (!t.doneAt || t.doneI !== G.ct.i) { t.doneAt = Date.now(); t.doneI = G.ct.i; } else if (Date.now() - t.doneAt > 10e3) { t.doneAt = 0; if (ui.overlay) closeOv(); ctGoNext(); return; } }
   try {
-    const raw = await Net.Cloud.get(t.p + '/t/' + t.tid + '/a'), L = Array.isArray(raw) ? raw : Object.keys(raw || {}).sort((a, b) => a - b).map(k => raw[k]);
+    const L = ctActs(await Net.Cloud.get(t.p + '/t/' + t.tid + '/a'));
     if (L.length < t.n) { if (!t.wait) ctRebuild(); return; }   // our own last action may still be on its way
+    let below = 0; for (let i = 0; i < t.n; i++) if (L[i]) below++;
+    if (below !== (t.got || 0) && !t.wait) { ctRebuild(); return; }   // an empty number filled late: read again from the start
     let moved = false;
-    while (t.n < L.length && L[t.n]) { if (!ctApply(L[t.n])) { ctRebuild(); return; } t.n++; moved = true; }
+    while (t.n < L.length) { const a = L[t.n++]; if (a) { t.got = (t.got || 0) + 1; if (ctApply(a)) moved = true; } }
     if (moved) { save(); render(); tick(); }
     ctBackCheck();
     // nothing moved for a while although a robot (here) is to play or a full trick waits: the table is nudged on
@@ -675,6 +682,7 @@ async function ctBeat() {
   try { t.kick = await Net.Cloud.get(t.p + '/kick') || {}; } catch (e) {}
   if (t.kick && t.kick[ctMe()] > (t.sitAt || 0) && !t.watch) { /* taken off after sitting down (an older removal does not count) */ flash('🚪 ' + T('You were taken off the table: a robot plays your seat. Sit down again to come back.'), 5000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; }
   if (t.plan0) try { t.plan = ctFill(ctSeatsApply(t.plan0, await Net.Cloud.get(t.p + '/seats')), await Net.Cloud.get(t.p + '/t')); t.seats = ctSeatsOf(t.plan, t.r, t.ti); } catch (e) {}   // an open evening: who sits where now
+  try { if (+await Net.Cloud.get(t.p + '/seats/_end') && CT.tbl === t && !t.watch) { flash('🏁 ' + T('The TD ended the tournament. The boards played count.'), 6000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; } } catch (e) {}
   if (ctBack()) flash('⏳ ' + T('Wait: the robot is finishing this board for you. You take your seat when it is over.'), 4000);
   ctMyScore();
   if (G && G.ct) tick();   // a player gone (or back): the robots take the seat (or give it back)
@@ -971,7 +979,7 @@ function ctScore(x, over) {
 // a board is over when every table of its round has played it (all the tables of a round play the same boards):
 // until then its results, hands and double dummy are not shown, so nobody sees a board still being played elsewhere
 const ctTablesOf = (P, bn) => { const out = []; P.rounds.forEach((tb, r) => tb.forEach((_, ti) => { if (ctBoards(P, r, ti).includes(+bn) && !ctIdle(P, r, ti)) out.push(r + '_' + ti); })); return out; };   // a table nobody sat at is not waited for
-function ctBoardOver(x, bn) { const L = ctTablesOf(x.plan, bn); return L.length > 0 && L.every(k => !!(((x.run.t || {})[k] || {}).res || {})[bn]); }
+function ctBoardOver(x, bn) { const L = ctTablesOf(x.plan, bn); return L.length > 0 && L[x.plan.end ? 'some' : 'every'](k => !!(((x.run.t || {})[k] || {}).res || {})[bn]); }
 const ctBoardLeft = (x, bn) => { const L = ctTablesOf(x.plan, bn); return [L.filter(k => !!(((x.run.t || {})[k] || {}).res || {})[bn]).length, L.length]; };
 // the club's online rating, from every evening in turn
 function ctRating(club) {
@@ -1071,13 +1079,13 @@ setTimeout(async function ctResume() {
 
 /* the director's look at a club table (from the Clubs admin): each board's calls and cards, from the table's list */
 function ctTablePlay(plan, r, list, ti) {
-  const L = Array.isArray(list) ? list : Object.keys(list || {}).sort((a, b) => a - b).map(k => list[k]), out = [];
+  const L = ctActs(list), out = [], cds = ctCardsOf(plan, r, ti);   // read as the apps read it (ctRebuild)
   let i = 0;
   for (const bn of ctBoards(plan, r, ti)) {
-    const auc = [], cards = [];
-    while (i < L.length && L[i] && L[i].c != null && !auctionOver(auc)) { auc.push({ seat: L[i].s, call: L[i].c }); i++; }
+    const auc = [], cards = [], dl = dealerOf(bn);
+    for (; i < L.length && !auctionOver(auc); i++) { const a = L[i]; if (a && a.c != null && a.s === (dl + auc.length) % 4 && isLegal(auc, a.s, a.c)) auc.push({ seat: a.s, call: a.c }); }
     const over = auctionOver(auc), c = over ? contractOf(auc) : null;
-    if (c) while (i < L.length && L[i] && L[i].k != null && cards.length < 52) { cards.push(L[i]); i++; }
+    if (c) { const g = E.newPlayState(ctDeal(plan, bn), c, auc, cds); for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { cards.push(a); if (E.applyCard(g, a.s, a.k)) E.collect(g); } } }
     out.push({ bn, auc, c, cards, done: over && (!c || cards.length === 52) });
     if (!out[out.length - 1].done) break;
   }
@@ -1110,11 +1118,11 @@ function ctPlayHtml(plan, r, list, bn, ti) {
 /* ---- a table where nobody sits (every player gone): its robots go on from another app — the director's Clubs page,
    or a player of that table who left it (home page open). One step at a time: the next call or card, or the board's
    result; the same list every app reads, so a player who comes back is at the same point ---- */
-const ctList_ = l => Array.isArray(l) ? l : Object.keys(l || {}).sort((a, b) => a - b).map(k => l[k]);
 // the round being played: the first one with a table not finished
 // an open evening's table where no player sits (only robots): not played, and the round does not wait for it
 function ctIdle(plan, r, ti) { return !!(plan.pairs || []).some(p => p && p.open) && ctSeatsOf(plan, r, ti).every(s => !s.k); }
 function ctCurRound(plan, tmap) {
+  if (plan.end) return -1;
   for (let r = 0; r < plan.rounds.length; r++) {
     const T = plan.rounds[r].map((x, ti) => ti).filter(ti => !ctIdle(plan, r, ti));
     if (!T.length || T.some(ti => Object.values(((tmap || {})[r + '_' + ti] || {}).res || {}).filter(Boolean).length < plan.bpr)) return r;   // nobody at any table: the evening waits
@@ -1127,16 +1135,18 @@ function ctTableEmpty(plan, r, ti, hb) { return ctSeatsOf(plan, r, ti).every(s =
 // the deal fixed the robots' dice: each decision gets fresh ones (otherwise every empty table plays the same)
 const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice)
 function ctHeadStep(plan, r, list, res, ti) {
-  const L = ctList_(list), cards = ctCardsOf(plan, r, ti); let i = 0;
+  // read as the players' apps read it (ctRebuild): an empty number is passed over, an action that does not fit is left out;
+  // the next action goes after the last one written
+  const L = ctActs(list), cards = ctCardsOf(plan, r, ti); let i = 0;
   for (const bn of ctBoards(plan, r, ti)) {
     const deal = ctDeal(plan, bn), dl = dealerOf(bn), auc = [];
-    while (i < L.length && L[i] && L[i].c != null && !auctionOver(auc)) { auc.push({ seat: L[i].s, call: L[i].c }); i++; }
-    if (!auctionOver(auc)) { const s = (dl + auc.length) % 4; ctFresh(); const b = E.aiBid(auc, s, deal[s], cards); return { n: i, a: { s, c: b.call } }; }
+    for (; i < L.length && !auctionOver(auc); i++) { const a = L[i]; if (a && a.c != null && a.s === (dl + auc.length) % 4 && isLegal(auc, a.s, a.c)) auc.push({ seat: a.s, call: a.c }); }
+    if (!auctionOver(auc)) { const s = (dl + auc.length) % 4; ctFresh(); const b = E.aiBid(auc, s, deal[s], cards); return { n: L.length, a: { s, c: b.call } }; }
     const c = contractOf(auc);
     if (!c) { if (!(res || {})[bn]) return { res: bn, v: { pass: 1, ns: 0 } }; continue; }
     const g = E.newPlayState(deal, c, auc, cards);
-    while (i < L.length && L[i] && L[i].k != null && !E.handsEmpty(g)) { if (E.applyCard(g, L[i].s, L[i].k)) E.collect(g); i++; }
-    if (!E.handsEmpty(g)) { const t = g.turn; ctFresh(); return { n: i, a: { s: t, k: E.aiPlay(g, t, { budget: 250, maxSamples: 12, ddTricks: 6 }) } }; }
+    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k) && E.applyCard(g, a.s, a.k)) E.collect(g); }
+    if (!E.handsEmpty(g)) { const t = g.turn; ctFresh(); return { n: L.length, a: { s: t, k: E.aiPlay(g, t, { budget: 250, maxSamples: 12, ddTricks: 6 }) } }; }
     if (!(res || {})[bn]) { const tr = g.tricks[sideOf(c.decl)]; return { res: bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(bn, c.level, c.strain, c.dbl, c.decl, tr) } }; }
   }
   return null;

@@ -4,6 +4,7 @@
 const I18N = {
   tr: {
     "Play now: in 15 seconds the robot plays for you": "Şimdi oyna: 15 saniye sonra senin yerine robot oynar",
+    "The TD ended the tournament. The boards played count.": "TD turnuvayı bitirdi. Oynanmış boardlar sayılır.",
     "Back at your tournament table": "Turnuva masana geri döndün",
     "Add a member to the club list": "Kulüp listesine üye ekle",
     "{0} is already in the list": "{0} zaten listede",
@@ -666,6 +667,7 @@ const I18N = {
   },
   no: {
     "Play now: in 15 seconds the robot plays for you": "Spill nå: om 15 sekunder spiller roboten for deg",
+    "The TD ended the tournament. The boards played count.": "TL avsluttet turneringen. Spilte spill teller.",
     "Back at your tournament table": "Tilbake ved turneringsbordet ditt",
     "Add a member to the club list": "Legg til medlem i klubblisten",
     "{0} is already in the list": "{0} er allerede på listen",
@@ -1356,6 +1358,7 @@ const I18N = {
   },
   es: {
     "Play now: in 15 seconds the robot plays for you": "Juega ya: en 15 segundos el robot juega por ti",
+    "The TD ended the tournament. The boards played count.": "El director terminó el torneo. Cuentan los tableros jugados.",
     "Back at your tournament table": "De vuelta en tu mesa del torneo",
     "Add a member to the club list": "Añadir socio a la lista del club",
     "{0} is already in the list": "{0} ya está en la lista",
@@ -2141,6 +2144,7 @@ const I18N = {
   },
   fr: {
     "Play now: in 15 seconds the robot plays for you": "Joue maintenant : dans 15 secondes le robot joue pour toi",
+    "The TD ended the tournament. The boards played count.": "L'arbitre a terminé le tournoi. Les donnes jouées comptent.",
     "Back at your tournament table": "De retour à ta table du tournoi",
     "Add a member to the club list": "Ajouter un membre à la liste",
     "{0} is already in the list": "{0} est déjà dans la liste",
@@ -2926,6 +2930,7 @@ const I18N = {
   },
   it: {
     "Play now: in 15 seconds the robot plays for you": "Gioca ora: tra 15 secondi il robot gioca per te",
+    "The TD ended the tournament. The boards played count.": "L'arbitro ha terminato il torneo. Contano le smazzate giocate.",
     "Back at your tournament table": "Di nuovo al tuo tavolo del torneo",
     "Add a member to the club list": "Aggiungi un socio alla lista",
     "{0} is already in the list": "{0} è già nella lista",
@@ -3711,6 +3716,7 @@ const I18N = {
   },
   de: {
     "Play now: in 15 seconds the robot plays for you": "Jetzt spielen: in 15 Sekunden spielt der Roboter für dich",
+    "The TD ended the tournament. The boards played count.": "Der Turnierleiter hat das Turnier beendet. Gespielte Boards zählen.",
     "Back at your tournament table": "Zurück an deinem Turniertisch",
     "Add a member to the club list": "Mitglied zur Clubliste hinzufügen",
     "{0} is already in the list": "{0} ist schon in der Liste",
@@ -4496,6 +4502,7 @@ const I18N = {
   },
   ru: {
     "Play now: in 15 seconds the robot plays for you": "Играй сейчас: через 15 секунд за тебя сыграет робот",
+    "The TD ended the tournament. The boards played count.": "Судья завершил турнир. Сыгранные сдачи засчитываются.",
     "Back at your tournament table": "Ты снова за своим турнирным столом",
     "Add a member to the club list": "Добавить члена клуба в список",
     "{0} is already in the list": "{0} уже в списке",
@@ -5281,6 +5288,7 @@ const I18N = {
   },
   pl: {
     "Play now: in 15 seconds the robot plays for you": "Zagraj teraz: za 15 sekund robot zagra za ciebie",
+    "The TD ended the tournament. The boards played count.": "Sędzia zakończył turniej. Rozegrane rozdania się liczą.",
     "Back at your tournament table": "Z powrotem przy twoim stole turniejowym",
     "Add a member to the club list": "Dodaj członka do listy klubu",
     "{0} is already in the list": "{0} jest już na liście",
@@ -6066,6 +6074,7 @@ const I18N = {
   },
   zh: {
     "Play now: in 15 seconds the robot plays for you": "请现在出牌：15秒后机器人将替你出牌",
+    "The TD ended the tournament. The boards played count.": "裁判已结束比赛。已打的牌局计分。",
     "Back at your tournament table": "已回到你的比赛牌桌",
     "Add a member to the club list": "添加会员到俱乐部名单",
     "{0} is already in the list": "{0} 已在名单中",

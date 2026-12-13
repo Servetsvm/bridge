@@ -106,7 +106,7 @@ window.tdcStart=async function(){ await adminStart(); TDC.v='run'; tdcDraw(); };
 
 // ── the setup on one screen: the movement, the players, the boards (and the Swiss rounds), then Create ──
 window.tdcInitW=function(){ const s=getState(), teamLink=new URLSearchParams(location.search).get('setup')==='team'&&s.status!=='running';   // from BridgePlay's Team match button
-  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(32,+s._setupMaxBoards||24)}; TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
+  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(32,+s._setupMaxBoards||24)}; Object.assign(TDC.w,{om:'now',mn:'',md:'',mt:'14:00',mr:true,msys:''}); TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
 window.tdcSetupStart=function(){ tdcInitW(); TDC.v='setup'; tdcDraw(); };
 function calc(w){
   if(w.mov==='team'){ const n=+w.tpp||2; return {tables:n,ph:false,pc:n*2,rounds:n,total:n*(+w.bpr||0)}; }   // two teams of n pairs: n tables (two a match), n rounds
@@ -122,8 +122,12 @@ function calc(w){
 const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,32]};
 const tdcTot=w=>!['social','team','swiss'].includes(w.mov);
 // the total boards to choose from (the user, 2026-12-05: buttons, no − +): whole rounds of the boards per round, at most 32 and the full movement
-const totOpts=w=>{ const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, o=[]; for(let r=1;r<=full&&r*bpr<=32;r++) if(r*bpr>=8||r===full) o.push([r*bpr,r]); return o.length?o:[[bpr,1]]; };
+const tdcMem=w=>w.where==='online'&&w.om==='mem';
+const memTot=w=>{ const b=+w.bpr||1, o=[]; for(let r=1;r*b<=32;r++) if(r*b>=8) o.push([r*b,r]); return o.length?o:[[b,1]]; };
+const totOpts=w=>{ if(tdcMem(w)) return memTot(w); const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, o=[]; for(let r=1;r<=full&&r*bpr<=32;r++) if(r*bpr>=8||r===full) o.push([r*bpr,r]); return o.length?o:[[bpr,1]]; };
 // online (from home): whole tables (robots fill the empty seats), so the number of tables is chosen; the players are four a table
+const tdcMemAt=w=>{ if(!/^\d{4}-\d\d-\d\d$/.test(w.md||'')||!/^\d\d:\d\d$/.test(w.mt||'')) return 0; const t=new Date(w.md+'T'+w.mt).getTime(); return isNaN(t)?0:t; };
+const tdcMemB=w=>{ const o=memTot(w); return (o.find(x=>x[0]===+w.tot)||o.find(x=>x[0]>=24)||o[o.length-1])[0]; };
 const tdcTbl=k=>{ const w=TDC.w; if(k==='tables'||k==='half') w.players=(+w.tables||2)*4+(w.half&&w.where!=='online'?2:0); if(k==='mov'&&w.mov==='social') socFix(w); };
 // Social Bridge (2026-12-05): no tables or boards asked — set up for 10 tables and 24 boards, cut to those played when it ends
 const SOC_NOTE='The number of tables and boards is not fixed: everything is ready for up to 10 tables and 24 boards. When the tournament ends, tables nobody played at and boards nobody played are left out.';
@@ -138,6 +142,7 @@ const stepper=(k,quick)=>`<div class="tdc-stepper"><button class="bm3-key" oncli
 window.drawSetupNow=()=>drawSetup();
 window.tdcSumNow=()=>{ const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); };
 function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
+  if(tdcMem(w)){ if(!String(w.mn||'').trim()) return L('Name')+'?'; const at=tdcMemAt(w); if(!at) return L('Day')+' / '+L('Time')+'?'; if(at<Date.now()) return L('The start must be in the future'); return ''; }
   if(w.mov==='team') return (+w.tpp>=2&&+w.tpp<=12&&!(+w.tpp%2))?(String(w.ta||'').trim()&&String(w.tb||'').trim()?'':L('Teams')+'?'):L('Team Match: 2, 4, 6 … 12 pairs per team');
   if(p%2) return L('An even number of players: each pair is two players');
   if(w.mov==='social'&&p%4) return L('Social Bridge: full tables only (a half table: choose Howell)');
@@ -148,6 +153,7 @@ function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
   if(w.mov==='swiss'&&w.sh&&w.where!=='online'&&+w.bpr<(c.tables%2?3:2)) return L('Boards per round')+': '+(c.tables%2?3:2)+'+';
   return ''; }
 function sumHtml(){ const w=TDC.w, c=calc(w), e=setupErr();
+  if(tdcMem(w)) return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`👥 <b>${cleanData(w.mn)}</b> · ${cleanData(new Date(tdcMemAt(w)).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${w.mr?' · 🔁':''} · <b>${tdcMemB(w)}</b> ${L('boards')}`}</div>`;
   if(w.mov==='social'&&!e) return `<div id="tdcSum" class="tdc-sumline">${L('Up to')} <b>${SOC_T}</b> ${L('tables')} · <b>${SOC_B}</b> ${L('boards')}</div>`;
   return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`${w.mov==='team'?`<b>${cleanData(w.ta)}</b> – <b>${cleanData(w.tb)}</b> · `:''}<b>${w.mov==='team'?c.tables:(+w.tables||0)+(w.half&&w.where!=='online'?'½':'')}</b> ${L('tables')} · <b>${c.rounds}</b> ${L('rounds')} · ${(()=>{ const per=w.mov==='swiss'&&w.sh&&w.where!=='online'?Math.max(1,Math.floor(c.tables/2))*(+w.bpr||0):0; return per?`<b>${per}</b> ${L('boards a round')}`:`<b>${c.total}</b> ${L('boards')}`; })()}`}</div>`; }
 /* the user, 2026-12-12: a tournament started with the wrong number of tables or players is set up again with the right one;
@@ -162,27 +168,36 @@ function drawSetup(fin){
   const w=TDC.w, again=!!TDC.fix, fs=getState().status==='finished';   // set up again looks the same as a new one: the menu and Exit, no Back
   const body=`${fs&&!again?`<div class="tdc-finrow">🏁 ${L('Tournament finished')} <button class="btn" onclick="ccResultsPage()">📄 ${L('Results')}</button></div>`:''}
     <div class="bm3-keys k2 tdc-where">${[['club','🏛 '+L('At the club')],['online','🌐 '+L('Online (from home)')]].map(([k,n])=>`<button class="bm3-key${(w.where||'club')===k?' active':''}" onclick="tdcWhere('${k}')">${n}</button>`).join('')}</div>
-    ${w.where==='online'?`<div class="bm3-note" style="padding:0 2px 6px">${L('Played in BridgePlay, starts now; robots in the empty seats')}</div>`:''}
+    ${w.where==='online'?`<div class="bm3-keys k2 tdc-where">${[['now','▶ '+L('Starts now')],['mem','👥 '+L('Members, with registration')]].map(([k,n])=>`<button class="bm3-key${(w.om||'now')===k?' active':''}" onclick="tdcSet1('om','${k}')">${n}</button>`).join('')}</div>
+      <div class="bm3-note" style="padding:0 2px 6px">${L(w.om==='mem'?'Only the club\'s members play: they register in BridgePlay (a partner or Looking for a partner); it starts by itself at the time set':'Played in BridgePlay, starts now; robots in the empty seats')}</div>
+      ${w.om==='mem'?(typeof otMemListHtml==='function'?otMemListHtml():'')+`<div class="bm3-step">➕ ${L('New members\' tournament')}</div>
+      <input class="tdc-in" maxlength="40" value="${cleanData(w.mn||'')}" placeholder="${L('Name')}: Pazar Online" oninput="TDC.w.mn=this.value;tdcSumNow()" style="width:100%;margin-bottom:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" class="tdc-in" value="${w.md||''}" onchange="TDC.w.md=this.value;tdcSumNow()" style="flex:1 1 150px"><input type="time" class="tdc-in" value="${w.mt||''}" onchange="TDC.w.mt=this.value;tdcSumNow()" style="flex:0 1 120px"></div>
+      <label style="display:flex;gap:10px;align-items:center;margin:8px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.mr?'checked':''} onchange="TDC.w.mr=this.checked;tdcSumNow()" style="width:22px;height:22px"> 🔁 ${L('Every week')}</label>
+      <div class="bm3-step">${L('System')}</div><div class="tdc-pick"><select class="tdc-sel" onchange="TDC.w.msys=this.value">${TDC_SYS.map(([k,n])=>`<option value="${k}"${(w.msys||tdcMySys())===k?' selected':''}>${n}</option>`).join('')}</select></div>`:''}`:''}
     <div class="bm3-step">${L('Movement')}</div>
-    <div class="tdc-pick"><select class="tdc-sel" onchange="tdcSet1('mov',this.value)">${MOVS.filter(m=>(m[0]!=='team'||w.mov==='team')&&(w.where!=='online'||['mitchell','howell','barometer','swiss'].includes(m[0]))).map(([k,n,d])=>`<option value="${k}"${w.mov===k?' selected':''}>${L(n)} — ${L(d)}</option>`).join('')}</select></div>
+    <div class="tdc-pick"><select class="tdc-sel" onchange="tdcSet1('mov',this.value)">${MOVS.filter(m=>(m[0]!=='team'||w.mov==='team')&&(w.where!=='online'||(tdcMem(w)?['mitchell','howell']:['mitchell','howell','barometer','swiss']).includes(m[0]))).map(([k,n,d])=>`<option value="${k}"${w.mov===k?' selected':''}>${L(n)} — ${L(d)}</option>`).join('')}</select></div>
     ${w.mov==='team'?`<div class="bm3-step">${L('Teams')}</div><div class="tdc-teams"><input class="tdc-in" maxlength="30" value="${cleanData(w.ta)}" oninput="TDC.w.ta=this.value;tdcSumNow()" placeholder="Team A"><input class="tdc-in" maxlength="30" value="${cleanData(w.tb)}" oninput="TDC.w.tb=this.value;tdcSumNow()" placeholder="Team B"></div>
       <div class="bm3-step">${L('Pairs per team')}</div><div class="bm3-keys k4">${[2,4,6,8].map(n=>`<button class="bm3-key${+w.tpp===n?' active':''}" onclick="tdcSet1('tpp',${n})">${n}</button>`).join('')}</div>`
     :w.mov==='social'&&w.where!=='online'?`<div class="bm3-note tdc-socnote">${L(SOC_NOTE)}</div>`
-    :`<div class="bm3-step">${L('Number of tables')}</div>${stepper('tables',[2,3,4,5,6,7,8])}${w.where!=='online'?`<label class="tdc-half" style="display:flex;gap:10px;align-items:center;margin:8px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.half?'checked':''} onchange="tdcSet1('half',this.checked)" style="width:22px;height:22px"> ½ ${L('Half table (one more pair, a sit-out each round)')}</label>`:''}`}
+    :tdcMem(w)?'':`<div class="bm3-step">${L('Number of tables')}</div>${stepper('tables',[2,3,4,5,6,7,8])}${w.where!=='online'?`<label class="tdc-half" style="display:flex;gap:10px;align-items:center;margin:8px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.half?'checked':''} onchange="tdcSet1('half',this.checked)" style="width:22px;height:22px"> ½ ${L('Half table (one more pair, a sit-out each round)')}</label>`:''}`}
     ${w.mov==='social'?''
       :`<div class="bm3-step">${L('Boards per round')}</div><div class="bm3-keys k4">${[1,2,3,4,5,6,7,8].map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
     ${w.mov==='swiss'?`<div class="bm3-step">${L('Number of rounds')}</div>${stepper('swr',null)}`:''}
     ${w.mov==='swiss'&&w.where!=='online'?`<label style="display:flex;gap:10px;align-items:center;margin:10px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.sh?'':'checked'} onchange="tdcSet1('sh',!this.checked)" style="width:22px;height:22px"> 🃏 ${L('A dealing machine: a copy of the boards for every table')}</label>${w.sh?`<div class="bm3-note" style="padding:4px 2px 0">${L(SWS_NOTE)}</div>`:''}`:''}
-    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r])=>`<button class="bm3-key${calc(w).total===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="tdcSet1('tot',${n})">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
+    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r])=>`<button class="bm3-key${(tdcMem(w)?tdcMemB(w):calc(w).total)===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="tdcSet1('tot',${n})">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
     ${sumHtml()}
     ${again?'':menuHtml()}`;
   frame(again?'✏️ '+L('Correct the number of tables / players'):L('New tournament'),body,(again?`<button class="bm3-cancel" onclick="TDC.fix=0;TDC.v='home';TDC.w=null;tdcDraw()">‹ ${L('Back')}</button>`:'<span></span>')+`<button class="bm3-ok" id="tdcCreateBtn" onclick="tdcCreate()"${setupErr()?' disabled':''}>${again?'✓ '+L('Correct'):'🚀 '+L('Create the tournament')}</button>`);
 }
 // the same setup as the full panel's form: its boxes, filled in out of sight
 // at the club or online (from home): the movements both have; online keeps only those an online evening plays
-window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; tdcTbl('tables'); if(k==='online'&&!['mitchell','howell','barometer','swiss'].includes(w.mov)) w.mov='howell'; tdcDraw(); };
+const TDC_SYS=[['twoone','2/1'],['sayc','SAYC'],['acol','Acol'],['sef','SEF'],['precision','Precision'],['polish','Polish Club']];
+const tdcMySys=()=>{ try{ const P=window.parent, pr=P&&P.Net&&P.Net.prof&&P.Net.prof(); if(pr&&TDC_SYS.some(x=>x[0]===pr.sys)) return pr.sys; }catch(e){} return 'twoone'; };
+window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'&&typeof otLoad==='function'&&!(OT.list&&Date.now()-(OT.at||0)<20e3)) otLoad().then(()=>{ if(TDC.w&&TDC.w.where==='online') drawSetup(); }); tdcTbl('tables'); if(k==='online'&&!['mitchell','howell','barometer','swiss'].includes(w.mov)) w.mov='howell'; tdcDraw(); };
 window.tdcCreate=async function(){
   const w=TDC.w; if(!w) return;
+  if(tdcMem(w)){ if(setupErr()) return; if(typeof otMemCreate==='function'&&await otMemCreate({n:String(w.mn).trim().slice(0,40),at:tdcMemAt(w),rep:!!w.mr,b:tdcMemB(w),bpr:+w.bpr||3,mov:w.mov,sys:w.msys||tdcMySys()})){ w.mn=''; w.md=''; } drawSetup(); return; }
   if(w.where==='online'){ const c=calc(w); if(typeof otStartQuick==='function'&&await otStartQuick({np:+w.players||8,bpr:+w.bpr||3,b:c.total,mov:w.mov})){ window._tdcOnline=0; TDC.w=null; TDC.v='home'; } tdcDraw(); return; }
   if(TDC.tab){ TDC.tab=null; const c=document.getElementById('adminContent'); if(c) c.remove(); }
   // correcting a running tournament: the names at each table now go to the pairs at that table in the new round 1
@@ -309,7 +324,8 @@ window.tdcInfo=async function(){
     <div class="field"><label>${L('Contact person')}</label><input id="tdcKp" maxlength="60" value="${v(x.kp)}"></div>
     <div class="field"><label>${L('Phone number')}</label><input id="tdcTel" type="tel" maxlength="25" placeholder="+47 …" value="${v(x.tel)}"></div>
     <div class="field"><label>${L('E-mail')}</label><input id="tdcEm" type="email" maxlength="80" placeholder="navn@klubb.no" value="${v(x.em)}"></div>
-    <div class="field"><label>📅 ${L('Tournament days')}</label><div id="tdcSch"></div><button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="tdcSchAdd()">➕ ${L('Add a day')}</button></div>
+    <div class="field"><label>📅 ${L('Tournament days')}</label><div id="tdcSch"></div><button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="tdcSchAdd()">➕ ${L('Add a day')}</button>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.95rem;">🕐 ${L('Time zone')} <select id="tdcTz" onchange="tdcTzLbl()" style="flex:1;padding:8px;border-radius:8px;">${TDC_TZ.map(z=>`<option value="${z[0]}"${tdcTzOf(x)===z[0]?' selected':''}>${z[1]} ${L(z[2])}</option>`).join('')}</select></div></div>
     <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:6px;cursor:pointer;"><input type="checkbox" id="tdcSb" ${x.sb||x.tm?'checked':''} style="width:22px;height:22px;"> 🤝 ${L('Social Bridge button on BridgePlay (members play it at the club or online; they choose the tables and the boards)')}</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:10px;cursor:pointer;"><input type="checkbox" id="tdcOne" ${x.one?'checked':''} style="width:22px;height:22px;"> 🪑 ${L('Single table button on BridgePlay (pairs take turns at one table)')}</label>
     <label style="display:flex;gap:10px;align-items:center;font-size:0.95rem;margin-top:10px;cursor:pointer;"><input type="checkbox" id="tdcDl" ${x.dl?'checked':''} style="width:22px;height:22px;"> 🃏 ${L('Dealer button on BridgePlay (the phone as a dealing machine: camera, voice or tapping)')}</label>
@@ -324,6 +340,11 @@ const TDC_DAYS=[0,8,9,1,2,3,4,5,6,7], TDC_KINDS=['','howell','mitchell','baromet
 const TDC_KIND_TXT={howell:'Howell',mitchell:'Mitchell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match',online:'Online',pairs:'Pairs',teams:'Teams',indiv:'Individual',begin:'Beginners'};
 const tdcDay=d=>d===0?L('Every day'):d===8?L('Weekdays'):d===9?L('Weekend'):(()=>{ try{ return new Date(2024,0,d).toLocaleDateString(window.getLanguage?.()||undefined,{weekday:'long'}); }catch(e){ return String(d); } })();
 const tdcTr=()=>typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed==='tbf';   // a Turkish club: Turkey's clock, else Norway's
+// the club's clock (the user, 2026-12-13: Alanya showed Norway's): chosen in the Club info, else from the federation
+const TDC_TZ=[['Europe/Istanbul','🇹🇷','Turkey time'],['Europe/Oslo','🇳🇴','Norway time']];
+const tdcTzOf=x=>{ if(x&&TDC_TZ.some(z=>z[0]===x.tz)) return x.tz; if(tdcTr()) return 'Europe/Istanbul'; let h=''; try{ h=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){} return TDC_TZ.some(z=>z[0]===h)?h:'Europe/Oslo'; };   // not chosen yet: the federation, else this phone's own clock
+const tdcTzTxt=()=>{ const v=document.getElementById('tdcTz')?.value||tdcTzOf(null), z=TDC_TZ.find(q=>q[0]===v)||TDC_TZ[1]; return z[1]+' '+L(z[2]); };
+window.tdcTzLbl=()=>document.querySelectorAll('#tdcSch .tdc-tzl').forEach(e=>e.textContent='('+tdcTzTxt()+')');
 window.tdcSchAdd=function(r){
   const box=document.getElementById('tdcSch'); if(!box||box.children.length>=7) return; r=r||{};
   const row=document.createElement('div'); row.className='tdc-sch'; row.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;';
@@ -331,7 +352,7 @@ window.tdcSchAdd=function(r){
     <input class="tdc-t" type="time" value="${/^\d\d:\d\d$/.test(r.t||'')?r.t:'18:00'}" style="flex:0 0 100px;padding:8px;border-radius:8px;">
     <select class="tdc-k" style="flex:1 1 110px;padding:8px;border-radius:8px;">${TDC_KINDS.concat(TDC_OLD.includes(r.k)?[r.k]:[]).map(k=>`<option value="${k}"${(r.k||'')===k?' selected':''}>${k?L(TDC_KIND_TXT[k]):'— '+L('Tournament form')+' —'}</option>`).join('')}</select>
     <input class="tdc-n" maxlength="40" placeholder="${L('Other note (shown as written)')}" value="${String(r.n||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="flex:2 1 140px;padding:8px;border-radius:8px;">
-    <label style="flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" class="tdc-a"${r.a?' checked':''} style="width:20px;height:20px"> ▶ ${L('Start a Social Bridge by itself (30 minutes before)')} <small style="opacity:.75">(${tdcTr()?'🇹🇷 '+L('Turkey time'):'🇳🇴 '+L('Norway time')})</small></label>
+    <label style="flex:1 1 100%;display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer"><input type="checkbox" class="tdc-a"${r.a?' checked':''} style="width:20px;height:20px"> ▶ ${L('Start a Social Bridge by itself (30 minutes before)')} <small class="tdc-tzl" style="opacity:.75">(${tdcTzTxt()})</small></label>
     <button type="button" class="btn btn-ghost btn-sm" onclick="this.parentNode.remove()" title="${L('Delete')}">✕</button>`;
   box.appendChild(row);
 };
@@ -343,7 +364,7 @@ window.tdcInfoSave=async function(){
     .filter(r=>TDC_DAYS.includes(r.d)&&/^\d\d:\d\d$/.test(r.t)).map(r=>{ const o={d:r.d,t:r.t}; if((TDC_KINDS.includes(r.k)||TDC_OLD.includes(r.k))&&r.k) o.k=r.k; if(r.n) o.n=r.n; if(r.a) o.a=1; return o; })
     .sort((a,b)=>ord(a.d)-ord(b.d)||a.t.localeCompare(b.t)).slice(0,7);
   if(sch.length) x.sch=sch;
-  if(sch.some(r=>r.a)) x.tz=tdcTr()?'Europe/Istanbul':'Europe/Oslo';   // the auto start's clock (.github/stale/autostart.js): the club's country (its federation), wherever the TD is
+  { const tz=document.getElementById('tdcTz')?.value; if(TDC_TZ.some(z=>z[0]===tz)) x.tz=tz; }   // the club's clock (the auto start, .github/stale/autostart.js, and the players' reminders read it)
   if(document.getElementById('tdcSb')?.checked) x.sb=1;
   if(document.getElementById('tdcCd')?.checked) x.cd=1;
   if(document.getElementById('tdcDl')?.checked) x.dl=1;
@@ -430,6 +451,7 @@ window.tdcNext=async function(){
   adminNextRound(); TDC.v='run'; tdcDraw();
 };
 window.tdcFinish=async function(){
+  { const o=getState().online; if(o&&o.tid&&typeof otEndNow==='function'){ await otEndNow(o.tid,o.d); return; } }
   if(!allDone()&&!await confirmDialog(L('Not every table has finished. Finish the tournament anyway?'),{title:'🏁',confirmLabel:'OK'})) return;
   await adminFinish(); TDC.v='home'; tdcDraw();
 };

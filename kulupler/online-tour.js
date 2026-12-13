@@ -560,3 +560,65 @@ window.otDealsFile = function (inp) {
   };
   r.readAsArrayBuffer(f); inp.value = '';
 };
+
+/* ---- the TD console's members' tournament (the user, 2026-12-13: "Pazar Online" set up and run from TD → New tournament → Online):
+   only the club's members play, they register in BridgePlay (a partner or Looking for a partner), it starts by itself at its
+   time (the first phone opened then makes the plan from those registered). From the same screen: the time changed, ended now
+   (seats/_end: every phone stops, the boards played count and it goes to the results), deleted. ---- */
+window.otMemCreate = async function (o) {
+  if (OT.busy) return false;
+  if (!await otAsk(otL('Create this members\' tournament?') + '<br><b>' + cleanData(o.n) + '</b><br>' + cleanData(otWhen(o.at)) + (o.rep ? ' · 🔁' : ''))) return false;
+  const id = Date.now().toString(36);
+  const info = { n: o.n, at: o.at, rep: o.rep ? true : 0, mov: o.mov === 'mitchell' ? 'mitchell' : 'howell', b: o.b, bpr: o.bpr, np: 0, sys: o.sys, conv: [], sc: 'mp', mem: 1, watch: 0,
+    st: 'reg', cn: String(CLUB_NAME || '').slice(0, 40), by: String((me() || {}).name || '').slice(0, 20), ts: Date.now() };
+  OT.busy = true;
+  try { await otPut('/' + id + '/info', info); toast('✅ ' + otL('Saved')); await otLoad(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); return true; }
+  catch (e) { toast('❌ ' + otL('Could not save')); return false; } finally { OT.busy = false; }
+};
+const otTdRedraw = () => { if (typeof drawSetup === 'function' && typeof TDC !== 'undefined' && TDC.w && TDC.w.where === 'online') drawSetup(); else if (typeof tdcDraw === 'function') tdcDraw(); };
+// each members' tournament of the club: its next time, the pairs registered, played now or over
+function otMemListHtml() {
+  const L = Object.entries(OT.list || {}).filter(([, t]) => t && t.info && t.info.mem);
+  if (!OT.list || Date.now() - (OT.at || 0) > 60e3) { if (!OT.memLd) { OT.memLd = 1; otLoad().then(() => { OT.memLd = 0; otTdRedraw(); }); } if (!OT.list) return `<div class="bm3-note">⏳</div>`; }
+  if (!L.length) return '';
+  return `<div class="bm3-step">👥 ${otL('Members\' tournaments')}</div>` + L.map(([id, t]) => {
+    const d = otNext(t.info), run = (t.run || {})[d], ended = run && run.seats && +run.seats._end, pl = run && run.plan, now = Date.now();
+    const np = Object.values(t.pairs || {}).filter(p => p && p.d === d).length, sk = Object.values(t.seek || {}).filter(p => p && p.d === d && !(p.k === '')).length;
+    const st = ended ? '🏁 ' + otL('Ended by the TD') : pl ? '▶ ' + otL('Being played') : d <= now ? '⏳ ' + otL('Starting') : '📝 ' + otL('Registration open');
+    return `<div style="border:1px solid var(--border,#ccc);border-radius:12px;padding:10px 12px;margin:6px 0;background:var(--card,#fff)">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:1.05rem">${cleanData(t.info.n || '')}</b><small>${cleanData(t.info.mov || 'howell')} · ${+t.info.b || 0} ${otL('boards')}</small></div>
+      <div style="margin:3px 0">🕐 ${cleanData(otWhen(d))}${t.info.rep ? ' · 🔁 ' + otL('Every week') : ''}</div>
+      <div style="margin:3px 0">${st} · 👥 ${np} ${otL('pairs')}${sk ? ' · 🔎 ' + sk : ''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemAt('${id}')">⏰ ${otL('Change the day and time')}</button>`}
+        ${pl && !ended ? `<button class="btn" style="min-height:44px;font-size:.95rem;background:#c0392b;color:#fff;font-weight:700" onclick="otEndNow('${id}',${d})">⏹ ${otL('End now')}</button>` : ''}
+        <button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemDel('${id}')">🗑 ${otL('Delete')}</button></div></div>`;
+  }).join('');
+}
+window.otMemListHtml = otMemListHtml;
+// a new day and time: the pairs registered (and those looking for a partner) move with it
+window.otMemAt = function (id) {
+  const t = (OT.list || {})[id]; if (!t) return;
+  const d0 = new Date(otNext(t.info)), z = n => String(n).padStart(2, '0');
+  openModal('⏰ ' + otL('Change the day and time'), `<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="otmD" class="tdc-in" value="${d0.getFullYear()}-${z(d0.getMonth() + 1)}-${z(d0.getDate())}" style="flex:1 1 150px"><input type="time" id="otmT" class="tdc-in" value="${z(d0.getHours())}:${z(d0.getMinutes())}" style="flex:0 1 120px"></div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">${otL('Cancel')}</button><button class="btn btn-gold" onclick="otMemAtOk('${id}')">💾 ${otL('Save')}</button>`);
+};
+window.otMemAtOk = async function (id) {
+  const t = (OT.list || {})[id], dv = document.getElementById('otmD')?.value, tv = document.getElementById('otmT')?.value, at = new Date(dv + 'T' + tv).getTime();
+  if (!t || !dv || !tv || isNaN(at)) return; if (at < Date.now()) { toast('❌ ' + otL('The start must be in the future')); return; }
+  closeModal();
+  try {
+    const old = otNext(t.info); await otPut('/' + id + '/info/at', at); await otMove(id, old, at);
+    toast('✅ ' + otL('Saved')); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true);
+  } catch (e) { toast('❌ ' + otL('Could not save')); }
+};
+// ended by the TD (a table stuck, players gone…): every phone leaves the table, the boards played count, the results are kept
+window.otEndNow = async function (id, d) {
+  if (!await otAsk(otL('End the tournament now? The boards already played count; the tables still playing stop.'))) return;
+  try { await otPut('/' + id + '/run/' + d + '/seats/_end', Date.now()); toast('🏁 ' + otL('Ended')); await otLoad(); OT.at = 0; setTimeout(() => { if (typeof otMirror === 'function') otMirror(); }, 300); otTdRedraw(); }
+  catch (e) { toast('❌ ' + otL('Could not save')); }
+};
+window.otMemDel = async function (id) {
+  if (!await otAsk(otL('Delete this online tournament with its registrations?') + '<br><b>' + cleanData(((OT.list || {})[id] || {}).info?.n || '') + '</b>')) return;
+  try { await otPut('/' + id, undefined, 'DELETE'); await otClearMirror([id]); toast('🗑'); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); } catch (e) { toast('❌ ' + otL('Could not delete')); }
+};

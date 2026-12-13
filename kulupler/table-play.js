@@ -1078,7 +1078,7 @@ function bm3Draw() {
   if (bmStepNo === 'contract') {
     body = `${bmDealNote(boardNo, f._editing)}<div class="bm3-step">${L('Contract')}</div>
       <div class="bm3-keys k4">${[1, 2, 3, 4, 5, 6, 7].map(l => key(f.level === l && !f.isPass, l, `bmSet('lvl',${l})`)).join('')}${key(f.isPass, 'PASS', "bmSet('pass')", 'pass')}</div>
-      <div class="bm3-keys k1">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}</div>
+      <div class="bm3-keys k2">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}${key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>
       <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, bmSuitSvg(x), `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
       <div class="bm3-keys k3">${key(!f.doubled, '—', "bmSet('dbl','')")}${key(f.doubled === 'X', 'X', "bmSet('dbl','X')", 'dbl')}${key(f.doubled === 'XX', 'XX', "bmSet('dbl','XX')", 'dbl')}</div>`;
     back = `<button class="bm3-cancel" onclick="bmEntryCancel()">✕ ${L('Cancel')}</button>`;
@@ -1137,6 +1137,7 @@ window.bmGo = function (d) {
 // a key: the step's choice; a step with one choice goes on by itself
 window.bmSet = function (k, v) {
   const f = boardForm;
+  if (k === 'adj') { (async () => { if (!await bmTdAuth()) return; bmAdjAsk(f.boardNo); })(); return; }
   if (k === 'np') { (async () => { if (!f.notPlayed && !await bmTdAuth()) return; f.notPlayed = !f.notPlayed; if (f.notPlayed) Object.assign(f, { isPass: false, level: null, suit: null, declarer: null, doubled: '', result: 0, leadSuit: '', leadRank: '' }); bm3Draw(); })(); return; }
   if (k !== 'dbl') f.notPlayed = false;
   if (k === 'lvl') { f.level = v; f.isPass = false; }
@@ -1408,6 +1409,14 @@ window.bmTdEdit=function(b){ window._tdEdit={back:'menu',r:_tdR}; bmEnterBoard(b
 window.bmTdAdj=function(k,b){ bmAdjScreen(k,b,(ns,ew)=>{ bmTdPut(k,{contract:`ADJ(${ns}/${ew})`,nsScore:ns,ewScore:ew,status:'done',adjusted:true,td:true,time:new Date().toISOString()}); addLog('warn','TD: adjusted score',k+' '+ns+'/'+ew); bmTdMenu(_tdR); },()=>bmTdMenu(_tdR)); };
 // the adjusted score on a BridgeScore screen (used at a table and on the TD's screen)
 let _adj=null;
+// BridgeScore's "A · Average" key (the user, 2026-12-13): the TD gives this table an adjusted score (A / A+ / A-) right from the contract screen
+window.bmAdjAsk=function(b){
+  const ed=window._tdEdit, k=bmTableNo+'_'+(ed?bmRound():bmRndOf(bmTableNo))+'_'+b;
+  bmAdjScreen(k,b,(ns,ew)=>{ const bd={contract:`ADJ(${ns}/${ew})`,nsScore:ns,ewScore:ew,status:'done',adjusted:true,td:true,time:new Date().toISOString()};
+    if(ed&&bmArc()){ const a0=bmArc(); (async()=>{ const j=await archiveChange(arcKey(a0),(A,i)=>{ const a=A[i]; a.boards=a.boards||{}; a.boards[k]=bd; }); if(j>=0&&typeof TDC!=='undefined') TDC.arc=j; toast('✅ '+BM_L('Saved')); bmEntryCancel(); })(); return; }
+    const B=getBoards(); B[k]=bd; setBoards(B); const A=getApprovals(); if(A[k]){ delete A[k]; setApprovals(A); }
+    addLog('warn','TD: adjusted score',k+' '+ns+'/'+ew); toast('✅ '+BM_L('Saved')); bmEntryCancel(); },()=>bm3Draw());
+};
 window.bmAdjScreen=function(k,b,ok,back,cur){
   const d=cur||{}; _adj={k,b,ok,back,ns:d.adjusted?d.nsScore:'A',ew:d.adjusted?d.ewScore:'A'}; bmAdjDraw();
 };

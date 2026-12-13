@@ -34,17 +34,18 @@ const ctBoards = (plan, r, ti) => { const s = ctSetOf(plan, r, ti); return [...A
 function ctPbnDeal(str) { const m = /^([NESW]):\s*(.+)$/.exec(String(str || '').trim()); if (!m) return null; const first = 'NESW'.indexOf(m[1]), hs = m[2].trim().split(/\s+/); if (hs.length !== 4) return null; const out = [[], [], [], []], RK = '23456789TJQKA'; hs.forEach((h, k) => { const ss = h.split('.'); if (ss.length !== 4) return; ss.forEach((cs, j) => { for (const ch of cs.toUpperCase().replace('10', 'T')) { const r = RK.indexOf(ch); if (r >= 0) out[(first + k) % 4].push((3 - j) * 13 + r); } }); }); return out.every(h => h.length === 13) ? out.map(h => h.sort((a, b) => b - a)) : null; }
 function ctDeal(plan, board) { const f = plan.deals && ctPbnDeal(plan.deals[board - 1]); if (f) return f; E.seed(((plan.seed >>> 0) + board * 7919) >>> 0 || 1); const d = E.shuffle([...Array(52).keys()]); E.seed(null); return [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13).sort((a, b) => b - a)); }
 function ctSeatKeys(plan, r, ti) { const [ns, ew] = plan.rounds[r][ti], A = plan.pairs[ns], B = plan.pairs[ew], k = (p, w) => p.robot ? '' : (w ? p.kb : p.ka) || ''; return [k(A, 1), k(B, 0), k(A, 0), k(B, 1)]; }
-const ctList_ = l => Array.isArray(l) ? l : Object.keys(l || {}).sort((a, b) => a - b).map(k => l[k]);
+const ctActs = raw => { const L = []; if (Array.isArray(raw)) raw.forEach((a, i) => { if (a) L[i] = a; }); else for (const k of Object.keys(raw || {})) if (/^\d+$/.test(k) && raw[k]) L[+k] = raw[k]; return L; };   // as the app reads it (js/clubtour.js)
 // the seats players took in an open evening (run/seats), on the plan's empty pairs
 function ctSeatsApply(plan, seats) {
   if (!plan || !seats) return plan;
   const P = plan.pairs.map(p => ({ ...p }));
   for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && !p.sys) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; } }
-  return { ...plan, pairs: P };
+  return { ...plan, pairs: P, ...(+seats._end ? { end: +seats._end } : {}) };   // the TD ended the evening (seats/_end): over, what was played counts
 }
 // an open evening's table where no player sits: not played, and the round does not wait for it
 const ctIdle = (plan, r, ti) => !!(plan.pairs || []).some(p => p && p.open) && ctSeatKeys(plan, r, ti).every(k => !k);
 function ctCurRound(plan, tmap) {
+  if (plan.end) return -1;
   for (let r = 0; r < plan.rounds.length; r++) {
     const T = plan.rounds[r].map((x, ti) => ti).filter(ti => !ctIdle(plan, r, ti));
     if (!T.length || T.some(ti => Object.values(((tmap || {})[r + '_' + ti] || {}).res || {}).filter(Boolean).length < plan.bpr)) return r;
@@ -56,16 +57,18 @@ function ctNsScore(bn, level, strain, dbl, decl, tr) { const sc = E.scoreOf(leve
 // the deal fixed the robots' dice: each decision gets fresh ones (otherwise every empty table plays the same)
 const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice)
 function ctHeadStep(plan, r, list, res, ti) {
-  const L = ctList_(list), cards = ctCardsOf(plan, r, ti); let i = 0;
+  // read as the players' apps read it (ctRebuild): an empty number is passed over, an action that does not fit is left out;
+  // the next action goes after the last one written
+  const L = ctActs(list), cards = ctCardsOf(plan, r, ti); let i = 0;
   for (const bn of ctBoards(plan, r, ti)) {
     const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [];
-    while (i < L.length && L[i] && L[i].c != null && !E.auctionOver(auc)) { auc.push({ seat: L[i].s, call: L[i].c }); i++; }
-    if (!E.auctionOver(auc)) { const s = (dl + auc.length) % 4; ctFresh(); const b = E.aiBid(auc, s, deal[s], cards); return { n: i, a: { s, c: b.call } }; }
+    for (; i < L.length && !E.auctionOver(auc); i++) { const a = L[i]; if (a && a.c != null && a.s === (dl + auc.length) % 4 && E.isLegal(auc, a.s, a.c)) auc.push({ seat: a.s, call: a.c }); }
+    if (!E.auctionOver(auc)) { const s = (dl + auc.length) % 4; ctFresh(); const b = E.aiBid(auc, s, deal[s], cards); return { n: L.length, a: { s, c: b.call } }; }
     const c = E.contractOf(auc);
     if (!c) { if (!(res || {})[bn]) return { res: bn, v: { pass: 1, ns: 0 } }; continue; }
     const g = E.newPlayState(deal, c, auc, cards);
-    while (i < L.length && L[i] && L[i].k != null && !E.handsEmpty(g)) { if (E.applyCard(g, L[i].s, L[i].k)) E.collect(g); i++; }
-    if (!E.handsEmpty(g)) { const t = g.turn; ctFresh(); return { n: i, a: { s: t, k: E.aiPlay(g, t) } }; }
+    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k) && E.applyCard(g, a.s, a.k)) E.collect(g); }
+    if (!E.handsEmpty(g)) { const t = g.turn; ctFresh(); return { n: L.length, a: { s: t, k: E.aiPlay(g, t) } }; }
     if (!(res || {})[bn]) { const tr = g.tricks[E.sideOf(c.decl)]; return { res: bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(bn, c.level, c.strain, c.dbl, c.decl, tr) } }; }
   }
   return null;
