@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v965`, kulüpler `kulup-v317`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v966`, kulüpler `kulup-v317`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v965`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-13
+- Öğrenme raporundan robotlar (kullanıcı raporu yapıştırdı; 8 örnek scratchpad h/rep9.json, rep.js ile yeniden oynatıldı): (1) ortağın Unusual 2SA'sına 12+ puan ve 3+ uyumla manş (5m/4M, `bidding.js` mich/unusual ilerletme), (2) ortağın 3 seviyesi majör barajına 15+ ve 2+ kozla 3SA yerine 4M. Kalan 6 örnek (29-27 puanlı DD şlemleri, şanslı dağılım) dokunulmadı. cmpold 6 sistem × 20000 × 2 deste (seed 7, 11): 156 kontrat, +446 IMP, 12'si artı. ROBOT_LEARNED v966, ROBOT_FIX_AT 2026-12-13 09:00 UTC. v966.
 
 ### 2026-12-12
 - Kulüp testinde turnuva seçimi (kullanıcı): GitHub → Smoke test → Run workflow'da liste `turnuva` (Howell 2/3½/4/5½, Mitchell 4/5½/7, Hepsi) → `CLUB_TOURN`; `club.mjs` her birini baştan sona oynar (her turnuvadan önce sayfa yeniden açılır), özet satırları başarı mesajına eklenir ("Howell 3½ masa: 7 tur, 42 board ✓"). Push'ta yine Howell 3½. Hepsi yerelde ~1 dk, geçti. Telefon bildirimi düzeldi (Worker Origin istiyordu, push 200). 🧪 Otomatik test düğmesi (a.btn) altı çizili ve üstte kalıyordu → `.admmenu a.btn` flex, çizgisiz. v965.

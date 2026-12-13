@@ -480,6 +480,8 @@ function cands(x) {
       add(B(cheap(4), 4), () => cheap(4) <= 2, { tag: 'ask', cv: 'michaels', t: 'Asking for the minor' });
     } else {
       const [a, b] = pm.suits;
+      // strong advancer with a fit: game, not a minimum preference (1♠ 2NT – ? with ♥AQ732 ♣AQJ: 5♣)
+      for (const s of [b, a]) { const gl = s < 2 ? 5 : 4; if (gl > LV(st.last) || (gl === LV(st.last) && ST(st.last) < s)) add(B(gl, s), h => h.len[s] >= 3 && h.hcp >= 12 && h.len[s] >= h.len[s === a ? b : a], { min: 12, len: { [s]: 3 }, t: 'Game with a ' + SUIT[s] + ' fit' }); }
       add(B(cheap(b), b), h => h.len[b] > h.len[a], { t: 'Choosing ' + SUIT[b] });
       add(B(cheap(a), a), () => true, { t: 'Choosing ' + SUIT[a] });
     }
@@ -789,6 +791,8 @@ function cands(x) {
       // slam values with support (19+ HCP, two aces): key cards first (2♦ weak – ? with ♠KJT62 ♥AK2 ♦A54 ♣AQ: 4NT, not 5♦)
       add(B(4, 4), h => h.len[os] >= 3 && h.hcp >= 19 && h.sup(os) >= 21 && h.aces >= 2, { min: 19, len: { [os]: 3 }, tag: 'bw', trump: os, rkc: C.rkc0314 ? 2 : C.rkc ? 1 : 0, cv: C.rkc0314 ? 'rkc0314' : C.rkc ? 'rkc' : 'bw', t: C.rkc0314 || C.rkc ? (C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[os] + ')' : 'Blackwood: how many aces?', f: 1 });
       add(os < 2 ? B(5, os) : B(4, os), h => h.len[os] >= 3 && h.sup(os) >= 16, { min: 14, len: { [os]: 3 }, t: 'Game: support and values' });
+      // partner's 3-level major preempt: a doubleton is a fit, game in the major rather than 3NT (3♠ – ? with ♠64 ♥AJ52 ♦A5 ♣AKQT2: 4♠)
+      if (ol === 3 && os >= 2) add(B(4, os), h => h.len[os] >= 2 && h.hcp >= 15, { min: 15, len: { [os]: 2 }, t: 'Game: support and values' });
       add(B(3, 4), h => h.hcp >= 16 && [0, 1, 2, 3].filter(s => s !== os).every(s => h.stop(s)), { min: 16, t: 'Game: stoppers in every side suit' });
       if (ol === 2) add(B(3, os), h => h.len[os] >= 3 && h.hcp <= 13, { len: { [os]: 3 }, t: 'Preemptive raise' });
       add('P', () => true, { t: 'Pass' });

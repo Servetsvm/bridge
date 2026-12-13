@@ -3806,6 +3806,8 @@ function cands(x) {
       add(B(cheap(4), 4), () => cheap(4) <= 2, { tag: 'ask', cv: 'michaels', t: 'Asking for the minor' });
     } else {
       const [a, b] = pm.suits;
+      // strong advancer with a fit: game, not a minimum preference (1♠ 2NT – ? with ♥AQ732 ♣AQJ: 5♣)
+      for (const s of [b, a]) { const gl = s < 2 ? 5 : 4; if (gl > LV(st.last) || (gl === LV(st.last) && ST(st.last) < s)) add(B(gl, s), h => h.len[s] >= 3 && h.hcp >= 12 && h.len[s] >= h.len[s === a ? b : a], { min: 12, len: { [s]: 3 }, t: 'Game with a ' + SUIT[s] + ' fit' }); }
       add(B(cheap(b), b), h => h.len[b] > h.len[a], { t: 'Choosing ' + SUIT[b] });
       add(B(cheap(a), a), () => true, { t: 'Choosing ' + SUIT[a] });
     }
@@ -4115,6 +4117,8 @@ function cands(x) {
       // slam values with support (19+ HCP, two aces): key cards first (2♦ weak – ? with ♠KJT62 ♥AK2 ♦A54 ♣AQ: 4NT, not 5♦)
       add(B(4, 4), h => h.len[os] >= 3 && h.hcp >= 19 && h.sup(os) >= 21 && h.aces >= 2, { min: 19, len: { [os]: 3 }, tag: 'bw', trump: os, rkc: C.rkc0314 ? 2 : C.rkc ? 1 : 0, cv: C.rkc0314 ? 'rkc0314' : C.rkc ? 'rkc' : 'bw', t: C.rkc0314 || C.rkc ? (C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[os] + ')' : 'Blackwood: how many aces?', f: 1 });
       add(os < 2 ? B(5, os) : B(4, os), h => h.len[os] >= 3 && h.sup(os) >= 16, { min: 14, len: { [os]: 3 }, t: 'Game: support and values' });
+      // partner's 3-level major preempt: a doubleton is a fit, game in the major rather than 3NT (3♠ – ? with ♠64 ♥AJ52 ♦A5 ♣AKQT2: 4♠)
+      if (ol === 3 && os >= 2) add(B(4, os), h => h.len[os] >= 2 && h.hcp >= 15, { min: 15, len: { [os]: 2 }, t: 'Game: support and values' });
       add(B(3, 4), h => h.hcp >= 16 && [0, 1, 2, 3].filter(s => s !== os).every(s => h.stop(s)), { min: 16, t: 'Game: stoppers in every side suit' });
       if (ol === 2) add(B(3, os), h => h.len[os] >= 3 && h.hcp <= 13, { len: { [os]: 3 }, t: 'Preemptive raise' });
       add('P', () => true, { t: 'Pass' });
@@ -17245,6 +17249,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 966, tr: 'Öğrenme raporundan: ortak 2SA ile iki minör (Unusual) gösterince 12+ puanlı ve uyumlu el artık en ucuz minörü değil manşı (5♣/5♦) söyler (1♠ 2SA – 3♣\'te kalıp 6♣ kaçırılıyordu). Ortağın 3 seviyesi majör barajına 15+ puan ve iki kartla 3SA yerine 4M (3♠ – 3SA 8 löve kalmıştı). 6 sistem × 40.000 el: 156 kontrat, +446 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: when partner shows both minors with an Unusual 2NT, a 12+ HCP hand with a fit now bids game (5♣/5♦), not the cheapest minor (1♠ 2NT – 3♣ stopped and missed 6♣). Over partner\'s 3-level major preempt, 15+ HCP and a doubleton bid 4M instead of 3NT (3♠ – 3NT made only 8 tricks). 6 systems × 40,000 deals: 156 contracts, +446 IMP (all 12 runs positive).' },
   { v: 869, tr: 'Öğrenme raporundan: 1♣–(1♦) sonrası negatif kontr artık iki majörde de 4\'lü ister; tek 4\'lü majörle o renk 1 seviyesinde söylenir (eskiden tek kupayla kontr edip ortağı 4♠\'e götürüyordu). Ortak cezalı kontr edip rakip kaçınca, kendi renk söylememiş ortağıyla 0-3 puanlık el artık kısalık puanıyla manş daveti yapmaz. 6 sistem × 40.000 el: 969 kontrat, +1106 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: after 1♣–(1♦) the negative double now needs four cards in both majors; with one four-card major that suit is bid at the one level (it used to double with hearts only and partner bid 4♠). After partner\'s penalty double and their escape, a 0-3 HCP hand no longer invites game on shortness points. 6 systems × 40,000 deals: 969 contracts, +1106 IMP (all 12 runs positive).' },
   { v: 786, tr: 'BEN ile ikinci tarama: ortağın 3SA\'sından sonra 4SA artık şlem daveti (kantitatif); 1♠–3♥ gibi atlamalı yeni renk 6\'lı davet (9-12); uyum varken yeni renk zorlayıcı, atlamalıysa splinter; manş zorlamasında doğal teklifler pas geçilmez; RKCB kozu splinter ve yapay tekliflerden sonra doğru bulunur; zorunlu cevapta ortağın doğal minörüne 5 seviyesi. 6 sistem × 40.000 el: 49 kontrat, +47 IMP; BEN ile 600 el: +28 IMP.', en: 'Second BEN scan: 4NT after partner\'s 3NT is now a quantitative slam try; a jump new suit like 1♠–3♥ is a 6-card invitation (9-12); a new suit after a fit is forcing, a splinter if it jumps; natural bids in a game force are not passed; the RKCB trump suit is found after splinters and artificial bids; a forced answer goes to 5 of partner\'s natural minor. 6 systems × 40,000 deals: 49 contracts, +47 IMP; 600 boards with BEN: +28 IMP.' },
   { v: 784, tr: 'İnsan gibi teklif veren yapay zekâ (BEN) ortak koltuğunda 600 elde denendi; robotun ortağı yanlış anladığı yerler düzeltildi: ortağın bilinmeyen yeni renk teklifi (açıcının ortağından) ve rakip rengi cue\'su artık zorlayıcı, pas geçilmez (1♦–1♠–2♣–3♥, (1♦)–1♠–2♦–2SA–3♦); ortak sinekleri söylemişken 4♣ Gerber sayılmaz; ortağın araya girişimize 4M yükseltmesi zayıf da olabilir (şlem aranmaz). 6 sistem × 20.000 el: 171 kontrat, +93 IMP; BEN ile 400 el: +8 IMP.', en: 'Tested with a human-like AI bidder (BEN) as partner over 600 boards; where the robot misread its partner: an unknown new suit by the opener\'s partner and a cue bid of their suit are now forcing, not passed (1♦–1♠–2♣–3♥, (1♦)–1♠–2♦–2NT–3♦); 4♣ is not Gerber when partner has bid clubs; partner\'s 4M raise of our overcall may be weak (no slam try). 6 systems × 20,000 deals: 171 contracts, +93 IMP; 400 boards with BEN: +8 IMP.' },
@@ -19524,7 +19529,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-07T08:55:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-13T09:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
