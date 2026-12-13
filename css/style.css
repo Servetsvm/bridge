@@ -3118,3 +3118,6 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 .ctmhome{flex-wrap:wrap}
 .ctmhome .ctmhb{flex:1 1 100%;max-width:none;font-size:16px;padding:10px}
 .clubrow .ctmhome{margin:8px 0}
+.ctmadd{display:flex;gap:8px;margin:10px 0 4px;padding:10px;background:#fff6d6;border:1.5px dashed #c9a227;border-radius:12px}
+.ctmadd input{flex:1;min-width:0;font-size:16px}
+.ctmadd .btn{flex:none}

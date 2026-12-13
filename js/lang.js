@@ -3,6 +3,9 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Add a member to the club list": "Kulüp listesine üye ekle",
+    "{0} is already in the list": "{0} zaten listede",
+    "Added: {0}": "Eklendi: {0}",
     "Day and time": "Gün ve saat",
     "Club password": "Kulüp şifresi",
     "Change the day and time": "Gün ve saati değiştir",
@@ -660,6 +663,9 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Add a member to the club list": "Legg til medlem i klubblisten",
+    "{0} is already in the list": "{0} er allerede på listen",
+    "Added: {0}": "Lagt til: {0}",
     "Day and time": "Dag og tid",
     "Club password": "Klubbens passord",
     "Change the day and time": "Endre dag og tid",
@@ -1345,6 +1351,9 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Add a member to the club list": "Añadir socio a la lista del club",
+    "{0} is already in the list": "{0} ya está en la lista",
+    "Added: {0}": "Añadido: {0}",
     "Day and time": "Día y hora",
     "Club password": "Contraseña del club",
     "Change the day and time": "Cambiar día y hora",
@@ -2125,6 +2134,9 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Add a member to the club list": "Ajouter un membre à la liste",
+    "{0} is already in the list": "{0} est déjà dans la liste",
+    "Added: {0}": "Ajouté : {0}",
     "Day and time": "Jour et heure",
     "Club password": "Mot de passe du club",
     "Change the day and time": "Changer le jour et l'heure",
@@ -2905,6 +2917,9 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Add a member to the club list": "Aggiungi un socio alla lista",
+    "{0} is already in the list": "{0} è già nella lista",
+    "Added: {0}": "Aggiunto: {0}",
     "Day and time": "Giorno e ora",
     "Club password": "Password del club",
     "Change the day and time": "Cambia giorno e ora",
@@ -3685,6 +3700,9 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Add a member to the club list": "Mitglied zur Clubliste hinzufügen",
+    "{0} is already in the list": "{0} ist schon in der Liste",
+    "Added: {0}": "Hinzugefügt: {0}",
     "Day and time": "Tag und Uhrzeit",
     "Club password": "Club-Passwort",
     "Change the day and time": "Tag und Uhrzeit ändern",
@@ -4465,6 +4483,9 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Add a member to the club list": "Добавить члена клуба в список",
+    "{0} is already in the list": "{0} уже в списке",
+    "Added: {0}": "Добавлен: {0}",
     "Day and time": "День и время",
     "Club password": "Пароль клуба",
     "Change the day and time": "Изменить день и время",
@@ -5245,6 +5266,9 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Add a member to the club list": "Dodaj członka do listy klubu",
+    "{0} is already in the list": "{0} jest już na liście",
+    "Added: {0}": "Dodano: {0}",
     "Day and time": "Dzień i godzina",
     "Club password": "Hasło klubu",
     "Change the day and time": "Zmień dzień i godzinę",
@@ -6025,6 +6049,9 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Add a member to the club list": "添加会员到俱乐部名单",
+    "{0} is already in the list": "{0} 已在名单中",
+    "Added: {0}": "已添加：{0}",
     "Day and time": "日期和时间",
     "Club password": "俱乐部密码",
     "Change the day and time": "更改日期和时间",

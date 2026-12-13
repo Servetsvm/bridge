@@ -3170,6 +3170,9 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 .ctmhome{flex-wrap:wrap}
 .ctmhome .ctmhb{flex:1 1 100%;max-width:none;font-size:16px;padding:10px}
 .clubrow .ctmhome{margin:8px 0}
+.ctmadd{display:flex;gap:8px;margin:10px 0 4px;padding:10px;background:#fff6d6;border:1.5px dashed #c9a227;border-radius:12px}
+.ctmadd input{flex:1;min-width:0;font-size:16px}
+.ctmadd .btn{flex:none}
 
 </style>
 
@@ -7038,6 +7041,9 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Add a member to the club list": "Kulüp listesine üye ekle",
+    "{0} is already in the list": "{0} zaten listede",
+    "Added: {0}": "Eklendi: {0}",
     "Day and time": "Gün ve saat",
     "Club password": "Kulüp şifresi",
     "Change the day and time": "Gün ve saati değiştir",
@@ -7695,6 +7701,9 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Add a member to the club list": "Legg til medlem i klubblisten",
+    "{0} is already in the list": "{0} er allerede på listen",
+    "Added: {0}": "Lagt til: {0}",
     "Day and time": "Dag og tid",
     "Club password": "Klubbens passord",
     "Change the day and time": "Endre dag og tid",
@@ -8380,6 +8389,9 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Add a member to the club list": "Añadir socio a la lista del club",
+    "{0} is already in the list": "{0} ya está en la lista",
+    "Added: {0}": "Añadido: {0}",
     "Day and time": "Día y hora",
     "Club password": "Contraseña del club",
     "Change the day and time": "Cambiar día y hora",
@@ -9160,6 +9172,9 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Add a member to the club list": "Ajouter un membre à la liste",
+    "{0} is already in the list": "{0} est déjà dans la liste",
+    "Added: {0}": "Ajouté : {0}",
     "Day and time": "Jour et heure",
     "Club password": "Mot de passe du club",
     "Change the day and time": "Changer le jour et l'heure",
@@ -9940,6 +9955,9 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Add a member to the club list": "Aggiungi un socio alla lista",
+    "{0} is already in the list": "{0} è già nella lista",
+    "Added: {0}": "Aggiunto: {0}",
     "Day and time": "Giorno e ora",
     "Club password": "Password del club",
     "Change the day and time": "Cambia giorno e ora",
@@ -10720,6 +10738,9 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Add a member to the club list": "Mitglied zur Clubliste hinzufügen",
+    "{0} is already in the list": "{0} ist schon in der Liste",
+    "Added: {0}": "Hinzugefügt: {0}",
     "Day and time": "Tag und Uhrzeit",
     "Club password": "Club-Passwort",
     "Change the day and time": "Tag und Uhrzeit ändern",
@@ -11500,6 +11521,9 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Add a member to the club list": "Добавить члена клуба в список",
+    "{0} is already in the list": "{0} уже в списке",
+    "Added: {0}": "Добавлен: {0}",
     "Day and time": "День и время",
     "Club password": "Пароль клуба",
     "Change the day and time": "Изменить день и время",
@@ -12280,6 +12304,9 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Add a member to the club list": "Dodaj członka do listy klubu",
+    "{0} is already in the list": "{0} jest już na liście",
+    "Added: {0}": "Dodano: {0}",
     "Day and time": "Dzień i godzina",
     "Club password": "Hasło klubu",
     "Change the day and time": "Zmień dzień i godzinę",
@@ -13060,6 +13087,9 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Add a member to the club list": "添加会员到俱乐部名单",
+    "{0} is already in the list": "{0} 已在名单中",
+    "Added: {0}": "已添加：{0}",
     "Day and time": "日期和时间",
     "Club password": "俱乐部密码",
     "Change the day and time": "更改日期和时间",
@@ -23177,7 +23207,8 @@ async function ctShowMem(key, x, err) {
   let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {}
   const admH = !adm ? '' : CT.edit === key ? `<div class="ctmadm"><b>⏰ ${T('Day and time')}</b><div class="ctmadmr"><input type="date" id="ctmD" value="${dv}"><input type="time" id="ctmT" value="${tv}"></div>${pw ? '' : `<input id="ctmPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}<div class="row2"><button class="btn new" data-ctmat="${esc(key)}">💾 ${T('Save')}</button><button class="btn" data-ctmatx="1">${T('Cancel')}</button></div><div class="muted">🔁 ${T('Then every week on the same day and time.')}</div></div>`
     : `<button class="btn ctmadmb" data-ctmedit="${esc(key)}">⏰ ${T('Change the day and time')}</button>`;
-  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${admH}${body}</div>`);
+  const addH = adm ? `<div class="ctmadd"><input id="ctmAddN" class="tok" maxlength="20" placeholder="➕ ${T('Add a member to the club list')}"><button class="btn new" data-ctmadd="${esc(key)}">➕ ${T('Add')}</button></div>` : '';
+  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${admH}${body}${addH}</div>`);
   const q = $('ctMemQ'); if (q) { q.value = CT.q || ''; q.oninput = () => { CT.q = q.value; const v = ctNK(q.value); document.querySelectorAll('.ctmem .ctmit').forEach(b => { b.style.display = !v || b.dataset.n.includes(v) || b.dataset.n.split('').length && String(b.textContent).toLocaleLowerCase('tr').split(/\s+/).some(w => ctNK(w).startsWith(v)) ? '' : 'none'; }); }; if (CT.q) q.oninput(); }
 }
 async function ctMemSave(key, m, d) {   // this player's member (and whether looking for a partner: d = the start, else 0)
@@ -23201,6 +23232,16 @@ async function ctMemSetAt(key) {   // the administrator moves the tournament (th
     CT.edit = null; await ctLoad(true); flash('✅ ' + ctWhen(at), 2500); ctShow(key);
   } catch (e) { try { localStorage.removeItem('bp-cpw:' + x.club); } catch (q) {} ctShow(key, T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
 }
+async function ctMemAdd(key) {   // the administrator adds a name to the club's member list (the user: a player missing from it)
+  const x = ctFind(key), el = $('ctmAddN'); if (!x || !el) return;
+  const n = el.value.replace(/\./g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20); if (!n) return;
+  try {
+    const p = 'gate/clubs/' + encodeURIComponent(x.club) + '/bm/playerdb', cur = await Net.Cloud.get(p), L = Array.isArray(cur) ? cur.filter(v => typeof v === 'string') : Object.values(cur || {}).filter(v => typeof v === 'string');
+    if (L.some(v => ctNK(v) === ctNK(n))) { flash('ℹ️ ' + T('{0} is already in the list', n), 2500); return; }
+    L.push(n); await Net.Cloud.put(p, L); delete CT.mem[x.club]; await ctMembers(x.club);
+    flash('✅ ' + T('Added: {0}', n), 2500); ctShow(key);
+  } catch (e) { ctShow(key, T('The online database could not be reached.')); }
+}
 async function ctMemRegister(key) {
   const x = ctFind(key), b = CT.pick[key]; if (!x || !b || CT.busy || !x.myM) return;
   if (ctClosed(x)) { ctShow(key, T('Registration is closed')); return; }
@@ -23217,8 +23258,9 @@ async function ctMemRegister(key) {
   finally { CT.busy = false; }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ctmedit],[data-ctmat],[data-ctmatx],[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
+  const t = e.target.closest('[data-ctmadd],[data-ctmedit],[data-ctmat],[data-ctmatx],[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
   const ov = ui.ctKey;
+  if (t.dataset.ctmadd) { ctMemAdd(t.dataset.ctmadd); return; }
   if (t.dataset.ctmedit) { CT.edit = t.dataset.ctmedit; ctShow(ov); return; }
   if (t.dataset.ctmatx) { CT.edit = null; ctShow(ov); return; }
   if (t.dataset.ctmat) { ctMemSetAt(t.dataset.ctmat); return; }
