@@ -116,7 +116,7 @@ try {
     await f.evaluate(async () => { for (const k of ['state', 'movements', 'pairs', 'boards', 'approvals', 'tableLocks']) await DB.get(k); });
 
     // the phone takes table 1 (a roaming BridgeScore) and enters the NS names
-    await f.evaluate(() => { bsmRoaming('00', 1); }); await wait(2500);
+    await f.evaluate(() => { bgPlayerNames('00', 1); }); await wait(2500);
     const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));
     if (!seated) fail(spec + ', table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
     await f.evaluate(async () => { window._bgEntry.seats.N = 'Zafer Yeni'; window._bgEntry.seats.S = 'Yasin Yeni'; await bgPlayerSit(); });

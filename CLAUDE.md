@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v979`, kulüpler `kulup-v321`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v980`, kulüpler `kulup-v322`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v979`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-13
+- BridgeScore Sabit / Gezer sorusu kalktı (kullanıcı: gerek yok): masa numarasına basınca doğrudan isim ekranı, her telefon gezer (`bsmAsk`/`bsmFixed`/`bsmRoaming` ve `.bsm*` CSS silindi; club.mjs `bgPlayerNames`). Önceden Sabit yapılmış telefon (`bg_tp`) yine sabit kalır, 🔑 TD → 🚶 Gezer yap ile çıkar. Kılavuz 10 dilde madde silindi. v980 / kulup-v322.
 - Kulüp kartında Masa No düğmesi ana sayfadaki Rıfkı düğmesi gibi (kullanıcı): yeşil zemin, altın çerçeve, altın yuvarlak içinde briç masası çizimi (SVG; yeşil örtü, ♥♠ kart; kullanıcı: sandalye değil masa olsun), altında büyük altın "Masa No" (`.cplay`, `.cpi`, css sonu). v979.
 - Kulüp kartında 🪑 Masa No artık online turnuva kartının üstünde (kullanıcı). **🧪 Deneme BridgeScore** (kullanıcı: yalnız onun için): kulüp kartında yalnız yöneticiye (`Net.isAdmin`) düğme → sessionStorage `bgTest`=kulüp (her başka kulüp açılışında silinir) + `?role=admin&test=1`; `bgTestOn` = bu bayrak ve BridgePlay adı servet → veriler `bm/test` (gerçek turnuva, gate/live, üye listesi dokunulmaz). TD girişi süper yönetici şifresiyle (`ssess`; bm/test'e Firebase kuralı yalnız böyle yazdırır). TD konsolu normal açılır (eski "yalnız online test" ekranı kalktı), üstte sarı şerit `tdcTestBar`: 🪑 Masa n (`tdcSit`) + 🗑 Deneme turnuvasını sil; masada normal BridgeScore, diğer masaları robotlar oynar (`bgTestTick`). Sahte DB: kur → masa 1 isimler + skor bm/test'e, robotlar 5 board, gerçek state aynı. v978 / kulup-v321.
 - **Online turnuvada ekran titreyip takılıyordu** (kullanıcı, Pazar: "Batı oynuyor…" donuk, ekran sürekli yeniden dağıtıyor): bir hamlenin yazması kaybolup sonrakisi yazılınca listede boşluk kalıyordu → eski kod hamleleri sıralı anahtardan okuyup kaydırıyor, `ctApply` tutmuyor, `ctRebuild` 1,5 sn'de bir (her seferinde yeniden dağıtım). Artık `ctActs` boş numarayı atlar, kurala uymayan hamle herkesçe aynı biçimde yok sayılır (`ctHeadStep`, `ctTablePlay`, runner.js), boşluk sonradan dolunca bir kez yeniden okunur, ekran yalnız durum değişince çizilir. Stres testi (scratchpad pazar/st.js, 3 telefon, yazmaların %15'i kayıp, %25 cevapsız): eskiden 24. hamlede donup ~100 yeniden okuma, şimdi 52 hamle, 5–7 yeniden okuma, telefonlar aynı. Gerçek veri yok (kullanıcı turnuvayı sildi, `bm/otGone/pazar`).
