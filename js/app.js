@@ -5411,7 +5411,7 @@ async function showClubs() {
   const draw = () => {
     const L = ui.clubLive || [];
     const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test))].filter(Boolean) : [];   // one evening a club
-    const otCard = x => x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
+    const otCard = x => x.i.mem && typeof ctMemCard === 'function' ? ctMemCard(x) : x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
       : `<button class="hcard ctcard${ctMine(x) ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🌐 ${esc(x.i.n)}</b><span>${esc(ctWhen(x.d))}${x.i.rep ? ' · 🔁' : ''} · ${x.d <= Date.now() ? '🟢 ' + T('Started') : '⏳ ' + ctLeft(x.d)} · ${T('{0} pairs', x.pairs.length)}</span></button>`;
     const otRows = c => otOf(c).map(otCard).join('');
     const otLive = c => otOf(c).find(x => x.plan);   // an online evening being played: the club's tournament now

@@ -3144,6 +3144,32 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 /* the home page's Pazar Online card: the whole row (the user: half a row before) */
 #hOtour:not(:empty){display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 #hOtour .hcard{width:100%;max-width:none;box-sizing:border-box;margin:0}
+/* Pazar Online: the home page's card, green felt with brass (the user: "daha güzel") */
+.ctmhome{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;font:inherit;color:#fff;
+  background:linear-gradient(135deg,#1d5534 0%,#2e7d4f 60%,#1d5534 100%);border:2px solid #c9a227;border-radius:18px;padding:14px 14px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.ctmhome .ctmhi{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;
+  background:radial-gradient(circle at 35% 30%,#f7e3a1,#c9a227);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.3)}
+.ctmhome .ctmht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ctmhome .ctmht b{font-size:21px;letter-spacing:.2px}
+.ctmhome .ctmht small{font-size:14px;color:#f3d98f;font-weight:700}
+.ctmhome .ctmhw{font-size:14px;color:#e8f5ec;text-transform:none}
+.ctmhome .ctmhn{font-size:13px;color:#cfe8d6}
+.ctmhome .ctmhb{flex:none;max-width:42%;text-align:center;background:linear-gradient(180deg,#f3d98f,#c9a227);color:#14281d;font-weight:800;font-size:14px;
+  border-radius:12px;padding:9px 10px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.ctmhome.mine .ctmhb{background:#e8f5ec;color:#1d5534}
+.ctmhome.live{animation:ctmpulse 2s infinite}
+@keyframes ctmpulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 4px rgba(243,217,143,.6)}}
+/* Looking for a partner: orange and big */
+.ctmem .btn.ctmseekb{background:linear-gradient(180deg,#f5a623,#d9820b)!important;color:#fff!important;border-color:#c06f00!important;font-size:19px;min-height:58px;font-weight:800}
+.ctmem .btn.ctmseekb.on{background:#fff!important;color:#c06f00!important;border:2px solid #d9820b!important;font-size:16px;min-height:48px}
+.ctmem .btn.ctmadmb{background:#fff6d6!important;border:1.5px dashed #c9a227!important;color:#6b5200!important;width:100%;margin:2px 0 8px}
+.ctmadm{background:#fff6d6;border:1.5px solid #c9a227;border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.ctmadmr{display:flex;gap:8px;margin:8px 0}
+.ctmadmr input{flex:1;font-size:17px;padding:8px;border:1px solid #c9a227;border-radius:8px;min-width:0}
+.ctmhome{flex-wrap:wrap}
+.ctmhome .ctmhb{flex:1 1 100%;max-width:none;font-size:16px;padding:10px}
+.clubrow .ctmhome{margin:8px 0}
 
 </style>
 
@@ -7012,6 +7038,11 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Day and time": "Gün ve saat",
+    "Club password": "Kulüp şifresi",
+    "Change the day and time": "Gün ve saati değiştir",
+    "Then every week on the same day and time.": "Sonra her hafta aynı gün ve saatte.",
+    "Choose a time in the future": "İleri bir saat seç",
     "No messages during the tournament": "Turnuva sırasında mesaj yazılmaz",
     "Registration closes at {0}": "Kayıt {0}'te kapanır",
     "Which one are you in the club's list?": "Kulüp listesinde sen hangisisin?",
@@ -7664,6 +7695,11 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Day and time": "Dag og tid",
+    "Club password": "Klubbens passord",
+    "Change the day and time": "Endre dag og tid",
+    "Then every week on the same day and time.": "Deretter hver uke samme dag og tid.",
+    "Choose a time in the future": "Velg et senere tidspunkt",
     "No messages during the tournament": "Ingen meldinger under turneringen",
     "Registration closes at {0}": "Påmeldingen stenger kl. {0}",
     "Which one are you in the club's list?": "Hvem er du i klubbens liste?",
@@ -8344,6 +8380,11 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Day and time": "Día y hora",
+    "Club password": "Contraseña del club",
+    "Change the day and time": "Cambiar día y hora",
+    "Then every week on the same day and time.": "Después cada semana el mismo día y hora.",
+    "Choose a time in the future": "Elige una hora futura",
     "No messages during the tournament": "No se envían mensajes durante el torneo",
     "Registration closes at {0}": "La inscripción cierra a las {0}",
     "Which one are you in the club's list?": "¿Quién eres en la lista del club?",
@@ -9119,6 +9160,11 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Day and time": "Jour et heure",
+    "Club password": "Mot de passe du club",
+    "Change the day and time": "Changer le jour et l'heure",
+    "Then every week on the same day and time.": "Ensuite chaque semaine, même jour, même heure.",
+    "Choose a time in the future": "Choisissez une heure future",
     "No messages during the tournament": "Pas de messages pendant le tournoi",
     "Registration closes at {0}": "Inscriptions closes à {0}",
     "Which one are you in the club's list?": "Qui êtes-vous dans la liste du club ?",
@@ -9894,6 +9940,11 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Day and time": "Giorno e ora",
+    "Club password": "Password del club",
+    "Change the day and time": "Cambia giorno e ora",
+    "Then every week on the same day and time.": "Poi ogni settimana stesso giorno e ora.",
+    "Choose a time in the future": "Scegli un'ora futura",
     "No messages during the tournament": "Niente messaggi durante il torneo",
     "Registration closes at {0}": "Le iscrizioni chiudono alle {0}",
     "Which one are you in the club's list?": "Chi sei nella lista del club?",
@@ -10669,6 +10720,11 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Day and time": "Tag und Uhrzeit",
+    "Club password": "Club-Passwort",
+    "Change the day and time": "Tag und Uhrzeit ändern",
+    "Then every week on the same day and time.": "Danach jede Woche am selben Tag zur selben Zeit.",
+    "Choose a time in the future": "Wähle eine spätere Zeit",
     "No messages during the tournament": "Keine Nachrichten während des Turniers",
     "Registration closes at {0}": "Anmeldung schließt um {0}",
     "Which one are you in the club's list?": "Wer bist du in der Clubliste?",
@@ -11444,6 +11500,11 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Day and time": "День и время",
+    "Club password": "Пароль клуба",
+    "Change the day and time": "Изменить день и время",
+    "Then every week on the same day and time.": "Затем каждую неделю в тот же день и час.",
+    "Choose a time in the future": "Выберите время в будущем",
     "No messages during the tournament": "Во время турнира сообщения не отправляются",
     "Registration closes at {0}": "Регистрация закрывается в {0}",
     "Which one are you in the club's list?": "Кто вы в списке клуба?",
@@ -12219,6 +12280,11 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Day and time": "Dzień i godzina",
+    "Club password": "Hasło klubu",
+    "Change the day and time": "Zmień dzień i godzinę",
+    "Then every week on the same day and time.": "Potem co tydzień w ten sam dzień i godzinę.",
+    "Choose a time in the future": "Wybierz późniejszą godzinę",
     "No messages during the tournament": "Podczas turnieju nie wysyła się wiadomości",
     "Registration closes at {0}": "Zapisy kończą się o {0}",
     "Which one are you in the club's list?": "Kim jesteś na liście klubu?",
@@ -12994,6 +13060,11 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Day and time": "日期和时间",
+    "Club password": "俱乐部密码",
+    "Change the day and time": "更改日期和时间",
+    "Then every week on the same day and time.": "之后每周同一天同一时间。",
+    "Choose a time in the future": "请选择将来的时间",
     "No messages during the tournament": "比赛期间不能发消息",
     "Registration closes at {0}": "报名于 {0} 截止",
     "Which one are you in the club's list?": "你是俱乐部名单中的哪一位？",
@@ -20009,7 +20080,7 @@ async function showClubs() {
   const draw = () => {
     const L = ui.clubLive || [];
     const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test))].filter(Boolean) : [];   // one evening a club
-    const otCard = x => x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
+    const otCard = x => x.i.mem && typeof ctMemCard === 'function' ? ctMemCard(x) : x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
       : `<button class="hcard ctcard${ctMine(x) ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🌐 ${esc(x.i.n)}</b><span>${esc(ctWhen(x.d))}${x.i.rep ? ' · 🔁' : ''} · ${x.d <= Date.now() ? '🟢 ' + T('Started') : '⏳ ' + ctLeft(x.d)} · ${T('{0} pairs', x.pairs.length)}</span></button>`;
     const otRows = c => otOf(c).map(otCard).join('');
     const otLive = c => otOf(c).find(x => x.plan);   // an online evening being played: the club's tournament now
@@ -23097,17 +23168,38 @@ async function ctShowMem(key, x, err) {
     body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button></div>
       ${closed ? `<div class="err">${T('Registration is closed')}</div>` : `<div class="ctmsec">🤝 ${T('Choose your partner')}</div><input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows}</div>
       ${sel ? `<div class="row2"><button class="btn new" data-ctmreg="${esc(key)}">✍️ ${T('Register with {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key)}">✖ ${T('Wrong name')}</button></div>` : ''}
-      <div class="row2"><button class="btn" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
+      <div class="row2"><button class="btn ctmseekb${seeking ? ' on' : ''}" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
       <div class="muted">${seeking ? '✅ ' : ''}${T('No partner by the start? You play all the same: the computer is your partner.')}</div>`}
       ${pairsH}${seekH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button><button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button>${close}</div>`;
   }
-  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${body}</div>`);
+  const adm = typeof Net !== 'undefined' && Net.isAdmin();
+  const two = n => String(n).padStart(2, '0'), dd = new Date(x.d), dv = dd.getFullYear() + '-' + two(dd.getMonth() + 1) + '-' + two(dd.getDate()), tv = two(dd.getHours()) + ':' + two(dd.getMinutes());
+  let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {}
+  const admH = !adm ? '' : CT.edit === key ? `<div class="ctmadm"><b>⏰ ${T('Day and time')}</b><div class="ctmadmr"><input type="date" id="ctmD" value="${dv}"><input type="time" id="ctmT" value="${tv}"></div>${pw ? '' : `<input id="ctmPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}<div class="row2"><button class="btn new" data-ctmat="${esc(key)}">💾 ${T('Save')}</button><button class="btn" data-ctmatx="1">${T('Cancel')}</button></div><div class="muted">🔁 ${T('Then every week on the same day and time.')}</div></div>`
+    : `<button class="btn ctmadmb" data-ctmedit="${esc(key)}">⏰ ${T('Change the day and time')}</button>`;
+  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${admH}${body}</div>`);
   const q = $('ctMemQ'); if (q) { q.value = CT.q || ''; q.oninput = () => { CT.q = q.value; const v = ctNK(q.value); document.querySelectorAll('.ctmem .ctmit').forEach(b => { b.style.display = !v || b.dataset.n.includes(v) || b.dataset.n.split('').length && String(b.textContent).toLocaleLowerCase('tr').split(/\s+/).some(w => ctNK(w).startsWith(v)) ? '' : 'none'; }); }; if (CT.q) q.oninput(); }
 }
 async function ctMemSave(key, m, d) {   // this player's member (and whether looking for a partner: d = the start, else 0)
   const x = ctFind(key); if (!x) return; ctHomeAdd(x.club);
   try { await ctSession(); await Net.Cloud.put(ctPath(x, '/seek/' + Net.fbKey(myNm())), m ? { n: myNm(), d: d || 0, m: m.slice(0, 20), ts: Date.now() } : null); await ctLoad(true); CT.q = ''; ctShow(key); if (typeof clubDayCheck === 'function') clubDayCheck(); }
   catch (e) { ctShow(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.')); }
+}
+async function ctMemSetAt(key) {   // the administrator moves the tournament (the user): the start, and the sign-ups made for the old one
+  const x = ctFind(key), d = $('ctmD'), tm = $('ctmT'); if (!x || !d || !tm || !d.value || !tm.value) return;
+  const [Y, M, D] = d.value.split('-').map(Number), [h, mi] = tm.value.split(':').map(Number), at = new Date(Y, M - 1, D, h, mi).getTime();
+  if (!(at > Date.now() - 60e3)) { ctShow(key, T('Choose a time in the future')); return; }
+  let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {} const pe = $('ctmPw'); if (pe && pe.value.trim()) pw = pe.value.trim();
+  if (!pw) { ctShow(key, T('Club password')); return; }
+  try {
+    const uid = await Net.Cloud.uid(); await Net.Cloud.put('gate/csess/' + uid, { club: x.club, pw });
+    const t = (CT.all[x.club] || {})[x.id] || {}, base = ctPath(x, '');
+    await Net.Cloud.put(base + '/info/at', at);
+    for (const [k, p] of Object.entries(t.pairs || {})) if (p && p.d === x.d) await Net.Cloud.put(base + '/pairs/' + k + '/d', at);
+    for (const [k, p] of Object.entries(t.seek || {})) if (p && p.d === x.d) await Net.Cloud.put(base + '/seek/' + k + '/d', at);
+    try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (e) {}
+    CT.edit = null; await ctLoad(true); flash('✅ ' + ctWhen(at), 2500); ctShow(key);
+  } catch (e) { try { localStorage.removeItem('bp-cpw:' + x.club); } catch (q) {} ctShow(key, T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
 }
 async function ctMemRegister(key) {
   const x = ctFind(key), b = CT.pick[key]; if (!x || !b || CT.busy || !x.myM) return;
@@ -23125,8 +23217,11 @@ async function ctMemRegister(key) {
   finally { CT.busy = false; }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
+  const t = e.target.closest('[data-ctmedit],[data-ctmat],[data-ctmatx],[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
   const ov = ui.ctKey;
+  if (t.dataset.ctmedit) { CT.edit = t.dataset.ctmedit; ctShow(ov); return; }
+  if (t.dataset.ctmatx) { CT.edit = null; ctShow(ov); return; }
+  if (t.dataset.ctmat) { ctMemSetAt(t.dataset.ctmat); return; }
   if (t.dataset.ctmundo) { CT.pick[t.dataset.ctmundo] = ''; ctShow(ov); return; }
   if (t.dataset.ctmme != null) { CT.pick[ov + ':me'] = t.dataset.ctmme; ctShow(ov); return; }
   if (t.dataset.ctmlink) { const k = t.dataset.ctmlink, m = CT.pick[k + ':me']; if (m) { const x = ctFind(k); if (x && ctMemKey(x, m) && ctMemKey(x, m) !== ctMe()) { ctShow(k, T('This name belongs to another account. Ask the club\'s director.')); return; } ctMemSave(k, m, 0); } return; }
@@ -23167,11 +23262,16 @@ setTimeout(ctHomeLoad, 6000); setInterval(ctHomeLoad, 4 * 60e3);
 function ctHomeHtml() {
   if (typeof ctList !== 'function') return '';
   const C = ctHomeClubs();
-  return ctList().filter(x => x.i.mem && C.includes(x.club) && !(x.run && x.run.done)).slice(0, 2).map(x => {
+  // on the home page only from two hours before the start (the user); the club's page shows it always
+  return ctList().filter(x => x.i.mem && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3).slice(0, 2).map(ctMemCard).join('');
+}
+function ctMemCard(x) {
+  {
     const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), key = x.club + '|' + x.id, go = x.plan && x.d <= Date.now();
     const st = go ? (mine || sk ? '🟢 ' + T('Started') + ' · 🪑 ' + T('Sit down') : '🟢 ' + T('Started')) : mine ? '✓ ' + T('You are registered') + ': ' + mine.a + ' – ' + mine.b : sk ? '🔎 ' + T('I am looking for a partner') : '✍️ ' + T('Choose your partner');
-    return `<button class="hcard ctcard reg${go ? ' ctlive' : ''}" data-ct="${esc(key)}"><b>🌐 ${esc(x.i.n)}${x.i.cn ? ' · ' + esc(x.i.cn) : ''}</b><span>${esc(ctWhen(x.d))}</span><em>${esc(st)} ›</em></button>`;
-  }).join('');
+    const n = x.pairs.length, left = x.d > Date.now() ? ctLeft(x.d) : '';
+    return `<button class="ctmhome${go ? ' live' : ''}${mine ? ' mine' : ''}" data-ct="${esc(key)}"><span class="ctmhi">🌐</span><span class="ctmht"><b>${esc(x.i.n)}</b><small>🏛 ${esc(x.i.cn || '')}</small><span class="ctmhw">📅 ${esc(ctWhen(x.d))}${left ? ` · ⏳ ${esc(left)}` : ''}</span><span class="ctmhn">👥 ${T('Pairs registered')}: ${n}${x.seek.length ? ` · 🔎 ${x.seek.length}` : ''}</span></span><span class="ctmhb">${esc(st)}</span></button>`;
+  }
 }
 function ctPlanHtml(x) {
   const P = x.plan, pi = ctMyPair(P), S = pi >= 0 ? ctSched(P, pi) : [];

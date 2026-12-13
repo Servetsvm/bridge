@@ -3092,3 +3092,29 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 /* the home page's Pazar Online card: the whole row (the user: half a row before) */
 #hOtour:not(:empty){display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 #hOtour .hcard{width:100%;max-width:none;box-sizing:border-box;margin:0}
+/* Pazar Online: the home page's card, green felt with brass (the user: "daha güzel") */
+.ctmhome{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;font:inherit;color:#fff;
+  background:linear-gradient(135deg,#1d5534 0%,#2e7d4f 60%,#1d5534 100%);border:2px solid #c9a227;border-radius:18px;padding:14px 14px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.ctmhome .ctmhi{flex:none;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;
+  background:radial-gradient(circle at 35% 30%,#f7e3a1,#c9a227);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.3)}
+.ctmhome .ctmht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ctmhome .ctmht b{font-size:21px;letter-spacing:.2px}
+.ctmhome .ctmht small{font-size:14px;color:#f3d98f;font-weight:700}
+.ctmhome .ctmhw{font-size:14px;color:#e8f5ec;text-transform:none}
+.ctmhome .ctmhn{font-size:13px;color:#cfe8d6}
+.ctmhome .ctmhb{flex:none;max-width:42%;text-align:center;background:linear-gradient(180deg,#f3d98f,#c9a227);color:#14281d;font-weight:800;font-size:14px;
+  border-radius:12px;padding:9px 10px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.ctmhome.mine .ctmhb{background:#e8f5ec;color:#1d5534}
+.ctmhome.live{animation:ctmpulse 2s infinite}
+@keyframes ctmpulse{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 4px rgba(243,217,143,.6)}}
+/* Looking for a partner: orange and big */
+.ctmem .btn.ctmseekb{background:linear-gradient(180deg,#f5a623,#d9820b)!important;color:#fff!important;border-color:#c06f00!important;font-size:19px;min-height:58px;font-weight:800}
+.ctmem .btn.ctmseekb.on{background:#fff!important;color:#c06f00!important;border:2px solid #d9820b!important;font-size:16px;min-height:48px}
+.ctmem .btn.ctmadmb{background:#fff6d6!important;border:1.5px dashed #c9a227!important;color:#6b5200!important;width:100%;margin:2px 0 8px}
+.ctmadm{background:#fff6d6;border:1.5px solid #c9a227;border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.ctmadmr{display:flex;gap:8px;margin:8px 0}
+.ctmadmr input{flex:1;font-size:17px;padding:8px;border:1px solid #c9a227;border-radius:8px;min-width:0}
+.ctmhome{flex-wrap:wrap}
+.ctmhome .ctmhb{flex:1 1 100%;max-width:none;font-size:16px;padding:10px}
+.clubrow .ctmhome{margin:8px 0}

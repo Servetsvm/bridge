@@ -311,17 +311,38 @@ async function ctShowMem(key, x, err) {
     body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button></div>
       ${closed ? `<div class="err">${T('Registration is closed')}</div>` : `<div class="ctmsec">🤝 ${T('Choose your partner')}</div><input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows}</div>
       ${sel ? `<div class="row2"><button class="btn new" data-ctmreg="${esc(key)}">✍️ ${T('Register with {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key)}">✖ ${T('Wrong name')}</button></div>` : ''}
-      <div class="row2"><button class="btn" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
+      <div class="row2"><button class="btn ctmseekb${seeking ? ' on' : ''}" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
       <div class="muted">${seeking ? '✅ ' : ''}${T('No partner by the start? You play all the same: the computer is your partner.')}</div>`}
       ${pairsH}${seekH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button><button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button>${close}</div>`;
   }
-  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${body}</div>`);
+  const adm = typeof Net !== 'undefined' && Net.isAdmin();
+  const two = n => String(n).padStart(2, '0'), dd = new Date(x.d), dv = dd.getFullYear() + '-' + two(dd.getMonth() + 1) + '-' + two(dd.getDate()), tv = two(dd.getHours()) + ':' + two(dd.getMinutes());
+  let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {}
+  const admH = !adm ? '' : CT.edit === key ? `<div class="ctmadm"><b>⏰ ${T('Day and time')}</b><div class="ctmadmr"><input type="date" id="ctmD" value="${dv}"><input type="time" id="ctmT" value="${tv}"></div>${pw ? '' : `<input id="ctmPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}<div class="row2"><button class="btn new" data-ctmat="${esc(key)}">💾 ${T('Save')}</button><button class="btn" data-ctmatx="1">${T('Cancel')}</button></div><div class="muted">🔁 ${T('Then every week on the same day and time.')}</div></div>`
+    : `<button class="btn ctmadmb" data-ctmedit="${esc(key)}">⏰ ${T('Change the day and time')}</button>`;
+  openOv('ctour', `<div class="ctmem"><h2>🌐 ${esc(x.i.n)} <small>${esc(x.i.cn || '')}</small></h2>${admH}${body}</div>`);
   const q = $('ctMemQ'); if (q) { q.value = CT.q || ''; q.oninput = () => { CT.q = q.value; const v = ctNK(q.value); document.querySelectorAll('.ctmem .ctmit').forEach(b => { b.style.display = !v || b.dataset.n.includes(v) || b.dataset.n.split('').length && String(b.textContent).toLocaleLowerCase('tr').split(/\s+/).some(w => ctNK(w).startsWith(v)) ? '' : 'none'; }); }; if (CT.q) q.oninput(); }
 }
 async function ctMemSave(key, m, d) {   // this player's member (and whether looking for a partner: d = the start, else 0)
   const x = ctFind(key); if (!x) return; ctHomeAdd(x.club);
   try { await ctSession(); await Net.Cloud.put(ctPath(x, '/seek/' + Net.fbKey(myNm())), m ? { n: myNm(), d: d || 0, m: m.slice(0, 20), ts: Date.now() } : null); await ctLoad(true); CT.q = ''; ctShow(key); if (typeof clubDayCheck === 'function') clubDayCheck(); }
   catch (e) { ctShow(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.')); }
+}
+async function ctMemSetAt(key) {   // the administrator moves the tournament (the user): the start, and the sign-ups made for the old one
+  const x = ctFind(key), d = $('ctmD'), tm = $('ctmT'); if (!x || !d || !tm || !d.value || !tm.value) return;
+  const [Y, M, D] = d.value.split('-').map(Number), [h, mi] = tm.value.split(':').map(Number), at = new Date(Y, M - 1, D, h, mi).getTime();
+  if (!(at > Date.now() - 60e3)) { ctShow(key, T('Choose a time in the future')); return; }
+  let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {} const pe = $('ctmPw'); if (pe && pe.value.trim()) pw = pe.value.trim();
+  if (!pw) { ctShow(key, T('Club password')); return; }
+  try {
+    const uid = await Net.Cloud.uid(); await Net.Cloud.put('gate/csess/' + uid, { club: x.club, pw });
+    const t = (CT.all[x.club] || {})[x.id] || {}, base = ctPath(x, '');
+    await Net.Cloud.put(base + '/info/at', at);
+    for (const [k, p] of Object.entries(t.pairs || {})) if (p && p.d === x.d) await Net.Cloud.put(base + '/pairs/' + k + '/d', at);
+    for (const [k, p] of Object.entries(t.seek || {})) if (p && p.d === x.d) await Net.Cloud.put(base + '/seek/' + k + '/d', at);
+    try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (e) {}
+    CT.edit = null; await ctLoad(true); flash('✅ ' + ctWhen(at), 2500); ctShow(key);
+  } catch (e) { try { localStorage.removeItem('bp-cpw:' + x.club); } catch (q) {} ctShow(key, T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
 }
 async function ctMemRegister(key) {
   const x = ctFind(key), b = CT.pick[key]; if (!x || !b || CT.busy || !x.myM) return;
@@ -339,8 +360,11 @@ async function ctMemRegister(key) {
   finally { CT.busy = false; }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
+  const t = e.target.closest('[data-ctmedit],[data-ctmat],[data-ctmatx],[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
   const ov = ui.ctKey;
+  if (t.dataset.ctmedit) { CT.edit = t.dataset.ctmedit; ctShow(ov); return; }
+  if (t.dataset.ctmatx) { CT.edit = null; ctShow(ov); return; }
+  if (t.dataset.ctmat) { ctMemSetAt(t.dataset.ctmat); return; }
   if (t.dataset.ctmundo) { CT.pick[t.dataset.ctmundo] = ''; ctShow(ov); return; }
   if (t.dataset.ctmme != null) { CT.pick[ov + ':me'] = t.dataset.ctmme; ctShow(ov); return; }
   if (t.dataset.ctmlink) { const k = t.dataset.ctmlink, m = CT.pick[k + ':me']; if (m) { const x = ctFind(k); if (x && ctMemKey(x, m) && ctMemKey(x, m) !== ctMe()) { ctShow(k, T('This name belongs to another account. Ask the club\'s director.')); return; } ctMemSave(k, m, 0); } return; }
@@ -381,11 +405,16 @@ setTimeout(ctHomeLoad, 6000); setInterval(ctHomeLoad, 4 * 60e3);
 function ctHomeHtml() {
   if (typeof ctList !== 'function') return '';
   const C = ctHomeClubs();
-  return ctList().filter(x => x.i.mem && C.includes(x.club) && !(x.run && x.run.done)).slice(0, 2).map(x => {
+  // on the home page only from two hours before the start (the user); the club's page shows it always
+  return ctList().filter(x => x.i.mem && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3).slice(0, 2).map(ctMemCard).join('');
+}
+function ctMemCard(x) {
+  {
     const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), key = x.club + '|' + x.id, go = x.plan && x.d <= Date.now();
     const st = go ? (mine || sk ? '🟢 ' + T('Started') + ' · 🪑 ' + T('Sit down') : '🟢 ' + T('Started')) : mine ? '✓ ' + T('You are registered') + ': ' + mine.a + ' – ' + mine.b : sk ? '🔎 ' + T('I am looking for a partner') : '✍️ ' + T('Choose your partner');
-    return `<button class="hcard ctcard reg${go ? ' ctlive' : ''}" data-ct="${esc(key)}"><b>🌐 ${esc(x.i.n)}${x.i.cn ? ' · ' + esc(x.i.cn) : ''}</b><span>${esc(ctWhen(x.d))}</span><em>${esc(st)} ›</em></button>`;
-  }).join('');
+    const n = x.pairs.length, left = x.d > Date.now() ? ctLeft(x.d) : '';
+    return `<button class="ctmhome${go ? ' live' : ''}${mine ? ' mine' : ''}" data-ct="${esc(key)}"><span class="ctmhi">🌐</span><span class="ctmht"><b>${esc(x.i.n)}</b><small>🏛 ${esc(x.i.cn || '')}</small><span class="ctmhw">📅 ${esc(ctWhen(x.d))}${left ? ` · ⏳ ${esc(left)}` : ''}</span><span class="ctmhn">👥 ${T('Pairs registered')}: ${n}${x.seek.length ? ` · 🔎 ${x.seek.length}` : ''}</span></span><span class="ctmhb">${esc(st)}</span></button>`;
+  }
 }
 function ctPlanHtml(x) {
   const P = x.plan, pi = ctMyPair(P), S = pi >= 0 ? ctSched(P, pi) : [];
