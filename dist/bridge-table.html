@@ -23120,7 +23120,7 @@ const ctMemKey = (x, m) => Object.keys(x.links || {}).find(k => ctNK(x.links[k])
 const ctInPair = (x, m) => x.pairs.find(p => ctNK(p.a) === ctNK(m) || ctNK(p.b) === ctNK(m));
 const ctClosed = x => x.d - Date.now() < 5 * 60e3;
 const ctHM = t => new Date(t).toLocaleTimeString(SET.lang || undefined, { hour: '2-digit', minute: '2-digit' });
-const ctLink = x => location.origin + location.pathname.replace(/[^/]*$/, '') + '?ot=' + x.club + '.' + x.id;
+const ctLink = x => location.origin + location.pathname.replace(/[^/]*$/, '') + (/^[\w-]{1,40}\.html$/.test(x.i.page || '') ? x.i.page : '?ot=' + x.club + '.' + x.id);   // a page of its own: the WhatsApp preview shows the steps (pazar.html)
 // a robot partner's name: a first name no member of the club has (the same plan on every device: picked in order)
 function ctBotPick(x, P) {
   const L = Array.isArray(x.i.bots) && x.i.bots.length ? x.i.bots : ['Feride', 'Rasim', 'Nevin', 'Haldun', 'Leman', 'Nihat', 'Gönül', 'Turgut', 'Melek', 'Oktay', 'Nermin', 'Sabri', 'Hülya', 'Cevdet', 'Saadet', 'Rüştü'];   // uncommon first names (no player's)
