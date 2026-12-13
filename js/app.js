@@ -2506,7 +2506,7 @@ function showOpenChoice() {
 }
 // back to the home page from a board played alone (the board is kept for Continue)
 function goHome() {
-  if (G && G.ct) { /* the seat stays yours ("Sit down at your table" brings you back); ctLeave marks you gone, so the others see a robot there */ ctLeave(); G = idleG(); closeOv(); save(); render(); return; }   // a club table goes on without you (the card brings you back)
+  if (G && G.ct) { CT.noAuto = true; /* left by choice: not put back by itself until the app is opened again; the seat stays yours ("Sit down at your table" brings you back); ctLeave marks you gone, so the others see a robot there */ ctLeave(); G = idleG(); closeOv(); save(); render(); return; }   // a club table goes on without you (the card brings you back)
   if (online()) { flash(T('Online') + ' ●', 1200); Net.panel(); return; }
   // leaving the table ends the board: the home page offers Start (choose a convention, then a new board), not Continue
   clearTimeout(timer); ui.saved = null;

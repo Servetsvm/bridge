@@ -428,6 +428,31 @@ async function ctHomeLoad() {
   for (const x of ctList()) if (x.i.mem && !x.plan && x.d <= Date.now() && Date.now() - x.d < 3 * 3600e3) ctEnsurePlan(x);
 }
 setTimeout(ctHomeLoad, 6000); setInterval(ctHomeLoad, 4 * 60e3);
+/* Back at your table by itself (the user, 2026-12-13): a members' tournament you are registered in is running and this phone
+   is not at its table (the app was closed, the phone dropped, it just started): you sit down again — the robot that played
+   your seat finishes the board it is on, then the seat is yours. Not after you left the table yourself (until the app is opened again). */
+async function ctAutoSit() {
+  if (CT.tbl || CT.noAuto || CT.waiting || CT.autoBusy || typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || document.visibilityState === 'hidden') return;
+  if (typeof ctList !== 'function' || ui.overlay === 'clubs') return;
+  const now = Date.now(), L = ctList().filter(x => x.i.mem && x.d <= now + 5e3 && now - x.d < 5 * 3600e3);
+  if (!L.length) return;
+  CT.autoBusy = true;
+  try {
+    await ctLoad(true);
+    for (const y of ctList().filter(x => x.i.mem && x.d <= now + 5e3 && now - x.d < 5 * 3600e3)) {
+      if (!y.plan) { await ctEnsurePlan(y); await ctLoad(true); }
+      const x = ctFind(y.club + '|' + y.id);
+      if (!x || !x.plan || ctMyPair(x.plan) < 0 || ctCurRound(x.plan, x.run && x.run.t) < 0 || CT.tbl || CT.noAuto) continue;
+      if (G && !G.ct && G.phase && G.phase !== 'done' && typeof online === 'function' && online()) continue;   // at another online table: not taken away from there
+      if (ui.overlay) closeOv();
+      flash('🪑 ' + T('Back at your tournament table'), 3000);
+      let r = ctCurRound(x.plan, x.run && x.run.t); try { r = Math.max(r, +(localStorage.getItem('ct-r-' + x.id + x.d) || 0)); } catch (e) {}
+      await ctSit(x.club + '|' + x.id, r); break;
+    }
+  } catch (e) {} finally { CT.autoBusy = false; }
+}
+setInterval(ctAutoSit, 20e3); setTimeout(ctAutoSit, 4000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(ctAutoSit, 1500); });
 function ctHomeHtml() {
   if (typeof ctList !== 'function') return '';
   const C = ctHomeClubs();
@@ -626,11 +651,22 @@ function ctForceBtn(t) {
   let b = document.getElementById('ctForce'); const turn = !G || !G.ct || t.watch ? null : G.phase === 'bid' ? bidTurn() : G.phase === 'play' && G.play && G.play.trick.length < 4 ? G.play.turn : null;
   const k = turn == null ? '' : ctSeatKey(turn), who = turn == null ? '' : ctWho(turn);
   const show = k && who === k && k !== ctMe() && Date.now() - (t.stAt || Date.now()) > 25e3;
+  // waited too long (the user, 2026-12-13): the robot plays this turn by itself, no button needed; the player goes on from the next turn
+  if (show && !t.watch && !ctBmOn() && Date.now() - (t.stAt || Date.now()) > CT_SLOW && t.autoF !== t.st) { t.autoF = t.st; t.force = t.force || {}; t.force[k] = Date.now(); t.stAt = Date.now(); if (b) b.remove(); tick(); return; }
+  ctSlowMe(t);
   if (!show) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.id = 'ctForce'; b.className = 'btn gold ctforce'; document.body.appendChild(b); }
   const n = (t.seats.find(s => s.k === k) || {}).n || '';
   b.textContent = '🤖 ' + T('{0} is not playing: let the robot play', n);
   b.onclick = () => { t.force = t.force || {}; t.force[k] = Date.now(); t.stAt = Date.now(); b.remove(); tick(); };
+}
+const CT_SLOW = 60e3;   // a player's turn waits this long: the robot plays it
+// my own turn waits long: a warning first, then the robot plays it (on the others' phones)
+function ctSlowMe(t) {
+  const turn = !G || !G.ct || t.watch ? null : G.phase === 'bid' ? bidTurn() : G.phase === 'play' && G.play && G.play.trick.length < 4 ? G.play.turn : null;
+  if (turn == null || ctSeatKey(turn) !== ctMe() || ctWho(turn) !== ctMe()) return;
+  const w = Date.now() - (t.stAt || Date.now());
+  if (w > CT_SLOW - 15e3 && t.slowW !== t.st) { t.slowW = t.st; flash('⏰ ' + T('Play now: in 15 seconds the robot plays for you'), 4000); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
 }
 async function ctBeat() {
   const t = CT.tbl; if (!t) return;

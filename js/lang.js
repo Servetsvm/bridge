@@ -3,6 +3,8 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Play now: in 15 seconds the robot plays for you": "Şimdi oyna: 15 saniye sonra senin yerine robot oynar",
+    "Back at your tournament table": "Turnuva masana geri döndün",
     "Add a member to the club list": "Kulüp listesine üye ekle",
     "{0} is already in the list": "{0} zaten listede",
     "Added: {0}": "Eklendi: {0}",
@@ -663,6 +665,8 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Play now: in 15 seconds the robot plays for you": "Spill nå: om 15 sekunder spiller roboten for deg",
+    "Back at your tournament table": "Tilbake ved turneringsbordet ditt",
     "Add a member to the club list": "Legg til medlem i klubblisten",
     "{0} is already in the list": "{0} er allerede på listen",
     "Added: {0}": "Lagt til: {0}",
@@ -1351,6 +1355,8 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Play now: in 15 seconds the robot plays for you": "Juega ya: en 15 segundos el robot juega por ti",
+    "Back at your tournament table": "De vuelta en tu mesa del torneo",
     "Add a member to the club list": "Añadir socio a la lista del club",
     "{0} is already in the list": "{0} ya está en la lista",
     "Added: {0}": "Añadido: {0}",
@@ -2134,6 +2140,8 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Play now: in 15 seconds the robot plays for you": "Joue maintenant : dans 15 secondes le robot joue pour toi",
+    "Back at your tournament table": "De retour à ta table du tournoi",
     "Add a member to the club list": "Ajouter un membre à la liste",
     "{0} is already in the list": "{0} est déjà dans la liste",
     "Added: {0}": "Ajouté : {0}",
@@ -2917,6 +2925,8 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Play now: in 15 seconds the robot plays for you": "Gioca ora: tra 15 secondi il robot gioca per te",
+    "Back at your tournament table": "Di nuovo al tuo tavolo del torneo",
     "Add a member to the club list": "Aggiungi un socio alla lista",
     "{0} is already in the list": "{0} è già nella lista",
     "Added: {0}": "Aggiunto: {0}",
@@ -3700,6 +3710,8 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Play now: in 15 seconds the robot plays for you": "Jetzt spielen: in 15 Sekunden spielt der Roboter für dich",
+    "Back at your tournament table": "Zurück an deinem Turniertisch",
     "Add a member to the club list": "Mitglied zur Clubliste hinzufügen",
     "{0} is already in the list": "{0} ist schon in der Liste",
     "Added: {0}": "Hinzugefügt: {0}",
@@ -4483,6 +4495,8 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Play now: in 15 seconds the robot plays for you": "Играй сейчас: через 15 секунд за тебя сыграет робот",
+    "Back at your tournament table": "Ты снова за своим турнирным столом",
     "Add a member to the club list": "Добавить члена клуба в список",
     "{0} is already in the list": "{0} уже в списке",
     "Added: {0}": "Добавлен: {0}",
@@ -5266,6 +5280,8 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Play now: in 15 seconds the robot plays for you": "Zagraj teraz: za 15 sekund robot zagra za ciebie",
+    "Back at your tournament table": "Z powrotem przy twoim stole turniejowym",
     "Add a member to the club list": "Dodaj członka do listy klubu",
     "{0} is already in the list": "{0} jest już na liście",
     "Added: {0}": "Dodano: {0}",
@@ -6049,6 +6065,8 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Play now: in 15 seconds the robot plays for you": "请现在出牌：15秒后机器人将替你出牌",
+    "Back at your tournament table": "已回到你的比赛牌桌",
     "Add a member to the club list": "添加会员到俱乐部名单",
     "{0} is already in the list": "{0} 已在名单中",
     "Added: {0}": "已添加：{0}",
