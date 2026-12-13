@@ -23166,7 +23166,7 @@ async function ctMembers(club) {
 const ctBpName = (x, m) => { const k = ctMemKey(x, m); const e = k && ((CT.all[x.club] || {})[x.id] || {}).seek; const n = e && e[k] && e[k].n; return n && ctNK(n) !== ctNK(m) ? n : ''; };   // the member's BridgePlay user name, when another
 const ctMemKey = (x, m) => Object.keys(x.links || {}).find(k => ctNK(x.links[k]) === ctNK(m)) || '';
 const ctInPair = (x, m) => x.pairs.find(p => ctNK(p.a) === ctNK(m) || ctNK(p.b) === ctNK(m));
-const ctClosed = x => x.d - Date.now() < 5 * 60e3;
+const ctClosed = x => x.d - Date.now() < 60e3;
 const ctHM = t => new Date(t).toLocaleTimeString(SET.lang || undefined, { hour: '2-digit', minute: '2-digit' });
 const ctLink = x => location.origin + location.pathname.replace(/[^/]*$/, '') + (/^[\w-]{1,40}\.html$/.test(x.i.page || '') ? x.i.page : '?ot=' + x.club + '.' + x.id);   // a page of its own: the WhatsApp preview shows the steps (pazar.html)
 // a robot partner's name: a first name no member of the club has (the same plan on every device: picked in order)
@@ -23192,7 +23192,7 @@ async function ctShowMem(key, x, err) {
   const col = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ['#8e44ad', '#2980b9', '#16a085', '#d35400', '#27ae60', '#c0392b', '#2c3e50', '#7d6608'][h % 8]; };
   const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
   const av = n => `<span class="ctmav" style="background:${col(n)}">${esc(ini(n))}</span>`;
-  const head = `<div class="ctmhead"><b>${esc(ctWhen(x.d))}</b><div>${esc(x.i.mov === 'mitchell' ? 'Mitchell' : 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 5 * 60e3)) : ''}</div></div>`;
+  const head = `<div class="ctmhead"><b>${esc(ctWhen(x.d))}</b><div>${esc(x.i.mov === 'mitchell' ? 'Mitchell' : 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 60e3)) : ''}</div></div>`;
   const pairsH = `<div class="ctmsec">👥 ${T('Pairs registered')} (${x.pairs.length})</div><div class="ctmlist">${x.pairs.length ? x.pairs.map((p, k) => { const bp = [ctBpName(x, p.a), ctBpName(x, p.b)].filter(Boolean); return `<div class="ctmpair${p === mine ? ' me' : ''}">${k + 1}. ${esc(p.a)} – ${esc(p.b)}${p === mine ? ' ⭐' : ''}${bp.length ? `<small class="ctmbp">📱 ${esc(bp.join(', '))}</small>` : ''}</div>`; }).join('') : `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>`;
   const seekH = x.seek.length ? `<div class="ctmsec">🔎 ${T('Looking for a partner')}</div><div class="ctmlist">${x.seek.map(s => `<div class="ctmpair">${esc(x.links[s.k] || s.n)}</div>`).join('')}</div>` : '';
   const errH = err ? `<div class="err">${esc(err)}</div>` : '';
