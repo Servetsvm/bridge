@@ -622,7 +622,7 @@ function updateStalledBanner(stalled){
         <div style="font-weight:700;color:var(--red);font-size:0.86rem;margin-bottom:4px;">Slow Table${stalled.length>1?'s':''}</div>
         <div style="font-size:0.76rem;color:var(--text2);line-height:1.5;">${lines}</div>
       </div>
-      <button onclick="_stalledBannerDismissed=true;document.getElementById('stalledTableAlert')?.remove();" class="closeb">${L('Close')}</button>
+      <button onclick="_stalledBannerDismissed=true;document.getElementById('stalledTableAlert')?.remove();" class="closeb">${i18nText('Close')}</button>
     </div>`;
 }
 

@@ -386,7 +386,6 @@ window.tdcInfoSave=async function(){
     if(!r.ok) throw new Error(String(r.status));
   }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
   closeModal(); toast('✅ '+L('Saved'));
-  if(k==='tp') tdcOpt('tp');
 };
 // this phone made a table phone: its table number (kept on this device), then its table's screen at once
 window.tdcTpPick=function(){

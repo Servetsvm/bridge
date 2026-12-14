@@ -413,7 +413,7 @@ function bgDupName(e,k,v){
   const where=bgWhere(e,k,v);
   if(!where) return false;
   try{ clearTimeout(_bgLookT); }catch(x){}   // the name search would write over the message
-  const out=document.getElementById('peFound'); const msg='⛔ '+L('This name is already entered')+' ('+where+')';
+  const out=document.getElementById('peFound'); const msg='⛔ '+i18nText('This name is already entered')+' ('+where+')';
   if(out){ out.className='pe-found no'; out.textContent=msg; } toast(msg);
   return true;
 }
