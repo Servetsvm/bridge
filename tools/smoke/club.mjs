@@ -136,6 +136,9 @@ try {
     if (await f.evaluate(() => !!document.querySelector('.bm3-tm'))) fail(spec + ': the round timer stayed after the TD turned it off');
     if ((BM().opt || {}).tm !== 0) fail(spec + ': the Round timer setting was not saved');
     await f.evaluate(async () => { await tdcOptSave('tm', '7'); });
+    // TD menu → Log (Kayıtlar): a redraw from the live data keeps that section, never the old panel's "Tournament Setup" form
+    const oldForm = await f.evaluate(async () => { const r0 = role; role = 'admin'; try { renderAdminPanel(); await new Promise(r => setTimeout(r, 300)); tdcPick('log'); await new Promise(r => setTimeout(r, 300)); renderAdminTab(); await new Promise(r => setTimeout(r, 300)); const t = (document.getElementById('adminContent') || {}).innerText || ''; return /Tournament Setup|Turnuva Kurulumu|Round Control/i.test(t) ? t.slice(0, 120) : ''; } finally { TDC.tab = null; role = r0; } });
+    if (oldForm) fail(spec + ': the old setup form came under the TD menu: ' + oldForm);
 
     // every round: table 1's boards through the BridgeScore's confirmation, the others as other phones write them
     const score = (t, r, b) => ({ status: 'done', contract: '4S', declarer: 'N', result: '=', nsScore: [420, 450, -50, 170, 620, -100][(t * 7 + r * 3 + b) % 6], boardNo: b });

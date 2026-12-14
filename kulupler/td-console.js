@@ -22,6 +22,8 @@ renderAdminPanel=window.renderAdminPanel=function(){
 const _rat=window.renderAdminTab||renderAdminTab;
 renderAdminTab=window.renderAdminTab=function(){
   if(role==='admin'&&tdcOn()&&!document.getElementById('adminContent')){ tdcLive(); return; }
+  // a section chosen from the TD menu: drawn again as that section (never the old panel's setup form under the menu)
+  if(role==='admin'&&tdcOn()&&TDC.tab){ const ae=document.activeElement, c=document.getElementById('adminContent'); if(ae&&c&&c.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return; tdcFill(false); return; }
   _rat();
 };
 const _tcs=window.tdCallsShow;
