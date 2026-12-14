@@ -22053,6 +22053,9 @@ const Net = (() => {
     st.botNames = bots;
     Object.assign(st, { peer: st.slot.peer, on: true, host: true, guest: false, me: 'host', code: 'room-' + st.slot.k, seats: { [ms]: 'host' }, names: { [ms]: myName() || 'Host' }, msg: '' });
     wakeOn(); ping(); st.score = { ns: 0, ew: 0, n: 0 }; st.asks = {}; st.profs = { [ms]: prof() }; st.watch = new Map();
+    // a player alone on the home page (no board on the table) whose open table someone sat at: the first board is dealt
+    // by itself (seatPlayer), the newcomer does not wait for a host who may not be looking
+    st.autoGo = !G || G.phase === 'idle';
     if (!G || G.phase === 'idle') { clearTimeout(timer); G = lobbyG(); }
     save(); return true;
   }
@@ -22065,7 +22068,7 @@ const Net = (() => {
     try {
       for (let i = 0; i < 3 && !st.slot; i++) { await claimSlot(); if (!st.slot && i < 2) await new Promise(r => setTimeout(r, 1500)); }
       if (!st.slot) throw new Error('Could not reach the connection service. Try again in a moment.');
-      becomeHost();
+      becomeHost(); st.autoGo = false;
       // the table starts as an empty waiting room: no cards until everyone is seated and the host presses Start
       clearTimeout(timer); G = lobbyG(); save();
     } catch (e) { st.msg = e.message; if (silent) flash(T(e.message), 3500); }
@@ -22119,6 +22122,10 @@ const Net = (() => {
     addChat(null, st.names[s] + (back != null ? ' is back' : ' joined as ' + SEAT[s] + (mid ? ' — a robot finishes this board, they play from the next one' : '')));
     ping();
     broadcast(); panelRefresh(); render(); tick();
+    if (st.autoGo && G && G.phase === 'lobby' && !st.tour) setTimeout(() => {
+      if (!st.autoGo || !st.host || !G || G.phase !== 'lobby' || st.tour || typeof newBoard !== 'function') return;
+      st.autoGo = false; addChat(null, (st.names[SET.seat] || 'Host') + ' started the game'); newBoard();
+    }, 3000);
   }
   // the host answers a join request
   function accept(id) {
@@ -22369,7 +22376,7 @@ const Net = (() => {
     save(); broadcast(); panelRefresh(); render(); tick(); shareInfo();
   }
   function stop(moved) {   // moved: the table was handed to a player (the others were told where it went)
-    if (st.seatBak != null) { SET.seat = st.seatBak; st.seatBak = null; } delete SET.seatHome; st.tour = null; st.invSeat = {};
+    if (st.seatBak != null) { SET.seat = st.seatBak; st.seatBak = null; } delete SET.seatHome; st.tour = null; st.invSeat = {}; st.autoGo = false;
     if (!moved) for (const c of st.conns.values()) { try { c.send({ t: 'bye' }); } catch (e) {} }
     for (const w of (st.watch || new Map()).values()) { try { w.conn.send({ t: 'bye' }); } catch (e) {} setTimeout(() => { try { w.conn.close(); } catch (e) {} }, 500); }
     st.watch = new Map(); st.watchToks = []; st.priv = false; st.invited = [];
