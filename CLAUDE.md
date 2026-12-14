@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v980`, kulüpler `kulup-v322`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v981`, kulüpler `kulup-v322`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v980`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-14
+- Tek masa skorunda eksi yazılamıyordu (kullanıcının ekranı: −50): puan kutusu yalnız rakam kabul ediyordu. Artık −50 girilebilir = karşı tarafın +50'si (KG seçili + −50 → DB +50; `ef`, social.js; `sneg`). v981.
 
 ### 2026-12-13
 - BridgeScore Sabit / Gezer sorusu kalktı (kullanıcı: gerek yok): masa numarasına basınca doğrudan isim ekranı, her telefon gezer (`bsmAsk`/`bsmFixed`/`bsmRoaming` ve `.bsm*` CSS silindi; club.mjs `bgPlayerNames`). Önceden Sabit yapılmış telefon (`bg_tp`) yine sabit kalır, 🔑 TD → 🚶 Gezer yap ile çıkar. Kılavuz 10 dilde madde silindi. v980 / kulup-v322.

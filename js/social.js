@@ -617,7 +617,10 @@ const SB = (() => {
     return (SCV[k] = S); };
   const scoreFits = (b, side, v) => !b || scSet(true, E.vulOf(pb(b), side)).has(v) || scSet(false, E.vulOf(pb(b), 1 - side)).has(v);
   // what the table expects (the user: "normally it should be this"): the stronger side, its points, the vulnerability, the expected score, and the IMPs of the score entered
+  // a minus score (the user: "-50 cannot be typed") is the other side's: KG −50 = DB +50
+  const ef = f => f && f.sneg && (f.od === 0 || f.od === 1) ? { ...f, od: 1 - f.od } : f;
   const expTxt = (b, f) => {
+    f = ef(f);
     if (!b || !f || !validH(f.h)) return '';
     const AB = [SEAT_AB[0] + SEAT_AB[2], SEAT_AB[1] + SEAT_AB[3]];
     const ns = f.od === 2 ? 0 : (f.od === 0 || f.od === 1) && Number.isInteger(f.score) ? (f.od === 1 ? -1 : 1) * f.score : null;
@@ -627,8 +630,8 @@ const SB = (() => {
     if (ns != null) { const imp = E.imps((side ? -ns : ns) - exp); t += ` · ${T('This score')}: ${imp === 0 ? '0' : AB[imp > 0 ? side : 1 - side] + ' +' + Math.abs(imp)} IMP`; }
     return t;
   };
-  const oneOk = f => !!f && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600 && scoreFits(sb.board, f.od, f.score)));
-  const scHint = f => f && (f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && !scoreFits(sb.board, f.od, f.score) ? T('{0} cannot be scored here: check the vulnerability.', f.score) : '';
+  const oneOk = f => (f = ef(f), !!f) && validH(f.h) && (f.od === 2 || ((f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && f.score <= 7600 && scoreFits(sb.board, f.od, f.score)));
+  const scHint = f => (f = ef(f)) && (f.od === 0 || f.od === 1) && Number.isInteger(f.score) && f.score >= 10 && !scoreFits(sb.board, f.od, f.score) ? T('{0} cannot be scored here: check the vulnerability.', f.score) : '';
   function oneFormHtml(b) {
     const mt = sb.formT || myTable(), R = (sb.g.r || {})[b] || {}, old = R[mt];
     if (!sb.form) {   // a board entered before: its side and score (a contract kept before: worked out)
@@ -646,7 +649,7 @@ const SB = (() => {
       <div class="bm3-step">${T('Who scored')}</div>
       ${keys('od', 'k3', [[0, SEAT_AB[0] + SEAT_AB[2]], [1, SEAT_AB[1] + SEAT_AB[3]], [2, T('Pass'), 'pass']], f.od)}
       ${side ? `<div class="bm3-step">${T('Score')}</div>
-      <input class="bm3-hcp" id="sbScore" type="number" inputmode="numeric" min="10" max="7600" step="10" value="${f.score ?? ''}" placeholder="${T('e.g. 420')}"><div class="no schint" id="sbScHint">${scHint(f)}</div>` : ''}
+      <input class="bm3-hcp" id="sbScore" type="number" inputmode="numeric" max="7600" step="10" value="${f.score != null ? (f.sneg ? '-' : '') + f.score : ''}" placeholder="${T('e.g. 420')}"><div class="no schint" id="sbScHint">${scHint(f)}</div>` : ''}
       ${f.od != null ? `<div class="bm3-step">${T('North-South’s points (0–40)')}</div><input class="bm3-hcp" id="sbHcp" type="number" inputmode="numeric" min="0" max="40" value="${f.h ?? ''}" placeholder="${T('High-card points')}"><div class="qexp" id="sbExp">${expTxt(b, f)}</div>` : ''}
       <div class="bm3-actions"${old ? '' : ' style="grid-template-columns:1fr"'}>${old ? `<button class="bm3-cancel" id="sbCancel">✕ ${T('Cancel')}</button>` : ''}<button class="bm3-ok" id="sbSave"${ok && !sb.busy ? '' : ' disabled'}>✓ ${T('Save')}</button></div>
     </div></div>`;
@@ -759,7 +762,7 @@ const SB = (() => {
   document.addEventListener('input', e => {
     if (!e.target || !sb.form || !['sbHcp', 'sbScore'].includes(e.target.id)) return;
     const v = e.target.value.trim();
-    if (e.target.id === 'sbScore') sb.form.score = /^\d{1,4}$/.test(v) ? +v : null;
+    if (e.target.id === 'sbScore') { const m = /^([-−–]?)(\d{1,4})$/.exec(v); sb.form.score = m ? +m[2] : null; sb.form.sneg = !!(m && m[1]); }
     else { const h = /^\d{1,2}$/.test(v) ? +v : null; sb.form.h = validH(h) ? h : null; }
     const b = $('sbSave'); if (b) b.disabled = !oneOk(sb.form) || sb.busy;
     const hn = $('sbScHint'); if (hn) hn.textContent = scHint(sb.form);
@@ -846,7 +849,7 @@ const SB = (() => {
     sb.view = canManage(sb.g.m) && !done() && !isOne() ? 'tables' : 'boards'; sb.board = 0; sb.form = null; sb.editT = 0; setLast(done() ? '' : id); show(); poll();
   }
   async function save() {
-    const b = sb.board, mt = myTable(), f = sb.form; if (!b || !mt || !f || sb.busy) return;
+    const b = sb.board, mt = myTable(), f = ef(sb.form); if (!b || !mt || !f || sb.busy) return;
     const t = sb.formT || mt;
     if (isOne() && !oneOk(f)) return;
     const r = isOne() ? { l: 0, s: 0, x: 0, d: f.od === 1 ? 1 : 0, k: 0, m: 1, pa: f.od === 2 ? 1 : 0 } : f.l ? { l: f.l, s: f.s, x: f.x || 0, d: f.d, k: f.k } : { l: 0, s: 0, x: 0, d: 0, k: 0 };
