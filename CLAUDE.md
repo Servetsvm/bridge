@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v982`, kulüpler `kulup-v323`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v983`, kulüpler `kulup-v323`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v982`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-14
+- **Online masaya Firebase aktarması** (kullanıcı: Nora, İlhan'ın açık masasına oturamadı — istek İlhan'a ulaştı (`ji c:1`) ama hello gelmedi: doğrudan hat açılmıyor, PeerJS'in ücretsiz TURN'ü işe yaramıyor). Misafir `join` artık zile hat adı koyar (`metadata.rl`); doğrudan hat 5 sn'de (ICE failed/hata olunca hemen) açılmazsa mesajlar `rl/room-n/<hat>/a` (misafir→masa) ve `b` (masa→misafir) üzerinden (`fbLine`, net.js: JSON metin, okuyan siler, `__x` kapanış, EventSource dinleme); bu telefon sonraki denemelerde 1,5 sn'de geçer (`st.fbPref`). Masa sahibi zil gelince o hattı da dinler (`onConn`), 60 sn kullanılmazsa bırakır. Kural `rl` (yalnız hat adını bilen okur, liste okunmaz). Online turnuva (clubtour) zaten Firebase, etkilenmez. Sahte DB'de 51 mesaj sıralı, diziler/null bozulmadan; gerçek iki telefonla denenmedi (PeerJS burada kapalı). İki telefonda da v983 gerekir. v983.
 - Yönetici → Cihazlardaki hatalar (kullanıcının ekranı): kulüp programında tanımsız `L`/`k` (eslint no-undef, scratchpad lint/): aynı isim uyarısı (`bgDupName` mesajı, table-play) uyarı yerine hata veriyordu, masa uyarısının Kapat'ı (admin-panel-1), sonuçlarda board DD penceresi (cardcam), Kulüp bilgisi Kaydet sonrası artık `k` satırı (td-console) → `i18nText`/silindi. Ana uygulamada eli bitmiş masada karta dokunma (`G.play` null, app.js) korundu. `WebViewJavascriptBridge` uygulama içi tarayıcıdan, bizim değil. v982 / kulup-v323.
 - Tek masa skorunda eksi yazılamıyordu (kullanıcının ekranı: −50): puan kutusu yalnız rakam kabul ediyordu. Artık −50 girilebilir = karşı tarafın +50'si (KG seçili + −50 → DB +50; `ef`, social.js; `sneg`). v981.
 

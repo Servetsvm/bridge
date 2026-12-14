@@ -600,6 +600,29 @@
         ".write": "auth != null",
         ".validate": "newData.isNumber() && newData.val() <= now + 60000 && $sys.matches(/^[a-z]{2,12}$/)"
       }
+    },
+    "rl": {
+      "$room": {
+        ".validate": "$room.matches(/^room-[0-9]{1,2}$/)",
+        "$id": {
+          ".read": "auth != null",
+          ".write": "auth != null",
+          ".validate": "$id.matches(/^[a-z0-9]{6,16}$/)",
+          "a": {
+            "$m": {
+              ".validate": "newData.hasChildren(['s']) && newData.child('s').isString() && newData.child('s').val().length < 300000"
+            }
+          },
+          "b": {
+            "$m": {
+              ".validate": "newData.hasChildren(['s']) && newData.child('s').isString() && newData.child('s').val().length < 300000"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

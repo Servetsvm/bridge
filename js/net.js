@@ -116,10 +116,16 @@ const Net = (() => {
       });
       if (!p) continue;
       st.slot = { peer: p, k };
+      const onConn = conn => {
+        st.jin = { from: '?', c: 1, t: Date.now(), ...(conn.fb ? { fb: 1 } : {}) };   // a request reached this address (the name follows with hello; report)
+        conn.on('data', d => onSlotData(conn, d)); conn.on('close', () => drop(conn)); conn.on('error', () => drop(conn)); };
       p.on('connection', conn => {
         if (conn.metadata && conn.metadata.probe) { st.slotSeen = Date.now(); setTimeout(() => { try { conn.close(); } catch (e) {} }, 300); return; }   // this phone's own check (slotCheck)
-        st.jin = { from: '?', c: 1, t: Date.now() };   // a request reached this address (the name follows with hello; report)
-        conn.on('data', d => onSlotData(conn, d)); conn.on('close', () => drop(conn)); conn.on('error', () => drop(conn)); });
+        onConn(conn);
+        // the guest may not get a direct line through: listen on the database line it named too (closes itself if unused)
+        const rl = conn.metadata && conn.metadata.rl;
+        if (typeof rl === 'string' && /^[a-z0-9]{6,16}$/.test(rl)) { const L = fbLine('room-' + k, rl, 'b'); onConn(L); L.start().idleClose(60000); }
+      });
       p.on('disconnected', () => { try { if (!p.destroyed) p.reconnect(); } catch (e) {} });
       p.on('close', () => { if (st.slot && st.slot.peer === p) st.slot = null; });
       // the address can be lost (e.g. the phone slept and the service gave it away): drop it, keepSlot takes a new one
@@ -762,6 +768,59 @@ const Net = (() => {
       } catch (e) { bs('err ' + String(e && e.message || e).slice(0, 40)); st.cloudFail = (st.cloudFail || 0) + 1; if (st.cloudFail === 2) render(); }   // the database cannot be reached (a blocker, or no connection): the home page says so
     },
   };
+  /* ---- the database line: some networks (often mobile data) block the direct line between two phones. The phone
+     that wants to sit then sends the table's messages through the database instead: rl/<room>/<line>/a (guest → host)
+     and b (host → guest), each message a JSON string (the database would change arrays and empty values); the reader
+     deletes what it has read. The guest rings the host's address as before, with the line's name (metadata rl), so the
+     host knows where to listen; nothing is checked while no one needs it. ---- */
+  function fbLine(room, id, side) {   // side 'a': this phone is the guest (writes a, reads b); 'b': the host
+    const base = 'rl/' + room + '/' + id, out = side, inn = side === 'a' ? 'b' : 'a', hs = {}, seen = new Set();
+    let es = null, closed = false, q = Promise.resolve(), idle = null;
+    const emit = (ev, x) => (hs[ev] || []).slice().forEach(f => { try { f(x); } catch (e) { console.error(e); } });
+    const one = (k, v) => {
+      if (closed || !v || seen.has(k)) return; seen.add(k);
+      dbReq(base + '/' + inn + '/' + k, { method: 'DELETE' }).catch(() => {});
+      let d; try { d = JSON.parse(v.s); } catch (e) { return; }
+      L.got = Date.now();
+      if (d && d.t === '__x') { end(false); return; }
+      emit('data', d);
+    };
+    const got = (path, data) => {
+      const ks = String(path || '/').split('/').filter(Boolean);
+      if (!ks.length) { if (data && typeof data === 'object') Object.keys(data).sort().forEach(k => one(k, data[k])); return; }
+      if (ks.length === 1) { if (data && typeof data === 'object' && !('s' in data)) Object.keys(data).sort().forEach(k => one(k, data[k])); else one(ks[0], data); }
+    };
+    async function listen(force) {
+      if (closed) return;
+      let tok = ''; try { tok = await Auth.token(force); } catch (e) {}
+      if (closed) return;
+      try { es && es.close(); } catch (e) {}
+      es = new EventSource(DB_URL + '/' + base + '/' + inn + '.json' + (tok ? '?auth=' + tok : ''));
+      const again = f => { try { es.close(); } catch (e) {} if (!closed) setTimeout(() => listen(f), 2000); };
+      es.addEventListener('put', e => { try { const m = JSON.parse(e.data); got(m.path, m.data); } catch (x) {} });
+      es.addEventListener('patch', e => { try { const m = JSON.parse(e.data); for (const k in m.data || {}) got((m.path === '/' ? '' : m.path) + '/' + k, m.data[k]); } catch (x) {} });
+      es.addEventListener('auth_revoked', () => again(true));
+      es.addEventListener('cancel', () => again(true));
+      es.onerror = () => { if (es.readyState === 2) again(false); };
+    }
+    function end(tell) {
+      if (closed) return;
+      if (tell) L.send({ t: '__x' });
+      closed = true; L.open = false; clearTimeout(idle);
+      try { es && es.close(); } catch (e) {}
+      if (tell) q.then(() => setTimeout(() => dbReq(base, { method: 'DELETE' }).catch(() => {}), 20000));
+      emit('close');
+    }
+    const L = { peer: 'fb-' + id, metadata: {}, open: false, fb: true, got: 0,
+      on(ev, f) { (hs[ev] || (hs[ev] = [])).push(f); return L; },
+      send(d) { if (closed && !(d && d.t === '__x')) return; const s = JSON.stringify(d); q = q.then(() => dbReq(base + '/' + out, { method: 'POST', body: JSON.stringify({ s }) })).catch(() => {}); },
+      close() { end(true); },
+      start() { listen(false); L.open = true; setTimeout(() => emit('open'), 0); return L; },
+      // the host's side closes itself when the guest never uses it (they found the direct line after all)
+      idleClose(ms) { idle = setTimeout(() => { if (!L.got && !closed) { closed = true; L.open = false; try { es && es.close(); } catch (e) {} } }, ms); return L; },
+    };
+    return L;
+  }
   /* today's logins are counted once per internet address (several names from the same place count once), and the
      administrator sees which countries they come from. The address and its country come from country.is; only the
      country and a short one-way code of the address are stored, never the address itself. */
@@ -1724,20 +1783,31 @@ const Net = (() => {
     try {
       await loadLib();
       const peer = await new Promise((res, rej) => { const p = new Peer(PEER_OPT); p.on('open', () => res(p)); p.on('error', e => rej(new Error('Could not reach the connection service (' + (e.type || 'error') + ').'))); });
-      const conn = peer.connect(PREFIX + code, { reliable: true });
+      // the request also names a database line, used when the direct line does not open (some mobile networks)
+      const rid = Math.random().toString(36).slice(2, 12).padEnd(8, '0'), conn0 = peer.connect(PREFIX + code, { reliable: true, metadata: { rl: rid } });
+      let conn = conn0, viaFb = false;
       st.joinPeer = peer;
       let welcomed = false, failed = false, waiting = false;
       const jlog = r => { if (!retry && !auto) st.jlog = { to: code, r: String(r).slice(0, 60), t: Date.now(), ice: st.jice || '' }; };
-      const fail = msg => { if (welcomed || failed) return; failed = true; jlog(msg); try { peer.destroy(); } catch (e) {} if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; if (quick) { openOv('net', `<h2>⚔️ ${T('Could not sit down')}</h2><p>${esc(T(msg))}</p><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); try { Cloud.beat(); } catch (e) {} return; } showJoin(code); };
+      const fail = msg => { if (welcomed || failed) return; failed = true; jlog(msg); try { peer.destroy(); } catch (e) {} if (viaFb) { try { conn.close(); } catch (e) {} } if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; if (quick) { openOv('net', `<h2>⚔️ ${T('Could not sit down')}</h2><p>${esc(T(msg))}</p><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); try { Cloud.beat(); } catch (e) {} return; } showJoin(code); };
       setTimeout(() => { if (!welcomed && !waiting) fail('The table could not be reached. Check the link, and that the host still has the app open. Some mobile networks block direct connections — try Wi-Fi.'); }, retry ? 8000 : 15000);
       peer.on('error', e => { st.jice = 'peer:' + (e && e.type || ''); if (e.type === 'peer-unavailable') fail('That table is not open any more.'); });
+      // the direct line did not open: the table's messages go through the database (this phone then starts with it next time)
+      const toFb = () => {
+        if (viaFb || welcomed || failed || conn0.open) return;
+        viaFb = true; st.fbPref = true; st.jice = (st.jice || '') + ' fb';
+        conn = fbLine(code, rid, 'a'); wire(conn); conn.start();
+        setTimeout(() => { try { conn0.close(); } catch (e) {} }, 5000);
+      };
+      setTimeout(toFb, st.fbPref ? 1500 : 5000);
       // how far the direct line got (for the report in the online record): new → checking → connected / failed
-      try { conn.on('iceStateChanged', x => { st.jice = 'ice:' + x; }); } catch (e) {}
-      conn.on('error', e => { st.jice = 'conn:' + (e && e.type || e && e.message || ''); });
+      try { conn0.on('iceStateChanged', x => { st.jice = 'ice:' + x; if (x === 'failed' || x === 'disconnected') toFb(); }); } catch (e) {}
+      conn0.on('error', e => { st.jice = 'conn:' + (e && e.type || e && e.message || ''); toFb(); });
       peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
-      conn.on('open', () => conn.send({ t: 'hello', name, want, rq, sit: st.sitNow ? 1 : undefined, tok: devTok(), prof: prof(), seat: retry ? st.seat : undefined, k: st.slot ? st.slot.k : undefined }));
-      conn.on('data', d => {
-        if (!d) return;
+      function wire(c) {
+      c.on('open', () => { if (c === conn) c.send({ t: 'hello', name, want, rq, sit: st.sitNow ? 1 : undefined, tok: devTok(), prof: prof(), seat: retry ? st.seat : undefined, k: st.slot ? st.slot.k : undefined }); });
+      c.on('data', d => {
+        if (!d || c !== conn) return;
         st.lastHost = Date.now();
         if (d.t === 'welcome') {
           welcomed = true; clearTimeout(timer); jlog('ok');
@@ -1757,15 +1827,17 @@ const Net = (() => {
         else if (d.t === "nudge") nudged(+d.s || 0);
         else if (d.t === "movedeclined") flash('The host did not agree to the move', 2500);
         else if (d.t === "wait") { waiting = true; st.waiting = true; st.msg = 'Waiting for the host to accept you…'; if (!auto) showJoin(code); }
-        else if (d.t === "nametaken") { waiting = false; st.waiting = false; failed = true; try { peer.destroy(); } catch (e) {} st.msg = T("The name {0} is already used at this table. Choose another name.", name); showJoin(code); }
-        else if (d.t === "declined") { waiting = false; st.waiting = false; failed = true; try { peer.destroy(); } catch (e) {} st.msg = 'The host did not accept the request.'; showJoin(code); }
+        else if (d.t === "nametaken") { waiting = false; st.waiting = false; failed = true; try { peer.destroy(); } catch (e) {} if (viaFb) { try { c.close(); } catch (e) {} } st.msg = T("The name {0} is already used at this table. Choose another name.", name); showJoin(code); }
+        else if (d.t === "declined") { waiting = false; st.waiting = false; failed = true; try { peer.destroy(); } catch (e) {} if (viaFb) { try { c.close(); } catch (e) {} } st.msg = 'The host did not accept the request.'; showJoin(code); }
         else if (d.t === "kick") { st.rejoin = null; if (st.guest) leave('The host removed you from the table.'); else { st.msg = 'The host removed you from this table.'; showJoin(code); } }
         else if (d.t === "bye") { st.rejoin = null; if (st.guest) leave('The host closed the table.'); }
         else if (d.t === "handover" && st.guest && st.conn === conn) takeOver(d);
         else if (d.t === "moveto" && st.guest && typeof d.code === "string" && /^room-\d+$/.test(d.code)) { if (st.rejoin) { st.rejoin = { ...st.rejoin, code: d.code }; rememberTable({ code: d.code, name: st.rejoin.name, want: st.rejoin.want }); } flash(T("{0} now hosts the table — moving there…", d.host), 3000); }
         else if (d.t === "hint" && G && d.id === G.id && G.phase === "play") { ui.hintCard = d.c; render(); }
       });
-      conn.on('close', () => { if (st.guest && st.conn === conn) lost(); });
+      c.on('close', () => { if (st.guest && st.conn === c) lost(); });
+      }
+      wire(conn0);
     } catch (e) { if (!retry && !auto) st.jlog = { to: code, r: String(e.message).slice(0, 60), t: Date.now() }; if (retry) retry(false); else if (quick) { st.msg = e.message; openOv('net', `<h2>⚔️ ${T('Could not sit down')}</h2><p>${esc(T(e.message))}</p><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); try { Cloud.beat(); } catch (x) {} } else { st.msg = e.message; showJoin(code); } }
   }
   /* the table you sit at is remembered on the device: if the app is closed or the phone drops out, opening
