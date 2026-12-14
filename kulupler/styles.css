@@ -941,3 +941,12 @@ svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:
 .tdc-testt{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
 .tdc-testt .btn,.tdc-test>.btn{min-height:46px;font-weight:700}
 .tdc-test>.btn.tdc-red{color:#b3261e;background:#fff}
+/* ⏱ the round timer on the table's phone (table-play.js, bm/opt/tm) */
+#bmTimer{position:fixed;left:6px;top:6px;z-index:9000;pointer-events:none;background:#0d3b22;color:#fff;border:2px solid #d4a017;border-radius:999px;padding:5px 11px;font:800 1rem 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#bmTimer.soon{background:#e67e22;border-color:#fff}
+#bmTimer.over{background:#c0392b;border-color:#fff;animation:bmTimerBlink 1s steps(2) infinite}
+@keyframes bmTimerBlink{50%{opacity:.55}}
+.bm3-tdbtns .bm3-tm{align-self:center;background:#0d3b22;color:#fff;border:2px solid #d4a017;border-radius:999px;padding:4px 9px;font:800 .9rem 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bm3-tdbtns .bm3-tm.soon{background:#e67e22;border-color:#fff}
+.bm3-tdbtns .bm3-tm.over{background:#c0392b;border-color:#fff;animation:bmTimerBlink 1s steps(2) infinite}
+@media (max-width:380px){.bm3-tdbtns .bm3-tm{padding:3px 6px;font-size:.8rem}}

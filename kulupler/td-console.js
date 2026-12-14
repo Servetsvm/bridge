@@ -268,6 +268,7 @@ window.tdcClub=function(){ if(qtMember()) return;
     b('🏳️','Federation','tdcOpt(\'fed\')'),
     b('👥','Club members','tdcMembers()'),
     b('⏭','Next round','tdcOpt(\'nr\')'),
+    b('⏱','Round timer','tdcOpt(\'tm\')'),
     b('⚠️','Slow table','tdcStall()')].join('')}</div>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   document.getElementById('modalBox').classList.add('tdc-full');
 };
@@ -420,6 +421,10 @@ window.tdcOpt=async function(k){
       :`<button class="btn btn-green" style="width:100%;min-height:58px;font-size:1.05rem;" onclick="tdcTpPick()">📱 ${L('Make this phone a table phone')}</button>`}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); return; }
   if(k==='nl') openModal('🃏 '+L('Opening lead card'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Do the tables enter the opening lead card with each result?')}</div>
     ${big('ask',!x.nl,L('Yes — ask the opening lead'))}${big('no',!!x.nl,L('No — the opening lead is not asked'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
+  else if(k==='tm'){ const cur=x.tm==null||x.tm===''?7:+x.tm;
+    openModal('⏱ '+L('Round timer'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('Minutes per board. A round lasts its boards × these minutes; the table\'s phone shows the time left, rings 2 minutes before the end and when the time is up.')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">${[5,6,6.5,7,7.5,8,9,10].map(v=>`<button class="btn ${cur===v?'btn-gold':'btn-ghost'}" style="min-height:58px;font-size:1.1rem;" onclick="tdcOptSave('tm','${v}')">${cur===v?'✔ ':''}${String(v).replace('.',',')} ${L('min')}</button>`).join('')}</div>
+    <button class="btn ${cur>0?'btn-ghost':'btn-gold'}" style="width:100%;min-height:54px;margin-top:10px;" onclick="tdcOptSave('tm','0')">${cur>0?'':'✔ '}${L('Off — no timer')}</button>`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`); }
   else if(k==='nr') openModal('⏭ '+L('Next round'),`<div style="font-size:0.88rem;color:var(--text2);margin-bottom:10px;">${L('When every table has finished a round:')}</div>
     ${big('auto',!x.nr,L('Go on — the next round starts by itself'))}${big('td',!!x.nr,L('Do not go on — the TD starts the next round'))}`,`<button class="closeb btn btn-ghost" onclick="closeModal()">${L('Close')}</button>`);
   else { const cf=typeof CLUB_INFO!=='undefined'&&CLUB_INFO&&CLUB_INFO.fed, f=x.fed||(cf==='tbf'||cf==='none'?cf:'nbf');
@@ -428,10 +433,11 @@ window.tdcOpt=async function(k){
 };
 window.tdcOptSave=async function(k,v){
   const x=Object.assign({},window._tdcOptX||{});
-  if(k==='tp'){ if(v==='on') x.tp=1; else delete x.tp; } else if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else x.fed=v==='tbf'||v==='none'?v:'nbf';
+  if(k==='tp'){ if(v==='on') x.tp=1; else delete x.tp; } else if(k==='nl'){ if(v==='no') x.nl=1; else delete x.nl; } else if(k==='nr'){ if(v==='td') x.nr=1; else delete x.nr; } else if(k==='tm'){ x.tm=Math.max(0,Math.min(20,+v||0)); } else x.fed=v==='tbf'||v==='none'?v:'nbf';
   try{ const r=await fetch(await fbRootUrl('/clubs/'+CLUB_ID+'/bm/opt.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}); if(!r.ok) throw new Error(String(r.status)); }
   catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
-  if(typeof CLUB_INFO!=='undefined'&&CLUB_INFO){ if(k==='nl'){ if(x.nl) CLUB_INFO.nl=1; else delete CLUB_INFO.nl; } else CLUB_INFO.fed=x.fed; }
+  if(typeof _cache!=='undefined') _cache['opt']=x;   // this phone's round timer follows at once
+  if(typeof CLUB_INFO!=='undefined'&&CLUB_INFO){ if(k==='nl'){ if(x.nl) CLUB_INFO.nl=1; else delete CLUB_INFO.nl; } else if(k==='fed') CLUB_INFO.fed=x.fed; }
   closeModal(); toast('✅ '+L('Saved'));
 };
 // the club's password (the one the club's admins sign in with): the TD changes it; whoever signed in with the old one goes on

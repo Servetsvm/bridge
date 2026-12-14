@@ -10,6 +10,11 @@
   const SUPPORTED=LANGS.map(l=>l[0]);
 
   const TR={
+    "Round timer":"Tur süresi",
+    "Minutes per board. A round lasts its boards × these minutes; the table's phone shows the time left, rings 2 minutes before the end and when the time is up.":"Board başına dakika. Bir tur, board sayısı × bu dakika sürer; masadaki telefon kalan süreyi gösterir, bitmeden 2 dakika önce ve süre dolunca zil çalar.",
+    "min":"dk",
+    "Off — no timer":"Kapalı — sayaç yok",
+    "Time is up":"Süre doldu",
     "A dealing machine: a copy of the boards for every table":"Dealer makinesi var: her masaya board kopyası",
     "No dealing machine: the tables share the boards two by two; the table that plays a board first shuffles and deals it.":"Dealer makinesi yok: masalar board'ları ikişer ikişer paylaşır; bir board'u ilk oynayan masa kartları karıştırıp dağıtır.",
     "You play this board first: shuffle and deal the cards":"Bu board'u ilk siz oynuyorsunuz: kartları karıştırıp dağıtın",

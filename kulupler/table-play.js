@@ -1668,3 +1668,50 @@ window.tpStripHtml=function(){
 
 // (The Fixed / Roaming question on the first table tap was removed — the user, 2026-12-13: every phone is roaming;
 // a phone that is already a table phone (bg_tp) stays one until the TD makes it roaming.)
+
+// ⏱ Round timer (the user, 2026-12-14; like the Bridgemate's): the TD sets the minutes per board (TD → Club settings → Round timer,
+// bm/opt/tm; none set = 7, 0 = off). A table's round starts when its BridgeScore phone first sees it (bm/ready/rt<round>_<table>,
+// written once; bm/ready is emptied with each new tournament) and lasts boards × minutes. The phone that holds the table shows
+// the time left in a small badge, rings (and vibrates) 2 minutes before the end and again when the time is up, then counts the time over.
+// It only shows: nothing waits for it, and a table that has played all its boards of the round hides it.
+(function(){
+  let ac=null, el=null, optAt=0; const st={}, rang={};
+  const actx=()=>{ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(e){} return ac; };
+  document.addEventListener('pointerdown',actx,{passive:true});   // a phone plays sound only after a tap
+  const ring=n=>{ const a=actx(); if(a) try{ for(let i=0;i<n;i++){ const o=a.createOscillator(), g=a.createGain(), t0=a.currentTime+0.05+i*0.5;
+      o.type='sine'; o.frequency.value=988; g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.6,t0+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+0.4);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+0.45); } }catch(e){}
+    try{ navigator.vibrate&&navigator.vibrate(n>2?[300,150,300,150,300]:[300,150,300]); }catch(e){} };
+  const hide=()=>{ if(el) el.style.display='none'; };
+  const hideAll=()=>{ hide(); document.querySelectorAll('.bm3-tm').forEach(x=>x.remove()); };
+  const fmt=ms=>{ const s=Math.floor(Math.abs(ms)/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  function tick(){
+    try{
+      const s=getState(), t=+bmTableNo;
+      if(typeof role==='undefined'||role!=='table'||!t||!s||s.status!=='running'||s.online||s._quickTeam||!CLUB_ID) return hideAll();
+      if(Date.now()-optAt>60000){ optAt=Date.now(); DB.get('opt').catch(()=>{}); }
+      const tm=(_cache['opt']||{}).tm, mpb=tm==null||tm===''?7:+tm; if(!(mpb>0)) return hideAll();
+      const R=bmRndOf(t), m=(getMovements()||{})[R+'_'+t]; if(!m||!m.boardStart||m.social||m.teamMatch) return hideAll();
+      const bs=bmOrder(m,m.boardEnd||m.boardStart), B=getBoards()||{};
+      if(!bs.length||bs.every(b=>(B[t+'_'+R+'_'+b]||{}).status==='done')) return hideAll();
+      const k='rt'+R+'_'+t, id=(s._startedAt||'')+'|'+k, t0=Date.parse(s._startedAt||0)||0;
+      if(st[id]==null){ st[id]='…';
+        (async()=>{ try{ const u=await fbUrl('/ready/'+k+'.json'); const v=await (await fetch(u,{cache:'no-store'})).json();
+            if(typeof v==='number'&&v>=t0) st[id]=v; else { const now=Date.now(); await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(now)}); st[id]=now; } }
+          catch(e){ st[id]=null; } })();
+        return hideAll(); }
+      if(typeof st[id]!=='number') return hideAll();
+      const left=st[id]+bs.length*mpb*60000-Date.now();
+      if(left<=120000&&left>0&&!rang[id+'a']){ rang[id+'a']=1; if(left>100000) ring(2); }
+      if(left<=0&&!rang[id+'b']){ rang[id+'b']=1; if(left>-20000) ring(3); }
+      const cls=left<=0?'over':left<=120000?'soon':'';
+      // in the bar beside the TD buttons when the screen has them, else a badge in the corner
+      const bar=[...document.querySelectorAll('.bm3-tdbtns')].find(x=>x.offsetParent);
+      if(bar){ hide(); let b=bar.querySelector('.bm3-tm'); if(!b){ b=document.createElement('span'); b.className='bm3-tm'; bar.prepend(b); }
+        b.className='bm3-tm '+cls; b.textContent=left<=0?'⏰ +'+fmt(left):'⏱ '+fmt(left); b.title=left<=0?BM_L('Time is up'):''; return; }
+      if(!el){ el=document.createElement('div'); el.id='bmTimer'; document.body.appendChild(el); }
+      el.className=cls; el.textContent=left<=0?'⏰ '+BM_L('Time is up')+' +'+fmt(left):'⏱ '+fmt(left); el.style.display='';
+    }catch(e){ hideAll(); }
+  }
+  setInterval(tick,1000);
+})();

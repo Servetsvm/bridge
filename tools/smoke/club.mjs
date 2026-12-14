@@ -124,6 +124,18 @@ try {
     for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
     if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail(spec + ', table 1: the names were not saved: ' + BM().pairs[p1].name);
     if (!BM().tableLocks || !BM().tableLocks['1_1']) fail(spec + ', table 1: its BridgeScore was not locked to this phone');
+    // ⏱ the round timer (default 7 minutes a board): table 1's phone shows the time left and writes the round's start once
+    let tmr = ''; for (let i = 0; i < 20 && !/⏱ \d+:\d\d/.test(tmr); i++) { await wait(300); tmr = await f.evaluate(() => { const e = document.querySelector('.bm3-tm') || document.getElementById('bmTimer'); return e && e.style.display !== 'none' ? e.textContent : ''; }); }
+    if (!/⏱ \d+:\d\d/.test(tmr)) fail(spec + ', table 1: the round timer is not shown');
+    if (typeof (BM().ready || {}).rt1_1 !== 'number') fail(spec + ', table 1: the round timer did not write its start');
+    if (process.env.CLUB_SHOT) await page.screenshot({ path: process.env.CLUB_SHOT });
+    // the TD turns it off (Club settings → Round timer → Off): it goes from the screen
+    await f.evaluate(async () => { await tdcOpt('tm'); }); await wait(500);
+    if (!/⏱/.test(await f.evaluate(() => (document.getElementById('modalBox') || document.body).innerText))) fail(spec + ': the Round timer setting did not open');
+    await f.evaluate(async () => { await tdcOptSave('tm', '0'); }); await wait(1500);
+    if (await f.evaluate(() => !!document.querySelector('.bm3-tm'))) fail(spec + ': the round timer stayed after the TD turned it off');
+    if ((BM().opt || {}).tm !== 0) fail(spec + ': the Round timer setting was not saved');
+    await f.evaluate(async () => { await tdcOptSave('tm', '7'); });
 
     // every round: table 1's boards through the BridgeScore's confirmation, the others as other phones write them
     const score = (t, r, b) => ({ status: 'done', contract: '4S', declarer: 'N', result: '=', nsScore: [420, 450, -50, 170, 620, -100][(t * 7 + r * 3 + b) % 6], boardNo: b });
