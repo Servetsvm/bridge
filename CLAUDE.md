@@ -22,7 +22,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 | `.github/robots/` | sistem masaları (live-*.json, errors-*.json) — 2 saatte bir Actions |
 | `.github/botchat/` | robot sohbeti: Cloudflare Worker, Gemini Flash Lite + Workers AI |
 | `.github/daily/`, `daily/` | günün eli (her gün Actions commit'ler) |
-| `tools/smoke/` | headless Chrome ile bir el oynatan smoke test (`smoke.mjs`) + kulüp testi (`club.mjs`) |
+| `tools/smoke/` | headless Chrome ile bir el oynatan smoke test (`smoke.mjs`) + kulüp testi (`club.mjs`) + bye testi (`bye.mjs`) |
 | `tools/og/og.mjs` | paylaşım görselleri (icons/og-*.png) |
 | `firebase-rules.json` | veritabanı kuralları |
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v988`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-14
+- BridgeScore'u tutan çift dinlenirse (kullanıcı, Alanya 4½ masa): yeni test `tools/smoke/bye.mjs` (iki ayrı telefon, sahte DB; `BYE_TOURN`). Telefon A masayı tutar → tur sonunda "📱 ☕ Gelecek turda dinleniyorsunuz", OK → sonraki turda "Bu turda dinleniyorsunuz", hiçbir masayı kilitlemez; o masaya gelen çiftin telefonu B masayı alır, skor girer; bir sonraki turda A çiftinin yeni masasını kendiliğinden alır. Howell 3½ / 4½ 3x24 / 5½ geçti, hata yok, kod değişmedi.
 - Temizlik (kullanıcı: gereksiz her şey): hiçbir yerden çağrılmayan 31 fonksiyon silindi (app/clubtour/rifki ui, kulupler admin-panel-1/2, cardcam, club-auth, core, online-tour, screen-panel, table-play; −256 satır; arama scratchpad unused.js + lint/rm.js acorn ile), kökte yanlışlıkla girmiş p1…p5.png ekran görüntüleri (~1 MB) ve kullanılmayan `.github/learn/` (lessons durduruldu). Eski linkler için bridgegate/, gate/, skor/ yönlendirmeleri ve günün eli arşivi bırakıldı. club.mjs Hepsi + smoke geçti, Rıfkı açılışı hatasız. v988 / kulup-v327.
 - TD menüsünde Kayıtlar (ya da Oyuncular) açıkken altında eski panelin "Turnuva Kurulumu / Tur Kontrolü" formu çıkıyordu (kullanıcının ekranı): canlı veri gelince `renderAdminTab` eski paneli `adminTab` (varsayılan setup) ile çiziyordu; artık TD konsolunda seçili bölüm yeniden çizilir (`tdcFill`, td-console.js; yazı yazılırken çizmez). club.mjs bunu da denetler (eski kodda hata verdi). Tur süresi sorusu: süre board × dakika (2 board = 14 dk). v987 / kulup-v326.
 - BridgeScore adı masadaki çubukta (kullanıcı): sol üstteki 🏛 (Kulüplere dön düğmesi, club-auth `bmDevBar`; table-play'deki `.bm3-bar` rozetleri de) artık altın çerçeveli "Bridge / Score" (`.bm3-brand`, `data-i18n-ignore`: TR'de "Skor"a çevrilmesin); ⏱ saat TD çağır / TD düğmelerinin üstünde kendi satırında (kullanıcı). v986 / kulup-v325.
