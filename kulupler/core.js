@@ -854,14 +854,5 @@ async function bgQuickFinish(){
   finally{ _bgQuickFinishing=false; }
 }
 
-function getNextRoundInfo(tableNo,currentRound,state,movements,pairs){
-  const nextR=currentRound+1;
-  if(nextR>state.roundCount)return null;
-  const m=movements[nextR+'_'+tableNo];
-  if(!m)return null;
-  const ns=pairs[m.ns]||{name:m.ns||'—',isPhantom:false};
-  const ew=pairs[m.ew]||{name:m.ew||'—',isPhantom:false};
-  return{round:nextR,table:tableNo,ns,ew,boardStart:m.boardStart,boardEnd:m.boardEnd};
-}
 
 // ══════════════════════════════════════════════════════

@@ -327,7 +327,6 @@
     return `<h2>${esc(t('onlN', ONL.length))}</h2>${rows}${ONL.length <= 1 ? `<div class="rkmut">${esc(t('noOne'))}</div>` : ''}`;
   }
   function toStart() { screen = 'start'; draw(); loadLobby(); pres(); }   // the open tables (from the menu)
-  const hasOff = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   function playOffline() { screen = 'game'; ON = null; ME = 0; G = load() || newOff(); if (!G.id) G.id = gid7(); view = 'table'; msg = ''; draw(); tick(); }
 
   /* ---------- offline: the robots choose and play on this phone; the trick stays a moment on the table ---------- */
@@ -549,11 +548,6 @@
   const wide = () => innerWidth >= 900 && innerHeight >= 780;
   const mid = () => !wide() && innerWidth >= 900;   // a wide but low window (a laptop): bigger hand, a little wider
   // a hand as in BridgePlay: large cards close together, each one's corner showing (rank over suit), the last one whole
-  function handCards(hand, extra, play, pad) {
-    const W = wide(), M = mid(), CW = W ? 104 : M ? 72 : 60, room = Math.min(innerWidth, W ? 1240 : M ? 900 : 640) - (W ? 40 : 20) - (pad || 0) - CW;
-    const step = Math.min(W ? 80 : M ? 54 : 44, Math.floor(room / Math.max(1, hand.length - 1)));
-    return hand.map((c, i) => cardHtml(c, (extra ? extra(c) : '') + (i === hand.length - 1 ? ' last' : ''), `${play ? `data-c="${c}" ` : ''}style="margin-left:${i ? step - CW : 0}px;z-index:${i}"`)).join('');
-  }
   const backs = n => `<div class="rkbacks">${'<span></span>'.repeat(n)}</div>`;
   // online: someone asks to sit down (shown to the players at the table on every screen)
   function askHtml2() {
@@ -659,12 +653,6 @@
       <div class="rkdbtn"><button data-a="table">${esc(t('table'))}</button><button data-a="menu">☰</button></div>`;
   }
   // why the robots would choose this game (said to you when it is your choice)
-  function whyTxt(g) {
-    const h = G.hands[ME], w = t('why');
-    if (g.k === 'koz') return w.koz.split('{0}').join(SU[g.s]);
-    if (g.k === 'rifki') return h.includes(RK.HK) ? w.rifkiK : w.rifki;
-    return w[g.k] || '';
-  }
   // the robot's suggestion for my choice: worked out once a hand (it plays the hand out on many deals, so it may differ a little each time)
   let sugK = '', sugG = null;
   function mySug() { const k = (ON ? ON.gid : G.id) + ':' + G.n + ':' + ME; if (k !== sugK || !sugG) { sugK = k; sugG = RK.botChoose(G, ME); } return sugG; }

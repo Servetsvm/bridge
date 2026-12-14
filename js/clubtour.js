@@ -185,7 +185,6 @@ const ctPairTxt = p => (p.robot && (!p.a || p.a === 'Robot')) || (!p.ka && !p.kb
 // the home page card: each tournament coming up, its countdown and whether you are registered
 // a club's evening to show: the one being played, else the soonest
 const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date.now()) || a.d - b.d)[0];
-function ctOnePerClub(L) { const by = {}; for (const x of L) (by[x.club] || (by[x.club] = [])).push(x); return Object.values(by).map(ctFirst).sort((a, b) => a.d - b.d); }
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel

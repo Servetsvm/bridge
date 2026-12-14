@@ -248,14 +248,6 @@ function teamScoreHtml(){
 /* the quick Social Bridge (BridgePlay's Social Bridge button, any member): the players and the boards chosen on one
    screen, then set up and started at once like the quick team match (no password, tables without codes, ends by itself) */
 let _qsW={pl:40,nb:24};   // Social Bridge: 10 tables and 24 boards, cut to those played when it ends (socialTrim)
-window.quickSocialPick=function(){
-  const L=v=>window.i18nText?i18nText(v):v, PL=[2,3,4,5,6,7,8,9,10], NB=[8,12,16,20,24,28,32,36];
-  const key=(v,on,fn)=>`<button class="bm3-key${on?' on':''}" style="${on?'background:#1f5d36;color:#fff;border-color:#1f5d36;':''}" onclick="${fn}">${v}</button>`;
-  document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w tdc"><div class="bm3-screen">
-    <div class="bm3-bar"><span class="td tdbtn">🤝</span><div class="ev"><b>${cleanData(CLUB_NAME||'')}</b>${L('Social Bridge')}</div><span class="td" style="visibility:hidden">🤝</span></div>
-    <div class="bm3-body"><div class="bm3-note" style="padding:14px 12px;text-align:center;font-size:1.05rem;line-height:1.45">${L('The number of tables and boards is not fixed: everything is ready for up to 10 tables and 24 boards. When the tournament ends, tables nobody played at and boards nobody played are left out.')}</div></div>
-    <div class="bm3-actions"><button class="closeb bm3-cancel" onclick="location.replace(location.pathname+'?club='+encodeURIComponent(CLUB_ID))">${L('Close')}</button><button class="bm3-ok" onclick="quickSocialGo()">▶ ${L('Start now')}</button></div></div></div>`;
-};
 window.quickSocialGo=async function(){
   const box=document.createElement('div'); box.style.display='none'; box.id='qsForm';
   box.innerHTML=`<input id="aName"><select id="aMovement"><option value="social" selected>social</option></select><input id="aBPR" value="3"><input id="aPlayers" value="${_qsW.pl}"><input id="aSocBoards" value="${_qsW.nb}">`;
@@ -511,7 +503,6 @@ window.saveStallMinutes=function(){
 /* after the start: the players get BridgePlay's link (with this club and its table code prefix); there they tap
    Table No, type their member numbers or names and choose their table */
 // the players get only BridgePlay's address: Table No there finds this tournament in the list of running ones
-const playersLink=async()=>location.origin+location.pathname.replace(/(bridgegate|kulupler)\/[^/]*$/,'');
 // the running tournament in that list (gate/live/<club>): its name, the club, the tables and the table code prefix
 async function setLive(on,st){
   if(bgTestOn()) return;   // a test tournament is never listed
@@ -580,51 +571,12 @@ window.adminNextRound=function(){
 
 // Simple beep using Web Audio API — no audio file needed.
 let _audioCtx=null;
-function playAlertBeep(){
-  try{
-    if(!_audioCtx)_audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    const ctx=_audioCtx;
-    [0,0.18].forEach(delay=>{
-      const osc=ctx.createOscillator();const gain=ctx.createGain();
-      osc.type='sine';osc.frequency.value=880;
-      gain.gain.setValueAtTime(0,ctx.currentTime+delay);
-      gain.gain.linearRampToValueAtTime(0.25,ctx.currentTime+delay+0.02);
-      gain.gain.linearRampToValueAtTime(0,ctx.currentTime+delay+0.15);
-      osc.connect(gain);gain.connect(ctx.destination);
-      osc.start(ctx.currentTime+delay);osc.stop(ctx.currentTime+delay+0.16);
-    });
-  }catch(e){ /* audio not available — visual badge still shows */ }
-}
 
 let _stalledTablesAlerted={}; // key: `${round}_${table}` -> true once beeped
 let _stalledBannerDismissed=false;
 function checkStalledTables(){ return;   // the slow-table warning is gone (asked by the clubs)
 }
 
-function updateStalledBanner(stalled){
-  let el=document.getElementById('stalledTableAlert');
-  if(!stalled||stalled.length===0){
-    if(el)el.remove();
-    return;
-  }
-  if(_stalledBannerDismissed){ if(el)el.remove(); return; }
-  if(!el){
-    el=document.createElement('div');
-    el.id='stalledTableAlert';
-    el.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:8999;max-width:380px;width:90%;background:var(--surface);border:2px solid var(--red);border-radius:var(--radius);padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,0.5);';
-    document.body.appendChild(el);
-  }
-  const lines=stalled.map(x=>`Table ${x.table} — ${Math.floor(x.elapsedMin)} min without a score`).join('<br>');
-  el.innerHTML=`
-    <div style="display:flex;align-items:flex-start;gap:10px;">
-      <span style="font-size:1.6rem;">⚠️</span>
-      <div style="flex:1;">
-        <div style="font-weight:700;color:var(--red);font-size:0.86rem;margin-bottom:4px;">Slow Table${stalled.length>1?'s':''}</div>
-        <div style="font-size:0.76rem;color:var(--text2);line-height:1.5;">${lines}</div>
-      </div>
-      <button onclick="_stalledBannerDismissed=true;document.getElementById('stalledTableAlert')?.remove();" class="closeb">${i18nText('Close')}</button>
-    </div>`;
-}
 
 
 // the TD is typing in the setup form (a box or a list has the focus): it is not drawn again now

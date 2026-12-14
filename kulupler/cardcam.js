@@ -24,9 +24,6 @@ function dealCards(deal){
   parts.forEach((p,i)=>{ p.split('.').forEach((rs,k)=>{ for(const ch of rs.toUpperCase()){ const r=RK.indexOf(ch==='1'?'T':ch); if(r>=0) hands[(first+i)%4].push((3-k)*13+r); } }); });
   return hands;
 }
-function cardsDeal(hands){
-  return 'N:'+hands.map(h=>[3,2,1,0].map(s=>h.filter(c=>((c/13)|0)===s).map(c=>c%13).sort((a,b)=>b-a).map(r=>RK[r]).join('')).join('.')).join(' ');
-}
 // the tournament's hands, whatever shape the database gave them
 function handsList(){ const v=_cache['hands']; return (Array.isArray(v)?v:Object.values(v||{})).filter(Boolean); }
 function handOf(board){ return handsList().find(h=>String(h.board)===String(board))||null; }
@@ -47,9 +44,6 @@ function say(text){
   try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); const l=lang(); u.lang={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[l]||'en-GB'; u.rate=1.1; speechSynthesis.speak(u); }catch(e){}
 }
 // the 52 cards as buttons: on = in this hand, off = elsewhere (can't be tapped)
-function gridHtml(on,off,act){
-  return `<div class="cc-grid">${[3,2,1,0].map(s=>`<div class="cc-row"><span class="cc-sym${s===1||s===2?' cc-red':''}">${SYM[s]}</span>${[12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const c=s*13+r;return `<button class="cc-c${on.has(c)?' on':''}" ${off.has(c)?'disabled':''} onclick="${act}(${c})">${RK[r]==='T'?'10':RK[r]}</button>`;}).join('')}</div>`).join('')}</div>`;
-}
 
 // (dealing with the camera was removed on 2026-11-25: the hand file is enough)
 
@@ -105,16 +99,4 @@ function ddBoardHtml(h,a,board){
 // the table's screen: for each board played in this round, its double dummy or a button to record its hands; the
 // board just finished opens its double dummy once by itself
 let lastFetch=0;
-window.ccTableSection=function(tableNo,doneBoards){
-  ccTableNo=tableNo;
-  const box=document.getElementById('ccTable'); if(!box) return;
-  const draw=()=>{
-    const el=document.getElementById('ccTable'); if(!el) return;
-    if(!doneBoards.length){ el.innerHTML=''; return; }
-    const dds=doneBoards.filter(b=>handOf(b));
-    el.innerHTML=dds.length?`<div class="cc-tbl"><div class="cc-tbtns">${dds.map(b=>`<button class="btn btn-ghost btn-sm" onclick="ccShowDD('${esc(b)}')">🎯 DD · ${esc(b)}</button>`).join('')}</div></div>`:'';
-  };
-  draw();
-  if(Date.now()-lastFetch>8000){ lastFetch=Date.now(); Promise.all([DB.get('hands'),DB.get('dd')]).then(draw).catch(()=>{}); }
-};
 })();

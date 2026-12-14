@@ -859,14 +859,6 @@ window.bgAutoSit=async function(t,nextR,from){
   try{ if(typeof bgTestOn==='function'&&bgTestOn()) sessionStorage.setItem('bgTestMine:'+CLUB_ID,String(t)); }catch(e){}
   bmShowWaiting(t,nextR);
 };
-window.bgNewTablePick=async function(k,t,nextR){
-  const L=window.i18nText?i18nText:x=>x;
-  if(k!==t&&!await confirmDialog(L('This is not the table your pair goes to.')+' (→ '+t+')',{title:'Table '+k,confirmLabel:L('Sit here anyway'),danger:false})) return;
-  if(isTableLocked(k)&&!await confirmDialog(`Table ${k} already appears open on another device.\n\nDo you still want to enter this table?`,{title:'Table Already Open',confirmLabel:'Enter Anyway'})) return;
-  lockTable(k,nextR); bmTableNo=k; window.bmCodeTable=k;   // the TD's choice: this phone takes the table
-  try{ if(typeof bgTestOn==='function'&&bgTestOn()) sessionStorage.setItem('bgTestMine:'+CLUB_ID,String(k)); }catch(e){}
-  bmShowWaiting(k,nextR);
-};
 window.bmShowWaiting=function(tableNo,nextR){
   // nextR is passed explicitly — never computed from currentRound (which may already have advanced)
   const movements=getMovements();const pairs=getPairs();
@@ -1004,15 +996,6 @@ window.bmStartNewRound=function(tableNo,roundNo){
   renderTableDetail(tableNo);
 };
 
-window.savePairNames=function(nsId,ewId,tableNo){
-  const p=getPairs();
-  const nsName=document.getElementById('ePairNS').value.trim();
-  const ewName=document.getElementById('ePairEW').value.trim();
-  if(nsId&&nsName)p[nsId]={...p[nsId],name:nsName};
-  if(ewId&&ewName)p[ewId]={...p[ewId],name:ewName};
-  setPairs(p);addLog('ok','Pair names updated',`${nsName} / ${ewName}`);
-  toast('✅ Saved');closeModal();renderTableDetail(tableNo);
-};
 
 // ── Board Entry Form ──
 window.bmEnterBoard=function(boardNo){
@@ -1181,7 +1164,6 @@ window.bmAskNext = function () {
     </div></div>`;
 };
 
-const bm3Mark=(prefix,id)=>{ document.querySelectorAll('[id^="'+prefix+'"]').forEach(b=>b.classList.remove('active')); document.getElementById(id)?.classList.add('active'); };
 // the scoring part of the BridgeScore screen, once the opening lead is complete (or PASS)
 function bm3ShowScore(){
   const f=boardForm, show=(id,on)=>{ const el=document.getElementById(id); if(!el) return; const was=el.style.display!=='none'; el.style.display=on?'':'none'; if(on&&!was) el.scrollIntoView({behavior:'smooth',block:'start'}); };
@@ -1442,12 +1424,6 @@ window.bmTdTableOk=function(k){
 };
 // the players' names at this table: a member number (NBF / TBF) or a name
 window.bmTdPlayers=function(){ tdNames(bmTableNo,_tdR,'menu'); };
-window.bmTdPlayersOk=async function(ns,ew){
-  const v=async id=>{ let x=(document.getElementById(id)?.value||'').trim(); if(/^[0-9]{1,8}$/.test(x)) x=(await memberName(x))||x; else x=clubNameFix(x); return x.slice(0,40); };
-  const N=await v('tdpN'), S=await v('tdpS'), E=await v('tdpE'), W=await v('tdpW'), P=getPairs();
-  if(ns&&P[ns]) P[ns].name=joinPairName(N,S); if(ew&&P[ew]) P[ew].name=joinPairName(E,W);
-  setPairs(P); PlayerDB.save([N,S,E,W].filter(Boolean)); addLog('ok','TD: names',joinPairName(N,S)+' vs '+joinPairName(E,W)); closeModal(); bmTdMenu(_tdR);
-};
 // the TD's calls, on the TD's screen: each table that called, until the TD answers it
 let _tdCallsSeen=0;
 window.tdCallsShow=function(v){

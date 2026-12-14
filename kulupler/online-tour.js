@@ -232,11 +232,6 @@ window.otOrphanDelete = async function () {
   try { await otClearMirror(); toast('🗑'); OT.edit = null; await otLoad(); renderAdminTab(); } catch (e) { toast('❌ Could not delete'); }
 };
 // every test tournament of this club away (the real ones are not touched)
-window.otTestDelete = async function () {
-  const ids = Object.entries(OT.list || {}).filter(([, t]) => t && t.info && t.info.test).map(([id]) => id); if (!ids.length) return;
-  if (!await otAsk(otL('Delete the test tournament?'))) return;
-  try { for (const id of ids) await otPut('/' + id, undefined, 'DELETE'); await otClearMirror(ids); toast('🗑'); OT.edit = null; await otLoad(); renderAdminTab(); } catch (e) { toast('❌ Could not delete'); }
-};
 window.otDelete = async function (id) {
   if (!await otAsk(otL('Delete this online tournament with its registrations?'))) return;
   try { await otPut('/' + id, undefined, 'DELETE'); await otClearMirror([id]); toast('🗑'); OT.edit = null; await otLoad(); renderAdminTab(); } catch (e) { toast('❌ Could not delete'); }

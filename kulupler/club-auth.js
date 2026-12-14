@@ -55,7 +55,6 @@ const isClubAdmin=()=>{ const u=me(); return !!u&&(isSuper()||(CLUB_INFO&&CLUB_I
 // the TD of a club: this device keeps the club password and the TD's name after the first sign-in
 // the TD types the club's password every time: nothing is kept on the device (an old kept one is removed)
 try{ Object.keys(localStorage).filter(k=>k.startsWith('bg_td:')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
-const tdSaved=()=>null;
 // the table this phone sits at (its code, number, round): opened again it comes back there
 // this phone's seat: only for the player who sat there (another player signed in on the same phone chooses their own table)
 const bmSeatOf=club=>{ try{ const v=JSON.parse(localStorage.getItem('bg_seat:'+club)||'null'), u=me(); if(v&&v.u&&(!u||v.u!==u.key)) return null; if(v&&!v.u&&/^Q/.test(v.c||'')) return null; return v; }catch(e){ return null; } };
@@ -257,7 +256,6 @@ async function renderEntry(live){
 }
 // the club tournaments running now (gate/live: name, club, tables, table code prefix)
 // the club's admin turned the Team match button on (Club info): members may start a quick team match
-async function clubTeamOn(id){ try{ const r=await fetch(await fbRootUrl('/clubs/'+id+'/bm/info/tm.json'),{cache:'no-store'}); return r.ok&&!!(await r.json()); }catch(e){ return false; } }
 async function liveTournaments(){
   try{ const r=await fetch(await fbRootUrl('/live.json')); const v=r.ok?await r.json():null;
     return Object.entries(v||{}).map(([club,t])=>({club,...t})).filter(t=>t&&/^\d{2}$/.test(t.p||'')&&Date.now()-t.ts<(t.q?5:24)*3600e3).sort((a,b)=>b.ts-a.ts);
@@ -445,14 +443,6 @@ window.backToClubGate=function(){
   selRole('table');
 };
 // "Change club": forget the remembered club (this device and the address bar) and go back to the club gate
-window.changeClub=function(){
-  CLUB_ID=null; CLUB_NAME=null; CLUB_INFO=null; FBURL=null;
-  try{ localStorage.removeItem('bg_clubId'); }catch(e){}
-  try{ const u=new URL(location.href); u.searchParams.delete('club'); u.searchParams.delete('role'); history.replaceState(null,'',u); }catch(e){}
-  const badge=document.getElementById('topbarClub'); if(badge) badge.style.display='none';
-  backToClubGate();
-  const err=document.getElementById('clubErr'); if(err) err.textContent='';
-};
 
 // the super admin's panel (after his password, or straight away while this device's super admin session still holds)
 function showSuperPanel(){

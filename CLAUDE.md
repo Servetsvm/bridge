@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v987`, kulüpler `kulup-v326`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v988`, kulüpler `kulup-v327`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v987`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-14
+- Temizlik (kullanıcı: gereksiz her şey): hiçbir yerden çağrılmayan 31 fonksiyon silindi (app/clubtour/rifki ui, kulupler admin-panel-1/2, cardcam, club-auth, core, online-tour, screen-panel, table-play; −256 satır; arama scratchpad unused.js + lint/rm.js acorn ile), kökte yanlışlıkla girmiş p1…p5.png ekran görüntüleri (~1 MB) ve kullanılmayan `.github/learn/` (lessons durduruldu). Eski linkler için bridgegate/, gate/, skor/ yönlendirmeleri ve günün eli arşivi bırakıldı. club.mjs Hepsi + smoke geçti, Rıfkı açılışı hatasız. v988 / kulup-v327.
 - TD menüsünde Kayıtlar (ya da Oyuncular) açıkken altında eski panelin "Turnuva Kurulumu / Tur Kontrolü" formu çıkıyordu (kullanıcının ekranı): canlı veri gelince `renderAdminTab` eski paneli `adminTab` (varsayılan setup) ile çiziyordu; artık TD konsolunda seçili bölüm yeniden çizilir (`tdcFill`, td-console.js; yazı yazılırken çizmez). club.mjs bunu da denetler (eski kodda hata verdi). Tur süresi sorusu: süre board × dakika (2 board = 14 dk). v987 / kulup-v326.
 - BridgeScore adı masadaki çubukta (kullanıcı): sol üstteki 🏛 (Kulüplere dön düğmesi, club-auth `bmDevBar`; table-play'deki `.bm3-bar` rozetleri de) artık altın çerçeveli "Bridge / Score" (`.bm3-brand`, `data-i18n-ignore`: TR'de "Skor"a çevrilmesin); ⏱ saat TD çağır / TD düğmelerinin üstünde kendi satırında (kullanıcı). v986 / kulup-v325.
 - **⏱ Tur süresi sayacı** (kullanıcı; Bridgemate III kılavuzuyla karşılaştırmadan): TD → Kulüp ayarları → ⏱ Tur süresi: board başına dakika (5–10, ayar yoksa 7; Kapalı = 0) → `bm/opt/tm`. Masayı tutan BridgeScore telefonu turun başlangıcını bir kez `bm/ready/rt<tur>_<masa>`'ya yazar (yeni turnuvada ready boşalır; `_startedAt`'tan eski sayılmaz), süre = board × dakika; üst çubukta TD düğmelerinin yanında ⏱ m:ss (`.bm3-tm`; çubuk yoksa köşede `#bmTimer`), son 2 dk turuncu + 2 zil/titreşim, bitince kırmızı yanıp sönen ⏰ +m:ss + 3 zil (WebAudio, ilk dokunuşta açılır). Yalnız gösterir, hiçbir şeyi bekletmez; masa turun board'larını bitirince gizlenir; online/hızlı maçta yok. Mola sayacı yok (masalar birbirini beklemiyor). club.mjs: sayaç görünür, başlangıç yazılır, TD kapatınca kaybolur. 5 yazı 10 dil, kılavuz 10 dil. v985 / kulup-v324.

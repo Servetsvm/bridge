@@ -408,12 +408,6 @@ function trophyHtml(name) {
   return `<div class="trophies"><div class="tropht">🏆 ${T('Trophy cabinet')}</div>${L.map(t => `<div class="troph p${t.place}">${esc(trophyTxt(t))}</div>`).join('')}</div>`;
 }
 // the administrator hears once when a month has closed with its champions
-function champMonthNote() {
-  if (typeof Net === 'undefined' || !Net.isAdmin() || !CH.tree) return;
-  const m = champMonths(CH.tree)[0]; if (!m || SET.champNoted === m.ym) return;
-  SET.champNoted = m.ym; Store.saveSettings(SET); save();
-  flash('🏆 ' + T('The champions of {0}: {1} (IMP) · {2} (MP)', ymName(m.ym), m.imp[0] ? m.imp[0].name : '—', m.mp[0] ? m.mp[0].name : '—'), 8000);
-}
 /* ---- the rank card: ♣2 … ♠A ---- */
 const RK_S = '♣♦♥♠', RK_R = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], RK_GATE = [0, 50, 200, 500];
 // the highest card the boards played allow: within each suit the 13 cards are spread over its boards (♣ 0-50, ♦ 50-200,
@@ -3252,7 +3246,6 @@ function rtOnlineBtn() {
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
 // and its system buttons fetch them when tapped
-const rtShown = () => { const el = $('hRobot'); return !!(el && el.offsetParent !== null); };
 // the card needs none of the tables' files: drawn at once; a table's file comes when its button is tapped
 setTimeout(() => { const el = $('hRobot'); if (el) { el.innerHTML = rtCardHtml(); if (!el.innerHTML) el.style.display = 'none'; } }, 300);
 /* Settings: can the app open without internet (on a plane)? Every file it needs to start is in the phone's offline copy */

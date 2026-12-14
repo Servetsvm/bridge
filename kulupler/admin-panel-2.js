@@ -128,65 +128,12 @@ window.deleteFromRegistry=async function(name,idx){
 // ── Pair name input with player search dropdown ──
 let _searchTarget={pairId:null,slot:null,inp:null};
 let _hideDropTimer=null;
-function updatePlayerSearchDrop(val){
-  const drop=document.getElementById('playerSearchDrop');if(!drop)return;
-  const all=PlayerDB.getAll();
-  const sv=(val||'').toLowerCase();
-  const filtered=sv?all.filter(n=>n.toLowerCase().includes(sv)):all.slice(0,25);
-  if(!filtered.length){drop.style.display='none';return;}
-  drop.innerHTML=filtered.map(n=>{
-    const safe=n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-    return`<div onmousedown="event.preventDefault();selectPlayerFromDrop('${safe}','${_searchTarget.pairId}',${_searchTarget.slot})"
-      style="padding:8px 12px;cursor:pointer;font-size:0.83rem;border-bottom:1px solid var(--border);"
-      onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">${n}</div>`;
-  }).join('');
-  drop.style.display='block';
-}
-window.selectPlayerFromDrop=function(name,pairId,slot){
-  if(_searchTarget.inp){_searchTarget.inp.value=name;}
-  updatePairSlot(pairId,slot,name);
-  hidePlayerSearch();
-};
-function hidePlayerSearch(){
-  const drop=document.getElementById('playerSearchDrop');
-  if(drop)drop.style.display='none';
-  _hideDropTimer=null;
-}
 
 
 
-window.updatePairSlot=function(id,slot,val){
-  const p=getPairs();if(!p[id])return;
-  const [p1,p2]=splitPairName(p[id].name);
-  p[id].name=slot===1?joinPairName(val,p2):joinPairName(p1,val);
-  setPairs(p);
-  if(val.trim())PlayerDB.save([val.trim()]);
-};
 
 
-window.confirmAddMitchell=function(n){
-  const nsName=document.getElementById('addNsName')?.value.trim()||('NS '+n);
-  const ewName=document.getElementById('addEwName')?.value.trim()||('EW '+n);
-  const p=getPairs();
-  p['ns_'+n]={id:'ns_'+n,name:nsName,dir:'NS',startTable:n,isPhantom:false};
-  p['ew_'+n]={id:'ew_'+n,name:ewName,dir:'EW',startTable:n,isPhantom:false};
-  setPairs(p);
-  PlayerDB.save([nsName,ewName]);
-  addLog('ok','Pair added','NS: '+nsName+' / EW: '+ewName);
-  toast('✅ Added: '+nsName+' & '+ewName);
-  closeModal();renderAdminTab();
-};
 
-window.confirmAddHowell=function(n){
-  const name=document.getElementById('addPName')?.value.trim()||('Pair '+n);
-  const p=getPairs();
-  p['p'+n]={id:'p'+n,name:name,dir:'',startTable:0,isPhantom:false};
-  setPairs(p);
-  PlayerDB.save([name]);
-  addLog('ok','Pair added','Pair '+n+': '+name);
-  toast('✅ Added: '+name);
-  closeModal();renderAdminTab();
-};
 
 
 window.adminLoadBoardsFile=function(inp){
