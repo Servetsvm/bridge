@@ -94,7 +94,7 @@ try {
   console.log(`club test: ${mv.n} movements checked`);
 
   // 2. whole tournaments (CLUB_TOURN: "Howell 3½ masa" by default; a list with commas, or "Hepsi" = every one below)
-  const ALL = ['Howell 2 masa', 'Howell 3½ masa', 'Howell 4 masa', 'Howell 5½ masa', 'Mitchell 4 masa', 'Mitchell 5½ masa', 'Mitchell 7 masa'];
+  const ALL = ['Howell 2 masa', 'Howell 3½ masa', 'Howell 4 masa', 'Howell 4½ masa 3x24', 'Howell 5½ masa', 'Mitchell 4 masa', 'Mitchell 5½ masa', 'Mitchell 7 masa'];
   const want = (process.env.CLUB_TOURN || 'Howell 3½ masa').trim();
   const specs = /^(hepsi|all)$/i.test(want) ? ALL : want.split(',').map(x => x.trim()).filter(Boolean);
   const NM = ['Ali Kaya & Veli Can', 'Can Öz & Ece Su', 'Deniz Ay & Emre Tan', 'Gül Ak & Hakan Er', 'İpek Su & Jale Kar', 'Kemal Ün & Leyla Ok', 'Mert Al & Nil Su',
@@ -103,10 +103,11 @@ try {
   for (const spec of specs) {
     const m0 = /(howell|mitchell)\D*(\d+)\s*(½|\.5|,5)?/i.exec(spec);
     if (!m0) fail('unknown tournament: ' + spec);
-    const kind = m0[1].toLowerCase(), T = +m0[2], half = !!m0[3], bpr = 2;
+    const mx = /(\d+)\s*[x×]\s*(\d+)/i.exec(spec);   // "Howell 4 masa 3x24": 3 boards a round, 24 boards in all (the shortened Howell the TD sets up)
+    const kind = m0[1].toLowerCase(), T = +m0[2], half = !!m0[3], bpr = mx ? +mx[1] : 2, tot = mx ? +mx[2] : 999;
     if (!first) { await page.reload({ waitUntil: 'load' }); f = null; for (let i = 0; i < 60 && !(f = fr()); i++) await wait(250); await f.waitForFunction(() => typeof generateHowell === 'function' && typeof DB !== 'undefined', { timeout: 30000 }); }
     first = false;
-    const r0 = await f.evaluate((kind, T, half, bpr) => { const r = kind === 'howell' ? generateHowell(T, bpr, 999, half, false) : generateMitchell(T, bpr, half); return { mv: r.movements, pairs: r.pairs, rounds: r.rounds, tc: r.tableCount || T }; }, kind, T, half, bpr);
+    const r0 = await f.evaluate((kind, T, half, bpr, tot) => { const r = kind === 'howell' ? generateHowell(T, bpr, tot, half, false) : generateMitchell(T, bpr, half); return { mv: r.movements, pairs: r.pairs, rounds: r.rounds, tc: r.tableCount || T }; }, kind, T, half, bpr, tot);
     let ni = 0; for (const id in r0.pairs) if (!r0.pairs[id].isPhantom) r0.pairs[id].name = NM[ni++ % NM.length];
     const tables = Math.max(...Object.keys(r0.mv).map(k => +k.split('_')[1]));
     const m11 = r0.mv['1_1']; if (!m11 || r0.pairs[m11.ns].isPhantom || r0.pairs[m11.ew].isPhantom) fail(spec + ': table 1 sits out in round 1');
