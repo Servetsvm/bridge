@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v985`, kulüpler `kulup-v324`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v986`, kulüpler `kulup-v325`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v985`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-14
+- BridgeScore adı masadaki çubukta (kullanıcı): sol üstteki 🏛 (Kulüplere dön düğmesi, club-auth `bmDevBar`; table-play'deki `.bm3-bar` rozetleri de) artık altın çerçeveli "Bridge / Score" (`.bm3-brand`, `data-i18n-ignore`: TR'de "Skor"a çevrilmesin); ⏱ saat TD çağır / TD düğmelerinin üstünde kendi satırında (kullanıcı). v986 / kulup-v325.
 - **⏱ Tur süresi sayacı** (kullanıcı; Bridgemate III kılavuzuyla karşılaştırmadan): TD → Kulüp ayarları → ⏱ Tur süresi: board başına dakika (5–10, ayar yoksa 7; Kapalı = 0) → `bm/opt/tm`. Masayı tutan BridgeScore telefonu turun başlangıcını bir kez `bm/ready/rt<tur>_<masa>`'ya yazar (yeni turnuvada ready boşalır; `_startedAt`'tan eski sayılmaz), süre = board × dakika; üst çubukta TD düğmelerinin yanında ⏱ m:ss (`.bm3-tm`; çubuk yoksa köşede `#bmTimer`), son 2 dk turuncu + 2 zil/titreşim, bitince kırmızı yanıp sönen ⏰ +m:ss + 3 zil (WebAudio, ilk dokunuşta açılır). Yalnız gösterir, hiçbir şeyi bekletmez; masa turun board'larını bitirince gizlenir; online/hızlı maçta yok. Mola sayacı yok (masalar birbirini beklemiyor). club.mjs: sayaç görünür, başlangıç yazılır, TD kapatınca kaybolur. 5 yazı 10 dil, kılavuz 10 dil. v985 / kulup-v324.
 - Çarşamba Alanya Howell'inden önce son kontrol (kullanıcı): kulüp testi bütün turnuvalar geçti; `club.mjs` artık "Howell 4 masa 3x24" gibi tur başına el × toplam board alır (TD'nin kısaltılmış Howell'i), Hepsi'ne Cumartesi düzeni "Howell 4½ masa 3x24" (8 tur) eklendi; 3/3½/4/4½/5 masa 3–4×24 geçti. Kulüp programında tanımsız fonksiyon yok (eslint). Alanya DB temiz: süren turnuva yok, takvim Çar/Cmt 13:30 Howell, İstanbul saati, atak yok, 28 üye. Kod değişmedi.
 - Online masada el kendiliğinden başlar (kullanıcı: Nora aktarmayla İlhan'ın masasına oturdu ama "Host'un başlatması bekleniyor"da kaldı; İlhan ana sayfadaydı, telefonuna bakmıyordu, sonra telefonu uyudu): ana sayfadaki (masasında el olmayan) oyuncunun açık masasına biri oturunca (`becomeHost` → `st.autoGo`) 3 sn sonra ilk el dağıtılır (`seatPlayer`); kendi isteğiyle açılan bekleme masası (`host()`) ve turnuva masası hariç. Masa sahibinin telefonu uyursa masa yine durur (P2P'de masa sahibi yönetir). v984.

@@ -950,3 +950,9 @@ svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:
 .bm3-tdbtns .bm3-tm.soon{background:#e67e22;border-color:#fff}
 .bm3-tdbtns .bm3-tm.over{background:#c0392b;border-color:#fff;animation:bmTimerBlink 1s steps(2) infinite}
 @media (max-width:380px){.bm3-tdbtns .bm3-tm{padding:3px 6px;font-size:.8rem}}
+.bm3-bar .td.bm3-brand,.bm-devbar .td.bm3-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:linear-gradient(160deg,#0d3b22,#1f5d36);border:2px solid #d4a017;border-radius:9px;padding:4px 7px;font-weight:800}
+.bm3-brand i{font-style:normal;font-size:.68rem;color:#fff;letter-spacing:.02em}
+.bm3-brand b{font-size:.78rem;color:#f5c542;letter-spacing:.02em}
+/* the round timer above the two TD buttons (the user, 2026-12-14) */
+.bm3-tdbtns:has(.bm3-tm){flex-wrap:wrap;justify-content:center;max-width:170px;row-gap:5px}
+.bm3-tdbtns .bm3-tm{order:-1;flex:0 0 100%;text-align:center;box-sizing:border-box;font-size:1.05rem;padding:3px 9px}

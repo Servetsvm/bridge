@@ -1110,7 +1110,7 @@ function bm3Draw() {
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w">
       <div class="bm3-screen">
-        <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${bmRound()}</div>${bmBarBtns()}</div>
+        <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td bm3-brand" data-i18n-ignore><i>Bridge</i><b>Score</b></span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${bmRound()}</div>${bmBarBtns()}</div>
         <div class="bm3-head">
           <div class="bm3-board"><small>${L('Board')}</small><b>${bName(boardNo,s)}</b><span class="bm3-vul ${vulCls}">${vulTxt}</span></div>
           ${f._editing ? `<div class="bm3-edit">${L('editing')}</div>` : ''}
@@ -1160,7 +1160,7 @@ window.bmShowOthers = function (boardNo, back) {
   const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span class="bm3-octr">${bmCtrHtml(c)}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}${impOf(sc)}</b></div>`;
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
-      <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${R}</div>${bmBarBtns()}</div>
+      <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td bm3-brand" data-i18n-ignore><i>Bridge</i><b>Score</b></span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${R}</div>${bmBarBtns()}</div>
       <div class="bm3-display"><div class="bm3-contract">${L('Board')} ${bName(boardNo)} ✓</div><div class="bm3-sub"><span>${L('Other tables on this board')}</span></div></div>
       <div class="bm3-body"><div class="bm3-others">${mine ? row(bmTableNo, mine.contract, mine.nsScore, true) : ''}${o.map(x => row(x.table, x.contract, x.nsScore)).join('') || `<div class="bm3-note">${L('No other table has finished this board yet.')}</div>`}</div></div>
       ${typeof ccShowDD === 'function' && (_cache['hands'] || []).some(h => String(h.board) === String(boardNo)) ? `<div class="bm3-tdtools" style="grid-template-columns:1fr"><button class="btn" onclick="ccShowDD('${boardNo}')">🎯 ${L('Double dummy')}</button></div>` : ''}
@@ -1174,7 +1174,7 @@ window.bmAskNext = function () {
   if (!left.length) { renderTableDetail(bmTableNo); return; }
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
-      <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td">${CLUB_NAME ? '🏛' : '♠'}</span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${R}</div>${bmBarBtns()}</div>
+      <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td bm3-brand" data-i18n-ignore><i>Bridge</i><b>Score</b></span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${R}</div>${bmBarBtns()}</div>
       <div class="bm3-display"><div class="bm3-contract">${L('Next board number?')}</div></div>
       <div class="bm3-body"><div class="bm3-keys k4">${left.map(b => `<button class="bm3-key" onclick="bmEnterBoard(${b})">${b}</button>`).join('')}</div></div>
       <div class="bm3-actions"><button class="bm3-cancel" onclick="renderTableDetail(${bmTableNo})">${L('Table')}</button><span></span></div>
