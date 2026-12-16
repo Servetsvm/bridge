@@ -366,6 +366,8 @@
     'No members yet: add the first one above.':'Henüz üye yok: ilkini yukarıdan ekleyin.',
     'Club members':'Kulüp üyeleri',
     'Correct the names':'İsimleri düzelt',
+    'Total':'Toplam',
+    'Rating points: in each tournament the first half of the field earns points (as WBF / EBL master points). Every new year older points lose 15%; the total never falls.':'Rayting puanı: her turnuvada sıralamanın ilk yarısı puan alır (WBF / EBL master puanları gibi). Her yeni yılda eski puanlar %15 azalır; toplam hiç azalmaz.',
     'Federation file':'Federasyon dosyası',
     'Federation file downloaded':'Federasyon dosyası indirildi',
     'Done':'Bitti',

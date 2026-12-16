@@ -507,33 +507,45 @@ window.ccMovementPage=async function(){
 };
 
 // ══════════════════════════════════════════════════════
-//  THE CLUB'S RATING: every finished tournament in turn (oldest first); each player starts at 1500 and moves
-//  0.6 points for each percent above or below 50. Each player's page: the tournaments, partners, results, rating
+//  THE CLUB'S RATING, as the WBF / EBL master points (the user, 2026-12-16): in every finished pairs tournament the first
+//  half of the field earns points (the winner: pairs − 1, then down in equal steps; ties share), both players of the pair the same.
+//  At each new year older points lose 15% (that year's points do not). The list goes by the current points; the total never falls.
 // ══════════════════════════════════════════════════════
 const RT_CSS=`.ccr .rtabs{display:flex;gap:6px;margin:0 0 12px}.ccr .rtabs a{padding:8px 16px;border:1px solid #cfe0d4;border-radius:20px;color:#1d5534;cursor:pointer;text-decoration:none;font-weight:700}.ccr .rtabs a.on{background:#1d5534;color:#fff;border-color:#1d5534}
 .ccr .rtg td.nm{text-align:left;cursor:pointer;color:#1d5534;font-weight:700}.ccr .rtg td.nm:hover{text-decoration:underline}
 .ccr .rkc{display:inline-block;min-width:34px;padding:2px 5px;margin-right:6px;border:1px solid #c9d1d8;border-radius:5px;background:#fff;font-weight:800;text-align:center;font-size:.9rem}
 .ccr .rkc.s0{color:#0f7a37}.ccr .rkc.s1{color:#e67e00}.ccr .rkc.s2{color:#d32f2f}.ccr .rkc.s3{color:#1b2a4a}
 .ccr.pp h1{display:flex;align-items:center;gap:8px}.ccr.pp .big{font-size:2.2rem;font-weight:800;color:#1d5534}.ccr.pp .sub{color:#555;margin:2px 0 14px}
-.ccr .rtg td.n b{color:#1d5534;font-size:1.05rem}.ccr.pp .big{color:#1d5534}.ccr .up{color:#1f7a3d;font-weight:700}.ccr .dn{color:#c62828;font-weight:700}`;
+.ccr .rtg td.n b{color:#1d5534;font-size:1.05rem}.ccr.pp .big{color:#1d5534}.ccr .up{color:#1f7a3d;font-weight:700}.ccr .rtnote{margin:12px 2px;color:#555;font-size:.9rem;line-height:1.4}.ccr .dn{color:#c62828;font-weight:700}`;
 // a player's name as the club writes it (the members list: "C Karadag" → "C.Karadağ"), and one key per person
 const rtFix=n=>{ try{ return typeof clubNameFix==='function'?clubNameFix(n):String(n||'').trim(); }catch(e){ return String(n||'').trim(); } };
 const rtKey=n=>{ try{ if(typeof nameKey==='function') return nameKey(n); }catch(e){} return String(n||'').trim().toLocaleLowerCase('tr').replace(/\s+/g,' '); };
+const RT_DECAY=0.85;
+// the points a place earns: n pairs (rows sorted by %), the first half (rounded up) earn
+function rtPlacePts(rows){
+  const n=rows.length, H=Math.ceil(n/2), top=Math.max(1,n-1), at=k=>k<H?top*(H-k)/H:0, out=[];
+  for(let k=0;k<n;){ let j=k; while(j+1<n&&Math.abs(rows[j+1].pct-rows[k].pct)<0.005) j++;
+    let s=0; for(let x=k;x<=j;x++) s+=at(x); for(let x=k;x<=j;x++) out[x]={place:k+1,pts:s/(j-k+1)}; k=j+1; }
+  return out;
+}
 function clubRating(){
   const arc=resArc().map((a,i)=>({a,i,d:+new Date(a.finished||(a.state&&a.state._finishedAt)||0)})).filter(x=>x.d>0&&!(x.a.state&&x.a.state.movement==='team')).sort((x,y)=>x.d-y.d);   // the club rating: pair tournaments (not team matches)
-  const R={};
+  const R={}, yNow=new Date().getFullYear();
   for(const {a,i,d} of arc){
     const mp=calcMP(a.boards||{},a.movements||{}), P=a.pairs||{};
     const rows=Object.keys(P).filter(id=>!P[id].isPhantom&&mp[id]&&mp[id].top>0).map(id=>({id,pct:mp[id].mp/mp[id].top*100})).sort((x,y)=>y.pct-x.pct);
+    const pp=rtPlacePts(rows), f=Math.pow(RT_DECAY,Math.max(0,yNow-new Date(d).getFullYear()));
     rows.forEach((r,k)=>{
-      const [p1,p2]=splitPairName(P[r.id].name||'').map(rtFix), delta=(r.pct-50)*0.6;
+      const [p1,p2]=splitPairName(P[r.id].name||'').map(rtFix), pts=pp[k].pts;
       for(const [me,pa] of [[p1,p2],[p2,p1]]){ if(!me) continue; const key=rtKey(me);
-        const e=R[key]||(R[key]={n:me,r:1500,g:0,h:[]}); e.r+=delta; e.g++; e.n=me;
-        e.h.push({i,d,t:(a.state&&a.state.name)||'',pa,pct:r.pct,place:k+1,of:rows.length,delta,r:e.r}); }
+        const e=R[key]||(R[key]={n:me,r:0,t:0,g:0,h:[]}); e.r+=pts*f; e.t+=pts; e.g++; e.n=me;
+        e.h.push({i,d,t:(a.state&&a.state.name)||'',pa,pct:r.pct,place:pp[k].place,of:rows.length,pts,now:pts*f}); }
     });
   }
   return R;
 }
+const rtSort=(a,b)=>b.r-a.r||b.t-a.t||b.g-a.g;
+const rtN=v=>(Math.round(v*10)/10).toFixed(1);
 // the player's card (from their BridgePlay card, e.g. ♦10), when BridgePlay knows them
 function rtCard(n){
   try{ const P=window.parent; if(!P||P===window||!P.eval) return '';
@@ -543,22 +555,22 @@ function rtCard(n){
 }
 let RTV='list';
 function ratingHtml(){
-  const L=v=>window.i18nText?i18nText(v):v, R=Object.values(clubRating()).sort((a,b)=>b.r-a.r);
+  const L=v=>window.i18nText?i18nText(v):v, R=Object.values(clubRating()).sort(rtSort);
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="ihead"><span></span><h1>${L('Club rating')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
     <div class="rtabs"><a onclick="ccResultsIndex()">📄 ${L('Results')}</a><a class="on">🏅 ${L('Club rating')}</a></div>
-    ${R.length?`<table class="rank rtg"><thead><tr><th>#</th><th>${L('Player')}</th><th>${L('Rating')}</th><th>${L('Tournaments')}</th></tr></thead><tbody>${R.map((e,k)=>`<tr><td>${k+1}</td><td class="nm" onclick="ccPlayerPage('${esc(rtKey(e.n)).replace(/'/g,"\\'")}')">${rtCard(e.n)}${esc(e.n)}</td><td class="n"><b>${Math.round(e.r)}</b></td><td class="n">${e.g}</td></tr>`).join('')}</tbody></table>`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
+    ${R.length?`<table class="rank rtg"><thead><tr><th>#</th><th>${L('Player')}</th><th>${L('Rating')}</th><th>${L('Total')}</th><th>${L('Tournaments')}</th></tr></thead><tbody>${R.map((e,k)=>`<tr><td>${k+1}</td><td class="nm" onclick="ccPlayerPage('${esc(rtKey(e.n)).replace(/'/g,"\\'")}')">${rtCard(e.n)}${esc(e.n)}</td><td class="n"><b>${rtN(e.r)}</b></td><td class="n">${rtN(e.t)}</td><td class="n">${e.g}</td></tr>`).join('')}</tbody></table><div class="rtnote">${L('Rating points: in each tournament the first half of the field earns points (as WBF / EBL master points). Every new year older points lose 15%; the total never falls.')}</div>`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
 function playerHtml(key){
   const L=v=>window.i18nText?i18nText(v):v, e=clubRating()[key];
   if(!e) return ratingHtml();
-  const all=Object.values(clubRating()).sort((a,b)=>b.r-a.r), place=all.findIndex(x=>rtKey(x.n)===key)+1;
+  const all=Object.values(clubRating()).sort(rtSort), place=all.findIndex(x=>rtKey(x.n)===key)+1;
   const dd=d=>{ const x=new Date(d); return String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+x.getFullYear(); };
   return `<div class="ccr pp"><div class="bar"><button class="btn btn-ghost" onclick="ccRatingPage()">‹ ${L('Club rating')}</button><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
-    <h1>${rtCard(e.n)}${esc(e.n)}</h1><div class="big">${Math.round(e.r)}</div>
-    <div class="sub">${L('Club rating')} · #${place} / ${all.length} · ${e.g} ${L('Tournaments').toLowerCase()}</div>
-    <table class="rank"><thead><tr><th>${L('Date')}</th><th>${L('Tournament')}</th><th>${L('Partner')}</th><th>%</th><th>#</th><th>±</th><th>${L('Rating')}</th></tr></thead><tbody>
-    ${e.h.slice().reverse().map(h=>`<tr class="pr" onclick="ccResultsPage(${h.i})"><td>${dd(h.d)}</td><td class="nm">${esc(h.t)}</td><td class="nm">${esc(h.pa||'')}</td><td class="n">${h.pct.toFixed(1)}</td><td class="n">${h.place}/${h.of}</td><td class="n ${h.delta>=0?'up':'dn'}">${h.delta>=0?'+':''}${h.delta.toFixed(1)}</td><td class="n">${Math.round(h.r)}</td></tr>`).join('')}</tbody></table></div>`;
+    <h1>${rtCard(e.n)}${esc(e.n)}</h1><div class="big">${rtN(e.r)}</div>
+    <div class="sub">${L('Club rating')} · #${place} / ${all.length} · ${L('Total')} ${rtN(e.t)} · ${e.g} ${L('Tournaments').toLowerCase()}</div>
+    <table class="rank"><thead><tr><th>${L('Date')}</th><th>${L('Tournament')}</th><th>${L('Partner')}</th><th>%</th><th>#</th><th>${L('Points')}</th></tr></thead><tbody>
+    ${e.h.slice().reverse().map(h=>`<tr class="pr" onclick="ccResultsPage(${h.i})"><td>${dd(h.d)}</td><td class="nm">${esc(h.t)}</td><td class="nm">${esc(h.pa||'')}</td><td class="n">${h.pct.toFixed(1)}</td><td class="n">${h.place}/${h.of}</td><td class="n ${h.pts>0?'up':''}">${h.pts>0?'+'+rtN(h.pts)+(h.now<h.pts-0.05?` <small>(→ ${rtN(h.now)})</small>`:''):'–'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 window.ccRatingPage=async function(){ try{ await Promise.all([DB.get('archives'),DB.get('playerdb')]); }catch(e){} const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${ratingHtml()}`; el.scrollTop=0; };
 window.ccPlayerPage=function(key){ const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${playerHtml(key)}`; el.scrollTop=0; };
