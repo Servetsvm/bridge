@@ -30,9 +30,21 @@ const warnText = club => `⏰ ${club}: 30 dakikadır skor girilmedi. Turnuva bit
     for (const d of Object.values(B)) { if (d && d.time) last = Math.max(last, t(d.time)); if (d && d.status === 'done') any++; }
     if (!last) continue;
     const idle = Date.now() - last, club = (list[id] && list[id].n) || id;
+    // every board of every round played (a table can play the last round ahead of the others, and then nothing finished it:
+    // Alanya, 2026-12-16): ten quiet minutes and the tournament is finished, no message first
+    let full = false;
+    if (s.movement !== 'social' && s.roundCount && idle >= 10 * 60e3) {
+      const [mv0, pr0] = await Promise.all(['movements', 'pairs'].map(k => get(base + '/' + k).catch(() => null)));
+      let n = 0, d = 0;
+      for (const [k, m] of Object.entries(mv0 || {})) { const [r, tb] = k.split('_').map(Number); if (!m || r > s.roundCount) continue;
+        if (((pr0 || {})[m.ns] || {}).isPhantom || ((pr0 || {})[m.ew] || {}).isPhantom) continue;
+        for (let b = m.boardStart || 1; b <= (m.boardEnd || 0); b++) { n++; if ((B[tb + '_' + r + '_' + b] || {}).status === 'done') d++; } }
+      full = n > 0 && d >= n;
+      if (full) console.log('  every board played (' + d + '/' + n + ')');
+    }
     console.log(id, '|', s.name, '| idle', Math.round(idle / 60e3), 'min | boards done', any, s._idleWarnAt ? '| warned' : '');
     // half an hour without a score: the message (once for this quiet spell)
-    if (idle >= WARN && !(t(s._idleWarnAt) > last)) {
+    if (!full && idle >= WARN && !(t(s._idleWarnAt) > last)) {
       let k = s._by;
       if (!k) { const info = await get('gate/clubs/' + id + '/info').catch(() => null); k = info && info.owner; }
       if (k) {
@@ -45,8 +57,9 @@ const warnText = club => `⏰ ${club}: 30 dakikadır skor girilmedi. Turnuva bit
       continue;
     }
     // half an hour after the message, still no score: finished
-    if (idle >= CLOSE && t(s._idleWarnAt) > last && Date.now() - t(s._idleWarnAt) >= 25 * 60e3) {
-      s.status = 'finished'; s._finishedAt = new Date().toISOString(); s._autoFinished = 'idle';
+    if (full || (idle >= CLOSE && t(s._idleWarnAt) > last && Date.now() - t(s._idleWarnAt) >= 25 * 60e3)) {
+      if (full) s.currentRound = s.roundCount;
+      s.status = 'finished'; s._finishedAt = new Date().toISOString(); s._autoFinished = full ? 1 : 'idle';
       let [pairs, movements, hands, dd] = await Promise.all(['pairs', 'movements', 'hands', 'dd'].map(k => get(base + '/' + k).catch(() => null)));
       let Bx = B; const tr = socialTrim(s, B, pairs || {}, movements || {});   // Social Bridge: only the tables and the boards played
       if (tr) { Object.assign(s, tr.state); Bx = tr.boards; pairs = tr.pairs; movements = tr.movements; if (!DRY) { await put(base + '/boards', Bx); await put(base + '/pairs', pairs); await put(base + '/movements', movements); } }

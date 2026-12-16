@@ -420,6 +420,8 @@ window.selRole=function(r){
   const pin=false;   // the TD (the club's owner too): the club's password, once on this device
   inp.type=r==='table'?'text':'password';
   inp.placeholder=r==='table'?(window._bgWantTable?'Your table\'s code (4 digits)':'Table code (4 digits)'):r==='superadmin'||(r==='admin'&&bgTestOn())?'🧪 Super admin password (at least 6)':pin?'Your BridgePlay PIN':'Club password'; inp.inputMode=r==='superadmin'?'text':'numeric'; inp.maxLength=r==='table'||pin?4:40;
+  // the TD's password: the keyboard comes up at once (the user, 2026-12-16), no tap on the box first
+  if(r!=='table'&&r!=='screen'){ inp.autofocus=true; [60,400,1200].forEach(ms=>setTimeout(()=>{ const ls=document.getElementById('loginScreen'); if(role===r&&ls&&ls.style.display!=='none'&&document.activeElement!==inp){ try{ inp.focus({preventScroll:true}); inp.click(); }catch(e){} } },ms)); }
   const sw=document.getElementById('roleSwitch'); if(sw){ sw.style.display=r==='table'?'':'none'; sw.textContent=r==='admin'?'🃏 Table':'🧑‍⚖️ TD'; }   // the admin's sign-in has no Table switch (the tables open from BridgePlay)
 };
 window.switchAdminRole=()=>selRole(role==='admin'?'table':'admin');

@@ -799,6 +799,9 @@ async function bgAutoNextRound(){
     const f=await DB.get('state'); if(!f||f.status!=='running'||f.currentRound!==s.currentRound) return;
     f.currentRound=nextR; f._roundStartedAt=new Date().toISOString(); await setState(f);
     addLog('ok','Round '+nextR+' started','');
+    // the tables may have played the last round already (a table goes one round ahead: Alanya, 2026-12-16 — round 9
+    // was all played while the tournament still said round 8, and nothing finished it): the tournament ends at once
+    if(nextR>=f.roundCount){ _bgAutoNexting=false; await bgQuickFinish(); }
   }catch(e){ console.warn('auto next round',e); }
   finally{ _bgAutoNexting=false; }
 }

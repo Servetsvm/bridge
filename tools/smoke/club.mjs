@@ -154,7 +154,14 @@ try {
       }
       for (let i = 0; i < 20; i++) { const m = r0.mv[r + '_1']; if (!real(m) || BM().boards[`1_${r}_${m.boardEnd}`]) break; await wait(300); }
       if (real(r0.mv[r + '_1']) && !BM().boards[`1_${r}_${r0.mv[r + '_1'].boardEnd}`]) fail(`${spec}, round ${r}: table 1's confirmed score was not saved`);
-      if (r < r0.rounds) {
+      if (r === r0.rounds - 1 && r > 1) {
+        // the last round played ahead (a table may play one round ahead: Alanya, 2026-12-16 — every board of the last round
+        // was in while the tournament still said the round before, and it never finished): the round change finishes it
+        for (const [k, m] of Object.entries(r0.mv)) { const [rr, t] = k.split('_').map(Number); if (rr !== r0.rounds || !real(m)) continue; for (let b = m.boardStart; b <= m.boardEnd; b++) BM().boards[t + '_' + rr + '_' + b] = score(t, rr, b); }
+        for (let i = 0; i < 67 && BM().state.status === 'running'; i++) { if (i % 10 === 0) await f.evaluate(() => bgAutoNextRound()); await wait(300); }
+        if (BM().state.status !== 'finished') fail(`${spec}: the last round was played ahead of round ${r}; when round ${r} finished, the tournament did not end (round ${BM().state.currentRound})`);
+        break;
+      } else if (r < r0.rounds) {
         // a slow machine (GitHub's): try the round change again now and then, up to 20 s
         for (let i = 0; i < 67 && BM().state.currentRound === r; i++) { if (i % 10 === 0) await f.evaluate(() => bgAutoNextRound()); await wait(300); }
         if (BM().state.currentRound !== r + 1) fail(`${spec}: every table finished round ${r}, round ${r + 1} did not start`);

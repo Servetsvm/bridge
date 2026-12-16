@@ -568,7 +568,7 @@ function renderTableDetail(tableNo){
   if(allDone)unlockTable(tableNo); // Remove lock — table finished
   window._bgEndOf=allDone&&R<s.roundCount?R:null;
   if(allDone&&R<s.roundCount) bgAutoNextRound();
-  if(allDone&&R>=s.roundCount&&s.currentRound>=s.roundCount) bgQuickFinish();   // the last round's boards all played: the tournament ends by itself (results archived)
+  if(allDone&&R>=s.roundCount) (s.currentRound>=s.roundCount?bgQuickFinish():bgAutoNextRound());   // the last round's boards all played: the tournament ends by itself (results archived); played ahead of the others: the round before must finish first, then it ends
   let actionHTML='';
   // a table phone: the round's end (where the pairs go) comes by itself a little after the last board
   if(allDone&&typeof tpHere==='function'&&tpHere()) tpEndMark(s._startedAt,R);

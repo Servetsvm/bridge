@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v988`, kulüpler `kulup-v327`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v989`, kulüpler `kulup-v328`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v988`, kulü
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-16
+- Alanya Howell'i (4½ masa, 9 tur) bitmedi: bütün 108 board girildi ama durum "Tur 8/9"da kaldı. Neden: masa bir tur önde oynayabildiği için (`bmEarlyOk`) 9. tur, 8. tur bitmeden tamamlandı; son board'u giren masa `currentRound` 8 olduğundan bitirmedi, 8. turu bitiren `bgAutoNextRound` turu 9 yapıp duruyordu. Artık son tura geçen `bgAutoNextRound` hemen `bgQuickFinish` çağırır, son turu önde bitiren masa da `bgAutoNextRound` dener; `close.js` her turun her board'u girilmiş ve 10 dk sessiz turnuvayı mesajsız bitirir. club.mjs: son turu önden oynatıp bitişi denetler (eski kodda hata verdi). TD şifre kutusunda klavye kendiliğinden açılır (`selRole`, focus). v989 / kulup-v328.
 
 ### 2026-12-14
 - BridgeScore'u tutan çift dinlenirse (kullanıcı, Alanya 4½ masa): yeni test `tools/smoke/bye.mjs` (iki ayrı telefon, sahte DB; `BYE_TOURN`). Telefon A masayı tutar → tur sonunda "📱 ☕ Gelecek turda dinleniyorsunuz", OK → sonraki turda "Bu turda dinleniyorsunuz", hiçbir masayı kilitlemez; o masaya gelen çiftin telefonu B masayı alır, skor girer; bir sonraki turda A çiftinin yeni masasını kendiliğinden alır. Howell 3½ / 4½ 3x24 / 5½ geçti, hata yok, kod değişmedi.
