@@ -225,6 +225,11 @@ try {
       if (boards !== nb || st !== nb) return `boards ${boards}/${st} of ${nb}`; if (rows !== np) return `ranking rows ${rows} of ${np}`;
       if (!txt.includes(' 3NT N 10 SA ' + want + ' ')) return 'the corrected result is not in it'; return ''; }, new Set(Object.keys(rec.boards).filter(k => !rec.boards[k].notPlayed).map(k => k.split('_')[2])).size, Object.values(rec.pairs).filter(p => !p.isPhantom).length, want);
     if (fed) fail(spec + ', federation file: ' + fed);
+    // the Neuberg trial page (Sonuçlar → 📐): its ranking and the boards, then the normal page again
+    const nbx = await f.evaluate(async (np) => { await ccResultsIndex(); const c = document.querySelector('.nbcard'); if (!c) return 'no Neuberg card'; c.click(); await new Promise(r => setTimeout(r, 600));
+      const rows = document.querySelectorAll('#ccLayer table.rank tr').length - 1; if (rows !== np) return `ranking rows ${rows} of ${np}`; if (!document.querySelector('#ccLayer .bd')) return 'no boards';
+      await ccResultsPage(0); if (document.querySelector('#ccLayer .nbinfo')) return 'the normal page still shows Neuberg'; ccResultsClose && ccResultsClose(); return ''; }, Object.values(rec.pairs).filter(p => !p.isPhantom).length);
+    if (nbx) fail(spec + ', Neuberg page: ' + nbx);
     console.log(`club test: ${spec}: ${r0.rounds} rounds, ${played} boards played, finished and archived`);
     summary.push(`${spec}: ${r0.rounds} tur, ${played} board ✓`);
   }

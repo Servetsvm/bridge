@@ -48,20 +48,22 @@ function ddHtml(a){
 
 // everything the page shows, from the tournament as it stands
 function collect(){
-  const s=getState(), pairs=getPairs(), boards=getBoards(), mv=getMovements(), mp=calcMP(), sh=scoringShows();
+  const s=getState(), pairs=getPairs(), boards=getBoards(), mv=getMovements(), mp=calcMP(undefined,undefined,NEUB), sh=scoringShows();
   const hands=(typeof ccHandsList==='function'?ccHandsList():(_cache['hands']||[])), dd=_cache['dd']||{};
   const ranking=Object.keys(pairs).filter(id=>!pairs[id].isPhantom).map(id=>{ const d=mp[id]||{mp:0,top:0,imp:0,boards:0}; return {id,no:pairNo(id),name:pairs[id].name||id,mp:d.mp,top:d.top,pm:d.mp-d.top/2,pct:d.top>0?d.mp/d.top*100:0,imp:d.imp||0,boards:d.boards}; })
     .sort((a,b)=>sh.byImp?b.imp-a.imp:(b.pct-a.pct||b.mp-a.mp));
   // each board: its results, each with the match points of both sides on that board
   const by={};
   for(const [k,b] of Object.entries(boards)){ if(!b||b.status!=='done'||b.notPlayed||b.sum) continue; const [t,r,bn]=k.split('_'); const m=mv[r+'_'+t]||{}; (by[bn]=by[bn]||[]).push({t:+t,r:+r,ns:m.ns,ew:m.ew,b}); }
+  const E=NEUB?Math.max(0,...Object.values(by).map(L=>L.length)):0;   // Neuberg: a board with fewer results scaled up to the full top
   for(const L of Object.values(by)){
-    const sc=L.filter(x=>typeof x.b.nsScore==='number'), top=Math.max(0,(sc.length-1)*2);
+    const sc0=L.filter(x=>typeof x.b.nsScore==='number'), nb=NEUB&&sc0.length>1&&sc0.length<E, ftop=(E-1)*2;
+    const sc=sc0, top=nb?ftop:Math.max(0,(sc.length-1)*2), nz=v=>nb?(v+1)*E/sc.length-1:v;
     for(const x of L){
       if(Array.isArray(x.b.xmp)){ const [a,b,t]=x.b.xmp; x.nsMP=+a; x.ewMP=+b; x.top=+t; x.pm=x.nsMP-x.top/2; x.imp=null; continue; }   // brought in: the other program's match points
-      if(typeof x.b.nsScore!=='number'){ x.nsMP=x.ewMP=null; if(x.b.adjusted&&typeof ADJ_PCT!=='undefined'&&ADJ_PCT[x.b.nsScore]!=null){ const at=Math.max(2,top); x.top=at; x.nsMP=ADJ_PCT[x.b.nsScore]*at; x.ewMP=(ADJ_PCT[x.b.ewScore]!=null?ADJ_PCT[x.b.ewScore]:ADJ_PCT[x.b.nsScore])*at; x.pm=x.nsMP-at/2; x.imp=ADJ_IMP[x.b.nsScore]; } continue; }
+      if(typeof x.b.nsScore!=='number'){ x.nsMP=x.ewMP=null; if(x.b.adjusted&&typeof ADJ_PCT!=='undefined'&&ADJ_PCT[x.b.nsScore]!=null){ const at=nb?ftop:Math.max(2,(sc.length-1)*2); x.top=at; x.nsMP=ADJ_PCT[x.b.nsScore]*at; x.ewMP=(ADJ_PCT[x.b.ewScore]!=null?ADJ_PCT[x.b.ewScore]:ADJ_PCT[x.b.nsScore])*at; x.pm=x.nsMP-at/2; x.imp=ADJ_IMP[x.b.nsScore]; } continue; }
       let m=0,imp=0; for(const y of sc){ if(y===x) continue; m+=x.b.nsScore>y.b.nsScore?2:x.b.nsScore===y.b.nsScore?1:0; imp+=scoreToIMP(x.b.nsScore-y.b.nsScore); }
-      x.nsMP=sc.length>1?m:null; x.ewMP=sc.length>1?top-m:null; x.pm=sc.length>1?m-top/2:null; x.imp=sc.length>1?imp/(sc.length-1):null; x.top=top;
+      m=nz(m); x.nsMP=sc.length>1?m:null; x.ewMP=sc.length>1?top-m:null; x.pm=sc.length>1?m-top/2:null; x.imp=sc.length>1?imp/(sc.length-1):null; x.top=top;
     }
     L.sort((p,q)=>(q.b.nsScore||0)-(p.b.nsScore||0));
   }
@@ -203,7 +205,7 @@ function pageHtml(withBar){
   const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
   const num=v=>typeof v==='number'&&isFinite(v)?(v+0||0).toLocaleString(loc,{minimumFractionDigits:2,maximumFractionDigits:2}):'';
   const pts=x=>sh.byImp?x.imp:x.pm;   // a result's points: ± match points, or IMPs in a team match
-  const conCells=b=>{ const pass=!b.level; return pass?`<td class="c" colspan="3">PASS</td><td class="c">${suitHtml(b.lead||'')}</td>`:`<td class="c l">${suitHtml(b.level+(b.suit||'')+(b.doubled||''))}</td><td>${esc(b.declarer||'')}</td><td>${b.level+6+(+b.result||0)}</td><td class="c">${suitHtml(b.lead||'')}</td>`; };
+  const conCells=b=>{ const pass=!b.level; if(pass&&b.adjusted&&typeof b.nsScore==='string') return `<td class="c" colspan="4">${esc(b.nsScore)} / ${esc(b.ewScore||b.nsScore)}</td>`; return pass?`<td class="c" colspan="3">PASS</td><td class="c">${suitHtml(b.lead||'')}</td>`:`<td class="c l">${suitHtml(b.level+(b.suit||'')+(b.doubled||''))}</td><td>${esc(b.declarer||'')}</td><td>${b.level+6+(+b.result||0)}</td><td class="c">${suitHtml(b.lead||'')}</td>`; };
   // a pair tapped in the ranking: its boards (the opponents, the contract, the result, the points), and the points again by
   // who played the hand: as declarer, or in defence by who led, under each player's name
   const pairBoards=(id,name)=>{
@@ -240,12 +242,12 @@ function pageHtml(withBar){
     imp:!!sh.byImp,h:[L('Place'),L('Pair'),L('Name'),sh.byImp?'IMP':L('Points'),'%'],
     rows:ranking.map((p,i)=>[String(i+1),String(p.no||''),String(p.name||''),sh.byImp?num(p.imp):num(p.pm),sh.byImp?'':num(p.pct)])};
   window._ccShareTxt='🏆 '+(CLUB_NAME?CLUB_NAME+' — ':'')+window._ccShare.title+'\n\n'+ranking.map((p,i)=>`${i+1}. ${p.name||p.no}  ${sh.byImp?num(p.imp)+' IMP':num(p.pct)+' %'}`).join('\n');
-  const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools">${nameOnly?'':`<button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button>`}<button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
+  const head=NEUB?`<div class="bar"><button class="btn btn-ghost" onclick="ccResultsIndex()">‹ ${L('Results')}</button><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div><div class="ihead"><span></span><h1>📐 ${L('Neuberg results')}</h1><span></span></div>`:withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools">${nameOnly?'':`<button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button>`}<button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))}${String(s.name||'').includes(date)?'':' '+esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
-    ${!nameOnly&&typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED==='n'?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`
+    ${!nameOnly&&typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&!NEUB&&nedCan()?(NED==='n'?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`
       :NED==='s'?`<div class="nedbar"><span style="margin-right:auto;align-self:center;font-weight:700;color:#1d5534">✏️ ${L('Tap ✏️ next to a result')}</span><button class="nedsave" onclick="ccNamesCancel()">✓ ${L('Done')}</button></div>`
-      :`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccNamesEdit('s')">✏️ ${L('Correct the score')}</button></div>`):''}${rank}${nameOnly?'':`<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div>`}</div>`;
+      :`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccNamesEdit('s')">✏️ ${L('Correct the score')}</button></div>`):''}${NEUB?neubergBody():rank}${nameOnly?'':`<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div>`}</div>`;
 }
 /* the pages of boards (two on a wide screen, one on a phone); runs in the program and inside the saved page, so it
    uses nothing from the program */
@@ -375,13 +377,13 @@ function ccResultsDraw(){
 // one tournament's page: i = its place in the archive; nothing given: the tournament just finished (else the last one)
 window.ccResultsPage=async function(i){
   try{ await Promise.all(['hands','dd','boards','pairs','movements','state','archives','teamArch'].map(k=>DB.get(k))); }catch(e){}
-  NED=false; RUN_OK=false;
+  NED=false; RUN_OK=false; NEUB=false;
   if(i==null&&getState().status!=='finished'&&!resArc().length){ ccResultsIndex(); return; }   // the tournament being played: not to the players
   SRC=i!=null?i:(getState().status==='finished'?null:0);
   layerEl(); ccResultsDraw();
 };
 // the list of the club's results: a tab for each year, the months newest first, each tournament's date and name
-let IDXY=null, IDXT='res';   // the results' tab: the tournaments (res), or the team matches (team)
+let IDXY=null, IDXT='res', NEUB=false;   // the results' tab (res, team…); NEUB: the Neuberg page (match points scaled up on boards with fewer results)
 // a team match's score from its archive: each board's IMPs to the team that won it (team A NS at the first table of each match)
 window.teamScoreOf=a=>teamScoreOf(a);
 function teamScoreOf(a){
@@ -397,6 +399,7 @@ const IDX_CSS=`.ccr .ihead{display:flex;align-items:center;justify-content:cente
 .ccr .ihead span{flex:0 1 100px;height:5px;background:#f39c12;border-radius:2px}
 .ccr .ihead h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:2.3rem;letter-spacing:1px;text-transform:uppercase;color:#222}
 .ccr .iclub{color:#555;margin:0 0 12px;font-size:1.05rem}
+.ccr .nbcard{display:flex;flex-direction:column;gap:2px;background:#eef7f0;border:2px solid #2e7d4f;border-radius:12px;padding:10px 14px;margin:8px 0;cursor:pointer}.ccr .nbcard b{color:#1d5534;font-size:1.1rem}.ccr .nbcard small{color:#2e7d4f;font-weight:700}
 .ccr .ytabs{display:flex;flex-wrap:wrap;border-bottom:1px solid #dee2e6;margin:0 0 6px}
 .ccr .ytabs a{padding:10px 22px;color:#2e7d32;cursor:pointer;font-size:1.15rem;border:1px solid transparent;border-radius:6px 6px 0 0;text-decoration:none}
 .ccr .ytabs a.on{color:#222;border-color:#dee2e6 #dee2e6 #fff;background:#fff;margin-bottom:-1px}
@@ -425,9 +428,28 @@ function indexHtml(){
     <div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
     <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasOnl?`<a class="${IDXT==='onl'?'on':''}" onclick="ccResultsTab('onl')">🌐 ${L('Online tournament')}</a>`:''}${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
     ${IDXT==='res'&&getState().status==='running'?`<div style="background:#fff7e0;border:2px solid #d4a017;border-radius:12px;margin:8px 0;padding:10px 12px"><div style="font-weight:800;color:#1d5534;margin-bottom:8px">🟢 ${esc(getState().name||L('Tournament'))} · 🔑 TD</div><div class="nedbar" style="justify-content:flex-start;margin:0"><button class="nedgo" onclick="ccRunOpen('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccRunOpen('s')">✏️ ${L('Correct the score')}</button></div></div>`:''}
+    ${IDXT==='res'&&list[0]&&!Object.values(list[0].a.boards||{}).some(b=>b&&Array.isArray(b.xmp))?`<div class="nbcard" onclick="ccNeubergPage(${list[0].i})"><b>📐 ${L('Neuberg results')}</b><span>${dd(list[0].d)} · ${esc(list[0].name)}</span><small>${L('Trial: the last tournament scored with the Neuberg formula')} ›</small></div>`:''}
     ${years.length?`<div class="ytabs">${years.map(y=>`<a class="${y===IDXY?'on':''}" onclick="ccResultsYear(${y})">${y}</a>`).join('')}</div>
     ${months.map(m=>`<div class="imon">${esc(m.t)}</div><div>${m.rows.map(x=>`<div class="ir" onclick="ccResultsPage(${x.i})"><span>${dd(x.d)}</span><a href="#" onclick="return false">${esc(x.name)}</a></div>`).join('')}</div>`).join('')}`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
+// the last tournament scored with the Neuberg formula (the user: a trial page for the players): both rankings side by side,
+// and the boards with fewer results (only those change)
+function neubergBody(){
+  const L=v=>window.i18nText?i18nText(v):v;
+  const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
+  const num=v=>(+v||0).toLocaleString(loc,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const B=getBoards(), M=getMovements(), P=getPairs(), s=getState();
+  const rows=mp=>Object.keys(P).filter(id=>!P[id].isPhantom&&mp[id]&&mp[id].top>0).map(id=>({id,pct:mp[id].mp/mp[id].top*100})).sort((x,y)=>y.pct-x.pct);
+  const nr=rows(calcMP(B,M,true)), or=rows(calcMP(B,M,false)), op={}; or.forEach((r,k)=>{ r.k=k+1; op[r.id]=r; });
+  const cnt={}; for(const [k,b] of Object.entries(B)){ if(!b||b.status!=='done'||b.notPlayed) continue; const bn=k.split('_')[2]; const c=cnt[bn]||(cnt[bn]={n:0,a:0}); if(typeof b.nsScore==='number') c.n++; else if(b.adjusted) c.a++; }
+  const E=Math.max(0,...Object.values(cnt).map(c=>c.n+c.a)), few=Object.keys(cnt).filter(bn=>cnt[bn].n<E).sort((x,y)=>x-y);
+  return `<div class="nbinfo">${L('When a board has fewer results than the others (not played, an average score), Neuberg scales its points up to the full top, so every board counts the same. Boards played at every table do not change.')}</div>
+    <table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th><th>Neuberg %</th><th>${L('Now')} %</th><th>±</th></tr>
+    ${nr.map((r,k)=>{ const o=op[r.id]||{pct:0,k:0}, d=r.pct-o.pct, mv=o.k-(k+1);
+      return `<tr><td>${k+1}${mv?` <small class="${mv>0?'up':'dn'}">${mv>0?'▲':'▼'}${Math.abs(mv)}</small>`:''}</td><td>${esc(pairNo(r.id))}</td><td class="nm">${esc(P[r.id].name||r.id)}</td><td class="n"><b>${num(r.pct)}</b></td><td class="n">${num(o.pct)}</td><td class="n ${d>0.004?'up':d<-0.004?'dn':''}">${Math.abs(d)<0.005?'0':(d>0?'+':'')+num(d)}</td></tr>`; }).join('')}</table>
+    <div class="nbinfo">${few.length?`${L('Boards with fewer results')}: ${few.map(bn=>`<a href="#b${esc(bn)}" onclick="return window.ccrGo?ccrGo('${esc(bn)}'):true"><b>${esc(bName(+bn,s))}</b></a> (${cnt[bn].n}${cnt[bn].a?' + '+cnt[bn].a+' '+L('average'):''} / ${E})`).join(', ')}`:L('Every board was played at every table: the two rankings are the same.')}</div>`;
+}
+window.ccNeubergPage=async function(i){ try{ await Promise.all(['archives','hands','dd'].map(k=>DB.get(k))); }catch(e){} NED=false; RUN_OK=false; SRC=+i; NEUB=true; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}.ccr .nbinfo{background:#f3f8f4;border:1px solid #cfe0d4;border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.45;color:#1d2733}</style>${withSrc(()=>pageHtml(true))}`; el.scrollTop=0; pager(); };
 // the single table in turns (BridgePlay, a club card's 🪑 Single table): kept apart in sbi/<id> (res = pairs' IMP, rounds won, rounds);
 // never an archived tournament, never in the club rating
 let ONE=null, ONEI=null;
@@ -450,6 +472,7 @@ function oneIdxHtml(L,loc,hasTeam){
 window.ccOneOpen=function(id){ ONEI=id; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; el.scrollTop=0; };
 window.ccResultsYear=function(y){ IDXY=y; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; };
 window.ccResultsIndex=async function(){
+  NEUB=false;
   try{ await Promise.all([DB.get('archives'),DB.get('teamArch'),DB.get('state'),oneLoad()]); }catch(e){}
   const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; el.scrollTop=0;
 };

@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v999`, kulüpler `kulup-v338`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1000`, kulüpler `kulup-v339`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v999`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-16
+- **📐 Neuberg deneme sayfası** (kullanıcı: "son turnuva için ek sonuç sayfası, oyuncular beğenirse devam"; sonra "bordları da ekle"): `calcMP(B,M,neu)` (core.js) — daha az sonuçlu board'da MP' = (MP+1)·E/n − 1, top (E−1)·2, ortalama skor tam top'tan; normal hesap değişmedi. Sonuçlar listesinin üstünde son (çiftler, dışarıdan yüklenmemiş) turnuva için kart `.nbcard` → `ccNeubergPage(i)` (`NEUB` bayrağı: `collect` board puanlarını da Neuberg'le, `pageHtml` başlık + `neubergBody`: açıklama, Neuberg % / Şimdi % / ± / ▲▼ sıra, az sonuçlu board'lar), altında bütün board'lar. Alanya 16.12 (gerçek arşiv, yalnız okundu, kullanıcı izniyle): yalnız Board 16 (3 skor + 1 ortalama) değişir; 7./8. (43,66 eşit) → Ö Öden & Servet 44,21 / M Öztekin & İ Çalışkan 43,29. Ortalama skor satırı artık PAS değil "A- / A+". club.mjs Neuberg sayfasını denetler. 7 yazı 10 dil. v1000 / kulup-v339.
 - **📤 Federasyon dosyası** (kullanıcı: turnuva bitince federasyona gönderilecek dosya, oyuncu dereceleri + board sonuçları, hep Kayıtlar'da; "PBN olabilir"): `ccFedFile(i)` (results-page.js, `fedPbn` `collect()`'ten): PBN 2.1 — her board'da Event/Site (kulüp)/Date/Board/Dealer/Vulnerable/Deal/Scoring MP (takım maçında IMP) + `[ScoreTable]` (Round, Table, PairId_NS/EW, Contract, Declarer, Result löve, Lead, Score_NS/EW, MP_NS/EW ya da IMP), ilk board'da `[TotalScoreTable]` (Rank, PairId, TotalScoreMP, TotalPercentage, NrBoards, Names). Telefonda paylaş penceresi (WhatsApp/e-posta), olmazsa indirir; ad `kulüp_tarih_turnuva.pbn`. Düğme: TD → Kayıtlar'da her eski turnuva satırının altında ve bitmiş şu anki turnuvada, Eski turnuvalar → turnuva (eski 🃏 PBN yerine). club.mjs: board sayısı, sıralama satırları, düzeltilen skor dosyada. 2 yazı 10 dil. v999 / kulup-v338.
 - Süren turnuvada isim ve skor düzeltme ayrı (kullanıcı: yalnız isim düzelten skoru görmesin): Sonuçlar listesindeki 🟢 satırında iki düğme ✏️ İsimleri düzelt / ✏️ Skoru düzelt (`ccRunOpen('n'|'s')`, her biri kulüp şifresi); isim modunda (`nameOnly`) yalnız çift no + ad kutuları (puan, %, board'lar, WhatsApp yok), Kaydet/İptal listeye döner. TD şifre kutusu sonuç sayfasının arkasında kalıyordu (`.modal-bg` z-index 200 < `#ccLayer` 9000) → 100010. club.mjs denetler. v998 / kulup-v337.
 - Sonuç sayfasında iki ayrı düğme (kullanıcı): ✏️ İsimleri düzelt (`ccNamesEdit('n')`, Kaydet/İptal) ve ✏️ Skoru düzelt (`ccNamesEdit('s')`: board satırlarında ✏️, üstte ✓ Bitti); her biri basınca kulüp şifresi sorar (süren turnuvada da). Başlıkta tarih bir kez. v997 / kulup-v336.

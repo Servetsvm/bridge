@@ -385,7 +385,9 @@ const fmtImp=v=>{ const x=Math.round((v||0)*10)/10; return (x>0?'+':'')+x.toFixe
 // the TD's adjusted scores: average plus (60%), average (50%), average minus (40%), nothing
 const ADJ_PCT={'A+':0.6,'A':0.5,'A-':0.4,'0':0};
 const ADJ_IMP={'A+':3,'A':0,'A-':-3,'0':-8};
-function calcMP(B,M){
+// neu: the Neuberg formula — a board with fewer results than the others (not played, an adjusted score) is scaled up to the
+// full top: MP' = (MP+1)·E/n − 1 (E = the most results any board has, n = this board's real results; 2 points a pair beaten)
+function calcMP(B,M,neu){
   const boards=B||getBoards();const movements=M||getMovements();
   const boardScores={};
   Object.entries(boards).forEach(([key,b])=>{
@@ -404,13 +406,14 @@ function calcMP(B,M){
   });
   const pairMP={};
   const add=(id,mp,top,imp)=>{ if(!id)return; if(!pairMP[id])pairMP[id]={mp:0,boards:0,top:0,imp:0}; pairMP[id].mp+=mp;pairMP[id].boards++;pairMP[id].top+=top;pairMP[id].imp+=imp; };
+  const E=neu?Math.max(0,...Object.values(boardScores).map(a=>a.length)):0;
   Object.entries(boardScores).forEach(([,all])=>{
     (all.ext||[]).forEach(e=>{ const [a,b,t]=e.x; add(e.ns,+a||0,+t||0,0); add(e.ew,+b||0,+t||0,0); });
     // an adjusted score (TD): its percentage of the board's top, ±3 IMPs (average plus / minus)
-    const scores=all.filter(x=>!x.adj), n=scores.length, atop=Math.max(2,(n-1)*2);
+    const scores=all.filter(x=>!x.adj), n=scores.length, nb=neu&&n<E&&E>1, ftop=(E-1)*2, atop=nb?ftop:Math.max(2,(n-1)*2);
     all.filter(x=>x.adj).forEach(x=>{ const [a,b]=x.adj; add(x.ns,ADJ_PCT[a]*atop,atop,ADJ_IMP[a]); add(x.ew,(ADJ_PCT[b]!=null?ADJ_PCT[b]:ADJ_PCT[a])*atop,atop,ADJ_IMP[b]!=null?ADJ_IMP[b]:ADJ_IMP[a]); });
     if(n<2)return;
-    const top=(n-1)*2;
+    const top=nb?ftop:(n-1)*2, sc=v=>nb?(v+1)*E/n-1:v;
     scores.forEach(s=>{
       let nsMP=0,ewMP=0,nsIMP=0;
       scores.forEach(s2=>{
@@ -421,6 +424,7 @@ function calcMP(B,M){
         nsIMP+=scoreToIMP(s.nsScore-s2.nsScore);
       });
       nsIMP/=(n-1);   // cross-IMPs, averaged over the other results
+      nsMP=sc(nsMP); ewMP=sc(ewMP);
       if(s.ns){if(!pairMP[s.ns])pairMP[s.ns]={mp:0,boards:0,top:0,imp:0};pairMP[s.ns].mp+=nsMP;pairMP[s.ns].boards++;pairMP[s.ns].top+=top;pairMP[s.ns].imp+=nsIMP;}
       if(s.ew){if(!pairMP[s.ew])pairMP[s.ew]={mp:0,boards:0,top:0,imp:0};pairMP[s.ew].mp+=ewMP;pairMP[s.ew].boards++;pairMP[s.ew].top+=top;pairMP[s.ew].imp-=nsIMP;}
     });
