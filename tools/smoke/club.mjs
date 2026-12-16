@@ -124,7 +124,7 @@ try {
     const sm = await f.evaluate(async () => {
       const b = [...document.querySelectorAll('#peFound .pe-pick')].find(x => /Yasin Yeni/.test(x.textContent)); if (!b) return 'South is not shown the member list first: ' + document.body.innerText.slice(0, 160);
       b.click(); await new Promise(r => setTimeout(r, 300)); if (window._bgEntry.seats.S !== 'Yasin Yeni') return 'South did not sit';
-      bgSeatEdit('N'); await new Promise(r => setTimeout(r, 300)); await bgSeatNew('N'); await new Promise(r => setTimeout(r, 200));
+      bgSeatEdit('N'); await new Promise(r => setTimeout(r, 300)); startSession = async () => true; const askPw = async () => { for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); const i = document.getElementById('tdPw'); if (!i) return false; i.value = 'pw'; _tdPwRes('pw'); return true; }; const sn = bgSeatNew('N'); if (!await askPw()) return 'the new player button did not ask the club password'; await sn; await new Promise(r => setTimeout(r, 200));
       const i = document.getElementById('peNew'); if (!i) return 'the TD has no new member box'; i.value = 'zafer yeni'; await bgSeatNewOk('N');
       return window._bgEntry && window._bgEntry.seats.N === 'Zafer Yeni' ? '' : 'the new member did not sit: ' + JSON.stringify(window._bgEntry && window._bgEntry.seats); });
     if (sm) fail(spec + ', table 1: ' + sm);
@@ -197,7 +197,7 @@ try {
     if (res.length) fail(spec + ', results: ' + res.join(', '));
     // the TD corrects a score on the results page (✏️ İsim / skor düzelt): 3NT by North, 10 tricks, ♠A lead
     const k1 = Object.keys(rec.boards).find(k => k.startsWith('1_1_') && !rec.boards[k].notPlayed), b1 = +k1.split('_')[2];
-    const fx = await f.evaluate(async (k1) => { await ccResultsPage(); await ccNamesEdit(); if (!document.querySelector('#ccLayer .sced')) return 'no ✏️ on the board rows';
+    const fx = await f.evaluate(async (k1) => { startSession = async () => true; const askPw = async () => { for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); const i = document.getElementById('tdPw'); if (!i) return false; i.value = 'pw'; _tdPwRes('pw'); return true; }; await ccResultsPage(); const pe = ccNamesEdit(); if (!await askPw()) return 'İsim / skor düzelt did not ask the club password'; await pe; if (!document.querySelector('#ccLayer .sced')) return 'no ✏️ on the board rows';
       ccScoreEdit(k1); sceSet('level', 3); sceSet('suit', 'NT'); sceSet('declarer', 'N'); sceSet('tricks', 10); document.getElementById('sceLead').value = 'SA'; await sceSave(); ccResultsClose && ccResultsClose(); return ''; }, k1);
     if (fx) fail(spec + ', results page: ' + fx);
     const want = await f.evaluate(b => calcScore(3, 'NT', 'N', 1, getVuln(b), ''), b1);

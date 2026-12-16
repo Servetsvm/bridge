@@ -401,7 +401,7 @@ window.bgMemDraw=function(){
 // a new player: the TD (club password) adds them to the club's members; they sit in this seat
 window.bgSeatNew=async function(k){
   const e=window._bgEntry; if(!e) return;
-  const ok=(typeof isClubAdmin==='function'&&isClubAdmin())||await bmTdAuth(); if(!ok) return;
+  _tdOk=0; const ok=await bmTdAuth(); if(!ok) return;   // the club password every time, from every account
   const pe=document.getElementById('playerEntry'); if(!pe||!window._bgEntry) return;
   const L=window.i18nText?i18nText:x=>x, typed=(document.getElementById('peInput')?.value||'').trim();
   pe.innerHTML=`<div class="pe-tno">${L('Table')} ${e.n}<small>${BG_SEATS[k]}</small></div>

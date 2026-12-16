@@ -136,7 +136,10 @@ const nedCell=p=>{ const [a,b]=nedSplit(p.name); return `<span class="ned" oncli
 // what may be corrected: the tournament just finished, or one in the archive (a team match's record is never changed)
 function nedCan(){ if(SRC==null) return getState().status==='finished'; return SRC<getArchives().length; }
 window.ccNamesEdit=async function(){ try{ if(!_cache['playerdb']) DB.get('playerdb'); }catch(e){}
-  const ok=(typeof isClubAdmin==='function'&&isClubAdmin())||(typeof bmTdAuth==='function'&&await bmTdAuth());
+  // the club password every time, from every account (the user, 2026-12-16: Servet's account went in without it)
+  try{ _tdOk=0; }catch(e){}
+  const ok=typeof bmTdAuth==='function'&&await bmTdAuth();
+  try{ _tdOk=0; }catch(e){}
   if(!ok) return; NED=true; ccResultsDraw();
 };
 window.ccNamesCancel=function(){ NED=false; ccResultsDraw(); };
