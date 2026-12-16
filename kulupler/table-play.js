@@ -349,6 +349,9 @@ window.bgPlayerNames=function(prefix,n){
   if(!window._bgEntry.pre){ const m1=getMovements()[bmRndOf(n)+'_'+n], P=getPairs();
     if(m1&&P&&Object.keys(P).length){ window._bgEntry.pre=1; if(!st.N&&!st.S&&!st.E&&!st.W){ const [a,b]=splitPairName((P[m1.ns]||{}).name||''), [c,d]=splitPairName((P[m1.ew]||{}).name||''); const dn=x=>bgNoName(x)?'':x; st.N=dn(a); st.S=dn(b); st.E=dn(c); st.W=dn(d); } }
     else if(!window._bgPairLoad){ window._bgPairLoad=1; Promise.all([DB.get('pairs'),DB.get('movements'),DB.get('state')]).then(()=>{ window._bgPairLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&!window._bgEntry.pre){ window._bgEntry.pre=1; bgPlayerNames(prefix,n); } }).catch(()=>{ window._bgPairLoad=0; }); } }
+  // the club's member list (the user, 2026-12-16): South chooses the table, then their own name from the list and sits
+  if(!_cache['playerdb']&&!window._bgDbLoad){ window._bgDbLoad=1; DB.get('playerdb').then(()=>{ window._bgDbLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&bgMemOn()) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgDbLoad=0; }); }
+  if(bgMemOn()&&!window._bgEntry.sAsked&&!st.S&&(window._bgEntry.pre||bmRndOf(n)<=1)){ bgSeatEdit('S',1); return; }
   const miss=bgMissNames(n), red=k=>miss.includes(k==='N'||k==='S'?'ns':'ew')&&!st[k];
   const seat=k=>`<button class="pe-pos pe-${k}" ${red(k)?'style="border:3px solid #c0392b;background:#fdecea"':''} onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):red(k)?'<span style="color:#c0392b">＋</span>':'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
@@ -361,8 +364,10 @@ window.bgPlayerNames=function(prefix,n){
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;">${tpHere()?`<button class="btn btn-ghost" onclick="tpTd()">🔑 TD</button>`:`<button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button>`}<button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
 };
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
-window.bgSeatEdit=function(k){
+const bgMemOn=()=>clubNames().length>0;
+window.bgSeatEdit=function(k,first){
   window._bgSeatK=k; if(!_cache['playerdb']) DB.get('playerdb');
+  if(bgMemOn()) return bgSeatMem(k,first);
   bgFreshPairs().then(()=>{ if(window._bgSeatK===k&&(document.getElementById('peInput')?.value||'').trim()) bgSeatLook(); });   // the other tables' names now
   const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
   // Cancel (red) left of the table, OK right of it (the user, 2026-12-05): both in sight above the name list
@@ -370,6 +375,50 @@ window.bgSeatEdit=function(k){
     <input id="peInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="${(typeof fedNone==='function'&&fedNone())?i18nText('Name and surname'):'Member number or name'}" value="${cleanData(e.seats[k]||'')}" oninput="bgSeatLook()" onkeydown="if(event.key==='Enter')bgSeatOk('${k}')">
     <div id="peFound" class="pe-found"></div>`;
   setTimeout(()=>document.getElementById('peInput')?.focus(),80);
+};
+// a seat from the club's member list only (the user, 2026-12-16): the whole list under a search box; a new player: the TD
+// adds them to the members (club password) and they sit there
+function bgSeatMem(k,first){
+  const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
+  const L=window.i18nText?i18nText:x=>x;
+  const top=first?`<div class="pe-tno">${L('Table')} ${e.n}<small>${L('Round')} ${bmRndOf(e.n)||1}</small></div><div style="text-align:center;font-weight:800;font-size:1.25rem;margin:6px 0 10px">🧭 ${L('South')}: ${L('choose your name')}</div>`
+    :`<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:10px;"><div class="bm-lcd" style="text-align:center;margin:0;"><div class="bm-lcd-row inv" style="display:inline-block;">${L('Table')} ${e.n}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${BG_SEATS[k]}</div></div><button class="btn" style="margin:0;background:#c0392b;color:#fff;border:0;font-weight:700;font-size:1.1rem;min-height:56px" onclick="bgPlayerNames('${e.prefix}',${e.n})">✕ ${L('Cancel')}</button></div>`;
+  pe.innerHTML=`${top}<input id="peInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="🔍 ${L('Search')}" oninput="bgMemDraw()" onkeydown="if(event.key==='Enter'){const b=document.querySelectorAll('#peFound .pe-pick:not([disabled])');if(b.length===1)b[0].click();}">
+    <div id="peFound" class="pe-found pe-list" style="max-height:52vh;overflow:auto"></div>
+    <button class="btn" style="width:100%;margin-top:10px;min-height:54px;font-weight:800;background:#fff7e0;border:2px solid #d4a017;color:#7a5a00" onclick="bgSeatNew('${k}')">🆕 ${L('New player?')} 🔑 TD</button>
+    ${first?`<button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="bgLeaveEntry('${e.prefix}')">‹ ${L('Back')}</button>`:''}`;
+  bgMemDraw();
+  bgFreshPairs().then(()=>{ if(window._bgSeatK===k) bgMemDraw(); });
+}
+window.bgMemDraw=function(){
+  const out=document.getElementById('peFound'), e=window._bgEntry, k=window._bgSeatK; if(!out||!e) return;
+  const v=(document.getElementById('peInput')?.value||'').trim(), words=foldName(v).split(/[\s.\-]+/).filter(Boolean);
+  const C=clubNames().filter(n=>words.every(w=>foldName(n).split(/[\s.\-]+/).some(p=>p.startsWith(w)))).sort((a,b)=>a.localeCompare(b,'tr'));
+  window._bgPicks=C;
+  out.innerHTML=C.map((n,i)=>{ const w=bgWhere(e,k,n); return w?`<button type="button" class="pe-pick" disabled style="opacity:.55;display:flex;justify-content:space-between;align-items:center"><span>👤 ${cleanData(n)}</span><b style="color:#a93226;font-size:.95rem">🔒 ${cleanData(w)}</b></button>`:`<button type="button" class="pe-pick" style="min-height:50px;font-size:1.1rem" onclick="bgSeatPickName(${i})">👤 ${cleanData(n)}</button>`; }).join('')
+    ||`<div class="pe-found no">${(window.i18nText?i18nText:x=>x)('Not in the club list')}</div>`;
+};
+// a new player: the TD (club password) adds them to the club's members; they sit in this seat
+window.bgSeatNew=async function(k){
+  const e=window._bgEntry; if(!e) return;
+  const ok=(typeof isClubAdmin==='function'&&isClubAdmin())||await bmTdAuth(); if(!ok) return;
+  const pe=document.getElementById('playerEntry'); if(!pe||!window._bgEntry) return;
+  const L=window.i18nText?i18nText:x=>x, typed=(document.getElementById('peInput')?.value||'').trim();
+  pe.innerHTML=`<div class="pe-tno">${L('Table')} ${e.n}<small>${BG_SEATS[k]}</small></div>
+    <div style="font-weight:800;font-size:1.15rem;margin:8px 0">🆕 ${L('New member: name and surname')}</div>
+    <input id="peNew" class="pe-input" maxlength="40" autocomplete="off" autofocus value="${cleanData(typed)}" onkeydown="if(event.key==='Enter')bgSeatNewOk('${k}')">
+    <div id="peFound" class="pe-found"></div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px"><button class="btn" style="margin:0;background:#c0392b;color:#fff;border:0;font-weight:700" onclick="_tdOk=0;bgSeatEdit('${k}',${!e.sAsked&&k==='S'?1:0})">✕ ${L('Cancel')}</button><button class="btn-primary" style="margin:0" onclick="bgSeatNewOk('${k}')">✓ ${L('Save')}</button></div>`;
+  setTimeout(()=>{ const i=document.getElementById('peNew'); if(i){ i.focus(); try{ i.click(); }catch(x){} } },80);
+};
+window.bgSeatNewOk=async function(k){
+  const e=window._bgEntry; if(!e) return;
+  const v=clubNameFix((document.getElementById('peNew')?.value||'').trim()).slice(0,40), out=document.getElementById('peFound');
+  if(v.split(/\s+/).filter(Boolean).length<2){ if(out){ out.className='pe-found no'; out.textContent='❓ '+(window.i18nText?i18nText('Name and surname'):''); } return; }
+  await bgFreshPairs(); if(bgDupName(e,k,v)) return;
+  try{ await PlayerDB.save([v]); }catch(x){}
+  _tdOk=0;   // the TD's password only for this one member
+  e.seats[k]=v; e.sAsked=1; bgPlayerNames(e.prefix,e.n);
 };
 // a member number typed: its name under the box (or that it is unknown, so a name can be typed instead)
 let _bgLookT=0;
@@ -417,7 +466,7 @@ function bgDupName(e,k,v){
   if(out){ out.className='pe-found no'; out.textContent=msg; } toast(msg);
   return true;
 }
-window.bgSeatPickName=async function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; await bgFreshPairs(); if(bgDupName(e,k,n)) return; e.seats[k]=n.slice(0,40); bgPlayerNames(e.prefix,e.n); };
+window.bgSeatPickName=async function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; await bgFreshPairs(); if(bgDupName(e,k,n)) return; e.seats[k]=n.slice(0,40); e.sAsked=1; bgPlayerNames(e.prefix,e.n); };
 // a member chosen from the names found: seated at once
 window.bgSeatPick=async function(num){
   const e=window._bgEntry, k=window._bgSeatK; if(!e||!k) return;
@@ -1341,9 +1390,9 @@ window.bmCallTD=async function(){
 let _tdOk=0, _tdR=null;
 function bmAskPw(){ return new Promise(res=>{
   window._tdPwRes=v=>{ window._tdPwRes=null; closeModal(); res(v); };
-  openModal('🧑‍⚖️ TD',`<div class="field"><label>${BM_L('Club password')}</label><input id="tdPw" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')_tdPwRes(this.value.trim())"></div>`,
+  openModal('🧑‍⚖️ TD',`<div class="field"><label>${BM_L('Club password')}</label><input id="tdPw" type="password" autocomplete="off" autofocus onkeydown="if(event.key==='Enter')_tdPwRes(this.value.trim())"></div>`,
     `<button class="btn btn-ghost" onclick="_tdPwRes('')">${BM_L('Cancel')}</button><button class="btn btn-gold" onclick="_tdPwRes(document.getElementById('tdPw').value.trim())">OK</button>`);
-  setTimeout(()=>document.getElementById('tdPw')?.focus(),80);
+  [80,400].forEach(ms=>setTimeout(()=>{ const i=document.getElementById('tdPw'); if(i&&document.activeElement!==i){ i.focus(); try{ i.click(); }catch(x){} } },ms));
 }); }
 async function bmTdAuth(){
   if(Date.now()<_tdOk) return true;

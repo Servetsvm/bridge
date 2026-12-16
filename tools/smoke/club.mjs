@@ -113,14 +113,24 @@ try {
     const m11 = r0.mv['1_1']; if (!m11 || r0.pairs[m11.ns].isPhantom || r0.pairs[m11.ew].isPhantom) fail(spec + ': table 1 sits out in round 1');
     const p1 = m11.ns; r0.pairs[p1].name = 'Pair ' + p1;   // table 1's NS pair has no names yet: the phone enters them
     const started = new Date(Date.now() - 3600e3).toISOString();
-    tree.gate.clubs.tst.bm = { archives: BM().archives || [], state: { status: 'running', currentRound: 1, tableCount: r0.tc, roundCount: r0.rounds, boardsPerRound: bpr, movement: kind, phantom: half, _startedAt: started, name: 'Test ' + spec }, movements: r0.mv, pairs: r0.pairs, boards: {} };
+    tree.gate.clubs.tst.bm = { archives: BM().archives || [], state: { status: 'running', currentRound: 1, tableCount: r0.tc, roundCount: r0.rounds, boardsPerRound: bpr, movement: kind, phantom: half, _startedAt: started, name: 'Test ' + spec }, movements: r0.mv, pairs: r0.pairs, boards: {}, playerdb: ['Yasin Yeni', 'Ayla Kaya'] };
     await f.evaluate(async () => { for (const k of ['state', 'movements', 'pairs', 'boards', 'approvals', 'tableLocks']) await DB.get(k); });
 
     // the phone takes table 1 (a roaming BridgeScore) and enters the NS names
     await f.evaluate(() => { bgPlayerNames('00', 1); }); await wait(2500);
     const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));
     if (!seated) fail(spec + ', table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
-    await f.evaluate(async () => { window._bgEntry.seats.N = 'Zafer Yeni'; window._bgEntry.seats.S = 'Yasin Yeni'; await bgPlayerSit(); });
+    // the club's member list: South first chooses their own name from it, a new player (North) is added by the TD
+    const sm = await f.evaluate(async () => {
+      const b = [...document.querySelectorAll('#peFound .pe-pick')].find(x => /Yasin Yeni/.test(x.textContent)); if (!b) return 'South is not shown the member list first: ' + document.body.innerText.slice(0, 160);
+      b.click(); await new Promise(r => setTimeout(r, 300)); if (window._bgEntry.seats.S !== 'Yasin Yeni') return 'South did not sit';
+      bgSeatEdit('N'); await new Promise(r => setTimeout(r, 300)); await bgSeatNew('N'); await new Promise(r => setTimeout(r, 200));
+      const i = document.getElementById('peNew'); if (!i) return 'the TD has no new member box'; i.value = 'zafer yeni'; await bgSeatNewOk('N');
+      return window._bgEntry && window._bgEntry.seats.N === 'Zafer Yeni' ? '' : 'the new member did not sit: ' + JSON.stringify(window._bgEntry && window._bgEntry.seats); });
+    if (sm) fail(spec + ', table 1: ' + sm);
+    for (let i = 0; i < 20 && !(BM().playerdb || []).includes('Zafer Yeni'); i++) await wait(200);
+    if (!(BM().playerdb || []).includes('Zafer Yeni')) fail(spec + ', table 1: the new member is not in the club list');
+    await f.evaluate(async () => { await bgPlayerSit(); });
     for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
     if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail(spec + ', table 1: the names were not saved: ' + BM().pairs[p1].name);
     if (!BM().tableLocks || !BM().tableLocks['1_1']) fail(spec + ', table 1: its BridgeScore was not locked to this phone');
