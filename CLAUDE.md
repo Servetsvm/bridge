@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v993`, kulüpler `kulup-v332`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v994`, kulüpler `kulup-v333`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v993`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-16
+- Sonuçlarda TD skor düzeltmesi BridgeScore'un kendi ekranlarıyla (kullanıcı: "BridgeScore'daki gibi olsun"): `ccScoreEdit` → `window._bmFix` {t,r,s,m,P,el} + `renderBoardForm` → `bm3Draw` tam ekran `#sceBox`'a çizer (kontrat/Oynanmadı → oynayan pusulası → atak → löve → onay; Ortalama düğmesi yok, İptal `sceClose`, OK `sceSave`). club.mjs adım adım dener. Board çubuğu yine yalnız Önceki / Sonraki, her board kutusunda "Board n · Sonuçlar" (kullanıcı: bütün numaralar gerekmez). v994 / kulup-v333.
 - Sonuç sayfasında board gezinme çubuğu artık sayfa numarası değil her board'un numarası, hepsi (`pager`, `.bd data-bl`; kullanıcı: PC'de 2 board/sayfa → "1 2 3 … 14" 14 board sanıldı). v993 / kulup-v332.
 - İsim / skor düzelt ve masadaki 🆕 Yeni oyuncu artık her hesaptan (süper yönetici, kulüp sahibi dahil) her seferinde kulüp şifresi sorar (kullanıcı: Servet olarak girince sormadı; `isClubAdmin` atlaması kalktı, `_tdOk=0`). club.mjs şifre kutusunun açıldığını denetler. v992 / kulup-v331.
 - Masaya oturma kulüp üye listesiyle (kullanıcı): kulübün üye listesi (`bm/playerdb`) varsa masa no seçilince önce "🧭 Güney: adını seç" ekranı (bütün liste, 🔍 Ara; başka masadaki ad gri 🔒), adına basınca Güney'e oturur; diğer koltuklar da yalnız listeden (`bgSeatMem`/`bgMemDraw`, table-play.js; serbest yazı yok). Altta 🆕 Yeni oyuncu mu? 🔑 TD → kulüp şifresi (sahip şifresiz) → ad soyad → üye listesine eklenir ve o koltuğa oturur (`bgSeatNew`/`bgSeatNewOk`; şifre yalnız o bir üye için, `_tdOk=0`). Liste boşsa eski ekran. TD şifre kutusu (`bmAskPw`) klavyeyi kendiliğinden açar, yalnız rakam değil. club.mjs: Güney listeden oturur, TD yeni üye ekler. 3 yazı 10 dil. v991 / kulup-v330.

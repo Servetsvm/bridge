@@ -1096,8 +1096,10 @@ const bmSuitSvg = x => BM_SUIT_D[x] ? `<svg class="bmsv" viewBox="0 0 100 100" r
 // a contract as text ("4♠X N +1", or "4S" from another program): its suit drawn in its own colour (the user, 2026-12-12)
 const bmCtrHtml = c => cleanData(String(c || '').replace(/^(\d)([SHDC])(?=X|\s|$)/, (m, l, x) => l + { S: '♠', H: '♥', D: '♦', C: '♣' }[x])).replace(/[♠♥♦♣]\uFE0F?/g, m => `<span class="${bmSuitCls(m[0])}">${bmSuitSvg(m[0])}</span>`);
 function bm3Draw() {
-  const L = v => window.i18nText ? i18nText(v) : v, f = boardForm, s = bmXS(), boardNo = f.boardNo;
-  const m = bmXM()[bmRound() + '_' + bmTableNo] || {}, P = bmXP(), num = x => (x || '').replace(/[^0-9]/g, '') || '?';
+  // FX: the TD correcting a result on the results page (the same screens; results-page.js ccScoreEdit)
+  const FX = window._bmFix, tNo = FX ? FX.t : bmTableNo, rNo = FX ? FX.r : bmRound();
+  const L = v => window.i18nText ? i18nText(v) : v, f = boardForm, s = FX ? FX.s : bmXS(), boardNo = f.boardNo;
+  const m = FX ? FX.m : (bmXM()[bmRound() + '_' + bmTableNo] || {}), P = FX ? FX.P : bmXP(), num = x => (x || '').replace(/[^0-9]/g, '') || '?';
   const vuln = f.vuln, vulCls = vuln === 'Both' ? 'both' : vuln === 'NS' ? 'ns' : vuln === 'EW' ? 'ew' : 'none', vulTxt = vuln === 'Both' ? 'BOTH VUL' : vuln === 'None' ? 'NO VUL' : vuln + ' VUL';
   const red = x => x === '♦' || x === '♥';
   const su = x => x ? `<span class="${bmSuitCls(x)}">${bmSuitSvg(x)}</span>` : '';
@@ -1109,10 +1111,10 @@ function bm3Draw() {
   if (bmStepNo === 'contract') {
     body = `${bmDealNote(boardNo, f._editing)}<div class="bm3-step">${L('Contract')}</div>
       <div class="bm3-keys k4">${[1, 2, 3, 4, 5, 6, 7].map(l => key(f.level === l && !f.isPass, l, `bmSet('lvl',${l})`)).join('')}${key(f.isPass, 'PASS', "bmSet('pass')", 'pass')}</div>
-      <div class="bm3-keys k2">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}${key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>
+      <div class="bm3-keys k2">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}${FX ? '' : key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>
       <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, bmSuitSvg(x), `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
       <div class="bm3-keys k3">${key(!f.doubled, '—', "bmSet('dbl','')")}${key(f.doubled === 'X', 'X', "bmSet('dbl','X')", 'dbl')}${key(f.doubled === 'XX', 'XX', "bmSet('dbl','XX')", 'dbl')}</div>`;
-    back = `<button class="bm3-cancel" onclick="bmEntryCancel()">✕ ${L('Cancel')}</button>`;
+    back = `<button class="bm3-cancel" onclick="${FX ? 'sceClose()' : 'bmEntryCancel()'}">✕ ${L('Cancel')}</button>`;
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.isPass || f.notPlayed || (f.level && f.suit) ? '' : ' disabled'}>${L('Next')} ›</button>`;
   } else if (bmStepNo === 'decl') {
     const [n1, s1] = bmNames(P[m.ns]), [e1, w1] = bmNames(P[m.ew]), nm = { N: n1, S: s1, E: e1, W: w1 };
@@ -1137,12 +1139,12 @@ function bm3Draw() {
     body = `<div class="bm3-step">${L('Check and confirm')}</div>
       <div class="bm3-final"><b>${rr}</b>${f.isPass || f.notPlayed ? '' : `<span>${tr} ${L('tricks')}</span>`}</div>`;
     back = `<button class="bm3-cancel" onclick="bmGo(-1)">‹ ${L('Back')}</button>`;
-    next = `<button class="bm3-ok" onclick="saveBoardAndSendApproval(${boardNo})">✓ OK</button>`;
+    next = `<button class="bm3-ok" onclick="${FX ? 'sceSave()' : `saveBoardAndSendApproval(${boardNo})`}">✓ OK</button>`;
   }
-  document.getElementById('panelContent').innerHTML = `
+  (FX ? FX.el() : document.getElementById('panelContent')).innerHTML = `
     <div class="bm3 bm3w">
       <div class="bm3-screen">
-        <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td bm3-brand" data-i18n-ignore><i>Bridge</i><b>Score</b></span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${bmRound()}</div>${bmBarBtns()}</div>
+        <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td bm3-brand" data-i18n-ignore><i>Bridge</i><b>Score</b></span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${tNo} – ${L('Round')} ${rNo}</div>${FX ? '' : bmBarBtns()}</div>
         <div class="bm3-head">
           <div class="bm3-board"><small>${L('Board')}</small><b>${bName(boardNo,s)}</b><span class="bm3-vul ${vulCls}">${vulTxt}</span></div>
           ${f._editing ? `<div class="bm3-edit">${L('editing')}</div>` : ''}
@@ -1169,7 +1171,7 @@ window.bmGo = function (d) {
 window.bmSet = function (k, v) {
   const f = boardForm;
   if (k === 'adj') { (async () => { if (!await bmTdAuth()) return; bmAdjAsk(f.boardNo); })(); return; }
-  if (k === 'np') { (async () => { if (!f.notPlayed && !await bmTdAuth()) return; f.notPlayed = !f.notPlayed; if (f.notPlayed) Object.assign(f, { isPass: false, level: null, suit: null, declarer: null, doubled: '', result: 0, leadSuit: '', leadRank: '' }); bm3Draw(); })(); return; }
+  if (k === 'np') { (async () => { if (!f.notPlayed && !window._bmFix && !await bmTdAuth()) return; f.notPlayed = !f.notPlayed; if (f.notPlayed) Object.assign(f, { isPass: false, level: null, suit: null, declarer: null, doubled: '', result: 0, leadSuit: '', leadRank: '' }); bm3Draw(); })(); return; }
   if (k !== 'dbl') f.notPlayed = false;
   if (k === 'lvl') { f.level = v; f.isPass = false; }
   else if (k === 'pass') { f.isPass = !f.isPass; if (f.isPass) Object.assign(f, { level: null, suit: null, declarer: null, doubled: '', result: 0, leadSuit: '', leadRank: '' }); }

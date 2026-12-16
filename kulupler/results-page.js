@@ -157,47 +157,33 @@ window.ccNamesSave=async function(){
   NED=false; toast('✅ '+L('Saved')); ccResultsDraw();
 };
 // a score corrected by the TD (in the same mode as the names): the contract, who played it, the tricks, the lead → the score again
-let SCE=null;
 const sceBoards=()=>withSrc(()=>getBoards());
 window.ccScoreEdit=function(key){
-  const L=v=>window.i18nText?i18nText(v):v, b=sceBoards()[key]; if(!b) return;
-  const bn=key.split('_')[2];
-  SCE={key,bn,vuln:b.vuln||getVuln(+bn||1),level:b.level||0,suit:b.suit||'NT',doubled:b.doubled||'',declarer:b.declarer||'N',tricks:b.level?b.level+6+(+b.result||0):7,lead:b.lead||''};
+  const b=sceBoards()[key]; if(!b) return;
+  const [t,r,bn]=key.split('_'), x=withSrc(()=>({s:getState(),m:getMovements()[r+'_'+t]||{},P:getPairs()}));
   let el=document.getElementById('sceBox'); if(!el){ el=document.createElement('div'); el.id='sceBox'; document.body.appendChild(el); }
-  el.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px';
-  sceDraw();
+  el.style.cssText='position:fixed;inset:0;z-index:100000;overflow:auto;background:var(--bg,#e3ebe5)';
+  // the BridgeScore's own screens (the user, 2026-12-16: "as in the BridgeScore"): contract → declarer → lead → tricks → OK
+  window._bmFix={key,t:+t,r:+r,...x,el:()=>document.getElementById('sceBox')};
+  const vuln=b.vuln||getVuln(+bn||1);
+  boardForm={level:null,suit:null,declarer:null,result:0,doubled:'',leadSuit:'',leadRank:'',isPass:false,vuln,boardNo:+bn||bn};
+  renderBoardForm(boardForm.boardNo,vuln,b);
 };
-function sceDraw(){
-  const L=v=>window.i18nText?i18nText(v):v, e=SCE, el=document.getElementById('sceBox'); if(!el||!e) return;
-  const btn=(on,txt,js,st)=>`<button onclick="${js}" style="min-width:44px;height:44px;margin:3px;border-radius:8px;font-size:1.1rem;font-weight:700;border:2px solid ${on?'#1d5534':'#cfdcd3'};background:${on?'#1d5534':'#fff'};color:${on?'#fff':'#1d2733'};${st||''}">${txt}</button>`;
-  const lv=[0,1,2,3,4,5,6,7].map(n=>btn(e.level===n,n?n:'PASS',`sceSet('level',${n})`)).join('');
-  const SU=['♣','♦','♥','♠','NT'], CO={'♣':'#0f7a37','♦':'#e67e00','♥':'#d32f2f','♠':'#1b2a4a','NT':'#1d2733'};
-  const su=SU.map(x=>btn(e.suit===x,`<span style="color:${e.suit===x?'#fff':CO[x]}">${x}</span>`,`sceSet('suit','${x}')`)).join('');
-  const db=['','X','XX'].map(x=>btn(e.doubled===x,x||'–',`sceSet('doubled','${x}')`)).join('');
-  const dc=['N','E','S','W'].map(x=>btn(e.declarer===x,x,`sceSet('declarer','${x}')`)).join('');
-  const tr=Array.from({length:14},(_,n)=>btn(e.tricks===n,n,`sceSet('tricks',${n})`,'min-width:40px')).join('');
-  const sc=sceScore(), row=(t,h)=>`<div style="margin:6px 0"><div style="font-weight:700;color:#1d5534;margin-bottom:2px">${t}</div><div>${h}</div></div>`;
-  el.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:96vh;overflow:auto;padding:14px;font-family:system-ui,sans-serif;color:#1d2733">
-    <h3 style="margin:0 0 6px;color:#1d5534">✏️ ${esc(L('Board'))} ${esc(e.bn)} · ${esc(L('Correct the score'))}</h3>
-    ${row(L('Contract'),lv)}${e.level?row('',su)+row('X / XX',db)+row(L('Declarer'),dc)+row(L('Tricks'),tr):''}
-    ${row(L('Lead'),`<input id="sceLead" value="${esc(e.lead)}" maxlength="4" placeholder="♠A" style="width:110px;height:40px;font-size:1.1rem;padding:0 8px;border:1px solid #9fb8a7;border-radius:8px">`)}
-    <div style="font-size:1.25rem;font-weight:800;margin:10px 0">${esc(L('Score'))}: ${sc>0?'NS +'+sc:sc<0?'EW +'+(-sc):'0'}</div>
-    <div style="display:flex;gap:8px"><button onclick="sceClose()" class="closeb" style="flex:1;height:52px;border:0;border-radius:10px;background:#c0392b;color:#fff;font-size:1.1rem;font-weight:700">${esc(L('Cancel'))}</button><button onclick="sceSave()" style="flex:2;height:52px;border:0;border-radius:10px;background:#1d5534;color:#fff;font-size:1.1rem;font-weight:700">💾 ${esc(L('Save'))}</button></div></div>`;
-}
-window.sceSet=function(k,v){ const i=document.getElementById('sceLead'); if(i) SCE.lead=i.value; SCE[k]=v; sceDraw(); };
-window.sceClose=function(){ SCE=null; const el=document.getElementById('sceBox'); if(el) el.remove(); };
-function sceScore(){ const e=SCE; return e.level?calcScore(e.level,e.suit,e.declarer,e.tricks-6-e.level,e.vuln,e.doubled):0; }
+window.sceClose=function(){ window._bmFix=null; const el=document.getElementById('sceBox'); if(el) el.remove(); };
 window.sceSave=async function(){
-  const L=v=>window.i18nText?i18nText(v):v, e=SCE; if(!e) return;
-  const i=document.getElementById('sceLead'); e.lead=String(i?i.value:e.lead).trim().toUpperCase().replace(/^([SHDC])/,m=>({S:'♠',H:'♥',D:'♦',C:'♣'})[m]).replace('T','10');
-  const lm=e.lead.match(/^([♠♥♦♣])(10|[AKQJ2-9])$/), old=sceBoards()[e.key]||{}, sc=sceScore(), res=e.tricks-6-e.level;
-  const d=e.level?{contract:e.level+e.suit+e.doubled+' '+e.declarer+(res>0?' +'+res:res===0?' =':' '+res),level:e.level,suit:e.suit,declarer:e.declarer,result:res,doubled:e.doubled}
-    :{contract:'PASS',level:null,suit:null,declarer:null,result:0,doubled:''};
-  const nb={...old,...d,lead:lm?e.lead:'',leadSuit:lm?lm[1]:'',leadRank:lm?lm[2]:'',vuln:e.vuln,nsScore:sc,ewScore:-sc,adjusted:false,notPlayed:false,status:'done',tdFix:Date.now()};
+  const L=v=>window.i18nText?i18nText(v):v, X=window._bmFix, f=boardForm; if(!X) return;
+  let d;
+  if(f.notPlayed) d={contract:'Not played',notPlayed:true,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',leadSuit:'',leadRank:'',nsScore:null,ewScore:null};
+  else if(f.isPass) d={contract:'PASS',notPlayed:false,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',leadSuit:'',leadRank:'',nsScore:0,ewScore:0};
+  else { if(!f.level||!f.suit||!f.declarer) return; const sc=calcScore(f.level,f.suit,f.declarer,f.result||0,f.vuln,f.doubled), res=f.result||0;
+    d={contract:f.level+f.suit+(f.doubled||'')+' '+f.declarer+(res>0?' +'+res:res===0?' =':' '+res),notPlayed:false,level:f.level,suit:f.suit,declarer:f.declarer,result:res,doubled:f.doubled||'',
+      lead:f.leadSuit&&f.leadRank?f.leadSuit+f.leadRank:'',leadSuit:f.leadSuit||'',leadRank:f.leadRank||'',nsScore:sc,ewScore:-sc}; }
+  const old=sceBoards()[X.key]||{}, nb={...old,...d,vuln:f.vuln,adjusted:false,status:'done',tdFix:Date.now()};
+  Object.keys(nb).forEach(k=>{ if(nb[k]===null&&(k==='nsScore'||k==='ewScore')) delete nb[k]; });
   try{
-    if(SRC==null){ const B=JSON.parse(JSON.stringify(getBoards())); B[e.key]=nb; await setBoards(B);
-      const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[e.key]=nb; }); }
-    else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[e.key]=nb; }); if(j<0) throw new Error('gone'); SRC=j; }
+    if(SRC==null){ const B=JSON.parse(JSON.stringify(getBoards())); B[X.key]=nb; await setBoards(B);
+      const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[X.key]=nb; }); }
+    else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[X.key]=nb; }); if(j<0) throw new Error('gone'); SRC=j; }
   }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
   sceClose(); toast('✅ '+L('Saved')); const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
 };
@@ -235,7 +221,7 @@ function pageHtml(withBar){
       const ed=NED&&withBar?`<td class="c">${Array.isArray(b.xmp)?'':`<button class="sced" onclick="ccScoreEdit('${esc(x.t+'_'+x.r+'_'+bn)}')">✏️</button>`}</td>`:'';
       return `<tr><td>${esc(pairNo(x.ns))}</td><td>${esc(pairNo(x.ew))}</td><td>${x.r}</td>${conCells(b)}<td class="n">${ns>0?ns:ns===0?'0':'–'}</td><td class="n">${ns<0?-ns:'–'}</td><td class="n">${num(p)}</td><td class="n">${p==null?'':num(-p)}</td>${ed}</tr>`;
     }).join('')}</table></div>`:'';
-    return `<div class="bd" id="b${esc(bn)}" data-bl="${esc(bName(bn,s))}"><h3>${L('Board')} ${esc(bName(bn,s))}${s._pb?' · '+L('Round')+' '+bRound(bn,s):''}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Results')}</h4>`:''}${res}</div>`;
+    return `<div class="bd" id="b${esc(bn)}" data-bl="${esc(bName(bn,s))}"><h3>${L('Board')} ${esc(bName(bn,s))}${s._pb?' · '+L('Round')+' '+bRound(bn,s):''}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Board')} ${esc(bName(bn,s))} · ${L('Results')}</h4>`:''}${res}</div>`;
   }).join('');
   // the ranking as a WhatsApp message (place, name, % or IMP), with the link to BridgePlay
   // the ranking for WhatsApp: drawn as a picture like this table (ccShareImg), sent with the BridgePlay link under it
@@ -258,8 +244,7 @@ function pager(){
   function draw(){
     var P=count(), h='', gap=false;
     var a=function(i,t,c,off){ return '<a href="#" data-p="'+i+'" class="'+(c||'')+(off?' off':'')+'">'+t+'</a>'; };
-    // every board's own number (the user, 2026-12-16: the page numbers 1 … 14 on a PC read as boards 1–14)
-    var n=per(); B.forEach(function(b,i){ var p=Math.floor(i/n); h+=a(p,b.getAttribute('data-bl')||String(i+1),p===cur?'on':''); });
+    // only Previous / Next: each board's number is on its results (the user, 2026-12-16)
     navs.forEach(function(n){ n.innerHTML=h+a(cur-1,n.getAttribute('data-prev'),'pv',cur===0)+a(cur+1,n.getAttribute('data-next'),'pv',cur>=P-1); });
   }
   function show(p){ var n=per(); cur=Math.max(0,Math.min(count()-1,p)); B.forEach(function(b,i){ b.style.display=Math.floor(i/n)===cur?'':'none'; }); draw(); }
