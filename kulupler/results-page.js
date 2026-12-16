@@ -134,8 +134,17 @@ let NED=false;
 const nedSplit=n=>{ const v=String(n||''); if(/^(NS|EW|Pair|Par|Çift)\s*\d+$/i.test(v.trim())) return ['','']; const x=v.split(' & '); return [x[0]||'',x.slice(1).join(' & ')||'']; };
 const nedCell=p=>{ const [a,b]=nedSplit(p.name); return `<span class="ned" onclick="event.stopPropagation()"><input data-ned="${esc(p.id)}" data-k="0" data-member value="${esc(a)}" maxlength="40"><input data-ned="${esc(p.id)}" data-k="1" data-member value="${esc(b)}" maxlength="40"></span>`; };
 // what may be corrected: the tournament just finished, or one in the archive (a team match's record is never changed)
-function nedCan(){ if(SRC==null) return getState().status==='finished'; return SRC<getArchives().length; }
+// the tournament being played: only the TD sees its results (the club password), and corrects them (the user, 2026-12-16)
+let RUN_OK=false;
+window.ccRunOpen=async function(){
+  try{ _tdOk=0; }catch(e){} const ok=typeof bmTdAuth==='function'&&await bmTdAuth(); try{ _tdOk=0; }catch(e){}
+  if(!ok) return;
+  try{ await Promise.all(['hands','dd','boards','pairs','movements','state'].map(k=>DB.get(k))); }catch(e){}
+  NED=false; SRC=null; RUN_OK=true; layerEl(); ccResultsDraw();
+};
+function nedCan(){ if(SRC==null) return getState().status==='finished'||RUN_OK; return SRC<getArchives().length; }
 window.ccNamesEdit=async function(){ try{ if(!_cache['playerdb']) DB.get('playerdb'); }catch(e){}
+  if(RUN_OK&&SRC==null){ NED=true; ccResultsDraw(); return; }   // the running tournament: the TD gave the password to open it
   // the club password every time, from every account (the user, 2026-12-16: Servet's account went in without it)
   try{ _tdOk=0; }catch(e){}
   const ok=typeof bmTdAuth==='function'&&await bmTdAuth();
@@ -312,7 +321,9 @@ function ccResultsDraw(){
 // one tournament's page: i = its place in the archive; nothing given: the tournament just finished (else the last one)
 window.ccResultsPage=async function(i){
   try{ await Promise.all(['hands','dd','boards','pairs','movements','state','archives','teamArch'].map(k=>DB.get(k))); }catch(e){}
-  NED=false; SRC=i!=null?i:(getState().status==='finished'||!resArc().length?null:0);
+  NED=false; RUN_OK=false;
+  if(i==null&&getState().status!=='finished'&&!resArc().length){ ccResultsIndex(); return; }   // the tournament being played: not to the players
+  SRC=i!=null?i:(getState().status==='finished'?null:0);
   layerEl(); ccResultsDraw();
 };
 // the list of the club's results: a tab for each year, the months newest first, each tournament's date and name
@@ -359,6 +370,7 @@ function indexHtml(){
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
     <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasOnl?`<a class="${IDXT==='onl'?'on':''}" onclick="ccResultsTab('onl')">🌐 ${L('Online tournament')}</a>`:''}${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
+    ${IDXT==='res'&&getState().status==='running'?`<div class="ir" style="background:#fff7e0;border:2px solid #d4a017;border-radius:12px;margin:8px 0;font-weight:800" onclick="ccRunOpen()"><span>🟢</span><a href="#" onclick="return false">${esc(getState().name||L('Tournament'))} · 🔑 TD</a></div>`:''}
     ${years.length?`<div class="ytabs">${years.map(y=>`<a class="${y===IDXY?'on':''}" onclick="ccResultsYear(${y})">${y}</a>`).join('')}</div>
     ${months.map(m=>`<div class="imon">${esc(m.t)}</div><div>${m.rows.map(x=>`<div class="ir" onclick="ccResultsPage(${x.i})"><span>${dd(x.d)}</span><a href="#" onclick="return false">${esc(x.name)}</a></div>`).join('')}</div>`).join('')}`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
@@ -384,7 +396,7 @@ function oneIdxHtml(L,loc,hasTeam){
 window.ccOneOpen=function(id){ ONEI=id; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; el.scrollTop=0; };
 window.ccResultsYear=function(y){ IDXY=y; const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; };
 window.ccResultsIndex=async function(){
-  try{ await Promise.all([DB.get('archives'),DB.get('teamArch'),oneLoad()]); }catch(e){}
+  try{ await Promise.all([DB.get('archives'),DB.get('teamArch'),DB.get('state'),oneLoad()]); }catch(e){}
   const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${typeof RT_CSS!=='undefined'?RT_CSS:''}</style>${indexHtml()}`; el.scrollTop=0;
 };
 // the movement: for each round, at each table the North-South and East-West pairs (number and names) and the boards;

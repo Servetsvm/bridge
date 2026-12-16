@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v995`, kulüpler `kulup-v334`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v996`, kulüpler `kulup-v335`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v995`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-16
+- Süren turnuvada TD düzeltmesi (kullanıcı; sonuçları oyuncular görmesin): Sonuçlar listesinin üstünde süren turnuva satırı "🟢 ad · 🔑 TD" → kulüp şifresi (`ccRunOpen`, `RUN_OK`) → süren turnuvanın sonuç sayfası + İsim / skor düzelt (şifre bir kez). Oyuncular süren turnuvayı görmez: arşivi olmayan kulüpte `ccResultsPage()` artık süren turnuvayı değil listeyi açar. club.mjs denetler. v996 / kulup-v335.
 - BridgeScore kontrat ekranından Oynanmadı düğmesi kalktı (kullanıcı; Ortalama kaldı, TD düzeltmesinde ikisi de yok). Masa bir tur önde başlama kuralı gevşedi (kullanıcı: "masanın oyunu bittiyse doğrudan gideceği masayı alsın"): `bmEarlyOk` artık yalnız o masanın kendi board'larının bitmesine bakar (oraya gelecek çiftleri ve board'ları beklemez); bekleme ekranında "Masa n: henüz boşalmadı — oradaki oyun bitince BridgeScore kendiliğinden açılır", masa bitince isim ekranı kendiliğinden açılır. club.mjs bunu denetler. v995 / kulup-v334.
 - Sonuçlarda TD skor düzeltmesi BridgeScore'un kendi ekranlarıyla (kullanıcı: "BridgeScore'daki gibi olsun"): `ccScoreEdit` → `window._bmFix` {t,r,s,m,P,el} + `renderBoardForm` → `bm3Draw` tam ekran `#sceBox`'a çizer (kontrat/Oynanmadı → oynayan pusulası → atak → löve → onay; Ortalama düğmesi yok, İptal `sceClose`, OK `sceSave`). club.mjs adım adım dener. Board çubuğu yine yalnız Önceki / Sonraki, her board kutusunda "Board n · Sonuçlar" (kullanıcı: bütün numaralar gerekmez). v994 / kulup-v333.
 - Sonuç sayfasında board gezinme çubuğu artık sayfa numarası değil her board'un numarası, hepsi (`pager`, `.bd data-bl`; kullanıcı: PC'de 2 board/sayfa → "1 2 3 … 14" 14 board sanıldı). v993 / kulup-v332.

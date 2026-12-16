@@ -137,6 +137,11 @@ try {
     for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
     if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail(spec + ', table 1: the names were not saved: ' + BM().pairs[p1].name);
     if (!BM().tableLocks || !BM().tableLocks['1_1']) fail(spec + ', table 1: its BridgeScore was not locked to this phone');
+    // the tournament being played: its results only for the TD (club password), who can correct them there
+    const run = await f.evaluate(async () => { startSession = async () => true; await ccResultsIndex(); const row = [...document.querySelectorAll('#ccLayer .ir')].find(x => /🔑 TD/.test(x.textContent)); if (!row) return 'no running tournament row for the TD';
+      const p = ccRunOpen(); for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); if (!document.getElementById('tdPw')) return 'the running results did not ask the club password'; _tdPwRes('pw'); await p;
+      const ok = !!document.querySelector('#ccLayer .nedgo'); ccResultsClose && ccResultsClose(); return ok ? '' : 'the TD has no correction on the running results'; });
+    if (run) fail(spec + ': ' + run);
     // ⏱ the round timer (default 7 minutes a board): table 1's phone shows the time left and writes the round's start once
     let tmr = ''; for (let i = 0; i < 20 && !/⏱ \d+:\d\d/.test(tmr); i++) { await wait(300); tmr = await f.evaluate(() => { const e = document.querySelector('.bm3-tm') || document.getElementById('bmTimer'); return e && e.style.display !== 'none' ? e.textContent : ''; }); }
     if (!/⏱ \d+:\d\d/.test(tmr)) fail(spec + ', table 1: the round timer is not shown');
