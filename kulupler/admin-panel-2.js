@@ -531,8 +531,8 @@ function renderBoards(){
         const dur=d.durationSec?(d.durationSec<60?d.durationSec+'s':Math.floor(d.durationSec/60)+'m '+(d.durationSec%60)+'s'):'—';
         return`<tr>
           <td style="color:var(--gold);font-size:0.72rem;">T${t}/R${r}/B${b}</td>
-          <td style="font-family:'Share Tech Mono',monospace;">${d.adjusted?'<span class="adj-badge">ADJ</span> ':''}${d.contract||'—'}</td>
-          <td style="font-family:'Share Tech Mono',monospace;color:var(--text2);">${d.lead||'—'}</td>
+          <td class="bm3-octr" style="font-family:'Share Tech Mono',monospace;">${d.adjusted?'<span class="adj-badge">ADJ</span> ':''}${d.contract?bmCtrHtml(d.contract):'—'}</td>
+          <td class="bm3-octr" style="font-family:'Share Tech Mono',monospace;color:var(--text2);">${d.lead?bmCtrHtml(d.lead):'—'}</td>
           <td style="color:${typeof d.nsScore==='number'?(d.nsScore>=0?'var(--green)':'var(--red)'):'var(--purple)'};">${typeof d.nsScore==='number'?(d.nsScore>0?'+':'')+d.nsScore:d.nsScore||'—'}</td>
           <td style="font-size:0.7rem;color:var(--text3);">${dur}</td>
           <td><div style="display:flex;gap:3px;">

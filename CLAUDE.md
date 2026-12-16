@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v989`, kulüpler `kulup-v328`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v990`, kulüpler `kulup-v329`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v989`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-16
+- Alanya turnuvası close-stale (dry=0) ile bitirilip arşivlendi (108/108). Sonuç sayfasında TD düğmesi artık "✏️ İsim / skor düzelt (TD)": isim kutularının yanında her board sonucunda ✏️ → kontrat/pas, renk, X/XX, oynayan, löve, çıkış → skor `calcScore` ile yeniden (`ccScoreEdit`/`sceSave`, results-page.js; yeni biten turnuvada `boards` + arşiv kopyası, eskide arşiv; dış programdan gelen `xmp` board'u düzeltilmez). Kart renkleri: sonuç sayfası DD başlığı ve TD board listeleri (admin-panel-2, td-console `bmCtrHtml`). club.mjs: TD skor düzeltmesini de denetler. v990 / kulup-v329.
 - Alanya Howell'i (4½ masa, 9 tur) bitmedi: bütün 108 board girildi ama durum "Tur 8/9"da kaldı. Neden: masa bir tur önde oynayabildiği için (`bmEarlyOk`) 9. tur, 8. tur bitmeden tamamlandı; son board'u giren masa `currentRound` 8 olduğundan bitirmedi, 8. turu bitiren `bgAutoNextRound` turu 9 yapıp duruyordu. Artık son tura geçen `bgAutoNextRound` hemen `bgQuickFinish` çağırır, son turu önde bitiren masa da `bgAutoNextRound` dener; `close.js` her turun her board'u girilmiş ve 10 dk sessiz turnuvayı mesajsız bitirir. club.mjs: son turu önden oynatıp bitişi denetler (eski kodda hata verdi). TD şifre kutusunda klavye kendiliğinden açılır (`selRole`, focus). v989 / kulup-v328.
 
 ### 2026-12-14

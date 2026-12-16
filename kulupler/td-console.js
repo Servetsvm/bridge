@@ -481,7 +481,7 @@ function drawTable(){
   let rows='';
   for(let b=m.boardStart||1;b<=(m.boardEnd||0);b++){
     const k=t+'_'+r+'_'+b, x=d.B[k], ap=d.AP[k];
-    rows+=`<div class="bm3-tdrow"><b onclick="tdcEdit('${k}')">${b}</b><span onclick="tdcEdit('${k}')">${x?cleanData(bmTdText(x)):ap?'⏳ '+cleanData(ap.contract||''):'—'} <i class="tdgo">✏️ ${L('Correct')}</i></span><div>
+    rows+=`<div class="bm3-tdrow"><b onclick="tdcEdit('${k}')">${b}</b><span onclick="tdcEdit('${k}')">${x?bmCtrHtml(bmTdText(x)):ap?'⏳ '+bmCtrHtml(ap.contract||''):'—'} <i class="tdgo">✏️ ${L('Correct')}</i></span><div>
       <button onclick="tdcNP('${k}')">${L('Not played')}</button><button onclick="tdcAdj('${k}',${b})">ADJ</button>${x||ap?`<button class="del" onclick="tdcDel('${k}',${b})">🗑</button>`:''}</div></div>`;
   }
   const calls=d.a?{}:(_cache['tdcalls']||{}), nT=s.tableCount||0;

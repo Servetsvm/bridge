@@ -185,6 +185,14 @@ try {
       return bad;
     }, rec.boards, rec.movements, rec.pairs);
     if (res.length) fail(spec + ', results: ' + res.join(', '));
+    // the TD corrects a score on the results page (✏️ İsim / skor düzelt): 3NT by North, 10 tricks, ♠A lead
+    const k1 = Object.keys(rec.boards).find(k => k.startsWith('1_1_') && !rec.boards[k].notPlayed), b1 = +k1.split('_')[2];
+    const fx = await f.evaluate(async (k1) => { await ccResultsPage(); await ccNamesEdit(); if (!document.querySelector('#ccLayer .sced')) return 'no ✏️ on the board rows';
+      ccScoreEdit(k1); sceSet('level', 3); sceSet('suit', 'NT'); sceSet('declarer', 'N'); sceSet('tricks', 10); document.getElementById('sceLead').value = 'SA'; await sceSave(); ccResultsClose && ccResultsClose(); return ''; }, k1);
+    if (fx) fail(spec + ', results page: ' + fx);
+    const want = await f.evaluate(b => calcScore(3, 'NT', 'N', 1, getVuln(b), ''), b1);
+    const ab = (BM().archives.find(a => a && a.state && a.state._startedAt === started) || { boards: {} }).boards[k1], cb = BM().boards[k1];
+    if (!ab || !cb || ab.nsScore !== want || cb.nsScore !== want || cb.contract !== '3NT N +1' || cb.lead !== '♠A') fail(`${spec}, results page: the TD's corrected score was not saved (${JSON.stringify(cb && [cb.contract, cb.nsScore, cb.lead])}, archive ${ab && ab.nsScore}, want ${want})`);
     console.log(`club test: ${spec}: ${r0.rounds} rounds, ${played} boards played, finished and archived`);
     summary.push(`${spec}: ${r0.rounds} tur, ${played} board ✓`);
   }

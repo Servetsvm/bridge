@@ -366,6 +366,7 @@
     'No members yet: add the first one above.':'Henüz üye yok: ilkini yukarıdan ekleyin.',
     'Club members':'Kulüp üyeleri',
     'Correct the names':'İsimleri düzelt',
+    'Correct names / scores':'İsim / skor düzelt',
     'No federation: the names are typed':'Federasyon yok: isimler yazılır',
     'Member lists':'Üye listeleri',
     'The federations\' player files (Magic Contest .mcd): only the member number, first name and last name are kept. At a club\'s tables a player types their number and their name comes from its federation\'s list; a number not in it is kept with the name the player types.':'Federasyonların oyuncu dosyaları (Magic Contest .mcd): sadece üye numarası, ad ve soyad saklanır. Bir kulübün masalarında oyuncu numarasını yazar, adı o kulübün federasyon listesinden gelir; listede olmayan numara, oyuncunun yazdığı adla birlikte kaydedilir.',

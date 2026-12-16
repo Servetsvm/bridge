@@ -9,7 +9,9 @@
 const SYM=['♣','♦','♥','♠'], RK='23456789TJQKA';
 const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const red=s=>/[♥♦]/.test(s);
-const suitHtml=t=>esc(t).replace(/([♥♦])/g,'<span class="r">$1</span>');
+// four colours as on the BridgeScore's keys (the user, 2026-12-16: ♣ and ♠ looked alike): ♠ navy, ♥ red, ♦ orange, ♣ green
+const SUIT_COL={'♠':'#1b2a4a','♥':'#d32f2f','♦':'#e67e00','♣':'#0f7a37'};
+const suitHtml=t=>esc(t).replace(/([♠♥♦♣])/g,m=>`<span style="color:${SUIT_COL[m]};font-weight:700">${m}</span>`);
 // a pair's number only, one for each pair: North-South pairs first, then East-West (EW 1 after the last NS pair)
 const pairNo=id=>{ const v=String(id||''), m=v.match(/^(ns|ew|p)_?(\d+)$/); if(!m) return v; const n=+m[2]; if(m[1]!=='ew') return String(n); const ns=Object.keys(getPairs()).filter(k=>/^ns_\d+$/.test(k)).length; return String(ns+n); };
 const realName=n=>n&&!/^(NS|EW|Pair|Par|Çift)\s*\d+$/i.test(String(n).trim());
@@ -41,7 +43,7 @@ function ddHtml(a){
   const p=a.par||{}, SY=['♣','♦','♥','♠','NT'];
   const over=p.level&&p.tricks!=null?p.tricks-6-p.level:null;
   const best=p.level?`${p.level}${SY[p.strain]||''}${p.dbl===2?'XX':p.dbl?'X':''} ${p.decl||''} ${over==null?'':over>0?'+'+over:over===0?'=':over} ${p.score!=null?p.score:''}`:(p.text||'');
-  return `<div class="par">${suitHtml(best)}</div><table class="dd"><tr><th></th><th>NT</th><th>♠</th><th class="r">♥</th><th class="r">♦</th><th>♣</th></tr>${[[0,'N'],[2,'S'],[1,'E'],[3,'W']].map(([d,L])=>row(d,L)).join('')}</table>`;
+  return `<div class="par">${suitHtml(best)}</div><table class="dd"><tr><th></th><th>NT</th><th>${suitHtml('♠')}</th><th>${suitHtml('♥')}</th><th>${suitHtml('♦')}</th><th>${suitHtml('♣')}</th></tr>${[[0,'N'],[2,'S'],[1,'E'],[3,'W']].map(([d,L])=>row(d,L)).join('')}</table>`;
 }
 
 // everything the page shows, from the tournament as it stands
@@ -151,6 +153,51 @@ window.ccNamesSave=async function(){
   }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
   NED=false; toast('✅ '+L('Saved')); ccResultsDraw();
 };
+// a score corrected by the TD (in the same mode as the names): the contract, who played it, the tricks, the lead → the score again
+let SCE=null;
+const sceBoards=()=>withSrc(()=>getBoards());
+window.ccScoreEdit=function(key){
+  const L=v=>window.i18nText?i18nText(v):v, b=sceBoards()[key]; if(!b) return;
+  const bn=key.split('_')[2];
+  SCE={key,bn,vuln:b.vuln||getVuln(+bn||1),level:b.level||0,suit:b.suit||'NT',doubled:b.doubled||'',declarer:b.declarer||'N',tricks:b.level?b.level+6+(+b.result||0):7,lead:b.lead||''};
+  let el=document.getElementById('sceBox'); if(!el){ el=document.createElement('div'); el.id='sceBox'; document.body.appendChild(el); }
+  el.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px';
+  sceDraw();
+};
+function sceDraw(){
+  const L=v=>window.i18nText?i18nText(v):v, e=SCE, el=document.getElementById('sceBox'); if(!el||!e) return;
+  const btn=(on,txt,js,st)=>`<button onclick="${js}" style="min-width:44px;height:44px;margin:3px;border-radius:8px;font-size:1.1rem;font-weight:700;border:2px solid ${on?'#1d5534':'#cfdcd3'};background:${on?'#1d5534':'#fff'};color:${on?'#fff':'#1d2733'};${st||''}">${txt}</button>`;
+  const lv=[0,1,2,3,4,5,6,7].map(n=>btn(e.level===n,n?n:'PASS',`sceSet('level',${n})`)).join('');
+  const SU=['♣','♦','♥','♠','NT'], CO={'♣':'#0f7a37','♦':'#e67e00','♥':'#d32f2f','♠':'#1b2a4a','NT':'#1d2733'};
+  const su=SU.map(x=>btn(e.suit===x,`<span style="color:${e.suit===x?'#fff':CO[x]}">${x}</span>`,`sceSet('suit','${x}')`)).join('');
+  const db=['','X','XX'].map(x=>btn(e.doubled===x,x||'–',`sceSet('doubled','${x}')`)).join('');
+  const dc=['N','E','S','W'].map(x=>btn(e.declarer===x,x,`sceSet('declarer','${x}')`)).join('');
+  const tr=Array.from({length:14},(_,n)=>btn(e.tricks===n,n,`sceSet('tricks',${n})`,'min-width:40px')).join('');
+  const sc=sceScore(), row=(t,h)=>`<div style="margin:6px 0"><div style="font-weight:700;color:#1d5534;margin-bottom:2px">${t}</div><div>${h}</div></div>`;
+  el.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:96vh;overflow:auto;padding:14px;font-family:system-ui,sans-serif;color:#1d2733">
+    <h3 style="margin:0 0 6px;color:#1d5534">✏️ ${esc(L('Board'))} ${esc(e.bn)} · ${esc(L('Correct the score'))}</h3>
+    ${row(L('Contract'),lv)}${e.level?row('',su)+row('X / XX',db)+row(L('Declarer'),dc)+row(L('Tricks'),tr):''}
+    ${row(L('Lead'),`<input id="sceLead" value="${esc(e.lead)}" maxlength="4" placeholder="♠A" style="width:110px;height:40px;font-size:1.1rem;padding:0 8px;border:1px solid #9fb8a7;border-radius:8px">`)}
+    <div style="font-size:1.25rem;font-weight:800;margin:10px 0">${esc(L('Score'))}: ${sc>0?'NS +'+sc:sc<0?'EW +'+(-sc):'0'}</div>
+    <div style="display:flex;gap:8px"><button onclick="sceClose()" class="closeb" style="flex:1;height:52px;border:0;border-radius:10px;background:#c0392b;color:#fff;font-size:1.1rem;font-weight:700">${esc(L('Cancel'))}</button><button onclick="sceSave()" style="flex:2;height:52px;border:0;border-radius:10px;background:#1d5534;color:#fff;font-size:1.1rem;font-weight:700">💾 ${esc(L('Save'))}</button></div></div>`;
+}
+window.sceSet=function(k,v){ const i=document.getElementById('sceLead'); if(i) SCE.lead=i.value; SCE[k]=v; sceDraw(); };
+window.sceClose=function(){ SCE=null; const el=document.getElementById('sceBox'); if(el) el.remove(); };
+function sceScore(){ const e=SCE; return e.level?calcScore(e.level,e.suit,e.declarer,e.tricks-6-e.level,e.vuln,e.doubled):0; }
+window.sceSave=async function(){
+  const L=v=>window.i18nText?i18nText(v):v, e=SCE; if(!e) return;
+  const i=document.getElementById('sceLead'); e.lead=String(i?i.value:e.lead).trim().toUpperCase().replace(/^([SHDC])/,m=>({S:'♠',H:'♥',D:'♦',C:'♣'})[m]).replace('T','10');
+  const lm=e.lead.match(/^([♠♥♦♣])(10|[AKQJ2-9])$/), old=sceBoards()[e.key]||{}, sc=sceScore(), res=e.tricks-6-e.level;
+  const d=e.level?{contract:e.level+e.suit+e.doubled+' '+e.declarer+(res>0?' +'+res:res===0?' =':' '+res),level:e.level,suit:e.suit,declarer:e.declarer,result:res,doubled:e.doubled}
+    :{contract:'PASS',level:null,suit:null,declarer:null,result:0,doubled:''};
+  const nb={...old,...d,lead:lm?e.lead:'',leadSuit:lm?lm[1]:'',leadRank:lm?lm[2]:'',vuln:e.vuln,nsScore:sc,ewScore:-sc,adjusted:false,notPlayed:false,status:'done',tdFix:Date.now()};
+  try{
+    if(SRC==null){ const B=JSON.parse(JSON.stringify(getBoards())); B[e.key]=nb; await setBoards(B);
+      const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[e.key]=nb; }); }
+    else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[e.key]=nb; }); if(j<0) throw new Error('gone'); SRC=j; }
+  }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
+  sceClose(); toast('✅ '+L('Saved')); const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
+};
 function pageHtml(withBar){
   const L=v=>window.i18nText?i18nText(v):v;
   const {s,sh,ranking,by,nums,hands,dd,rounds}=collect();
@@ -180,9 +227,10 @@ function pageHtml(withBar){
   const rank=`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm">${NED&&withBar?nedCell(p):`<span class="ar">▸</span> ${esc(p.name)}`}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
   const boardsHtml=nums.map(bn=>{
     const hd=hands.find(h=>String(h.board)===String(bn)), a=dd[String(bn)], L2=by[bn]||[];
-    const res=L2.length?`<div class="resw"><table class="res"><tr><th colspan="2">${L('Pair')}</th><th>${L('Round')}</th><th colspan="4">${L('Contract')}</th><th colspan="2">${L('Score')}</th><th colspan="2">${L('Points')}</th></tr>${L2.map(x=>{
+    const res=L2.length?`<div class="resw"><table class="res"><tr><th colspan="2">${L('Pair')}</th><th>${L('Round')}</th><th colspan="4">${L('Contract')}</th><th colspan="2">${L('Score')}</th><th colspan="2">${L('Points')}</th>${NED&&withBar?'<th></th>':''}</tr>${L2.map(x=>{
       const b=x.b, ns=typeof b.nsScore==='number'?b.nsScore:null, p=pts(x);
-      return `<tr><td>${esc(pairNo(x.ns))}</td><td>${esc(pairNo(x.ew))}</td><td>${x.r}</td>${conCells(b)}<td class="n">${ns>0?ns:ns===0?'0':'–'}</td><td class="n">${ns<0?-ns:'–'}</td><td class="n">${num(p)}</td><td class="n">${p==null?'':num(-p)}</td></tr>`;
+      const ed=NED&&withBar?`<td class="c">${Array.isArray(b.xmp)?'':`<button class="sced" onclick="ccScoreEdit('${esc(x.t+'_'+x.r+'_'+bn)}')">✏️</button>`}</td>`:'';
+      return `<tr><td>${esc(pairNo(x.ns))}</td><td>${esc(pairNo(x.ew))}</td><td>${x.r}</td>${conCells(b)}<td class="n">${ns>0?ns:ns===0?'0':'–'}</td><td class="n">${ns<0?-ns:'–'}</td><td class="n">${num(p)}</td><td class="n">${p==null?'':num(-p)}</td>${ed}</tr>`;
     }).join('')}</table></div>`:'';
     return `<div class="bd" id="b${esc(bn)}"><h3>${L('Board')} ${esc(bName(bn,s))}${s._pb?' · '+L('Round')+' '+bRound(bn,s):''}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Results')}</h4>`:''}${res}</div>`;
   }).join('');
@@ -195,7 +243,7 @@ function pageHtml(withBar){
   const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))} ${esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
-    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`:`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit()">✏️ ${L('Correct the names')} (TD)</button></div>`):''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
+    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`:`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit()">✏️ ${L('Correct names / scores')} (TD)</button></div>`):''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
 }
 /* the pages of boards (two on a wide screen, one on a phone); runs in the program and inside the saved page, so it
    uses nothing from the program */
