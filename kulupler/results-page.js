@@ -305,6 +305,56 @@ window.ccResultsShare=async function(){
   window.open('https://wa.me/?text='+encodeURIComponent((window._ccShareTxt||'')+'\n\n'+link),'_blank','noopener');
 };
 window.ccResultsClose=function(){ if(window._ccResultsOnly){ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ P.closeClubs(); return; } }catch(e){} history.back(); return; } ccClose&&ccClose(); };
+// ── the federation's file (the user, 2026-12-16): a tournament's results to send to the bridge federation,
+// a PBN 2.1 file (the user: "PBN olabilir"): the hands, each board's results with their match points or IMPs, the ranking
+const PBN_S={'♣':'C','♦':'D','♥':'H','♠':'S','NT':'NT','N':'NT'};
+function fedPbn(){
+  const {s,sh,ranking,by,nums,hands}=collect();
+  const q=v=>String(v==null?'':v).replace(/["\\\r\n]/g,' ').trim();
+  const date=(s._finishedAt||s._startedAt||new Date().toISOString()).slice(0,10).replace(/-/g,'.');
+  const ev=q(s.name||'Tournament'), site=q(typeof CLUB_NAME!=='undefined'&&CLUB_NAME||'');
+  const VUL={None:'None',NS:'NS',EW:'EW',Both:'All',All:'All'};
+  const lead=v=>{ const m=String(v||'').match(/([♠♥♦♣])\s*(10|[2-9TJQKA])/); return m?PBN_S[m[1]]+(m[2]==='10'?'T':m[2]):'-'; };
+  const n2=v=>typeof v==='number'&&isFinite(v)?String(Math.round(v*100)/100):'-';
+  const imp=!!sh.byImp, list=nums.filter(bn=>(by[bn]||[]).length);
+  if(!list.length) return null;
+  let out=`% PBN 2.1\n% EXPORT\n% BridgeScore (BridgePlay) ${site}\n\n`;
+  list.forEach((bn,k)=>{
+    const hd=hands.find(h=>String(h.board)===String(bn))||{}, L2=(by[bn]||[]).slice().sort((a,b)=>a.r-b.r||a.t-b.t);
+    out+=`[Event "${ev}"]\n[Site "${site}"]\n[Date "${date}"]\n[Board "${q(bName(bn,s))}"]\n[West ""]\n[North ""]\n[East ""]\n[South ""]\n`;
+    out+=`[Dealer "${/^[NESW]$/.test(hd.dealer||'')?hd.dealer:'NESW'[(Math.max(1,+bn||1)-1)%4]}"]\n[Vulnerable "${VUL[hd.vulnerable]||VUL[getVuln(Math.max(1,+bn||1))]||'None'}"]\n`;
+    if(hd.deal) out+=`[Deal "${q(hd.deal)}"]\n`;
+    out+=`[Scoring "${imp?'IMP':'MP'}"]\n[Declarer "?"]\n[Contract "?"]\n[Result "?"]\n`;
+    out+=`[ScoreTable "Round\\2R;Table\\2R;PairId_NS\\2R;PairId_EW\\2R;Contract\\5L;Declarer\\1R;Result\\2R;Lead\\3L;Score_NS\\6R;Score_EW\\6R;${imp?'IMP_NS\\6R;IMP_EW\\6R':'MP_NS\\5R;MP_EW\\5R'}"]\n`;
+    for(const x of L2){
+      const b=x.b, ns=typeof b.nsScore==='number'?b.nsScore:null, played=ns!=null&&!b.adjusted;
+      const con=!played?'-':b.level?b.level+(PBN_S[b.suit]||b.suit||'')+(b.doubled||''):ns===0?'Pass':'-';
+      const dec=played&&b.level&&/^[NESW]$/.test(b.declarer||'')?b.declarer:'-', res=played&&b.level?String(+b.level+6+(+b.result||0)):'-';
+      const pa=imp?x.imp:x.nsMP, pb=imp?(x.imp==null?null:-x.imp):x.ewMP;
+      out+=[x.r,x.t,pairNo(x.ns),pairNo(x.ew),con,dec,res,played&&b.level?lead(b.lead):'-',ns!=null&&ns>=0?ns:'-',ns!=null&&ns<0?-ns:'-',n2(pa),n2(pb)].map(v=>String(v===''?'-':v).replace(/\s+/g,'')).join(' ')+'\n';
+    }
+    if(k===0){
+      out+=`[TotalScoreTable "Rank\\2R;PairId\\2R;${imp?'TotalScoreIMP\\6R':'TotalScoreMP\\6R;TotalPercentage\\6R'};NrBoards\\2R;Names\\40L"]\n`;
+      ranking.forEach((p,i)=>{ out+=[i+1,p.no,...(imp?[n2(p.imp)]:[n2(p.mp),n2(p.pct)]),p.boards||0].join(' ')+` "${q(p.name)}"\n`; });
+    }
+    out+='\n';
+  });
+  return out;
+}
+// i: the tournament's place in the archive (as the results page counts), nothing: the tournament now (finished)
+window.ccFedFile=async function(i){
+  const L=v=>window.i18nText?i18nText(v):v;
+  try{ await Promise.all(['hands','dd','boards','pairs','movements','state','archives','teamArch'].map(k=>DB.get(k))); }catch(e){}
+  const kS=SRC, kR=RUN_OK, kN=NED; SRC=i==null?null:+i; RUN_OK=false; NED=false;
+  let r=null; try{ r=withSrc(()=>({pbn:fedPbn(),s:getState()})); }catch(e){ console.error(e); } finally{ SRC=kS; RUN_OK=kR; NED=kN; }
+  if(!r||!r.pbn){ toast('❌ '+L('No completed boards to export')); return; }
+  const date=(r.s._finishedAt||r.s._startedAt||new Date().toISOString()).slice(0,10);
+  const base=((typeof CLUB_NAME!=='undefined'&&CLUB_NAME?CLUB_NAME+'_':'')+date+'_'+String(r.s.name||'').replace(date,'')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^\w\-]+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'').slice(0,60)||'results';
+  const files=[new File([r.pbn],base+'.pbn',{type:'text/plain'})];
+  try{ if(navigator.canShare&&navigator.canShare({files})){ await navigator.share({files,title:String(r.s.name||'')}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  { const u=URL.createObjectURL(files[0]), a=document.createElement('a'); a.href=u; a.download=files[0].name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000); }
+  toast('✅ '+L('Federation file downloaded')+': '+base+'.pbn');
+};
 // which tournament the page shows: null = the current one, a number = that archive (0 = the last one finished)
 let SRC=null;
 const KEYS=['state','pairs','boards','movements','hands','dd'];

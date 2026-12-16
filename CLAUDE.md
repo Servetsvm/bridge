@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v998`, kulüpler `kulup-v337`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v999`, kulüpler `kulup-v338`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v998`, kulü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-16
+- **📤 Federasyon dosyası** (kullanıcı: turnuva bitince federasyona gönderilecek dosya, oyuncu dereceleri + board sonuçları, hep Kayıtlar'da; "PBN olabilir"): `ccFedFile(i)` (results-page.js, `fedPbn` `collect()`'ten): PBN 2.1 — her board'da Event/Site (kulüp)/Date/Board/Dealer/Vulnerable/Deal/Scoring MP (takım maçında IMP) + `[ScoreTable]` (Round, Table, PairId_NS/EW, Contract, Declarer, Result löve, Lead, Score_NS/EW, MP_NS/EW ya da IMP), ilk board'da `[TotalScoreTable]` (Rank, PairId, TotalScoreMP, TotalPercentage, NrBoards, Names). Telefonda paylaş penceresi (WhatsApp/e-posta), olmazsa indirir; ad `kulüp_tarih_turnuva.pbn`. Düğme: TD → Kayıtlar'da her eski turnuva satırının altında ve bitmiş şu anki turnuvada, Eski turnuvalar → turnuva (eski 🃏 PBN yerine). club.mjs: board sayısı, sıralama satırları, düzeltilen skor dosyada. 2 yazı 10 dil. v999 / kulup-v338.
 - Süren turnuvada isim ve skor düzeltme ayrı (kullanıcı: yalnız isim düzelten skoru görmesin): Sonuçlar listesindeki 🟢 satırında iki düğme ✏️ İsimleri düzelt / ✏️ Skoru düzelt (`ccRunOpen('n'|'s')`, her biri kulüp şifresi); isim modunda (`nameOnly`) yalnız çift no + ad kutuları (puan, %, board'lar, WhatsApp yok), Kaydet/İptal listeye döner. TD şifre kutusu sonuç sayfasının arkasında kalıyordu (`.modal-bg` z-index 200 < `#ccLayer` 9000) → 100010. club.mjs denetler. v998 / kulup-v337.
 - Sonuç sayfasında iki ayrı düğme (kullanıcı): ✏️ İsimleri düzelt (`ccNamesEdit('n')`, Kaydet/İptal) ve ✏️ Skoru düzelt (`ccNamesEdit('s')`: board satırlarında ✏️, üstte ✓ Bitti); her biri basınca kulüp şifresi sorar (süren turnuvada da). Başlıkta tarih bir kez. v997 / kulup-v336.
 - Süren turnuvada TD düzeltmesi (kullanıcı; sonuçları oyuncular görmesin): Sonuçlar listesinin üstünde süren turnuva satırı "🟢 ad · 🔑 TD" → kulüp şifresi (`ccRunOpen`, `RUN_OK`) → süren turnuvanın sonuç sayfası + İsim / skor düzelt (şifre bir kez). Oyuncular süren turnuvayı görmez: arşivi olmayan kulüpte `ccResultsPage()` artık süren turnuvayı değil listeyi açar. club.mjs denetler. v996 / kulup-v335.

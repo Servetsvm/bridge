@@ -216,6 +216,15 @@ try {
     const want = await f.evaluate(b => calcScore(3, 'NT', 'N', 1, getVuln(b), ''), b1);
     const ab = (BM().archives.find(a => a && a.state && a.state._startedAt === started) || { boards: {} }).boards[k1], cb = BM().boards[k1];
     if (!ab || !cb || ab.nsScore !== want || cb.nsScore !== want || cb.contract !== '3NT N +1' || cb.lead !== '♠A') fail(`${spec}, results page: the TD's corrected score was not saved (${JSON.stringify(cb && [cb.contract, cb.nsScore, cb.lead])}, archive ${ab && ab.nsScore}, want ${want})`);
+    // the federation's file (TD → Kayıtlar → 📤): a PBN with every board's results and the ranking
+    const fed = await f.evaluate(async (nb, np, want) => { let txt = null; navigator.canShare = () => true; navigator.share = async o => { txt = await o.files[0].text(); };
+      await ccFedFile(0); if (!txt) return 'no federation file';
+      if (!/^% PBN 2\.1/.test(txt)) return 'not a PBN file';
+      const boards = (txt.match(/^\[Board /gm) || []).length, st = (txt.match(/^\[ScoreTable /gm) || []).length, tot = txt.split('[TotalScoreTable')[1] || '';
+      const rows = tot.split('\n\n')[0].split('\n').slice(1).filter(l => /^\d+ \d+ /.test(l)).length;
+      if (boards !== nb || st !== nb) return `boards ${boards}/${st} of ${nb}`; if (rows !== np) return `ranking rows ${rows} of ${np}`;
+      if (!txt.includes(' 3NT N 10 SA ' + want + ' ')) return 'the corrected result is not in it'; return ''; }, new Set(Object.keys(rec.boards).filter(k => !rec.boards[k].notPlayed).map(k => k.split('_')[2])).size, Object.values(rec.pairs).filter(p => !p.isPhantom).length, want);
+    if (fed) fail(spec + ', federation file: ' + fed);
     console.log(`club test: ${spec}: ${r0.rounds} rounds, ${played} boards played, finished and archived`);
     summary.push(`${spec}: ${r0.rounds} tur, ${played} board ✓`);
   }

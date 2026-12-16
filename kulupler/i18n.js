@@ -366,6 +366,8 @@
     'No members yet: add the first one above.':'Henüz üye yok: ilkini yukarıdan ekleyin.',
     'Club members':'Kulüp üyeleri',
     'Correct the names':'İsimleri düzelt',
+    'Federation file':'Federasyon dosyası',
+    'Federation file downloaded':'Federasyon dosyası indirildi',
     'Done':'Bitti',
     'Tap ✏️ next to a result':'Bir sonucun yanındaki ✏️ işaretine dokunun',
     'not free yet — its BridgeScore opens by itself when its game ends.':'henüz boşalmadı — oradaki oyun bitince BridgeScore kendiliğinden açılır.',
