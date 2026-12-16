@@ -235,7 +235,7 @@ function pageHtml(withBar){
       const ed=NED&&withBar?`<td class="c">${Array.isArray(b.xmp)?'':`<button class="sced" onclick="ccScoreEdit('${esc(x.t+'_'+x.r+'_'+bn)}')">✏️</button>`}</td>`:'';
       return `<tr><td>${esc(pairNo(x.ns))}</td><td>${esc(pairNo(x.ew))}</td><td>${x.r}</td>${conCells(b)}<td class="n">${ns>0?ns:ns===0?'0':'–'}</td><td class="n">${ns<0?-ns:'–'}</td><td class="n">${num(p)}</td><td class="n">${p==null?'':num(-p)}</td>${ed}</tr>`;
     }).join('')}</table></div>`:'';
-    return `<div class="bd" id="b${esc(bn)}"><h3>${L('Board')} ${esc(bName(bn,s))}${s._pb?' · '+L('Round')+' '+bRound(bn,s):''}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Results')}</h4>`:''}${res}</div>`;
+    return `<div class="bd" id="b${esc(bn)}" data-bl="${esc(bName(bn,s))}"><h3>${L('Board')} ${esc(bName(bn,s))}${s._pb?' · '+L('Round')+' '+bRound(bn,s):''}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Results')}</h4>`:''}${res}</div>`;
   }).join('');
   // the ranking as a WhatsApp message (place, name, % or IMP), with the link to BridgePlay
   // the ranking for WhatsApp: drawn as a picture like this table (ccShareImg), sent with the BridgePlay link under it
@@ -258,7 +258,8 @@ function pager(){
   function draw(){
     var P=count(), h='', gap=false;
     var a=function(i,t,c,off){ return '<a href="#" data-p="'+i+'" class="'+(c||'')+(off?' off':'')+'">'+t+'</a>'; };
-    for(var i=0;i<P;i++){ if(i===0||i===P-1||Math.abs(i-cur)<=2){ h+=a(i,String(i+1),i===cur?'on':''); gap=false; } else if(!gap){ h+='<i>…</i>'; gap=true; } }
+    // every board's own number (the user, 2026-12-16: the page numbers 1 … 14 on a PC read as boards 1–14)
+    var n=per(); B.forEach(function(b,i){ var p=Math.floor(i/n); h+=a(p,b.getAttribute('data-bl')||String(i+1),p===cur?'on':''); });
     navs.forEach(function(n){ n.innerHTML=h+a(cur-1,n.getAttribute('data-prev'),'pv',cur===0)+a(cur+1,n.getAttribute('data-next'),'pv',cur>=P-1); });
   }
   function show(p){ var n=per(); cur=Math.max(0,Math.min(count()-1,p)); B.forEach(function(b,i){ b.style.display=Math.floor(i/n)===cur?'':'none'; }); draw(); }
