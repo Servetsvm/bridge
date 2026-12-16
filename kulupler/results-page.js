@@ -143,13 +143,12 @@ window.ccRunOpen=async function(){
   NED=false; SRC=null; RUN_OK=true; layerEl(); ccResultsDraw();
 };
 function nedCan(){ if(SRC==null) return getState().status==='finished'||RUN_OK; return SRC<getArchives().length; }
-window.ccNamesEdit=async function(){ try{ if(!_cache['playerdb']) DB.get('playerdb'); }catch(e){}
-  if(RUN_OK&&SRC==null){ NED=true; ccResultsDraw(); return; }   // the running tournament: the TD gave the password to open it
-  // the club password every time, from every account (the user, 2026-12-16: Servet's account went in without it)
+// names and scores apart (the user, 2026-12-16): the one tapped asks the club password, every time, from every account
+window.ccNamesEdit=async function(kind){ kind=kind==='s'?'s':'n'; try{ if(kind==='n'&&!_cache['playerdb']) DB.get('playerdb'); }catch(e){}
   try{ _tdOk=0; }catch(e){}
   const ok=typeof bmTdAuth==='function'&&await bmTdAuth();
   try{ _tdOk=0; }catch(e){}
-  if(!ok) return; NED=true; ccResultsDraw();
+  if(!ok) return; NED=kind; ccResultsDraw();
 };
 window.ccNamesCancel=function(){ NED=false; ccResultsDraw(); };
 window.ccNamesSave=async function(){
@@ -222,12 +221,12 @@ function pageHtml(withBar){
     return `<div class="pbw"><table class="res pb"><tr><th rowspan="2">${L('Board')}</th><th rowspan="2" colspan="2">${L('Pair')}</th><th rowspan="2" colspan="4">${L('Contract')}</th><th rowspan="2">${L('Score')}</th><th rowspan="2">${L('Points')}</th><th colspan="2">${L('Declarer')}</th><th colspan="2">${L('Defence')}</th></tr><tr><th>${esc(who[0])}</th><th>${esc(who[1])}</th><th>${esc(who[0])}</th><th>${esc(who[1])}</th></tr>${rows.map(x=>`<tr><td><a href="#b${esc(x.bn)}" onclick="return window.ccrGo?ccrGo('${esc(x.bn)}'):true">${esc(bName(x.bn,s))}</a></td><td>${esc(x.me)}</td><td>${esc(x.opp)}</td>${conCells(x.b)}<td class="n">${x.sc==null?'':x.sc}</td><td class="n">${num(x.p)}</td>${cell(x,'dc',0)}${cell(x,'dc',1)}${cell(x,'df',0)}${cell(x,'df',1)}</tr>`).join('')}<tr class="tot"><td colspan="9"></td><td class="sp">${sum('dc',0)}</td><td class="sp">${sum('dc',1)}</td><td class="sp">${sum('df',0)}</td><td class="sp">${sum('df',1)}</td></tr></table></div>`;
   };
   const cols=sh.byImp?4:5;
-  const rank=`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm">${NED&&withBar?nedCell(p):`<span class="ar">▸</span> ${esc(p.name)}`}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
+  const rank=`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm">${NED==='n'&&withBar?nedCell(p):`<span class="ar">▸</span> ${esc(p.name)}`}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
   const boardsHtml=nums.map(bn=>{
     const hd=hands.find(h=>String(h.board)===String(bn)), a=dd[String(bn)], L2=by[bn]||[];
-    const res=L2.length?`<div class="resw"><table class="res"><tr><th colspan="2">${L('Pair')}</th><th>${L('Round')}</th><th colspan="4">${L('Contract')}</th><th colspan="2">${L('Score')}</th><th colspan="2">${L('Points')}</th>${NED&&withBar?'<th></th>':''}</tr>${L2.map(x=>{
+    const res=L2.length?`<div class="resw"><table class="res"><tr><th colspan="2">${L('Pair')}</th><th>${L('Round')}</th><th colspan="4">${L('Contract')}</th><th colspan="2">${L('Score')}</th><th colspan="2">${L('Points')}</th>${NED==='s'&&withBar?'<th></th>':''}</tr>${L2.map(x=>{
       const b=x.b, ns=typeof b.nsScore==='number'?b.nsScore:null, p=pts(x);
-      const ed=NED&&withBar?`<td class="c">${Array.isArray(b.xmp)?'':`<button class="sced" onclick="ccScoreEdit('${esc(x.t+'_'+x.r+'_'+bn)}')">✏️</button>`}</td>`:'';
+      const ed=NED==='s'&&withBar?`<td class="c">${Array.isArray(b.xmp)?'':`<button class="sced" onclick="ccScoreEdit('${esc(x.t+'_'+x.r+'_'+bn)}')">✏️</button>`}</td>`:'';
       return `<tr><td>${esc(pairNo(x.ns))}</td><td>${esc(pairNo(x.ew))}</td><td>${x.r}</td>${conCells(b)}<td class="n">${ns>0?ns:ns===0?'0':'–'}</td><td class="n">${ns<0?-ns:'–'}</td><td class="n">${num(p)}</td><td class="n">${p==null?'':num(-p)}</td>${ed}</tr>`;
     }).join('')}</table></div>`:'';
     return `<div class="bd" id="b${esc(bn)}" data-bl="${esc(bName(bn,s))}"><h3>${L('Board')} ${esc(bName(bn,s))}${s._pb?' · '+L('Round')+' '+bRound(bn,s):''}</h3>${hd&&hd.note?`<div class="bnote">${esc(hd.note)}</div>`:''}${hd?diagram(hd,bn):''}${a?`<div class="ddbox"><h4>Double Dummy</h4>${ddHtml(a)}</div>`:''}${L2.length?`<h4>${L('Board')} ${esc(bName(bn,s))} · ${L('Results')}</h4>`:''}${res}</div>`;
@@ -239,9 +238,11 @@ function pageHtml(withBar){
     rows:ranking.map((p,i)=>[String(i+1),String(p.no||''),String(p.name||''),sh.byImp?num(p.imp):num(p.pm),sh.byImp?'':num(p.pct)])};
   window._ccShareTxt='🏆 '+(CLUB_NAME?CLUB_NAME+' — ':'')+window._ccShare.title+'\n\n'+ranking.map((p,i)=>`${i+1}. ${p.name||p.no}  ${sh.byImp?num(p.imp)+' IMP':num(p.pct)+' %'}`).join('\n');
   const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
-  return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))} ${esc(date)}</h2>
+  return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))}${String(s.name||'').includes(date)?'':' '+esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
-    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`:`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit()">✏️ ${L('Correct names / scores')} (TD)</button></div>`):''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
+    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED==='n'?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`
+      :NED==='s'?`<div class="nedbar"><span style="margin-right:auto;align-self:center;font-weight:700;color:#1d5534">✏️ ${L('Tap ✏️ next to a result')}</span><button class="nedsave" onclick="ccNamesCancel()">✓ ${L('Done')}</button></div>`
+      :`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccNamesEdit('s')">✏️ ${L('Correct the score')}</button></div>`):''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
 }
 /* the pages of boards (two on a wide screen, one on a phone); runs in the program and inside the saved page, so it
    uses nothing from the program */
