@@ -225,11 +225,11 @@ try {
       if (boards !== nb || st !== nb) return `boards ${boards}/${st} of ${nb}`; if (rows !== np) return `ranking rows ${rows} of ${np}`;
       if (!txt.includes(' 3NT N 10 SA ' + want + ' ')) return 'the corrected result is not in it'; return ''; }, new Set(Object.keys(rec.boards).filter(k => !rec.boards[k].notPlayed).map(k => k.split('_')[2])).size, Object.values(rec.pairs).filter(p => !p.isPhantom).length, want);
     if (fed) fail(spec + ', federation file: ' + fed);
-    // the Neuberg trial page (Sonuçlar → 📐): its ranking and the boards, then the normal page again
-    const nbx = await f.evaluate(async (np) => { await ccResultsIndex(); const c = document.querySelector('.nbcard'); if (!c) return 'no Neuberg card'; c.click(); await new Promise(r => setTimeout(r, 600));
-      const rows = document.querySelectorAll('#ccLayer table.rank tr').length - 1; if (rows !== np) return `ranking rows ${rows} of ${np}`; if (!document.querySelector('#ccLayer .bd')) return 'no boards';
-      await ccResultsPage(0); if (document.querySelector('#ccLayer .nbinfo')) return 'the normal page still shows Neuberg'; ccResultsClose && ccResultsClose(); return ''; }, Object.values(rec.pairs).filter(p => !p.isPhantom).length);
-    if (nbx) fail(spec + ', Neuberg page: ' + nbx);
+    // Neuberg: board 1 at three tables, board 2 at two → board 2's top 2 scaled to 4: (2+1)·3/2 − 1 = 3.5
+    const nbx = await f.evaluate(() => { const M = { '1_1': { ns: 'a', ew: 'x' }, '1_2': { ns: 'b', ew: 'y' }, '1_3': { ns: 'c', ew: 'z' } };
+      const B = { '1_1_1': { status: 'done', nsScore: 100 }, '2_1_1': { status: 'done', nsScore: 50 }, '3_1_1': { status: 'done', nsScore: 0 }, '1_1_2': { status: 'done', nsScore: 10 }, '2_1_2': { status: 'done', nsScore: 0 } };
+      const r = calcMP(B, M), a = r.a || {}, y = r.y || {}; return a.mp === 7.5 && a.top === 8 && Math.abs(y.mp - 5.5) < 1e-9 && y.top === 8 ? '' : JSON.stringify([a, y]); });
+    if (nbx) fail(spec + ', Neuberg: ' + nbx);
     console.log(`club test: ${spec}: ${r0.rounds} rounds, ${played} boards played, finished and archived`);
     summary.push(`${spec}: ${r0.rounds} tur, ${played} board ✓`);
   }

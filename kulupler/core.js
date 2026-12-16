@@ -385,9 +385,11 @@ const fmtImp=v=>{ const x=Math.round((v||0)*10)/10; return (x>0?'+':'')+x.toFixe
 // the TD's adjusted scores: average plus (60%), average (50%), average minus (40%), nothing
 const ADJ_PCT={'A+':0.6,'A':0.5,'A-':0.4,'0':0};
 const ADJ_IMP={'A+':3,'A':0,'A-':-3,'0':-8};
-// neu: the Neuberg formula — a board with fewer results than the others (not played, an adjusted score) is scaled up to the
-// full top: MP' = (MP+1)·E/n − 1 (E = the most results any board has, n = this board's real results; 2 points a pair beaten)
-function calcMP(B,M,neu){
+// matchpoints with the Neuberg formula (as WBF/EBL and the scoring programs; the user, 2026-12-16): a board with fewer results
+// than the others (not played, an adjusted score) is scaled up to the full top: MP' = (MP+1)·E/n − 1 (E = the most results any
+// board has, n = this board's real results; 2 points a pair beaten). Boards played at every table are plain matchpoints.
+// neu=false: no scaling (the old way)
+function calcMP(B,M,neu=true){
   const boards=B||getBoards();const movements=M||getMovements();
   const boardScores={};
   Object.entries(boards).forEach(([key,b])=>{
