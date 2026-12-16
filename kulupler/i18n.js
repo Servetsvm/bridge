@@ -366,6 +366,7 @@
     'No members yet: add the first one above.':'Henüz üye yok: ilkini yukarıdan ekleyin.',
     'Club members':'Kulüp üyeleri',
     'Correct the names':'İsimleri düzelt',
+    'not free yet — its BridgeScore opens by itself when its game ends.':'henüz boşalmadı — oradaki oyun bitince BridgeScore kendiliğinden açılır.',
     'Correct names / scores':'İsim / skor düzelt',
     'choose your name':'adını seç',
     'New player?':'Yeni oyuncu mu?',

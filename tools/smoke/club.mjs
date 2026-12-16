@@ -116,6 +116,9 @@ try {
     tree.gate.clubs.tst.bm = { archives: BM().archives || [], state: { status: 'running', currentRound: 1, tableCount: r0.tc, roundCount: r0.rounds, boardsPerRound: bpr, movement: kind, phantom: half, _startedAt: started, name: 'Test ' + spec }, movements: r0.mv, pairs: r0.pairs, boards: {}, playerdb: ['Yasin Yeni', 'Ayla Kaya'] };
     await f.evaluate(async () => { for (const k of ['state', 'movements', 'pairs', 'boards', 'approvals', 'tableLocks']) await DB.get(k); });
 
+    // a table whose own boards are played goes on to the next round at once, the other tables still playing (the user, 2026-12-16)
+    const early = await f.evaluate((mv, P) => { const m = mv['1_1'], B = {}; for (let b = m.boardStart; b <= m.boardEnd; b++) B['1_1_' + b] = { status: 'done' }; return bmEarlyOk(1, 2, mv, B, P) && !bmEarlyOk(2, 2, mv, B, P); }, r0.mv, r0.pairs);
+    if (r0.rounds > 1 && !early) fail(spec + ': table 1 finished round 1 but cannot start round 2 before the others (or table 2 can)');
     // the phone takes table 1 (a roaming BridgeScore) and enters the NS names
     await f.evaluate(() => { bgPlayerNames('00', 1); }); await wait(2500);
     const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));

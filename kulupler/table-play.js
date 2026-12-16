@@ -95,11 +95,9 @@ function bmTblDone(t,r,mv,B,P){ const m=mv[r+'_'+t]; if(!m) return true; if((P[m
   const bs=bmOrder(m,m.boardEnd||m.boardStart); return bs.length>0&&bs.every(b=>(B[t+'_'+r+'_'+b]||{}).status==='done'); }
 function bmEarlyOk(t,R,mv,B,P){
   const r=R-1, m=mv[R+'_'+t]; if(!m||m.social||m.teamMatch||!m.boardStart) return false;
-  if(!bmTblDone(t,r,mv,B,P)) return false;
-  const who=[m.ns,m.ew].filter(id=>id&&!(P[id]||{}).isPhantom);
-  for(const k in mv){ if(!k.startsWith(r+'_')) continue; const o=mv[k]||{};
-    if(who.includes(o.ns)||who.includes(o.ew)||o.boardStart===m.boardStart){ if(!bmTblDone(+k.split('_')[1],r,mv,B,P)) return false; } }
-  return true;
+  // the user, 2026-12-16: once that table has finished its own boards the phone takes it at once (no waiting for the pair
+  // or the boards coming there: they come to the table anyway)
+  return bmTblDone(t,r,mv,B,P);
 }
 // the round a table plays now: the tournament's round, or the next one when the table may go on (above). The phone at a table
 // keeps its round (window._bmPin) until its players start the next one: its pair may be leaving that table
@@ -216,7 +214,7 @@ window.bgWaitTap=async function(prefix,t){
   try{ await bgAutoNextRound(); }catch(e){}
   const s=await DB.get('state')||{}, mine=bgMine(s,await DB.get('movements')||{});
   if(mine&&!mine.wait&&mine.t){ bgPlayerNames(prefix,mine.t); return; }
-  toast('⏳ '+(window.i18nText?i18nText('Your table starts as soon as the pairs and boards coming to it are free.'):'')); bgPlayerEntry(prefix);
+  toast('⏳ '+(window.i18nText?i18nText('Table')+' '+t+': '+i18nText('not free yet — its BridgeScore opens by itself when its game ends.'):'')); bgPlayerEntry(prefix);
 };
 // the user, 2026-12-08: the phone showed the wrong table ("Masanız: 2"); the player taps the right free table and sits there,
 // no TD password. This phone's own lock this round is released (that table is free again) and its seat record forgotten.
@@ -262,12 +260,14 @@ window.bgPlayerEntry=async function(prefix){
       if(mine.wait){   // the next round has not started: the other tables are still playing (checked again every 5 seconds)
         // every phone waiting here also starts the next round once every table has played (the user, 2026-12-05: the other tables
         // had finished and the round did not start — the table that entered the last score had left)
-        clearTimeout(window._bgWaitT); window._bgWaitT=setTimeout(async()=>{ if(!document.getElementById('bgWaitBox')) return; try{ await bgAutoNextRound(); }catch(e){} if(document.getElementById('bgWaitBox')) bgPlayerEntry(prefix); },4000);
+        clearTimeout(window._bgWaitT); window._bgWaitT=setTimeout(async()=>{ if(!document.getElementById('bgWaitBox')) return; try{ await bgAutoNextRound(); }catch(e){} if(!document.getElementById('bgWaitBox')) return;
+          // the table is free now: its BridgeScore opens by itself
+          const x=await bgMineNow(); if(x&&!x.wait&&x.t){ bgPlayerNames(prefix,x.t); return; } bgPlayerEntry(prefix); },4000);
         pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${mine.wait}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${L('Your table')}</div></div>
           <button id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgWaitTap('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small><small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>
           ${(()=>{ const m=(getMovements()||{})[mine.wait+'_'+mine.t]||{}, P=getPairs()||{}, op=P[mine.sd==='ew'?m.ns:m.ew], bd=m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?m.boardStart+'–'+m.boardEnd:m.boardStart):'';
             return `<div class="bm3-note" style="margin:12px 2px 0;text-align:center;font-size:1.15rem;line-height:1.5">${bd?`🂠 ${L('Boards')}: <b>${bd}</b>`:''}${op?`<br>⚔️ ${L('Opponents')}: <b>${op.isPhantom?'—':cleanData(bgPairFirst(op.name))}</b>`:''}</div>`; })()}
-          <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('Your table starts as soon as the pairs and boards coming to it are free.')}</div>
+          <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('Table')} ${mine.t}: ${L('not free yet — its BridgeScore opens by itself when its game ends.')}</div>
           <button class="btn-primary" style="width:100%" onclick="bgPlayerEntry('${prefix}')">↻ ${L('Try again')}</button>
           <button class="btn" style="width:100%;margin-top:10px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
         return; }
@@ -1111,7 +1111,7 @@ function bm3Draw() {
   if (bmStepNo === 'contract') {
     body = `${bmDealNote(boardNo, f._editing)}<div class="bm3-step">${L('Contract')}</div>
       <div class="bm3-keys k4">${[1, 2, 3, 4, 5, 6, 7].map(l => key(f.level === l && !f.isPass, l, `bmSet('lvl',${l})`)).join('')}${key(f.isPass, 'PASS', "bmSet('pass')", 'pass')}</div>
-      <div class="bm3-keys k2">${key(f.notPlayed, L('Not played'), "bmSet('np')", 'np')}${FX ? '' : key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>
+      ${FX ? '' : `<div class="bm3-keys k1">${key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>`}
       <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, bmSuitSvg(x), `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
       <div class="bm3-keys k3">${key(!f.doubled, '—', "bmSet('dbl','')")}${key(f.doubled === 'X', 'X', "bmSet('dbl','X')", 'dbl')}${key(f.doubled === 'XX', 'XX', "bmSet('dbl','XX')", 'dbl')}</div>`;
     back = `<button class="bm3-cancel" onclick="${FX ? 'sceClose()' : 'bmEntryCancel()'}">✕ ${L('Cancel')}</button>`;
