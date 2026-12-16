@@ -136,11 +136,11 @@ const nedCell=p=>{ const [a,b]=nedSplit(p.name); return `<span class="ned" oncli
 // what may be corrected: the tournament just finished, or one in the archive (a team match's record is never changed)
 // the tournament being played: only the TD sees its results (the club password), and corrects them (the user, 2026-12-16)
 let RUN_OK=false;
-window.ccRunOpen=async function(){
+window.ccRunOpen=async function(kind){ kind=kind==='s'?'s':'n';
   try{ _tdOk=0; }catch(e){} const ok=typeof bmTdAuth==='function'&&await bmTdAuth(); try{ _tdOk=0; }catch(e){}
   if(!ok) return;
-  try{ await Promise.all(['hands','dd','boards','pairs','movements','state'].map(k=>DB.get(k))); }catch(e){}
-  NED=false; SRC=null; RUN_OK=true; layerEl(); ccResultsDraw();
+  try{ await Promise.all(['hands','dd','boards','pairs','movements','state'].concat(kind==='n'?['playerdb']:[]).map(k=>DB.get(k))); }catch(e){}
+  SRC=null; RUN_OK=kind; NED=kind; layerEl(); ccResultsDraw();
 };
 function nedCan(){ if(SRC==null) return getState().status==='finished'||RUN_OK; return SRC<getArchives().length; }
 // names and scores apart (the user, 2026-12-16): the one tapped asks the club password, every time, from every account
@@ -150,7 +150,7 @@ window.ccNamesEdit=async function(kind){ kind=kind==='s'?'s':'n'; try{ if(kind==
   try{ _tdOk=0; }catch(e){}
   if(!ok) return; NED=kind; ccResultsDraw();
 };
-window.ccNamesCancel=function(){ NED=false; ccResultsDraw(); };
+window.ccNamesCancel=function(){ NED=false; if(RUN_OK&&SRC==null){ RUN_OK=false; ccResultsIndex(); return; } ccResultsDraw(); };
 window.ccNamesSave=async function(){
   const L=v=>window.i18nText?i18nText(v):v, nm={};
   document.querySelectorAll('#ccLayer input[data-ned]').forEach(i=>{ const id=i.getAttribute('data-ned'); (nm[id]=nm[id]||['',''])[+i.getAttribute('data-k')]=clubNameFix(i.value).slice(0,40); });
@@ -162,7 +162,7 @@ window.ccNamesSave=async function(){
       const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].pairs=A[k].pairs||{}; put(A[k].pairs); }); }
     else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].pairs=A[k].pairs||{}; put(A[k].pairs); }); if(j<0) throw new Error('gone'); SRC=j; }
   }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
-  NED=false; toast('✅ '+L('Saved')); ccResultsDraw();
+  NED=false; toast('✅ '+L('Saved')); if(RUN_OK&&SRC==null){ RUN_OK=false; ccResultsIndex(); return; } ccResultsDraw();
 };
 // a score corrected by the TD (in the same mode as the names): the contract, who played it, the tricks, the lead → the score again
 const sceBoards=()=>withSrc(()=>getBoards());
@@ -221,7 +221,10 @@ function pageHtml(withBar){
     return `<div class="pbw"><table class="res pb"><tr><th rowspan="2">${L('Board')}</th><th rowspan="2" colspan="2">${L('Pair')}</th><th rowspan="2" colspan="4">${L('Contract')}</th><th rowspan="2">${L('Score')}</th><th rowspan="2">${L('Points')}</th><th colspan="2">${L('Declarer')}</th><th colspan="2">${L('Defence')}</th></tr><tr><th>${esc(who[0])}</th><th>${esc(who[1])}</th><th>${esc(who[0])}</th><th>${esc(who[1])}</th></tr>${rows.map(x=>`<tr><td><a href="#b${esc(x.bn)}" onclick="return window.ccrGo?ccrGo('${esc(x.bn)}'):true">${esc(bName(x.bn,s))}</a></td><td>${esc(x.me)}</td><td>${esc(x.opp)}</td>${conCells(x.b)}<td class="n">${x.sc==null?'':x.sc}</td><td class="n">${num(x.p)}</td>${cell(x,'dc',0)}${cell(x,'dc',1)}${cell(x,'df',0)}${cell(x,'df',1)}</tr>`).join('')}<tr class="tot"><td colspan="9"></td><td class="sp">${sum('dc',0)}</td><td class="sp">${sum('dc',1)}</td><td class="sp">${sum('df',0)}</td><td class="sp">${sum('df',1)}</td></tr></table></div>`;
   };
   const cols=sh.byImp?4:5;
-  const rank=`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm">${NED==='n'&&withBar?nedCell(p):`<span class="ar">▸</span> ${esc(p.name)}`}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
+  const nameOnly=RUN_OK==='n'&&SRC==null;   // the tournament being played, names only: no score seen (the user, 2026-12-16)
+  if(nameOnly) ranking.sort((a,b)=>(+a.no||0)-(+b.no||0));
+  const rank=nameOnly?`<table class="rank"><tr><th>${L('Pair')}</th><th>${L('Name')}</th></tr>${ranking.map(p=>`<tr><td>${esc(p.no)}</td><td class="nm">${withBar?nedCell(p):esc(p.name)}</td></tr>`).join('')}</table>`
+    :`<table class="rank"><tr><th>${L('Place')}</th><th>${L('Pair')}</th><th>${L('Name')}</th>${sh.byImp?'<th>IMP</th>':`<th>${L('Points')}</th><th>%</th>`}</tr>${ranking.map((p,i)=>`<tr class="pr" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.classList.toggle('open')"><td>${i+1}</td><td>${esc(p.no)}</td><td class="nm">${NED==='n'&&withBar?nedCell(p):`<span class="ar">▸</span> ${esc(p.name)}`}</td>${sh.byImp?`<td class="n">${num(p.imp)}</td>`:`<td class="n">${num(p.pm)}</td><td class="n">${num(p.pct)}</td>`}</tr><tr class="pd" hidden><td colspan="${cols}">${pairBoards(p.id,p.name)}</td></tr>`).join('')}</table>`;
   const boardsHtml=nums.map(bn=>{
     const hd=hands.find(h=>String(h.board)===String(bn)), a=dd[String(bn)], L2=by[bn]||[];
     const res=L2.length?`<div class="resw"><table class="res"><tr><th colspan="2">${L('Pair')}</th><th>${L('Round')}</th><th colspan="4">${L('Contract')}</th><th colspan="2">${L('Score')}</th><th colspan="2">${L('Points')}</th>${NED==='s'&&withBar?'<th></th>':''}</tr>${L2.map(x=>{
@@ -237,12 +240,12 @@ function pageHtml(withBar){
     imp:!!sh.byImp,h:[L('Place'),L('Pair'),L('Name'),sh.byImp?'IMP':L('Points'),'%'],
     rows:ranking.map((p,i)=>[String(i+1),String(p.no||''),String(p.name||''),sh.byImp?num(p.imp):num(p.pm),sh.byImp?'':num(p.pct)])};
   window._ccShareTxt='🏆 '+(CLUB_NAME?CLUB_NAME+' — ':'')+window._ccShare.title+'\n\n'+ranking.map((p,i)=>`${i+1}. ${p.name||p.no}  ${sh.byImp?num(p.imp)+' IMP':num(p.pct)+' %'}`).join('\n');
-  const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button><button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
+  const head=withBar?`<div class="rhead"><div><h1 class="rt">${L('Results')}</h1><a href="#" class="back" onclick="ccResultsIndex();return false;">${L('Back')}</a></div><div class="rtools">${nameOnly?'':`<button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button>`}<button class="closeb ic" title="${esc(L('Close'))}" onclick="ccResultsClose()">${L('Close')}</button></div></div>`:'';
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))}${String(s.name||'').includes(date)?'':' '+esc(date)}</h2>
     <div class="meta"><div>${L('Date')}: ${esc(date)}</div><div>${L('Club')}: ${esc(CLUB_NAME||'')}</div><div>${L('Boards')}: ${nums.length}, ${L('rounds')}: ${rounds}, ${L('pairs')}: ${ranking.length}</div></div>
-    ${typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED==='n'?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`
+    ${!nameOnly&&typeof teamScoreHtml==='function'?teamScoreHtml():''}${withBar&&nedCan()?(NED==='n'?`<div class="nedbar"><button class="nedsave" onclick="ccNamesSave()">💾 ${L('Save')}</button><button class="nedno" onclick="ccNamesCancel()">${L('Cancel')}</button></div>`
       :NED==='s'?`<div class="nedbar"><span style="margin-right:auto;align-self:center;font-weight:700;color:#1d5534">✏️ ${L('Tap ✏️ next to a result')}</span><button class="nedsave" onclick="ccNamesCancel()">✓ ${L('Done')}</button></div>`
-      :`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccNamesEdit('s')">✏️ ${L('Correct the score')}</button></div>`):''}${rank}<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div>`;
+      :`<div class="nedbar"><button class="nedgo" onclick="ccNamesEdit('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccNamesEdit('s')">✏️ ${L('Correct the score')}</button></div>`):''}${rank}${nameOnly?'':`<div class="bhead"><h2>${L('Boards')}</h2><div class="pgn" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div></div><div class="bds">${boardsHtml}</div><div class="pgn pgn2" data-prev="${esc(L('Previous'))}" data-next="${esc(L('Next'))}"></div>`}</div>`;
 }
 /* the pages of boards (two on a wide screen, one on a phone); runs in the program and inside the saved page, so it
    uses nothing from the program */
@@ -371,7 +374,7 @@ function indexHtml(){
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
     <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasOnl?`<a class="${IDXT==='onl'?'on':''}" onclick="ccResultsTab('onl')">🌐 ${L('Online tournament')}</a>`:''}${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
-    ${IDXT==='res'&&getState().status==='running'?`<div class="ir" style="background:#fff7e0;border:2px solid #d4a017;border-radius:12px;margin:8px 0;font-weight:800" onclick="ccRunOpen()"><span>🟢</span><a href="#" onclick="return false">${esc(getState().name||L('Tournament'))} · 🔑 TD</a></div>`:''}
+    ${IDXT==='res'&&getState().status==='running'?`<div style="background:#fff7e0;border:2px solid #d4a017;border-radius:12px;margin:8px 0;padding:10px 12px"><div style="font-weight:800;color:#1d5534;margin-bottom:8px">🟢 ${esc(getState().name||L('Tournament'))} · 🔑 TD</div><div class="nedbar" style="justify-content:flex-start;margin:0"><button class="nedgo" onclick="ccRunOpen('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccRunOpen('s')">✏️ ${L('Correct the score')}</button></div></div>`:''}
     ${years.length?`<div class="ytabs">${years.map(y=>`<a class="${y===IDXY?'on':''}" onclick="ccResultsYear(${y})">${y}</a>`).join('')}</div>
     ${months.map(m=>`<div class="imon">${esc(m.t)}</div><div>${m.rows.map(x=>`<div class="ir" onclick="ccResultsPage(${x.i})"><span>${dd(x.d)}</span><a href="#" onclick="return false">${esc(x.name)}</a></div>`).join('')}</div>`).join('')}`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
