@@ -221,7 +221,11 @@ window.tdcCreate=async function(){
   // no "ready to start" screen (the user, 2026-12-05): the tournament starts as soon as it is created
   if(getState().status==='setup'&&getState().roundCount>0){ TDC.w=null;
     if(keep){ const mv=getMovements()||{}, P=getPairs()||{}; let ch=0; for(const t in keep){ const m=mv['1_'+t]; if(!m) continue; ['ns','ew'].forEach(sd=>{ if(keep[t][sd]&&P[m[sd]]&&!P[m[sd]].isPhantom){ P[m[sd]].name=keep[t][sd]; ch=1; } }); } if(ch) setPairs(P); addLog('warn','TD: tournament corrected',(getState().tableCount||0)+' tables'); }
-    await adminStart(); TDC.v='run'; }
+    await adminStart(); TDC.v='run';
+    // a new tournament (not a correction, not the test page): straight back to the club's card in BridgePlay, its Table No
+    // (the user, 2026-12-17: the TD screen came after Create; the club card should)
+    if(!keep&&!(typeof bgTestOn==='function'&&bgTestOn())){ let P=null; try{ P=window.parent; }catch(e){}
+      if(P&&P!==window&&typeof P.openClubCard==='function'){ bgToClubs(); return; } } }
   tdcDraw();
 };
 
