@@ -365,6 +365,7 @@
     'already in the list':'zaten listede',
     'No members yet: add the first one above.':'Henüz üye yok: ilkini yukarıdan ekleyin.',
     'Club members':'Kulüp üyeleri',
+    'Your pair sits out next round: BridgeScore closes on this phone.':'Gelecek turda dinleniyorsunuz: BridgeScore bu telefonda kapanır.',
     'Correct the names':'İsimleri düzelt',
     'Waiting for the scores of':'Skor bekleniyor:',
     'Total':'Toplam',

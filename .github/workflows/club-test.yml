@@ -1,0 +1,59 @@
+# A test tournament in a real club (the user, 2026-12-17): tools/smoke/follow.mjs plays a whole tournament on a fake
+# database (phones going with their pairs, named players, scores), then its data is written to the club: the tournament
+# (finished) and its results appended to the club's archive. The club's earlier results are not touched.
+# Run: Actions → Club: test tournament → club id (+ the tournament, "Howell 4½ masa 3x24").
+name: "Club: test tournament"
+on:
+  workflow_dispatch:
+    inputs:
+      club:
+        description: club id (e.g. oslo-bridge-club-mj3j)
+        required: true
+      tourn:
+        description: the tournament
+        default: 'Howell 4½ masa 3x24'
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+      DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+      C: ${{ github.event.inputs.club }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Chrome driver
+        working-directory: tools/smoke
+        run: npm install --no-audit --no-fund
+      - name: Play the tournament
+        env:
+          CHROME: /usr/bin/google-chrome
+          FOLLOW_TOURN: ${{ github.event.inputs.tourn }}
+          FOLLOW_OUT: out.json
+        run: |
+          echo "$C" | grep -Eq '^[a-z0-9-]+$' || { echo "bad club id"; exit 1; }
+          node tools/smoke/follow.mjs
+      - name: Write it to the club
+        run: |
+          node -e '
+            const fs=require("fs"), {bm,summary}=JSON.parse(fs.readFileSync("out.json","utf8"));
+            const U=`${process.env.DB}/gate/clubs/${process.env.C}`, A=`?auth=${process.env.SECRET}`;
+            const go=async(m,p,v)=>{ const r=await fetch(U+p+".json"+A,{method:m,body:v===undefined?undefined:JSON.stringify(v)}); if(!r.ok) throw new Error(p+" "+r.status); return r.json(); };
+            (async()=>{
+              const name=await go("GET","/info/name"); if(!name) throw new Error("no such club");
+              const now=new Date(), st=bm.state, d=new Date(Date.now()-60e3*Object.keys(bm.boards).length/4);
+              st.name="Test "+now.toISOString().slice(0,10)+" ("+st.tableCount+(st.phantom?"½":"")+" masa)"; st._startedAt=d.toISOString(); st._finishedAt=now.toISOString(); st._roundStartedAt=now.toISOString();
+              const arc=(bm.archives||[]).slice(-1)[0]; if(!arc) throw new Error("no archive in the test");
+              if(arc.state) Object.assign(arc.state,{name:st.name,_startedAt:st._startedAt,_finishedAt:st._finishedAt});
+              const old=await go("GET","/bm/archives")||[]; const list=Array.isArray(old)?old:Object.values(old); list.unshift(arc);
+              for(const k of ["movements","pairs","boards","logs"]) await go("PUT","/bm/"+k,bm[k]||null);
+              await go("PUT","/bm/archives",list);
+              for(const k of ["tableLocks","approvals","kicks","ready"]) await go("DELETE","/bm/"+k);
+              await go("PUT","/bm/state",st);
+              await fetch(`${process.env.DB}/gate/live/${process.env.C}.json${A}`,{method:"DELETE"});
+              console.log(name+": "+st.name+", "+Object.keys(bm.boards).length+" boards, archive "+list.length);
+              console.log(summary.join("\n"));
+            })().catch(e=>{ console.error(e.message); process.exit(1); });'

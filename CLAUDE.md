@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1009`, kulüpler `kulup-v347`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1010`, kulüpler `kulup-v348`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1009`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-17
+- **BridgeScore telefonu hep çiftiyle gider** (kullanıcı: "masada kalsın" kuralı yanlıştı): tur sonu OK'i telefonu masada oturan oyuncunun (BridgePlay adı) çiftine, adı masada yoksa BridgeScore'u açanın çiftine (Güney → KG; boş masayı seçen telefon `bgPlayerSit`'te KG, takip eden kendi tarafı) götürür; `fx` (telefon masada kalır) kalktı. Çifti sonraki turda Bye ise OK = "☕ Dinlenen" → `bgByeOut`: kilidi bırakır, oturma kaydını siler, BridgeScore'dan çıkar (kulüp kartı); izleyen telefon da çifti dinlenince çıkar. Telefonsuz kalan masayı ilk seçen telefon alır. Yeni test `tools/smoke/follow.mjs` (4½ masa 8 tur, isimli çiftler, 6 telefon, her tur her telefon çiftinin masasında, Bye'da çıkış; ~4 dk) ve elle çalışan `.github/workflows/club-test.yml` (aynı testi oynatıp turnuvayı gerçek kulübe yazar, sonucu arşivin başına ekler, eski sonuçlara dokunmaz). 1 yazı 10 dil. v1010 / kulup-v348.
 - TD → Yeni turnuva → Turnuvayı oluştur artık TD masalar ekranında kalmaz, doğrudan BridgePlay'deki kulüp kartına (Masa No) döner (kullanıcı; `tdcCreate` → `bgToClubs`, yalnız BridgePlay içinde açıkken `parent.openClubCard`; Masa / oyuncu sayısını düzelt ve 🧪 Deneme sayfası TD'de kalır). v1009 / kulup-v347.
 - Yeni elle çalışan Action `.github/workflows/club-adj.yml` (kullanıcı: "Masa 3'ün skorlarını Ortalama gir"): girdi kulüp id + board anahtarları `masa_tur_board` (virgüllü) → yalnız girilmemiş board'lara ADJ A/A (`status done, adjusted, td`); girilmiş skor değişmez. Çalıştırma: `gh api -X POST repos/Servetsvm/bridge/actions/workflows/club-adj.yml/dispatches -f ref=main -f 'inputs[club]=<id>' -f 'inputs[boards]=3_1_1,3_1_2'`. Bekleyen telefonlar sonra turu kendileri ilerletir (`bgAutoNextRound`).
 - Nordmenn i Alanya test turnuvası (3 masa Howell, 7 çift, kullanıcı: 3 telefon da "Yeniden dene"de): 1. turda Masa 3 (p5–p2) hiç skor girmemiş → `currentRound` 1'de kaldı; Masa 1 ve 2 bir tur önden 2. turu bitirip 3. turu bekliyordu (en çok bir tur önde). Kod hatası değil, masada telefon yoktu. Bekleme ekranı artık nedeni yazar: "⏳ Skor bekleniyor: Masa 3 · Tur 1: 0/2" (bu turdan bekleme turuna kadar bitmemiş masalar, `bgPlayerEntry` wait; yeni yazı 10 dil). DB anonim girişle okundu (kullanıcı izniyle, yalnız okuma). v1008 / kulup-v346.

@@ -47,7 +47,9 @@ window.bmViewer=function(t,nextR,l){
     if(!document.querySelector('.bm3-viewer')){ clearInterval(window._bmViewT); return; }
     try{ await Promise.all(['state','movements','tableLocks','boards','pairs'].map(k=>DB.get(k))); }catch(e){ return; }
     const s2=getState(); if(s2.status!=='running') return;
-    const mine=bgMine(s2,getMovements()); if(!mine||!mine.t||mine.wait||bmRndOf(mine.t)<=VR) return;
+    const mine=bgMine(s2,getMovements());
+    if(mine&&!mine.t&&!mine.wait&&(+s2.currentRound||0)>VR){ clearInterval(window._bmViewT); bgByeOut(t); return; }   // its pair sits out now: out of BridgeScore
+    if(!mine||!mine.t||mine.wait||bmRndOf(mine.t)<=VR) return;
     clearInterval(window._bmViewT); bmSide=mine.sd;
     const o=bmLockOther(mine.t); if(o){ bmViewer(mine.t,0,o); return; }
     lockTable(mine.t); bmTableNo=mine.t; window.bmCodeTable=mine.t; renderTableDetail(mine.t);
@@ -514,7 +516,9 @@ window.bgPlayerSit=async function(){
   await bgFreshPairs();
   for(const k of ['N','S','E','W']){ const v=e.seats[k]; if(v&&bgDupName(e,k,v)){ bgPlayerNames(e.prefix,e.n); return; } }
   { const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(), has=k=>nm&&String(e.seats[k]||'').trim().toLowerCase()===nm;
-    if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns'; }   // which pair this phone goes with
+    if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns';   // which pair this phone goes with
+    // not a player here: the pair it came with (its seat says this table), else the opener's pair, North–South (the user, 2026-12-17)
+    else { const sv=bmSeatOf(CLUB_ID); bmSide=sv&&sv.sid===getState()._startedAt&&+sv.t===+e.n&&sv.sd==='ew'?'ew':'ns'; } }
   if(await bgTableTaken(e.n)){ const l=(getTableLocks()||{})[bmRndOf(e.n)+'_'+e.n]; if(l&&l.by){ bgTakenHere(e.prefix,e.n,l); return; } toast('🔒 '+i18nText('This table is taken')); window._bgEntry=null; bgPlayerEntry(e.prefix); return; }
   try{ sessionStorage.setItem(BG_PENDING,JSON.stringify({t:e.n,...e.seats})); }catch(err){}
   window._bgEntry=null;
@@ -788,24 +792,33 @@ window.bmShowRoundOver=function(tableNo,rnd){
     </div>`;
 };
 
-/* the OK at the end of a round: a player's phone goes with its pair; a phone whose player is not at this table asks
-   whose it is — a pair (it goes with them) or the table (it stays here, every round) (the user, 2026-12-12) */
+/* the OK at the end of a round (the user, 2026-12-17): the phone always goes with its pair — the pair of the player
+   signed in on it, else the pair of the player who opened its BridgeScore (South, the side it sat on). A table left
+   without a phone is taken by whoever chooses its number; a pair sitting out next round: its phone leaves BridgeScore. */
 function bmMoveBtns(tableNo,nextR,curM,nsNext,ewNext){
-  // the user (2026-12-12): no "whose phone is this?" question. A phone signed in with a player's name goes with
-  // that pair; any other phone stays at this table (round after round), so two phones never meet at one table.
-  const L=window.i18nText?i18nText:x=>x, sv=bmSeatOf(CLUB_ID)||{}, s=getState();
-  const fx=sv.fx&&+sv.t===+tableNo&&sv.sid===s._startedAt, who=fx?'':bmMeIn(curM); window._bmWho=who||'fx';
-  const go=(t,sd,f)=>`bmSetSide('${sd}');bgMoveTo(${t||0},${nextR},${tableNo}${f?',1':''})`;
+  const L=window.i18nText?i18nText:x=>x;
+  const who=bmMeIn(curM)||(bmSide==='ew'?'ew':'ns'); window._bmWho=who;
   const big='min-height:60px;font-size:1.2rem;font-weight:800';
-  if(!who) return `<button class="btn btn-gold btn-full" style="${big}" onclick="${go(tableNo,'ns',1)}">OK</button>`;
   bmSide=who; const n=who==='ew'?ewNext:nsNext;
-  return `<button class="btn btn-gold btn-full" style="${big}" onclick="${go(n,who)}">OK — ${n&&n!==tableNo?'➜ '+L('Table')+' '+n:n?L('Stay at this table')+' · '+L('Table')+' '+n:'☕ '+L('Sits out (bye)')}</button>`;
+  if(!n) return `<button class="btn btn-gold btn-full" style="${big}" onclick="bgByeOut(${tableNo})">OK — ☕ ${L('Sits out (bye)')}</button>`;
+  return `<button class="btn btn-gold btn-full" style="${big}" onclick="bmSetSide('${who}');bgMoveTo(${n},${nextR},${tableNo})">OK — ${n!==tableNo?'➜ '+L('Table')+' '+n:L('Stay at this table')+' · '+L('Table')+' '+n}</button>`;
 }
+// the phone's pair sits out the next round: the phone leaves BridgeScore (its table is free for the phone of the pair coming there)
+window.bgByeOut=async function(tableNo){
+  window._bgEndOf=null; window._bmPin=null;
+  if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
+  try{ const lk=await DB.get('tableLocks')||{}; let ch=0; Object.keys(lk).forEach(k=>{ if(lk[k]&&lk[k].by===BM_DEV){ delete lk[k]; ch=1; } }); if(ch){ _cache['tableLocks']=lk; await DB.set('tableLocks',lk); } }catch(e){}
+  bmSeatForget(); bmTableNo=null; window.bmCodeTable=null;
+  try{ await endSession(); }catch(e){}
+  try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ bgToClubs(); return; } }catch(e){}
+  const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',CLUB_ID); o.set('role','table'); o.set('p',window.bmCodePrefix||'00'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); });
+  location.replace(location.pathname+'?'+o.toString());
+};
 /* the movement guide at the end of a round (the user, 2026-12-12): this table's four players in their seats
    (North top, South bottom, West left, East right), each with the table they go to, the seat there and the boards;
    in the middle this table and where its boards go */
 function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
-  const L=window.i18nText?i18nText:x=>x, mv=getMovements(), P=getPairs(), mine=bmSide==='ew'?'ew':'ns', W=window._bmWho, pid=W===''||W==='fx'?'':curM[mine], to=pid?(mine==='ew'?ewNext:nsNext):null;
+  const L=window.i18nText?i18nText:x=>x, mv=getMovements(), P=getPairs(), mine=bmSide==='ew'?'ew':'ns', pid=curM[mine], to=pid?(mine==='ew'?ewNext:nsNext):null;
   const bdOf=m=>m&&m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?bName(m.boardStart)+'–'+bName(m.boardEnd):String(bName(m.boardStart))):'';
   // this table's boards: the table that plays them next round
   let bTo=null; if(curM.boardStart) for(const k in mv){ if(!k.startsWith(nextR+'_')) continue; const m=mv[k]; if(m.boardStart===curM.boardStart){ bTo=+k.split('_')[1]; break; } }
@@ -828,7 +841,7 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   let bsl='';
   if(to){ const nm=mv[nextR+'_'+to]||{}, cm=mv[cr+'_'+to]||{}, stays=[nm.ns,nm.ew].find(id=>id&&(id===cm.ns||id===cm.ew));
     bsl=`<div class="mg2-bs">📱 ${stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table')}</div>`; }
-  else if(pid&&P[pid]&&!P[pid].isPhantom) bsl=`<div class="mg2-bs mg3-byebs">📱 ☕ ${L('Your pair sits out next round: this phone does not enter scores in that round.')}</div>`;
+  else if(pid&&P[pid]&&!P[pid].isPhantom) bsl=`<div class="mg2-bs mg3-byebs">📱 ☕ ${L('Your pair sits out next round: BridgeScore closes on this phone.')}</div>`;
   // a pair coming back from the bye next round to this table (or this phone's next table): told now, its names are entered there
   // (the user, 2026-12-12)
   { const inR=(R,id)=>Object.keys(mv).some(k=>k.startsWith(R+'_')&&(mv[k].ns===id||mv[k].ew===id));
