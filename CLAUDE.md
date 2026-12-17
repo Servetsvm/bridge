@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1005`, kulüpler `kulup-v343`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1006`, kulüpler `kulup-v344`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1005`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-17
+- TD → Kayıtlar'daki "📤 Federasyon dosyası" düğmesinin adı "📤 Federasyona gönder" (kullanıcı: ad güzel değil; anahtar `Send to federation`, 10 dil; dosya ve iş aynı). v1006 / kulup-v344.
 - Ana sayfa (kullanıcının ekranı): Kulüpler artık Bridge Online gibi geniş satır, Rıfkı'nın eski koyu kırmızısıyla; yanında Bulmaca Rıfkı boyunda dar (`.h2orow.h2crow`); Rıfkı lacivert (`#24408a→#142759`); Offline oyna'daki 📋 Konvansiyon kartım altın değil fildişi, yeşil yazı, altın çerçeve (`.h2go.h2conv`). 412px'te bakıldı. v1005.
 - **Online masaya oturma Firebase ziliyle** (kullanıcı: "kabul etme seçeneğini kaldır, masaya girsin, robotun oyunu bitince otursun"; Faruk'un PeerJS servisi çoğu zaman kopuk `rs 3?`, istek ona ulaşmıyordu): misafir `join`'de ayrıca `rl/room-k/_b/<hat>` = zaman yazar; masa sahibinin telefonu odası varken 4 sn'de bir bu zili okur (`bell`, claimSlot0; gizli ve masa/el yoksa okumaz), 90 sn'den taze hatta `fbLine` açar, zili siler. Misafirde `peer-unavailable` artık "masa kapalı" değil, veritabanı hattına geçer; bekleme 15 → 25 sn. Kapalı (🔒) online masa da artık sormadan oturtur, lobide gizli masada da 🪑 Otur (Katılmak iste yok). El ortasında oturan zaten o eli robota bitirtip sonraki elden oturuyordu (v818). Kural `rl/$room/_b` (girişli okur/yazar, sayı). Gerçek iki telefonla denenmedi; iki telefon da v1004 gerekir.
 - Turnuva sonuçlarında board tablolarında Puan (±) yerine % (KG ve DB; takım maçında yine IMP), BridgeScore'da "Bu eldeki diğer masalar" her skorun altında KG % ve board karelerinde yalnız "%" (önce "MP % · IMP") (kullanıcı). v1004 / kulup-v343.
