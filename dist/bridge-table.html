@@ -3177,6 +3177,20 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 .clubsfs .clubrow > .row2 .btn.cplay[data-clubplay]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:14px 10px;background:linear-gradient(180deg,#2a7a47,#1a4f2f)!important;border:3px solid #c9a227!important;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.28)}
 .clubsfs .btn.cplay .cpi{display:inline-flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:50%;font-size:38px;line-height:1;background:radial-gradient(circle at 35% 30%,#f3d98f,#c9a227 60%,#9c7a1a);box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}
 .clubsfs .btn.cplay b{font-family:var(--f-face,inherit);font-size:30px;letter-spacing:.5px;color:#f6e3a6;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* home: Clubs wide in the King's old dark red (like Bridge Online), Puzzle narrow (like King); King now royal blue (the user, 2026-12-17) */
+body.homev2 .h2crow .h2tile{grid-column:auto;min-width:0}
+body.homev2 .h2crow #hClubs.h2tile{flex-direction:row;align-items:center;justify-content:center;gap:14px;padding:16px 18px;background:linear-gradient(180deg,#5a1f1f,#3d1414);border:2px solid var(--h2-brass,#c9a227)}
+body.homev2 .h2crow #hClubs.h2tile .h2ti{width:56px;height:56px;font-size:32px;margin:0}
+body.homev2 .h2crow #hClubs.h2tile b{font-size:26px;color:#f6e3a6;font-family:var(--f-face)}
+body.homev2 .h2crow #hClubs.h2tile small{display:none!important}
+body.homev2 .h2crow #hBidPrac.h2tile{flex-direction:column;justify-content:center;gap:4px;padding:10px 6px}
+body.homev2 .h2crow #hBidPrac.h2tile .h2ti{width:40px;height:40px;font-size:24px;margin:0}
+body.homev2 .h2crow #hBidPrac.h2tile b{font-size:17px;white-space:nowrap}
+body.homev2 .h2crow #hBidPrac.h2tile small{display:none!important}
+body.homev2 .h2tile.h2rifki{background:linear-gradient(180deg,#24408a,#142759)}
+body.homev2 .h2tile.h2rifki .h2ti{color:#142759}
+/* My convention card: ivory, not gold like Start (the user, 2026-12-17) */
+body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf0,#eee0bd);color:#1f5c3c;border:2px solid var(--h2-brass,#c9a227)}
 
 </style>
 
@@ -16685,8 +16699,8 @@ function homeShell2() {
       </div>
       </div>
       <div class="h2tiles">
-        ${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
-        ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}
+        <div class="h2orow h2crow">${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
+        ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}</div>
         <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
       </div>
       </div><div class="h2colb">
