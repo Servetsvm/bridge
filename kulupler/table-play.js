@@ -267,7 +267,12 @@ window.bgPlayerEntry=async function(prefix){
           <button id="bgWaitBox" class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgWaitTap('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small><small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>
           ${(()=>{ const m=(getMovements()||{})[mine.wait+'_'+mine.t]||{}, P=getPairs()||{}, op=P[mine.sd==='ew'?m.ns:m.ew], bd=m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?m.boardStart+'–'+m.boardEnd:m.boardStart):'';
             return `<div class="bm3-note" style="margin:12px 2px 0;text-align:center;font-size:1.15rem;line-height:1.5">${bd?`🂠 ${L('Boards')}: <b>${bd}</b>`:''}${op?`<br>⚔️ ${L('Opponents')}: <b>${op.isPhantom?'—':cleanData(bgPairFirst(op.name))}</b>`:''}</div>`; })()}
-          <div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('Table')} ${mine.t}: ${L('not free yet — its BridgeScore opens by itself when its game ends.')}</div>
+          ${(()=>{ // which tables keep this round from starting (the user, 2026-12-17: three phones waited, table 3 had never entered round 1)
+            const mv=getMovements()||{}, B=getBoards()||{}, P=getPairs()||{}, r0=+s.currentRound||1, w=[];
+            for(let r=r0;r<mine.wait;r++) for(let t=1;t<=(s.tableCount||0);t++){ const m=mv[r+'_'+t]; if(!m||bmTblDone(t,r,mv,B,P)) continue;
+              const bs=bmOrder(m,m.boardEnd||m.boardStart); w.push(`${L('Table')} ${t} · ${L('Round')} ${r}: ${bs.filter(b=>(B[t+'_'+r+'_'+b]||{}).status==='done').length}/${bs.length}`); }
+            return w.length?`<div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.1rem;line-height:1.5">⏳ ${L('Waiting for the scores of')}<br><b style="color:#b3261e">${w.join('<br>')}</b></div>`
+              :`<div class="bm3-note" style="margin:14px 2px 8px;text-align:center;font-size:1.05rem">⏳ ${L('Table')} ${mine.t}: ${L('not free yet — its BridgeScore opens by itself when its game ends.')}</div>`; })()}
           <button class="btn-primary" style="width:100%" onclick="bgPlayerEntry('${prefix}')">↻ ${L('Try again')}</button>
           <button class="btn" style="width:100%;margin-top:10px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
         return; }
