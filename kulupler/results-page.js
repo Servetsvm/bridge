@@ -355,7 +355,7 @@ window.ccFedFile=async function(i){
   const files=[new File([r.pbn],base+'.pbn',{type:'text/plain'})];
   try{ if(navigator.canShare&&navigator.canShare({files})){ await navigator.share({files,title:String(r.s.name||'')}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   { const u=URL.createObjectURL(files[0]), a=document.createElement('a'); a.href=u; a.download=files[0].name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),5000); }
-  toast('✅ '+L('Federation file downloaded')+': '+base+'.pbn');
+  toast('✅ '+base+'.pbn');
 };
 // which tournament the page shows: null = the current one, a number = that archive (0 = the last one finished)
 let SRC=null;
