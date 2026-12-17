@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1013`, kulüpler `kulup-v351`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1014`, kulüpler `kulup-v352`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1013`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-17
+- Cumartesi Alanya Howell'i için kontrol (kullanıcı): Alanya DB temiz (süren turnuva yok, 35 üye; listede aynı kişinin iki yazılışı: Adil Gargı/A Gargı, Dursun Yılmaz/D Yılmaz, Gürsel Faiz/G Faiz, Erdoğan Uyan/E Uyan — kullanıcıya soruldu, dokunulmadı). follow.mjs 3½/5½'te üç hata buldu: (1) aynı masa numarasında tur değişince isim ekranı eski turun adlarını tutuyordu → "⛔ Bu isim zaten girilmiş" (`_bgEntry` artık `r`/`sid` tutar, tur değişince adlar yeniden dolar, `bgPlayerSit` önce yeniler); (2) çifti dinlenen izleyici telefon boş masayı alınca eski kaydındaki Doğu–Batı'yı izliyordu (taraf artık yalnız kayıttaki çift `pid` bu masadaysa ya da aynı turun kaydından; `bgPlayerSit`, `renderTableDetail`); (3) tur sonu yeni sayfa açılırken table-play.js yüklenmeden `bgMineNow` çağrılıyordu (club-auth bekler). follow 3½/4½/5½, bye 3, club Hepsi geçti. v1014 / kulup-v352.
 - Alanya'daki masaya oturma artık bütün kulüplerde (kullanıcı): masa no → "🧭 Güney: adını seç" kulüp üye listesinden (`bgMemOn` hep açık; serbest yazı ekranı kullanılmaz), liste boşsa "Kulüp listesi boş: her yeni oyuncuyu TD ekler" + 🆕 Yeni oyuncu (TD şifresi). Federasyonu seçilmiş kulüpte (`!fedNone()`) arama kutusu "Ad ya da üye numarası": federasyon üyeleri de çıkar (numara → `memberName`, ad → `memberSearch`, 🏳️ satır), seçilen oturur ve kulüp listesine eklenir (`bgSeatPick` → `PlayerDB.save`). club.mjs numarayla oturmayı denetler. 2 yazı 10 dil. v1013 / kulup-v351.
 - Süren turnuvada ✏️ Skoru düzelt artık sonuçları göstermez (kullanıcı: TD de oynuyor, skorları görmesin): kulüp şifresi → masa numarası (`scePickTable`) → o masada girilmiş board'lar, yalnız numara + tur (`scePickBoard`) → boş BridgeScore ekranı (`ccScoreEdit(key,1)`, eski skor dolu gelmez) → OK kaydeder, board listesine döner. Bitmiş turnuvada düzeltme eskisi gibi. club.mjs denetler. 4 yazı 10 dil. v1012 / kulup-v350.
 - İki telefon Masa 2'de (kullanıcının gerçek testi, Nordmenn 22:40, 3 masa Howell): 3. turda p4 (Masa 3'ten) ve p5 (Masa 2'de kalan) çiftlerinin telefonları ikisi de Masa 2'ye geldi (kural doğru: telefon çiftiyle gider), biri 🔑 TD ile masayı aldı ama eski telefon atılmıyordu → ikisi de skor girebiliyordu; Masa 3'te telefon yoktu. Artık TD devralması (`bmViewerTd`, `bgTakenTd`) eski telefonu `kicks` ile çıkarır (`bmKickOld`); "başka telefonda" ekranlarında "📱 Henüz BridgeScore yok: Masa 3: oradaki oyunculardan biri açsın" (`bmNoPhoneHtml`, 2 yazı 10 dil). follow.mjs bir kez TD devralmasını dener. v1011 / kulup-v349.

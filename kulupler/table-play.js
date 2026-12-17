@@ -146,7 +146,7 @@ function renderTablePanel(){
     { const sv=bmSeatOf(CLUB_ID); if(sv&&sv.c===window._bgCode&&sv.sid&&sv.sid===s._startedAt&&+sv.r===+bmRndOf(+sv.t)&&+sv.t>0&&+sv.t<=s.tableCount) n=window.bmCodeTable=+sv.t; }
     if(n<1||n>s.tableCount){ c.innerHTML=`<div class="empty-state"><div class="empty-icon">❌</div><div style="font-weight:600;">Table ${n} is not in this tournament</div></div>`; return; }
     const seat=bmSeatOf(CLUB_ID);
-    if(seat&&seat.sd&&seat.sid===s._startedAt&&+seat.t===+n) bmSide=seat.sd;   // the pair this phone goes with (kept when the phone slept)
+    if(seat&&seat.sd&&seat.sid===s._startedAt&&+seat.t===+n&&(seat.pid||+seat.r===+bmRndOf(n))) { const m=(getMovements()||{})[bmRndOf(n)+'_'+n]||{}; bmSide=seat.pid&&m.ew===seat.pid?'ew':seat.pid&&m.ns===seat.pid?'ns':+seat.r>+bmRndOf(n)?seat.sd:'ns'; }   // the pair this phone goes with (kept when the phone slept); not a side from an older round
     { const o=bmLockOther(n); if(o){ bmViewer(n,0,o); return; } }   // one BridgeScore a table
     // names just typed on the name screen for this table (also after the phone moved here by itself): saved first (bmShowNewPlayers)
     let pn=null; try{ pn=JSON.parse(sessionStorage.getItem(BG_PENDING)||'null'); }catch(e){}
@@ -360,7 +360,11 @@ window.bgPlayerNames=function(prefix,n){
   let pe=document.getElementById('playerEntry');
   if(!pe){ const box=document.querySelector('#loginScreen .login-box'); if(!box) return; ['clubGate','loginForm'].forEach(id=>{const el=document.getElementById(id); if(el) el.style.display='none';}); pe=document.createElement('div'); pe.id='playerEntry'; box.appendChild(pe); }
   // BridgeScore: Fixed / Roaming (the user, 2026-12-09): asked once per tournament, on the first table chosen; Fixed = a table phone
-  if(!window._bgEntry||window._bgEntry.n!==n){ window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; bgClaim(prefix,n); }
+  // a new table, a new round at the same table (a phone that only viewed, its pair back at the same number) or a new tournament: the names start afresh
+  { const e0=window._bgEntry, r0=bmRndOf(n), sid=getState()._startedAt;
+    if(!e0||e0.n!==n||(e0.sid&&sid&&e0.sid!==sid)){ window._bgEntry={prefix,n,r:r0,sid,seats:{N:'',S:'',E:'',W:''}}; bgClaim(prefix,n); }
+    else if(e0.r&&r0&&e0.r!==r0){ e0.r=r0; e0.pre=0; e0.warned=0; e0.seats={N:'',S:'',E:'',W:''}; }   // this round's pairs: their names again
+    else{ if(!e0.r) e0.r=r0; if(!e0.sid) e0.sid=sid; } }
   const st=window._bgEntry.seats;
   // the pairs' names known from an earlier round: already in their seats (the players only check them)
   if(!window._bgEntry.pre){ const m1=getMovements()[bmRndOf(n)+'_'+n], P=getPairs();
@@ -531,6 +535,8 @@ function bgMissNames(n){
 }
 window.bgPlayerSit=async function(){
   const e=window._bgEntry; if(!e) return;
+  // the round moved on while the names were on the screen: this round's names first
+  if(e.r&&bmRndOf(e.n)&&e.r!==bmRndOf(e.n)){ bgPlayerNames(e.prefix,e.n); return; }
   // names missing for the pair from the bye: asked once more before going on
   { const st=e.seats, miss=bgMissNames(e.n).filter(sd=>sd==='ns'?!st.N||!st.S:!st.E||!st.W);
     if(miss.length&&!e.warned){ e.warned=1; toast('⚠️ '+(window.i18nText?i18nText('Enter the names of the pair coming from the bye'):'')); return; } }
@@ -540,7 +546,9 @@ window.bgPlayerSit=async function(){
   { const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(), has=k=>nm&&String(e.seats[k]||'').trim().toLowerCase()===nm;
     if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns';   // which pair this phone goes with
     // not a player here: the pair it came with (its seat says this table), else the opener's pair, North–South (the user, 2026-12-17)
-    else { const sv=bmSeatOf(CLUB_ID); bmSide=sv&&sv.sid===getState()._startedAt&&+sv.t===+e.n&&sv.sd==='ew'?'ew':'ns'; } }
+    // its pair must be at this table this round (an old seat — a viewer whose pair sat out — does not count)
+    else { const sv=bmSeatOf(CLUB_ID), m=(getMovements()||{})[bmRndOf(e.n)+'_'+e.n]||{}, ok=sv&&sv.sid===getState()._startedAt&&+sv.t===+e.n;
+      bmSide=ok&&sv.pid&&m.ew===sv.pid?'ew':'ns'; } }
   if(await bgTableTaken(e.n)){ const l=(getTableLocks()||{})[bmRndOf(e.n)+'_'+e.n]; if(l&&l.by){ bgTakenHere(e.prefix,e.n,l); return; } toast('🔒 '+i18nText('This table is taken')); window._bgEntry=null; bgPlayerEntry(e.prefix); return; }
   try{ sessionStorage.setItem(BG_PENDING,JSON.stringify({t:e.n,...e.seats})); }catch(err){}
   window._bgEntry=null;
