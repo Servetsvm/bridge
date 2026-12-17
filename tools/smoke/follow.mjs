@@ -122,6 +122,19 @@ try {
     for (let t = 1; t <= r0.tc; t++) { const m = real(R, t); if (!m) continue; const hs = phones.filter(o => o.pid && o.t === t && at(R, o.pid) === t);
       line.push(`M${t}:` + hs.map(o => o.P.name.replace('Telefon ', 'T') + (o.hold ? '' : '(izl)') + '→' + o.pid).join(',')); }
     summary.push(`Tur ${R}: ` + line.join('  ')); log(summary[summary.length - 1]);
+    // once: a phone that only views takes the table over with the TD password; the phone that held it must be sent off (one BridgeScore a table)
+    if (!globalThis._tdOver) { for (const v of phones.filter(o => o.pid && !o.hold && o.t)) {
+      const kind = await v.P.f.evaluate(() => document.querySelector('.bm3-viewer') ? 'v' : document.getElementById('bgTakenMark') ? 'n' : '').catch(() => '');
+      if (!kind) continue;
+      const h = phones.find(o => o.pid && o.hold && o.t === v.t); if (!h) continue; globalThis._tdOver = 1;
+      if (kind === 'v') await v.P.f.evaluate(t => { window.bmTdAuth = async () => true; return bmViewerTd(t, 0); }, v.t);
+      else { await v.P.f.evaluate(t => { window.bmTdAuth = async () => true; return bgTakenTd('00', t); }, v.t); await wait(2000); await v.P.f.evaluate(async () => { if (window._bgEntry) await bgPlayerSit(); }).catch(() => {}); }
+      await wait(3000);
+      const l = lockAt(R, v.t); if (!(l && l.by === v.dev)) fail(`round ${R}: TD takeover at table ${v.t}: lock not on ${v.P.name}`);
+      const still = await h.P.f.evaluate(() => bmTableNo).catch(() => null); if (still) fail(`round ${R}: ${h.P.name} still holds table ${v.t} after the TD takeover`);
+      await h.P.frame().catch(() => {}); h.hold = 0; v.hold = 1; summary.push(`  TD: ${v.P.name} Masa ${v.t}'i aldı, ${h.P.name} çıkarıldı`); log(summary[summary.length - 1]);
+      // the old phone comes back to its pair's table: it only views now
+      await h.P.f.evaluate(() => bgPlayerEntry('00')).catch(() => {}); break; } }
     // the holders enter the scores; then OK at the end of the round
     const hold = phones.filter(o => o.pid && o.hold && at(R, o.pid) === o.t);
     for (const o of hold) await score(o, o.t, R);

@@ -37,6 +37,13 @@ function bmLockOther(tableNo,round){
   return l;
 }
 // this table's BridgeScore is on another phone: this one only shows it (the scores are entered there); ↻ tries again, the TD may take it over
+// tables of this round with no BridgeScore yet: one of the players there opens it (the user, 2026-12-17: two phones at table 2, none at table 3)
+function bmNoPhoneHtml(r){
+  const L=window.i18nText?i18nText:x=>x, s=getState(), mv=getMovements(), lk=getTableLocks(), t0=Date.parse(s._startedAt||0)||0, ph=getPairs?getPairs():{};
+  const free=[]; for(let t=1;t<=(+s.tableCount||0);t++){ const m=mv[r+'_'+t]; if(!m||!m.ns||!m.ew) continue; const isPh=x=>{ const p=(ph||{})[x]; return p&&p.isPhantom; }; if(isPh(m.ns)||isPh(m.ew)) continue;
+    const l=lk[r+'_'+t]; if(!l||(l.lockedAt||0)<t0) free.push(t); }
+  return free.length?`<div class="bm3-note" style="margin:0 12px 12px;font-size:1.05rem;text-align:center;line-height:1.4;color:#b45309">📱 ${L('No BridgeScore yet at')} ${free.map(t=>L('Table')+' '+t).join(', ')}: ${L('one of the players there opens it')}.</div>`:'';
+}
 window.bmViewer=function(t,nextR,l){
   if(bmPollInterval){ clearInterval(bmPollInterval); bmPollInterval=null; }
   bmTableNo=null; window.bmCodeTable=null; window._bmPin=null;
@@ -56,7 +63,7 @@ window.bmViewer=function(t,nextR,l){
   },5000);
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w bm3-viewer"><div class="bm3-screen">
     <div class="bm3-display" style="text-align:center"><div class="bm3-contract" style="font-size:2.6rem">${L('Table')} ${t}</div><div class="bm3-sub" style="justify-content:center"><span>${L('Round')} ${nextR||s.currentRound}</span></div></div>
-    <div class="bm3-note" style="margin:14px 12px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>
+    <div class="bm3-note" style="margin:14px 12px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>${bmNoPhoneHtml(VR)}
     <div class="bm3-actions"><button class="bm3-cancel" onclick="bmViewerTd(${t},${nextR||0})">🔑 TD</button><button class="bm3-ok" onclick="bmViewerRetry(${t},${nextR||0})">↻ ${L('Try again')}</button></div>
     ${tpHere()?'':`<button class="btn btn-full" style="margin-top:12px;min-height:56px;font-size:1.15rem;font-weight:700" onclick="bmViewerOther()">🔢 ${L('Choose another table')}</button>`}
   </div></div>`;
@@ -75,7 +82,10 @@ window.bmViewerOther=async function(){
   location.replace(location.pathname+'?'+o.toString());
 };
 window.bmViewerRetry=async function(t,nextR){ try{ await DB.get('tableLocks'); await DB.get('state'); }catch(e){} const s=getState(); if(nextR&&nextR<=bmRndOf(t)) nextR=0; const l=bmLockOther(t,nextR||0); if(l){ bmViewer(t,nextR,l); toast('📱 '+(window.i18nText?i18nText("This table's BridgeScore is on another phone"):'')); return; } lockTable(t,nextR||0); bmTableNo=t; window.bmCodeTable=t; if(nextR) bmShowWaiting(t,nextR); else renderTableDetail(t); };
-window.bmViewerTd=async function(t,nextR){ if(!await bmTdAuth()) return; const s=getState(); if(nextR&&nextR<=bmRndOf(t)) nextR=0; lockTable(t,nextR||0); bmTableNo=t; window.bmCodeTable=t; addLog('warn','TD: table taken over by this phone','T'+t); if(nextR) bmShowWaiting(t,nextR); else renderTableDetail(t); };
+// the TD gives the table to this phone: the phone that held it is sent off (kicks), so only one phone enters scores
+// (the user, 2026-12-17: after a TD takeover both phones at table 2 could still enter scores)
+async function bmKickOld(t,r){ try{ const k=(r||bmRndOf(t))+'_'+t, kk=(await DB.get('kicks'))||{}; kk[k]=Date.now(); await DB.set('kicks',kk); }catch(e){} window._bgSatAt=Date.now()+1; }
+window.bmViewerTd=async function(t,nextR){ if(!await bmTdAuth()) return; const s=getState(); if(nextR&&nextR<=bmRndOf(t)) nextR=0; await bmKickOld(t,nextR||0); lockTable(t,nextR||0); bmTableNo=t; window.bmCodeTable=t; addLog('warn','TD: table taken over by this phone','T'+t); if(nextR) bmShowWaiting(t,nextR); else renderTableDetail(t); };
 function isTableLocked(tableNo){
   const locks=getTableLocks(), l=locks[tableLockKey(tableNo)];
   return !!l&&(l.lockedAt||0)>=(Date.parse(getState()._startedAt||0)||0);   // a lock from the last tournament does not count
@@ -334,7 +344,7 @@ window.bgTakenHere=function(prefix,n,l){
   const pe=document.getElementById('playerEntry'); if(!pe) return;
   const L=window.i18nText?i18nText:x=>x;
   pe.innerHTML=`<div class="pe-tno">${L('Table')} ${n}</div>
-    <div class="bm3-note" style="margin:14px 4px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>
+    <div class="bm3-note" style="margin:14px 4px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>${bmNoPhoneHtml(bmRndOf(n))}
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;"><button class="btn" style="margin:0" onclick="bgTakenTd('${prefix}',${n})">🔑 TD</button><button class="btn-primary" style="margin:0" onclick="bgPlayerNames('${prefix}',${n})">↻ ${L('Try again')}</button></div>
     <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="bgPlayerEntry('${prefix}')">‹ ${L('Back')}</button><span id="bgTakenMark" hidden></span>`;
   // this phone only plays: when its table has played all its boards it shows the pair's next table (the user, 2026-12-05)
@@ -344,7 +354,7 @@ window.bgTakenHere=function(prefix,n,l){
       if(x&&(x.wait||(x.t&&x.t!==+n))){ clearInterval(window._bgTakenT); bgPlayerEntry(prefix); } }catch(e){}
   },8000);
 };
-window.bgTakenTd=async function(prefix,n){ if(!await bmTdAuth()) return; window._bgFree=1; lockTable(n); window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; addLog('warn','TD: table taken over by this phone','T'+n); bgPlayerNames(prefix,n); };
+window.bgTakenTd=async function(prefix,n){ if(!await bmTdAuth()) return; window._bgFree=1; await bmKickOld(n); lockTable(n); window._bgEntry={prefix,n,seats:{N:'',S:'',E:'',W:''}}; addLog('warn','TD: table taken over by this phone','T'+n); bgPlayerNames(prefix,n); };
 window.bgPlayerNames=function(prefix,n){
   document.body.classList.add('bg-device');
   let pe=document.getElementById('playerEntry');
