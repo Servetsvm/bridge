@@ -1,0 +1,35 @@
+# TD help: gives Average (A / A, 50 %) to boards of the running tournament that were never entered (the user, 2026-12-17:
+# a test tournament where table 3 had no phone). Only empty boards are written; an entered score is never changed.
+# Run: Actions → Club: average for missing boards → club id + boards as table_round_board, comma separated (3_1_1,3_1_2).
+name: "Club: average for missing boards"
+on:
+  workflow_dispatch:
+    inputs:
+      club:
+        description: club id (e.g. oslo-bridge-club-mj3j)
+        required: true
+      boards:
+        description: boards table_round_board, comma separated (e.g. 3_1_1,3_1_2)
+        required: true
+jobs:
+  adj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+      DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+      C: ${{ github.event.inputs.club }}
+      KEYS: ${{ github.event.inputs.boards }}
+    steps:
+      - name: Average
+        run: |
+          echo "$C" | grep -Eq '^[a-z0-9-]+$' || { echo "bad club id"; exit 1; }
+          echo "$KEYS" | grep -Eq '^[0-9]+_[0-9]+_[0-9]+(,[0-9]+_[0-9]+_[0-9]+)*$' || { echo "bad boards"; exit 1; }
+          curl -s "$DB/gate/clubs/$C/info/name.json?auth=$SECRET"; echo
+          T=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)
+          for k in ${KEYS//,/ }; do
+            cur=$(curl -s "$DB/gate/clubs/$C/bm/boards/$k.json?auth=$SECRET")
+            if [ "$cur" != "null" ]; then echo "$k already entered: $cur"; continue; fi
+            curl -s -o /dev/null -w "$k %{http_code}\n" -X PUT "$DB/gate/clubs/$C/bm/boards/$k.json?auth=$SECRET" \
+              -d "{\"contract\":\"ADJ(A/A)\",\"nsScore\":\"A\",\"ewScore\":\"A\",\"status\":\"done\",\"adjusted\":true,\"td\":true,\"time\":\"$T\"}"
+          done
