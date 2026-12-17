@@ -145,7 +145,11 @@ try {
       if (L1.querySelector('.bd') || L1.querySelector('.rank td.n') || L1.querySelector('.wab')) return 'names correction on the running tournament shows the scores';
       ccNamesCancel(); await new Promise(r => setTimeout(r, 300)); const back = !!document.querySelector('#ccLayer button[onclick^="ccRunOpen"]');
       const p2 = ccRunOpen('s'); for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); _tdPwRes('pw'); await p2;
-      const ok = back && !!document.querySelector('#ccLayer .nedsave') && !document.querySelector('#ccLayer .rank input'); ccResultsClose && ccResultsClose(); return ok ? '' : 'the TD cannot correct the score on the running results'; });
+      // the score: no results seen, the table number, then the board number, then an empty BridgeScore screen
+      const Ly = document.getElementById('ccLayer'); if (!back || !Ly.querySelector('.scp') || Ly.querySelector('.rank') || Ly.querySelector('.bd')) return 'the score correction on the running tournament does not start with the table numbers (or shows the scores)';
+      const keep = _cache['boards']; _cache['boards'] = { ...(keep || {}), '1_1_1': { contract: '3NT S =', level: 3, suit: 'NT', declarer: 'S', result: 0, nsScore: 400, ewScore: -400, status: 'done' } }; const k = '1_1_1'; scePickBoard(+k.split('_')[0]); if (!document.querySelector('#ccLayer .scp button[onclick^="ccScoreEdit"]')) return 'no boards to choose at the table';
+      ccScoreEdit(k, 1); await new Promise(r => setTimeout(r, 300)); const box = document.getElementById('sceBox'); const empty = box && boardForm.level == null && !boardForm.isPass; sceClose(); _cache['boards'] = keep; ccResultsClose && ccResultsClose();
+      return empty ? '' : 'the score correction did not open an empty BridgeScore screen'; });
     if (run) fail(spec + ': ' + run);
     // ⏱ the round timer (default 7 minutes a board): table 1's phone shows the time left and writes the round's start once
     let tmr = ''; for (let i = 0; i < 20 && !/⏱ \d+:\d\d/.test(tmr); i++) { await wait(300); tmr = await f.evaluate(() => { const e = document.querySelector('.bm3-tm') || document.getElementById('bmTimer'); return e && e.style.display !== 'none' ? e.textContent : ''; }); }

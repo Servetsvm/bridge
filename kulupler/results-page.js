@@ -142,7 +142,23 @@ window.ccRunOpen=async function(kind){ kind=kind==='s'?'s':'n';
   try{ _tdOk=0; }catch(e){} const ok=typeof bmTdAuth==='function'&&await bmTdAuth(); try{ _tdOk=0; }catch(e){}
   if(!ok) return;
   try{ await Promise.all(['hands','dd','boards','pairs','movements','state'].concat(kind==='n'?['playerdb']:[]).map(k=>DB.get(k))); }catch(e){}
-  SRC=null; RUN_OK=kind; NED=kind; layerEl(); ccResultsDraw();
+  SRC=null; RUN_OK=kind; NED=kind; layerEl(); if(kind==='s'){ scePickTable(); return; } ccResultsDraw();
+};
+// the score of the tournament being played (the user, 2026-12-17): the TD plays too, so sees no score: the table number,
+// then the board number, then BridgeScore's own screens, empty, for the new score
+const scePickCss=`<style>.scp{max-width:560px;margin:0 auto;padding:16px;font-family:inherit}.scp h1{color:#1d5534;font-size:1.6rem;margin:4px 0 6px}.scp .sub{color:#555;font-size:1.1rem;margin-bottom:14px}
+.scp .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.scp .k{min-height:74px;border-radius:14px;border:2px solid #d4a017;background:#1d5534;color:#fff;font-size:1.5rem;font-weight:800;cursor:pointer}
+.scp .k small{display:block;font-size:.85rem;font-weight:600;color:#f3e3a8}.scp .bk{margin-top:16px;width:100%;min-height:56px;border-radius:12px;border:0;background:#c0392b;color:#fff;font-size:1.15rem;font-weight:700}</style>`;
+window.scePickTable=function(){
+  const L=v=>window.i18nText?i18nText(v):v, el=layerEl(), n=+getState().tableCount||0, B=getBoards();
+  const keys=[]; for(let t=1;t<=n;t++) keys.push(`<button class="k" onclick="scePickBoard(${t})">${t}<small>${Object.keys(B).filter(k=>+k.split('_')[0]===t).length} ${L('boards')}</small></button>`);
+  el.innerHTML=scePickCss+`<div class="scp"><h1>✏️ ${L('Correct the score')}</h1><div class="sub">${L('Choose the table number')}</div><div class="g">${keys.join('')}</div><button class="bk" onclick="ccNamesCancel()">${L('Close')}</button></div>`; el.scrollTop=0;
+};
+window.scePickBoard=function(t){
+  const L=v=>window.i18nText?i18nText(v):v, el=layerEl(), B=getBoards();
+  const ks=Object.keys(B).filter(k=>+k.split('_')[0]===+t).sort((a,b)=>(+a.split('_')[1]-+b.split('_')[1])||(+a.split('_')[2]-+b.split('_')[2]));
+  const keys=ks.map(k=>`<button class="k" onclick="ccScoreEdit('${esc(k)}',1)">${esc(k.split('_')[2])}<small>${L('Round')} ${esc(k.split('_')[1])}</small></button>`).join('');
+  el.innerHTML=scePickCss+`<div class="scp"><h1>✏️ ${L('Table')} ${t}</h1><div class="sub">${ks.length?L('Choose the board number'):L('No scores entered at this table yet')}</div><div class="g">${keys}</div><button class="bk" style="background:#555" onclick="scePickTable()">‹ ${L('Back')}</button></div>`; el.scrollTop=0;
 };
 function nedCan(){ if(SRC==null) return getState().status==='finished'||RUN_OK; return SRC<getArchives().length; }
 // names and scores apart (the user, 2026-12-16): the one tapped asks the club password, every time, from every account
@@ -168,7 +184,7 @@ window.ccNamesSave=async function(){
 };
 // a score corrected by the TD (in the same mode as the names): the contract, who played it, the tricks, the lead → the score again
 const sceBoards=()=>withSrc(()=>getBoards());
-window.ccScoreEdit=function(key){
+window.ccScoreEdit=function(key,fresh){
   const b=sceBoards()[key]; if(!b) return;
   const [t,r,bn]=key.split('_'), x=withSrc(()=>({s:getState(),m:getMovements()[r+'_'+t]||{},P:getPairs()}));
   let el=document.getElementById('sceBox'); if(!el){ el=document.createElement('div'); el.id='sceBox'; document.body.appendChild(el); }
@@ -177,7 +193,7 @@ window.ccScoreEdit=function(key){
   window._bmFix={key,t:+t,r:+r,...x,el:()=>document.getElementById('sceBox')};
   const vuln=b.vuln||getVuln(+bn||1);
   boardForm={level:null,suit:null,declarer:null,result:0,doubled:'',leadSuit:'',leadRank:'',isPass:false,vuln,boardNo:+bn||bn};
-  renderBoardForm(boardForm.boardNo,vuln,b);
+  renderBoardForm(boardForm.boardNo,vuln,fresh?undefined:b);
 };
 window.sceClose=function(){ window._bmFix=null; const el=document.getElementById('sceBox'); if(el) el.remove(); };
 window.sceSave=async function(){
@@ -195,7 +211,7 @@ window.sceSave=async function(){
       const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[X.key]=nb; }); }
     else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[X.key]=nb; }); if(j<0) throw new Error('gone'); SRC=j; }
   }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
-  sceClose(); toast('✅ '+L('Saved')); const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
+  sceClose(); toast('✅ '+L('Saved')); if(RUN_OK==='s'&&SRC==null){ scePickBoard(X.t); return; } const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
 };
 function pageHtml(withBar){
   const L=v=>window.i18nText?i18nText(v):v;
