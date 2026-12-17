@@ -1,0 +1,35 @@
+# TD help: removes names from a club's member list (bm/playerdb), e.g. a second spelling of the same person
+# (the user, 2026-12-17: Alanya's "Adil Gargı" next to "A Gargı"). Only exact names are removed; nothing else changes.
+# Run: Actions → Club: remove members → club id + names, comma separated.
+name: "Club: remove members"
+on:
+  workflow_dispatch:
+    inputs:
+      club:
+        description: club id (e.g. alanya-bric-w6n4)
+        required: true
+      names:
+        description: names exactly as in the list, comma separated
+        required: true
+jobs:
+  rm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+      DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+      C: ${{ github.event.inputs.club }}
+      NAMES: ${{ github.event.inputs.names }}
+    steps:
+      - name: Remove
+        run: |
+          echo "$C" | grep -Eq '^[a-z0-9-]+$' || { echo "bad club id"; exit 1; }
+          curl -s "$DB/gate/clubs/$C/bm/playerdb.json?auth=$SECRET" > old.json
+          node -e '
+            const fs=require("fs"), old=JSON.parse(fs.readFileSync("old.json","utf8"));
+            if(!Array.isArray(old)){ console.log("no list"); process.exit(1); }
+            const rm=new Set(process.env.NAMES.split(",").map(x=>x.trim()).filter(Boolean));
+            const nw=old.filter(n=>!rm.has(String(n).trim()));
+            console.log("before",old.length,"after",nw.length,"removed",old.filter(n=>rm.has(String(n).trim())));
+            fs.writeFileSync("new.json",JSON.stringify(nw));'
+          curl -s -o /dev/null -w "write %{http_code}\n" -X PUT "$DB/gate/clubs/$C/bm/playerdb.json?auth=$SECRET" --data-binary @new.json
