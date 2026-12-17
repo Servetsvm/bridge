@@ -129,7 +129,12 @@ try {
       b.click(); await new Promise(r => setTimeout(r, 300)); if (window._bgEntry.seats.S !== 'Yasin Yeni') return 'South did not sit';
       bgSeatEdit('N'); await new Promise(r => setTimeout(r, 300)); startSession = async () => true; const askPw = async () => { for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); const i = document.getElementById('tdPw'); if (!i) return false; i.value = 'pw'; _tdPwRes('pw'); return true; }; const sn = bgSeatNew('N'); if (!await askPw()) return 'the new player button did not ask the club password'; await sn; await new Promise(r => setTimeout(r, 200));
       const i = document.getElementById('peNew'); if (!i) return 'the TD has no new member box'; i.value = 'zafer yeni'; await bgSeatNewOk('N');
-      return window._bgEntry && window._bgEntry.seats.N === 'Zafer Yeni' ? '' : 'the new member did not sit: ' + JSON.stringify(window._bgEntry && window._bgEntry.seats); });
+      if (!(window._bgEntry && window._bgEntry.seats.N === 'Zafer Yeni')) return 'the new member did not sit: ' + JSON.stringify(window._bgEntry && window._bgEntry.seats);
+      // a federation's club: the member number finds the federation's member, who sits and joins the club list
+      if (fedNone()) return ''; _members['4711'] = 'Ola Nordmann'; bgSeatEdit('E'); await new Promise(r => setTimeout(r, 200));
+      const pi = document.getElementById('peInput'); pi.value = '4711'; bgMemDraw(); let fb; for (let i = 0; i < 20 && !fb; i++) { await new Promise(r => setTimeout(r, 100)); fb = document.querySelector('#peFound .pe-pick[onclick^="bgSeatPick"]'); }
+      if (!fb) return 'the federation member number found nobody: ' + document.getElementById('peFound').innerText; fb.click(); for (let i = 0; i < 20 && window._bgEntry.seats.E !== 'Ola Nordmann'; i++) await new Promise(r => setTimeout(r, 100));
+      if (window._bgEntry.seats.E !== 'Ola Nordmann') return 'the federation member did not sit'; window._bgEntry.seats.E = ''; return ''; });
     if (sm) fail(spec + ', table 1: ' + sm);
     for (let i = 0; i < 20 && !(BM().playerdb || []).includes('Zafer Yeni'); i++) await wait(200);
     if (!(BM().playerdb || []).includes('Zafer Yeni')) fail(spec + ', table 1: the new member is not in the club list');

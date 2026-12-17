@@ -372,6 +372,8 @@
     'Choose the table number':'Masa numarasını seçin',
     'Choose the board number':'Board numarasını seçin',
     'No scores entered at this table yet':'Bu masada henüz skor girilmedi',
+    'The club list is empty: the TD adds each new player':'Kulüp listesi boş: her yeni oyuncuyu TD ekler',
+    'Name or member number':'Ad ya da üye numarası',
     'Correct the names':'İsimleri düzelt',
     'Waiting for the scores of':'Skor bekleniyor:',
     'Total':'Toplam',
