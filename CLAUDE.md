@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1014`, kulüpler `kulup-v352`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1015`, kulüpler `kulup-v353`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1014`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-17
+- BridgeScore tur sonu ekranı yeniden, tam ekran (kullanıcı: pusuladaki 4 kutu karışıktı; önce örnek resim onaylandı): `bmShowRoundOver` → `.ro4` (fixed, üstte 🔔 Tur n Tamamlandı! + Masa n, altta büyük OK), `bgMoveGuideHtml`: üstte büyük kart "Çiftiniz" → Git / Bu masada kal, Masa n, yön, board'lar (yeşil gider, mavi kalır, turuncu ☕ dinlenen), altında "Bu masadaki herkes" iki satır (çift başına), 📦 board'ların gideceği masa, 📱 satırı ve Bye uyarısı. 2 yazı 10 dil. follow 3½, bye 4½, club Hepsi, smoke geçti. v1015 / kulup-v353.
 - Alanya üye listesinden aynı kişinin uzun yazılışları silindi (kullanıcı): Adil Gargı, Dursun Yılmaz, Gürsel Faiz, Erdoğan Uyan → 35 → 31 isim (kısa yazılışlar kaldı, arşivlerle aynı). Yeni elle çalışan Action `.github/workflows/club-members.yml` (girdi: kulüp id + tam isimler virgüllü; yalnız o isimleri `bm/playerdb`'den çıkarır). Çalıştırma: `gh api -X POST repos/Servetsvm/bridge/actions/workflows/club-members.yml/dispatches -f ref=main -f 'inputs[club]=<id>' -f 'inputs[names]=Ad1,Ad2'`.
 - Cumartesi Alanya Howell'i için kontrol (kullanıcı): Alanya DB temiz (süren turnuva yok, 35 üye; listede aynı kişinin iki yazılışı: Adil Gargı/A Gargı, Dursun Yılmaz/D Yılmaz, Gürsel Faiz/G Faiz, Erdoğan Uyan/E Uyan — kullanıcıya soruldu, dokunulmadı). follow.mjs 3½/5½'te üç hata buldu: (1) aynı masa numarasında tur değişince isim ekranı eski turun adlarını tutuyordu → "⛔ Bu isim zaten girilmiş" (`_bgEntry` artık `r`/`sid` tutar, tur değişince adlar yeniden dolar, `bgPlayerSit` önce yeniler); (2) çifti dinlenen izleyici telefon boş masayı alınca eski kaydındaki Doğu–Batı'yı izliyordu (taraf artık yalnız kayıttaki çift `pid` bu masadaysa ya da aynı turun kaydından; `bgPlayerSit`, `renderTableDetail`); (3) tur sonu yeni sayfa açılırken table-play.js yüklenmeden `bgMineNow` çağrılıyordu (club-auth bekler). follow 3½/4½/5½, bye 3, club Hepsi geçti. v1014 / kulup-v352.
 - Alanya'daki masaya oturma artık bütün kulüplerde (kullanıcı): masa no → "🧭 Güney: adını seç" kulüp üye listesinden (`bgMemOn` hep açık; serbest yazı ekranı kullanılmaz), liste boşsa "Kulüp listesi boş: her yeni oyuncuyu TD ekler" + 🆕 Yeni oyuncu (TD şifresi). Federasyonu seçilmiş kulüpte (`!fedNone()`) arama kutusu "Ad ya da üye numarası": federasyon üyeleri de çıkar (numara → `memberName`, ad → `memberSearch`, 🏳️ satır), seçilen oturur ve kulüp listesine eklenir (`bgSeatPick` → `PlayerDB.save`). club.mjs numarayla oturmayı denetler. 2 yazı 10 dil. v1013 / kulup-v351.

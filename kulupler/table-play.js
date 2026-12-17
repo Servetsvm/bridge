@@ -811,14 +811,12 @@ window.bmShowRoundOver=function(tableNo,rnd){
   const nextM=movements[nextR+'_'+tableNo]||{};
 
   const okBtns=bmMoveBtns(tableNo,nextR,curM,nsNextTable,ewNextTable);   // first: it knows whose phone this is
+  // full screen (the user, 2026-12-17): your pair's way big on top, this table's two pairs in two rows, the boards, OK at the bottom
   document.getElementById('panelContent').innerHTML=`
-    <div class="bm-device" style="max-width:360px;">
-      <div class="round-over-screen">
-        <div class="ro-badge">🔔</div>
-        <div class="ro-title">Round ${cr} Complete</div>
-        ${bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNextTable,ewNextTable)}
-        ${okBtns}
-      </div>
+    <div class="ro4">
+      <div class="ro4-hd"><span class="ro4-bell">🔔</span><div><div class="ro4-tt">Round ${cr} Complete!</div><div class="ro4-st">${(window.i18nText?i18nText:x=>x)('Table')} ${tableNo}</div></div></div>
+      <div class="ro4-body">${bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNextTable,ewNextTable)}</div>
+      <div class="ro4-ok">${okBtns}</div>
     </div>`;
 };
 
@@ -844,46 +842,47 @@ window.bgByeOut=async function(tableNo){
   const q=new URLSearchParams(location.search), o=new URLSearchParams(); o.set('club',CLUB_ID); o.set('role','table'); o.set('p',window.bmCodePrefix||'00'); ['embed','lang'].forEach(k=>{ if(q.get(k)) o.set(k,q.get(k)); });
   location.replace(location.pathname+'?'+o.toString());
 };
-/* the movement guide at the end of a round (the user, 2026-12-12): this table's four players in their seats
-   (North top, South bottom, West left, East right), each with the table they go to, the seat there and the boards;
-   in the middle this table and where its boards go */
+/* the movement guide at the end of a round (the user, 2026-12-17: simpler than the compass of four boxes):
+   this phone's pair big on top (the table it goes to, its side there, its boards), then this table's two pairs
+   one row each, where this table's boards go, who keeps the BridgeScore, a pair coming back from the bye */
 function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
   const L=window.i18nText?i18nText:x=>x, mv=getMovements(), P=getPairs(), mine=bmSide==='ew'?'ew':'ns', pid=curM[mine], to=pid?(mine==='ew'?ewNext:nsNext):null;
   const bdOf=m=>m&&m.boardStart?(m.boardEnd&&m.boardEnd!==m.boardStart?bName(m.boardStart)+'–'+bName(m.boardEnd):String(bName(m.boardStart))):'';
   // this table's boards: the table that plays them next round
   let bTo=null; if(curM.boardStart) for(const k in mv){ if(!k.startsWith(nextR+'_')) continue; const m=mv[k]; if(m.boardStart===curM.boardStart){ bTo=+k.split('_')[1]; break; } }
   const cur=bdOf(curM);
-  const nmOf=id=>{ const q=P[id]; return q&&!q.isPhantom?splitPairName(q.name||''):null; };
-  // one player's box: k = seat now, id = the pair, i = 0 first / 1 second player, nt = the pair's next table
-  const box=(k,id,i,nt)=>{
-    const nm=nmOf(id), me=id&&id===pid?' me':'';
-    if(!nm) return `<div class="mg3-p pe-${k}"><small>${L(BG_SEATS[k])}</small><div class="mg3-nm">—</div></div>`;
-    const who=cleanData(bgFirst(nm[i]||'—'));
-    if(!nt) return `<div class="mg3-p pe-${k}${me}"><small>${L(BG_SEATS[k])}</small><div class="mg3-nm">${who}</div><div class="mg3-go bye"><b>☕</b><span>${L('Sits out (bye)')}</span></div></div>`;
-    const nm2=mv[nextR+'_'+nt]||{}, d=nm2.ns===id?'ns':nm2.ew===id?'ew':(k==='N'||k==='S'?'ns':'ew');
-    const seat=d==='ns'?(i?'S':'N'):(i?'W':'E'), stay=nt===tableNo, bd=bdOf(nm2);
-    return `<div class="mg3-p pe-${k}${me}"><small>${L(BG_SEATS[k])}</small><div class="mg3-nm">${who}</div>
-      <div class="mg3-go${stay?' stay':''}"><span>${stay?L('Stay at this table'):'➜ '+L('Go to')}</span><b>${L('Table')} ${nt}</b><span>${L(BG_SEATS[seat])}</span></div>
-      ${bd?`<div class="mg3-bd">${L('Board')} ${bd}</div>`:''}</div>`;
-  };
-  const mid=`<div class="mg3-mid"><div class="t">${L('Table')} ${tableNo}</div><div class="nw">${L('Round')} ${cr}</div>${cur&&bTo?`<div class="bx">📦 ${L('Boards')}<br><b>${cur}</b><br>${bTo===tableNo?L('Stay at this table'):'➜ '+L('Table')+' '+bTo}</div>`:''}</div>`;
+  const nmOf=id=>{ const q=P[id]; return q&&!q.isPhantom?splitPairName(q.name||'').map(x=>cleanData(bgFirst(x))).filter(Boolean).join(' – '):''; };
+  const SD={ns:L('North-South'),ew:L('East-West')};
+  // where a pair goes: {nt table, d side there, bd boards, stay}
+  const way=(id,nt,d0)=>{ if(!nt) return null; const m=mv[nextR+'_'+nt]||{}; return {nt,d:m.ns===id?'ns':m.ew===id?'ew':d0,bd:bdOf(m),stay:nt===tableNo}; };
+  const wNS=way(curM.ns,nsNext,'ns'), wEW=way(curM.ew,ewNext,'ew'), wMe=mine==='ew'?wEW:wNS;
+  let hero='';
+  if(pid&&P[pid]&&!P[pid].isPhantom){
+    const nm=nmOf(pid);
+    hero=wMe?`<div class="ro4-me${wMe.stay?' stay':''}"><div class="l">${L('Your pair')}${nm?' · '+nm:''}</div>
+        <div class="a">${wMe.stay?L('Stay at this table'):'➜ '+L('Go to')}</div><div class="t">${L('Table')} ${wMe.nt}</div>
+        <div class="s">${SD[wMe.d]}</div>${wMe.bd?`<div class="b">${L('Board')} ${wMe.bd}</div>`:''}</div>`
+      :`<div class="ro4-me bye"><div class="l">${L('Your pair')}${nm?' · '+nm:''}</div><div class="t">☕</div><div class="s">${L('Sits out (bye)')}</div></div>`;
+  }
+  const row=(side,id,w)=>{ const nm=nmOf(id); if(!nm) return '';
+    const tag=!w?`<div class="ro4-tag bye">☕ ${L('Sits out (bye)')}</div>`
+      :`<div class="ro4-tag${w.stay?' stay':''}"><b>${w.stay?'⟲':'➜'} ${L('Table')} ${w.nt}</b><small>${SD[w.d]}${w.bd?' · '+L('Board')+' '+w.bd:''}</small></div>`;
+    return `<div class="ro4-row${id===pid?' me':''}"><div class="ro4-sd">${side==='ns'?L(BG_SEATS.N)[0]+'<br>'+L(BG_SEATS.S)[0]:L(BG_SEATS.E)[0]+'<br>'+L(BG_SEATS.W)[0]}</div><div class="ro4-nm">${nm}<small>${SD[side]}</small></div>${tag}</div>`; };
+  const rows=row('ns',curM.ns,wNS)+row('ew',curM.ew,wEW);
+  const bx=cur&&bTo?`<div class="ro4-bx"><span class="ic">📦</span><div><small>${L('Boards')} ${cur}</small><b>${bTo===tableNo?L('Stay at this table'):'➜ '+L('Table')+' '+bTo}</b></div></div>`:'';
   // who enters the scores at this phone's next table: a pair staying there keeps its phone's BridgeScore; else the first phone to open it
   let bsl='';
   if(to){ const nm=mv[nextR+'_'+to]||{}, cm=mv[cr+'_'+to]||{}, stays=[nm.ns,nm.ew].find(id=>id&&(id===cm.ns||id===cm.ew));
-    bsl=`<div class="mg2-bs">📱 ${stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table')}</div>`; }
-  else if(pid&&P[pid]&&!P[pid].isPhantom) bsl=`<div class="mg2-bs mg3-byebs">📱 ☕ ${L('Your pair sits out next round: BridgeScore closes on this phone.')}</div>`;
+    bsl=`<div class="ro4-ph">📱 ${stays===pid?L('The BridgeScore stays on this phone'):stays?L('The BridgeScore is used by the phone of the pair that stays at that table'):L('The BridgeScore is used by the first phone that opens that table')}</div>`; }
+  else if(pid&&P[pid]&&!P[pid].isPhantom) bsl=`<div class="ro4-ph bye">📱 ☕ ${L('Your pair sits out next round: BridgeScore closes on this phone.')}</div>`;
   // a pair coming back from the bye next round to this table (or this phone's next table): told now, its names are entered there
   // (the user, 2026-12-12)
   { const inR=(R,id)=>Object.keys(mv).some(k=>k.startsWith(R+'_')&&(mv[k].ns===id||mv[k].ew===id));
     [...new Set([tableNo,to].filter(Boolean))].forEach(t=>{ const nm=mv[nextR+'_'+t]||{};
       [nm.ns,nm.ew].forEach(id=>{ const q=P[id]; if(!q||q.isPhantom||inR(cr,id)) return;
         const nn=splitPairName(q.name||'').filter(x=>!bgNoName(x)).map(bgFirst).join(' & ');
-        bsl+=`<div class="mg2-bs" style="background:#fdecea;color:#a93226;border:2px solid #c0392b;font-weight:800">☕➜ ${L('A pair comes from the bye to table')} ${t}${nn?' ('+cleanData(nn)+')':''}: ${L('enter their names there')}</div>`; }); }); }
-  return `<div class="mg2 mg3">
-    <div class="mg3-sub">${L('Table')} ${tableNo} · ${L('Where is everyone going?')}</div>
-    <div class="pe-table mg3-t">${box('N',curM.ns,0,nsNext)}${box('W',curM.ew,1,ewNext)}${mid}${box('E',curM.ew,0,ewNext)}${box('S',curM.ns,1,nsNext)}</div>
-    ${bsl}
-  </div>`;
+        bsl+=`<div class="ro4-ph warn">☕➜ ${L('A pair comes from the bye to table')} ${t}${nn?' ('+cleanData(nn)+')':''}: ${L('enter their names there')}</div>`; }); }); }
+  return `<div class="ro4-g">${hero}<div class="ro4-lab">${L('Everyone at this table')}</div>${rows}${bx}${bsl}</div>`;
 }
 // the names of a table not sat at yet: back to BridgePlay's Clubs (or this program's table numbers) to choose again
 window.bgLeaveEntry=function(prefix){
