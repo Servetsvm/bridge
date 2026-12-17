@@ -124,8 +124,20 @@ const Net = (() => {
         onConn(conn);
         // the guest may not get a direct line through: listen on the database line it named too (closes itself if unused)
         const rl = conn.metadata && conn.metadata.rl;
-        if (typeof rl === 'string' && /^[a-z0-9]{6,16}$/.test(rl)) { const L = fbLine('room-' + k, rl, 'b'); onConn(L); L.start().idleClose(60000); }
+        if (typeof rl === 'string' && /^[a-z0-9]{6,16}$/.test(rl)) bellLine(rl);
       });
+      // the guest also rings a bell in the database (rl/room-k/_b/<line>): it reaches this phone even when its
+      // connection service is down (often on mobile data), and the table's messages then go through the database
+      const rung = new Set(), bellLine = rl => { if (rung.has(rl)) return; rung.add(rl); const L = fbLine('room-' + k, rl, 'b'); onConn(L); L.start().idleClose(60000); };
+      const bell = async () => {
+        if (!st.slot || st.slot.peer !== p) { clearInterval(bt); return; }
+        if (document.hidden && !st.host && !(G && (G.phase === 'bid' || G.phase === 'play'))) return;
+        let b = null; try { b = await dbReq('rl/room-' + k + '/_b'); } catch (e) { return; }
+        for (const rl in b || {}) {
+          dbReq('rl/room-' + k + '/_b/' + rl, { method: 'DELETE' }).catch(() => {});
+          if (/^[a-z0-9]{6,16}$/.test(rl) && Date.now() - (+b[rl] || 0) < 90000) bellLine(rl);
+        }
+      }, bt = setInterval(bell, 4000);
       p.on('disconnected', () => { try { if (!p.destroyed) p.reconnect(); } catch (e) {} });
       p.on('close', () => { if (st.slot && st.slot.peer === p) st.slot = null; });
       // the address can be lost (e.g. the phone slept and the service gave it away): drop it, keepSlot takes a new one
@@ -586,7 +598,7 @@ const Net = (() => {
       const full = [0, 1, 2, 3].every(x => nm[x]);
       if (full) return `<div class="otour otbl cl"><div><b>🔒 ${pn(t.host)}</b><small>${T('Full')}</small></div><div class="otb">${t.k && !t.priv && !t.champ ? `<button class="btn" data-jw="${t.k}">👁 ${T('Watch')}</button>` : ''}</div></div>`;
       // a robot's seat free (not a private table, a championship or a tournament board): anyone sits down there
-      const sit = t.k && !t.priv && !t.champ && !tp;
+      const sit = t.k && !t.champ && !tp;
       const sysS = pf.sys && typeof RT_SHORT !== 'undefined' && typeof E !== 'undefined' ? (RT_SHORT[E.sysOf(pf.sys).k] || sysN) : sysN;   // the system the player's card bids (Servet · 2/1)
       return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b>${t.cl && !t.k ? `<small>🤖 ${T('playing with robots')} · ${T('nobody can sit at their table now')}</small>` : ''}</div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
     }).join('');
@@ -608,7 +620,7 @@ const Net = (() => {
       const k = (st.roomOf && st.roomOf[nameKey(x.name)]) || (x.tb && x.tb.k), ppl = x.tb && x.tb.n ? x.tb.n.split(', ').map(pn).join(', ') : pn(x.name);
       const pv = !!(x.tb && x.tb.pv), full = x.tb && x.tb.c >= 4;
       // an open online table with a free seat: Sit down (as at a table with robots); full: watch it; closed: ask to join
-      const btn = !k ? '' : full ? (pv ? '' : `<button class="btn" data-jw="${k}">👁 ${T('Watch')}</button>`) : pv ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : `<button class="btn gold" data-jsit="${k}">🪑 ${T('Sit down')}</button>`;
+      const btn = !k ? '' : full ? (pv ? '' : `<button class="btn" data-jw="${k}">👁 ${T('Watch')}</button>`) : `<button class="btn gold" data-jsit="${k}">🪑 ${T('Sit down')}</button>`;
       return line(!pv && !full, T("{0}'s table", esc(x.name)), `${T('online')}${full ? ' · ' + T('Full') : ''}`, ppl, '', btn);
     }).join('');
     if (rows) rows = `<div class="otours tlist">${rows}</div>`;
@@ -1649,7 +1661,7 @@ const Net = (() => {
         // "later" waits quietly in the Online panel
         // an open table: whoever comes sits down at once, nobody is asked (the first player can remove them with ✕)
         if (d.want === 'watch' && !st.priv && !(G && G.champ) && !(G && G.tour) && !st.tour && (st.host || !st.guest)) { if (!st.host) becomeHost(); if (st.host) { addWatcher(conn, d); return; } }
-        if (d.want !== 'watch' && !(G && G.champ) && !(G && G.tour) && !st.tour && ((st.host && !st.priv) || (!st.host && !st.guest))) {
+        if (d.want !== 'watch' && !(G && G.champ) && !(G && G.tour) && !st.tour && (st.host || !st.guest)) {
           if (!st.host) becomeHost();
           if (st.host) { seatPlayer(conn, d, null); flash(T('{0} sat down at your table (✕ by the name removes them)', String(d.name || 'Guest').slice(0, 20)), 4000); return; }
         }
@@ -1792,13 +1804,15 @@ const Net = (() => {
       const peer = await new Promise((res, rej) => { const p = new Peer(PEER_OPT); p.on('open', () => res(p)); p.on('error', e => rej(new Error('Could not reach the connection service (' + (e.type || 'error') + ').'))); });
       // the request also names a database line, used when the direct line does not open (some mobile networks)
       const rid = Math.random().toString(36).slice(2, 12).padEnd(8, '0'), conn0 = peer.connect(PREFIX + code, { reliable: true, metadata: { rl: rid } });
+      // ring the table's bell in the database too: the request reaches the host even when its connection service is down
+      if (/^room-\d{1,2}$/.test(code)) dbReq('rl/' + code + '/_b/' + rid, { method: 'PUT', body: JSON.stringify(Date.now()) }).catch(() => {});
       let conn = conn0, viaFb = false;
       st.joinPeer = peer;
       let welcomed = false, failed = false, waiting = false;
       const jlog = r => { if (!retry && !auto) st.jlog = { to: code, r: String(r).slice(0, 60), t: Date.now(), ice: st.jice || '' }; };
       const fail = msg => { if (welcomed || failed) return; failed = true; jlog(msg); try { peer.destroy(); } catch (e) {} if (viaFb) { try { conn.close(); } catch (e) {} } if (retry) { retry(false); return; } forgetTable(); if (auto) { st.msg = ''; st.waiting = false; return; } st.msg = msg; if (quick) { openOv('net', `<h2>⚔️ ${T('Could not sit down')}</h2><p>${esc(T(msg))}</p><div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`); try { Cloud.beat(); } catch (e) {} return; } showJoin(code); };
-      setTimeout(() => { if (!welcomed && !waiting) fail('The table could not be reached. Check the link, and that the host still has the app open. Some mobile networks block direct connections — try Wi-Fi.'); }, retry ? 8000 : 15000);
-      peer.on('error', e => { st.jice = 'peer:' + (e && e.type || ''); if (e.type === 'peer-unavailable') fail('That table is not open any more.'); });
+      setTimeout(() => { if (!welcomed && !waiting) fail('The table could not be reached. Check the link, and that the host still has the app open. Some mobile networks block direct connections — try Wi-Fi.'); }, retry ? 8000 : 25000);
+      peer.on('error', e => { st.jice = 'peer:' + (e && e.type || ''); if (e.type === 'peer-unavailable') { if (/^room-\d{1,2}$/.test(code)) toFb(); else fail('That table is not open any more.'); } });
       // the direct line did not open: the table's messages go through the database (this phone then starts with it next time)
       const toFb = () => {
         if (viaFb || welcomed || failed || conn0.open) return;

@@ -610,7 +610,7 @@ function renderTableDetail(tableNo){
     let mp=0,imp=0; o.forEach(x=>{mp+=bl.data.nsScore>x.nsScore?2:bl.data.nsScore===x.nsScore?1:0; imp+=scoreToIMP(bl.data.nsScore-x.nsScore);});
     let pct=Math.round(mp/(2*o.length)*1000)/10, im=imp/o.length;
     if(bmSide==='ew'){ pct=Math.round((100-pct)*10)/10; im=-im; }
-    return `MP ${pct}% · IMP ${fmtImp(im)}`;
+    return scoringShows().byImp?`IMP ${fmtImp(im)}`:`${pct} %`;
   };
 
   const allDone=doneCount===totalBoards&&totalBoards>0;
@@ -1191,7 +1191,10 @@ window.bmShowOthers = function (boardNo, back) {
   // each table's IMPs (North–South), cross-IMPs averaged over the other results, as in the standings (the user, 2026-12-12)
   const all = (mine ? [mine.nsScore] : []).concat(o.map(x => x.nsScore)).filter(x => typeof x === 'number');
   const impOf = sc => { if (typeof sc !== 'number' || all.length < 2) return ''; let t = 0, i = all.indexOf(sc); all.forEach((x, j) => { if (j !== i) t += scoreToIMP(sc - x); }); const v = Math.round(t / (all.length - 1) * 10) / 10; return `<i class="bm3-imp${v > 0 ? ' up' : v < 0 ? ' dn' : ''}">${v > 0 ? '+' : ''}${v.toLocaleString(document.documentElement.lang || undefined)} IMP</i>`; };
-  const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span class="bm3-octr">${bmCtrHtml(c)}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}${impOf(sc)}</b></div>`;
+  // in a pairs tournament each result's percentage (North–South) on this board (the user, 2026-12-17); team match: IMPs
+  const byImp = (() => { try { return !!scoringShows().byImp; } catch (e) { return false; } })();
+  const pctOf = sc => { if (typeof sc !== 'number' || all.length < 2) return ''; let m = -1; all.forEach(x => { m += sc > x ? 2 : sc === x ? 1 : 0; }); const v = Math.round(m / ((all.length - 1) * 2) * 1000) / 10; return `<i class="bm3-imp${v > 50 ? ' up' : v < 50 ? ' dn' : ''}">${v.toLocaleString(document.documentElement.lang || undefined)} %</i>`; };
+  const row = (t, c, sc, me) => `<div class="bm3-orow${me ? ' me' : ''}"><span>${L('Table')} ${t}</span><span class="bm3-octr">${bmCtrHtml(c)}</span><b>${typeof sc === 'number' ? (sc > 0 ? '+' : '') + sc : '—'}${byImp ? impOf(sc) : pctOf(sc)}</b></div>`;
   document.getElementById('panelContent').innerHTML = `
     <div class="bm3 bm3w"><div class="bm3-screen">
       <div class="bm3-bar">${tpHere()?`<span class="td tp-no">${bmTableNo}</span>`:`<span class="td bm3-brand" data-i18n-ignore><i>Bridge</i><b>Score</b></span>`}<div class="ev"><b>${cleanData(s.name || 'Bridge Tournament')}</b>${L('Table')} ${bmTableNo} – ${L('Round')} ${R}</div>${bmBarBtns()}</div>

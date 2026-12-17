@@ -604,6 +604,13 @@
     "rl": {
       "$room": {
         ".validate": "$room.matches(/^room-[0-9]{1,2}$/)",
+        "_b": {
+          ".read": "auth != null",
+          "$r": {
+            ".write": "auth != null",
+            ".validate": "$r.matches(/^[a-z0-9]{6,16}$/) && newData.isNumber()"
+          }
+        },
         "$id": {
           ".read": "auth != null",
           ".write": "auth != null",
