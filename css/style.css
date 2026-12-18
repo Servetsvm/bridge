@@ -3152,3 +3152,14 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 .clubrow .cstart b{font-size:24px;color:#fff}
 .clubsfs.one .clubrow > .row2 .cstart{min-height:min(20vh,140px)}
 .clubsfs.one .clubtools.ct3 > :last-child{grid-column:span 2}
+/* one club, whole card on the phone's screen without scrolling (the user, 2026-12-18): the big buttons keep their size,
+   the tool tiles share what is left */
+.clubsfs.one .clubrow{min-height:0;gap:8px;padding:10px 12px}
+.clubsfs.one .clubrow .clubname{padding:2px 0}
+.clubsfs.one .clubrow .clubset{width:54px;height:54px;font-size:28px}
+.clubsfs.one .clubrow > .muted{margin:0;font-size:14px}
+.clubsfs.one .clubrow > .row2 .cstart{min-height:clamp(92px,14vh,140px)}
+.clubsfs .clubrow > .row2 .btn.cplay[data-clubplay]{min-height:clamp(110px,17vh,150px)}
+.clubsfs.one .clubtools{flex:1 1 0;min-height:0;grid-auto-rows:1fr}
+.clubsfs.one .clubtools .btn{min-height:52px}
+.clubsfs.one .clubrow .btn.clubinfob{min-height:52px;margin-top:0;font-size:19px;flex:none}

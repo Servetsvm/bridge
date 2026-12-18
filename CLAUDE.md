@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1020`, kulüpler `kulup-v357`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1021`, kulüpler `kulup-v357`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1020`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-18
+- Kulüp kartı (tek kulüp) telefona kaydırmasız sığar (kullanıcının ekranı: Deneme BridgeScore altta kesikti): büyük düğmeler clamp ile (Turnuva başlat 92–140px, Masa No 110–150px), Tek masa/Kulüp bilgisi/Deneme 52px, Hareket/Ekran/Sonuçlar kalan yeri paylaşır (`.clubtools` flex 1 1 0, grid-auto-rows 1fr). 412×780 ve 412×640'ta bakıldı. v1021.
 - Kulüp kartında her düğmenin tek işi (kullanıcı): turnuva yokken büyük yeşil "▶ Turnuva başlat" (`.cstart`, `data-clubadmin` → TD şifresi → Yeni turnuva) ve altında Hareket/Ekran/Sonuçlar (`.ct3`); turnuva sürerken Masa No + "🧑‍⚖️ TD (masalar)"; ⚙️ hep ayarlar. 2 yazı 10 dil. v1020.
 - Kulüp kartında kulüp adının sağında ⚙️ (kullanıcı): `data-clubset` → `openClubs('?club=<id>&set=1')` → club-auth `set=1` dalı → `bgLoginTd(1)` (kulüp şifresi, yanlışsa yeniden sorar, İptal kulüp kartına döner) → Kulüp ayarları; pencere kapanınca csess silinir ve kulüp kartına dönülür. `.clubhd`/`.clubset` (style.css), "Club settings" 10 dil. v1019 / kulup-v357.
 - Tur sonu ekranı kaydırmadan telefona sığar (kullanıcının ekranı: board kutusu ve Bye uyarısı aşağıda kalıyordu): `ro4Fit` (table-play.js; çizimden sonra, 300 ms sonra ve resize'da) taşarsa `.ro4.fit1` (sıkı boşluklar, büyük kart içeriğine göre ama kalan yeri doldurur), sonra `.fit2` (başlık/OK/küçük yazılar), yine taşarsa `.ro4-g` zoom (en az 0,6). 412×770 ve 412×640'ta bakıldı. v1018 / kulup-v356.
