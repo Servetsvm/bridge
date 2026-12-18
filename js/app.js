@@ -5402,8 +5402,18 @@ function clubInfoHtml(x, opts) {
     + (em ? `<a class="cirow" href="mailto:${esc(em)}"><span>✉️</span><span><small>${T('E-mail')}</small>${esc(em)}</span><em>✉️ ${T('Write')}</em></a>` : '')
     + `</div>`;
 }
+// one club's card on the phone's screen without scrolling (the user, 2026-12-18): tighter first, then smaller as a whole
+function clubFit() {
+  const sh = document.querySelector('.sheet[data-ov="clubs"]'), f = sh && sh.querySelector('.clubsfs.one'), row = f && f.querySelector('.clubrow');
+  if (!row) return;
+  f.classList.remove('tight'); row.style.zoom = '';
+  const over = () => sh.scrollHeight > sh.clientHeight + 1;
+  if (over()) f.classList.add('tight');
+  if (over()) { let z = Math.max(.6, sh.clientHeight / sh.scrollHeight); row.style.zoom = z.toFixed(3); for (let i = 0; i < 10 && over(); i++) row.style.zoom = (parseFloat(row.style.zoom) - .03).toFixed(3); }
+}
+window.addEventListener('resize', () => { if (ui.overlay === 'clubs') clubFit(); });
 async function showClubs() {
-  const draw = () => {
+  let draw = () => {
     const L = ui.clubLive || [];
     const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test))].filter(Boolean) : [];   // one evening a club
     const otCard = x => x.i.mem && typeof ctMemCard === 'function' ? ctMemCard(x) : x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
@@ -5433,6 +5443,7 @@ async function showClubs() {
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
+  const draw0 = draw; draw = () => { draw0(); clubFit(); };
   if (ui.overlay !== 'clubs' && ui.overlay !== 'clubinfo') ui.clubLive = null;   // back from a club's info: the list as it was
   if (typeof ctLoad === 'function') ctLoad(true).then(() => { if (ui.overlay === 'clubs') draw(); });
   draw();

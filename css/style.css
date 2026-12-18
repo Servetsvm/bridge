@@ -3163,3 +3163,22 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 .clubsfs.one .clubtools{flex:1 1 0;min-height:0;grid-auto-rows:1fr}
 .clubsfs.one .clubtools .btn{min-height:52px}
 .clubsfs.one .clubrow .btn.clubinfob{min-height:52px;margin-top:0;font-size:19px;flex:none}
+
+/* tight: a club with an online tournament card and the next times (the user, 2026-12-18) */
+.clubsfs.one.tight .clubrow{gap:6px;padding:8px 10px}
+.clubsfs.one.tight .clubname b{font-size:26px}
+.clubsfs.one.tight .clubname small{font-size:13px}
+.clubsfs.one.tight .clubrow .clubset{width:46px;height:46px;font-size:24px}
+.clubsfs.one.tight .clubrow > .row2 .cstart{min-height:0;flex-direction:row;gap:12px;padding:12px}
+.clubsfs.one.tight .cstart .csi{width:44px;height:44px;font-size:22px}
+.clubsfs.one.tight .cstart b{font-size:22px}
+.clubsfs.one.tight .clubrow > .row2 .btn.cplay[data-clubplay]{min-height:0;flex-direction:row;gap:12px;padding:10px}
+.clubsfs.one.tight .btn.cplay .cpi{width:50px;height:50px}
+.clubsfs.one.tight .btn.cplay .cpi svg{width:44px;height:38px}
+.clubsfs.one.tight .btn.cplay b{font-size:26px}
+.clubsfs.one.tight .ctmhome{padding:8px 12px;gap:10px}
+.clubsfs.one.tight .ctmhome .ctmhi{width:40px;height:40px;font-size:22px}
+.clubsfs.one.tight .ctmhome .ctmht b{font-size:18px}
+.clubsfs.one.tight .clubtools .btn{min-height:44px}
+.clubsfs.one.tight .clubrow .btn.clubinfob{min-height:44px;font-size:17px}
+.clubsfs.one .clubtools{flex:1 0 auto}
