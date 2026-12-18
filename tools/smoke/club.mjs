@@ -125,6 +125,8 @@ try {
     if (!seated) fail(spec + ', table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
     // the club's member list: South first chooses their own name from it, a new player (North) is added by the TD
     const sm = await f.evaluate(async () => {
+      const dir = [...document.querySelectorAll('.pe-dir')]; if (dir.length !== 4) return 'the first screen does not ask the direction: ' + document.body.innerText.slice(0, 160);
+      dir.find(x => x.getAttribute('onclick').includes("'S'")).click(); await new Promise(r => setTimeout(r, 300));
       const b = [...document.querySelectorAll('#peFound .pe-pick')].find(x => /Yasin Yeni/.test(x.textContent)); if (!b) return 'South is not shown the member list first: ' + document.body.innerText.slice(0, 160);
       b.click(); await new Promise(r => setTimeout(r, 300)); if (window._bgEntry.seats.S !== 'Yasin Yeni') return 'South did not sit';
       bgSeatEdit('N'); await new Promise(r => setTimeout(r, 300)); startSession = async () => true; const askPw = async () => { for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); const i = document.getElementById('tdPw'); if (!i) return false; i.value = 'pw'; _tdPwRes('pw'); return true; }; const sn = bgSeatNew('N'); if (!await askPw()) return 'the new player button did not ask the club password'; await sn; await new Promise(r => setTimeout(r, 200));
