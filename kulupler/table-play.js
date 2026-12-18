@@ -864,7 +864,7 @@ function bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNext,ewNext){
         <div class="s">${SD[wMe.d]}</div>${wMe.bd?`<div class="b">${L('Board')} ${wMe.bd}</div>`:''}</div>`
       :`<div class="ro4-me bye"><div class="l">${L('Your pair')}${nm?' · '+nm:''}</div><div class="t">☕</div><div class="s">${L('Sits out (bye)')}</div></div>`;
   }
-  const row=(side,id,w)=>{ const nm=nmOf(id); if(!nm) return '';
+  const row=(side,id,w)=>{ const nm=nmOf(id) && nmOf(id).split(' – ').join('<br>'); if(!nm) return '';
     const tag=!w?`<div class="ro4-tag bye">☕ ${L('Sits out (bye)')}</div>`
       :`<div class="ro4-tag${w.stay?' stay':''}"><b>${w.stay?'⟲':'➜'} ${L('Table')} ${w.nt}</b><small>${SD[w.d]}${w.bd?' · '+L('Board')+' '+w.bd:''}</small></div>`;
     return `<div class="ro4-row${id===pid?' me':''}"><div class="ro4-sd">${side==='ns'?L(BG_SEATS.N)[0]+'<br>'+L(BG_SEATS.S)[0]:L(BG_SEATS.E)[0]+'<br>'+L(BG_SEATS.W)[0]}</div><div class="ro4-nm">${nm}<small>${SD[side]}</small></div>${tag}</div>`; };
