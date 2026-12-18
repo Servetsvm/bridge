@@ -146,6 +146,12 @@ async function initClubGate(){
   if(id&&(params.get('results')==='1'||params.get('movement')==='1')&&me()){
     await window.bridgeSession(); const info=await checkClubExists(id); if(info){ CLUB_INFO=info; setClub(id); CLUB_NAME=info.name||CLUB_NAME; window._ccResultsOnly=true; document.getElementById('loginScreen').style.display='none'; if(params.get('movement')==='1') await ccMovementPage(); else await ccResultsIndex(); return; }
   }
+  // ⚙️ next to the club's name in BridgePlay (the user, 2026-12-18): the club password, then straight to the Club settings
+  if(id&&params.get('set')==='1'&&me()){
+    await window.bridgeSession(); const info=await checkClubExists(id);
+    if(info){ CLUB_INFO=info; setClub(id); CLUB_NAME=info.name||CLUB_NAME; document.getElementById('clubGate').style.display='none'; document.getElementById('loginScreen').style.display='none';
+      const go=async()=>{ if(typeof window.bgLoginTd!=='function'){ setTimeout(go,50); return; } await bgLoginTd(1); }; go(); return; }
+  }
   if(!id){ try{ id=localStorage.getItem('bg_clubId'); }catch(e){} }
   const u=me();
   if(u) await window.bridgeSession();

@@ -3192,6 +3192,12 @@ body.homev2 .h2tile.h2rifki .h2ti{color:#142759}
 /* My convention card: ivory, not gold like Start (the user, 2026-12-17) */
 body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf0,#eee0bd);color:#1f5c3c;border:2px solid var(--h2-brass,#c9a227)}
 
+/* ⚙️ Club settings next to the club's name (the user, 2026-12-18) */
+.clubrow .clubhd{display:flex;align-items:center;gap:10px}
+.clubrow .clubhd .clubname{flex:1;min-width:0}
+.clubrow .clubset{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid #c9a227;background:#fff;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:0}
+.clubrow .clubset:active{transform:scale(.94)}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -7059,6 +7065,7 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Club settings": "Kulüp ayarları",
     "Test BridgeScore": "Deneme BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Şimdi oyna: 15 saniye sonra senin yerine robot oynar",
     "The TD ended the tournament. The boards played count.": "TD turnuvayı bitirdi. Oynanmış boardlar sayılır.",
@@ -7723,6 +7730,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Club settings": "Klubbinnstillinger",
     "Test BridgeScore": "Test-BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Spill nå: om 15 sekunder spiller roboten for deg",
     "The TD ended the tournament. The boards played count.": "TL avsluttet turneringen. Spilte spill teller.",
@@ -8415,6 +8423,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Club settings": "Ajustes del club",
     "Test BridgeScore": "BridgeScore de prueba",
     "Play now: in 15 seconds the robot plays for you": "Juega ya: en 15 segundos el robot juega por ti",
     "The TD ended the tournament. The boards played count.": "El director terminó el torneo. Cuentan los tableros jugados.",
@@ -9202,6 +9211,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Club settings": "Réglages du club",
     "Test BridgeScore": "BridgeScore de test",
     "Play now: in 15 seconds the robot plays for you": "Joue maintenant : dans 15 secondes le robot joue pour toi",
     "The TD ended the tournament. The boards played count.": "L'arbitre a terminé le tournoi. Les donnes jouées comptent.",
@@ -9989,6 +9999,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Club settings": "Impostazioni del club",
     "Test BridgeScore": "BridgeScore di prova",
     "Play now: in 15 seconds the robot plays for you": "Gioca ora: tra 15 secondi il robot gioca per te",
     "The TD ended the tournament. The boards played count.": "L'arbitro ha terminato il torneo. Contano le smazzate giocate.",
@@ -10776,6 +10787,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Club settings": "Vereinseinstellungen",
     "Test BridgeScore": "Test-BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Jetzt spielen: in 15 Sekunden spielt der Roboter für dich",
     "The TD ended the tournament. The boards played count.": "Der Turnierleiter hat das Turnier beendet. Gespielte Boards zählen.",
@@ -11563,6 +11575,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Club settings": "Настройки клуба",
     "Test BridgeScore": "Тестовый BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Играй сейчас: через 15 секунд за тебя сыграет робот",
     "The TD ended the tournament. The boards played count.": "Судья завершил турнир. Сыгранные сдачи засчитываются.",
@@ -12350,6 +12363,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Club settings": "Ustawienia klubu",
     "Test BridgeScore": "Testowy BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "Zagraj teraz: za 15 sekund robot zagra za ciebie",
     "The TD ended the tournament. The boards played count.": "Sędzia zakończył turniej. Rozegrane rozdania się liczą.",
@@ -13137,6 +13151,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Club settings": "俱乐部设置",
     "Test BridgeScore": "测试 BridgeScore",
     "Play now: in 15 seconds the robot plays for you": "请现在出牌：15秒后机器人将替你出牌",
     "The TD ended the tournament. The boards played count.": "裁判已结束比赛。已打的牌局计分。",
@@ -19135,6 +19150,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.clubtmon) { if (typeof ctQuickPick === 'function') ctQuickPick(t.dataset.clubtmon); return; }
   if (t.dataset.clubsocial) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubsocial) + '&role=admin&quick=social'); return; }
   if (t.dataset.clubtest) { if (!Net.isAdmin()) return; closeOv(); try { sessionStorage.setItem('bgTest', t.dataset.clubtest); } catch (e) {} openClubs('?club=' + encodeURIComponent(t.dataset.clubtest) + '&role=admin&test=1'); return; }
+  if (t.dataset.clubset) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubset) + '&set=1'); return; }   // ⚙️ next to the club's name: password, then the Club settings
   if (t.dataset.clubadmin) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubadmin) + '&role=admin'); return; }
   if (t.dataset.clubonline) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubonline) + '&role=admin&online=1'); return; }
   if (t.dataset.clubtn) { const [c, p, n] = t.dataset.clubtn.split('|'); closeOv(); openClubs('?club=' + encodeURIComponent(c) + '&role=table&p=' + p + '&tn=' + n); return; }
@@ -20169,7 +20185,7 @@ async function showClubs() {
     const logo = id => { let c = (ui.clubLogos || {})[id]; if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(c || '')) return `<img class="clogo clogo-img" src="${c}" alt="">`; if (!/^[AKQJT2-9][SHDC]$/.test(c || '')) c = DEF[Math.max(0, ids.indexOf(id)) % DEF.length];
       return `<span class="clogo${c[1] === 'H' || c[1] === 'D' ? ' r' : ''}"><span class="cr">${c[0] === 'T' ? '10' : c[0]}</span><span class="cs">${SU[c[1]]}</span></span>`; };
     const clubCol = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 6; };   // each club its own colour (always the same)
-    const rows = shown.map(t => `<div class="clubrow cc${clubCol(t.club)}${ui.clubOpen === t.club ? ' open' : ''}${t.tb ? ' live' : ''}"><button class="clubname" data-clubopen="${esc(t.club)}"><b>${logo(t.club)} ${esc(t.c || t.club)}</b>${t.tb ? `<small>🟢 ${esc(t.n || T('Running'))}</small>` : ''}${otOf(t.club).length ? `<small>🌐 ${esc(otOf(t.club)[0].i.n)} · ${esc(ctWhen(otOf(t.club)[0].d))}</small>` : ''}${!t.tb && clubNext((ui.clubInfo || {})[t.club]) ? `<small class="clubnext">⏰ ${esc(clubNext(ui.clubInfo[t.club]))}</small>` : ''}<span class="clubarr">${ui.clubOpen === t.club ? '▾' : '▸'}</span></button>` +
+    const rows = shown.map(t => `<div class="clubrow cc${clubCol(t.club)}${ui.clubOpen === t.club ? ' open' : ''}${t.tb ? ' live' : ''}">${ui.clubOpen === t.club ? '<div class="clubhd">' : ''}<button class="clubname" data-clubopen="${esc(t.club)}"><b>${logo(t.club)} ${esc(t.c || t.club)}</b>${t.tb ? `<small>🟢 ${esc(t.n || T('Running'))}</small>` : ''}${otOf(t.club).length ? `<small>🌐 ${esc(otOf(t.club)[0].i.n)} · ${esc(ctWhen(otOf(t.club)[0].d))}</small>` : ''}${!t.tb && clubNext((ui.clubInfo || {})[t.club]) ? `<small class="clubnext">⏰ ${esc(clubNext(ui.clubInfo[t.club]))}</small>` : ''}<span class="clubarr">${ui.clubOpen === t.club ? '▾' : '▸'}</span></button>${ui.clubOpen === t.club ? `<button class="clubset" data-clubset="${esc(t.club)}" title="${esc(T('Club settings'))}">⚙️</button></div>` : ''}` +
       (ui.clubOpen !== t.club ? '' : (t.tb ? `<div class="row2"><button class="btn gold cplay" data-clubplay="${esc(t.club)}"><span class="cpi"><svg viewBox="2 8 60 50" width="60" height="52" aria-hidden="true"><path d="M8 26h48l-4 8H12z" fill="#7a4a22"/><ellipse cx="32" cy="24" rx="27" ry="9" fill="#8b5a2b"/><ellipse cx="32" cy="22.5" rx="23" ry="7" fill="#1f7a3e"/><rect x="24" y="17" width="7" height="10" rx="1.2" fill="#fff" stroke="#333" stroke-width=".6" transform="rotate(-12 27 22)"/><rect x="33" y="17" width="7" height="10" rx="1.2" fill="#fff" stroke="#333" stroke-width=".6" transform="rotate(12 36 22)"/><text x="27.5" y="24" font-size="6" text-anchor="middle" fill="#c0392b" transform="rotate(-12 27 22)">♥</text><text x="36.5" y="24" font-size="6" text-anchor="middle" fill="#111" transform="rotate(12 36 22)">♠</text><path d="M14 33l-3 22M50 33l3 22M24 34l-1 18M40 34l1 18" stroke="#5c3617" stroke-width="3.5" stroke-linecap="round"/></svg></span><b>${T('Table No')}</b></button></div>` : '') + otRows(t.club) + (t.tb || otLive(t.club) ? '' : `<div class="muted">${T('No tournament at this club now.')}</div>`)) +   // Table No first, then the online card (the user, 2026-12-13)
       (ui.clubOpen !== t.club ? '' :
         (x => `<div class="row4 clubtools ct4"><button class="btn" data-clubadmin="${esc(t.club)}">🧑‍⚖️ ${T('TD')}</button>` + (x ? `<button class="btn" data-ctresopen="${esc(x.club + '|' + x.id)}" data-cttab="pair">🔀 ${T('Pairings')}</button>` : `<button class="btn" data-clubmov="${esc(t.club)}">🔀 ${T('Movement')}</button>`) + `<button class="btn" data-clubscr="${esc(t.club)}">📺 ${T('Screen')}</button><button class="btn" data-clubres="${esc(t.club)}">📄 ${T('Results')}</button></div>`)(otLive(t.club))

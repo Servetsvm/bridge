@@ -1806,10 +1806,11 @@ window.tpStripHtml=function(){
 // 🧑‍⚖️ TD at the top right of the table's entry screens (the user, 2026-12-18): the club password, then the Club settings.
 // The TD's session lasts while the settings are open; once no window has been open for a few seconds it is dropped
 // (this phone goes on as an ordinary table)
-window.bgLoginTd=async function(){
-  const pw=await bmAskPw(); if(!pw) return;
-  let ok=false; try{ ok=await startSession('admin',CLUB_ID,pw); }catch(e){}
-  if(!ok){ toast('❌ '+BM_L('Wrong password')); return; }
+window.bgLoginTd=async function(back){
+  window._bgTdBack=back?1:0;   // opened from BridgePlay's ⚙️: back to the club's card once closed
+  for(;;){ const pw=await bmAskPw(); if(!pw){ if(back) bgToClubs(); return; }
+    let ok=false; try{ ok=await startSession('admin',CLUB_ID,pw); }catch(e){}
+    if(ok) break; toast('❌ '+BM_L('Wrong password')); if(!back) return; }
   window._bgTdSet=1; tdcClub(); bgTdWatch();
 };
 function bgTdWatch(){
@@ -1817,6 +1818,7 @@ function bgTdWatch(){
   window._bgTdW=setInterval(async()=>{
     const open=document.getElementById('modalBg')?.classList.contains('open'); shut=open?0:shut+1;
     if(shut===1&&document.getElementById('peFound')&&typeof bgMemDraw==='function') bgMemDraw();   // a member just added: in the list at once
+    if(shut===2&&window._bgTdBack){ window._bgTdBack=0; try{ const token=await authToken(), uid=window._authUid; if(token&&uid) await fetch(FB_BASE+'/csess/'+uid+'.json?auth='+token,{method:'DELETE'}); }catch(e){} clearInterval(window._bgTdW); window._bgTdSet=0; bgToClubs(); return; }
     if(shut<4) return; clearInterval(window._bgTdW); window._bgTdSet=0;
     try{ const token=await authToken(), uid=window._authUid; if(token&&uid) await fetch(FB_BASE+'/csess/'+uid+'.json?auth='+token,{method:'DELETE'}); }catch(e){}
   },1000);

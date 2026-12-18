@@ -3139,3 +3139,9 @@ body.homev2 .h2tile.h2rifki{background:linear-gradient(180deg,#24408a,#142759)}
 body.homev2 .h2tile.h2rifki .h2ti{color:#142759}
 /* My convention card: ivory, not gold like Start (the user, 2026-12-17) */
 body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf0,#eee0bd);color:#1f5c3c;border:2px solid var(--h2-brass,#c9a227)}
+
+/* ⚙️ Club settings next to the club's name (the user, 2026-12-18) */
+.clubrow .clubhd{display:flex;align-items:center;gap:10px}
+.clubrow .clubhd .clubname{flex:1;min-width:0}
+.clubrow .clubset{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid #c9a227;background:#fff;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:0}
+.clubrow .clubset:active{transform:scale(.94)}
