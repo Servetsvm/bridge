@@ -12,7 +12,7 @@ async function renderSuperAdminPanel(){
   SA_CLUBS=clubs;
   // the list every player sees in Clubs: every club, as it is now
   try{
-    const L=Object.fromEntries(clubs.map(c=>[c.id,{n:String(c.name).slice(0,40),a:c.active}]));
+    const L=Object.fromEntries(clubs.map(c=>[c.id,c.nt?{n:String(c.name).slice(0,40),a:c.active,nt:1}:{n:String(c.name).slice(0,40),a:c.active}]));
     const u=await fbRootUrl('/clubList.json'), r=await fetch(u+(u.includes('?')?'&':'?')+'shallow=true'); const old=r.ok?await r.json():null;
     for(const id of Object.keys(old||{})) if(!(id in L)) L[id]=null;   // a club gone
     // the running tournaments' entries of clubs that are gone
@@ -33,6 +33,7 @@ async function renderSuperAdminPanel(){
             <button class="btn btn-ghost btn-sm" onclick="saNamePrompt(${i})">✏️ Name</button>
             <button class="btn btn-gold btn-sm" onclick="saPwPrompt(${i})">🔑 Password</button>
             <a class="btn btn-ghost btn-sm" href="?club=${encodeURIComponent(cl.id)}" target="_blank" rel="noopener">Open</a>
+            <button class="btn ${cl.nt?'btn-green':'btn-ghost'} btn-sm" onclick="saToggleTest(${i})">🧪 ${saL(cl.nt?'Show test BridgeScore':'Remove test BridgeScore')}</button>
             <button class="btn ${cl.active?'btn-ghost':'btn-green'} btn-sm" onclick="saToggleActive(${i})">${cl.active?'Deactivate':'Activate'}</button>
             <button class="btn btn-red btn-sm" onclick="saDeletePrompt(${i})">Delete</button>
           </div>
@@ -190,6 +191,15 @@ window.saToggleActive=async function(i){
   try{
     await saSetClubActive(cl.id,!cl.active);
     toast(cl.active?'⏸ Club deactivated':'▶ Club activated');
+    renderSuperAdminPanel();
+  }catch(e){ toast('❌ Failed: '+e.message); }
+};
+
+window.saToggleTest=async function(i){
+  const cl=SA_CLUBS[i]; if(!cl) return;
+  try{
+    await saSetClubTest(cl.id,!cl.nt);
+    toast('🧪 '+saL(cl.nt?'Test BridgeScore shown':'Test BridgeScore removed'));
     renderSuperAdminPanel();
   }catch(e){ toast('❌ Failed: '+e.message); }
 };

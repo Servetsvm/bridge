@@ -5439,7 +5439,7 @@ async function showClubs() {
         + ((((ui.clubInfo || {})[t.club] || {}).cd) ? `<button class="btn clubinfob" data-pracfile="1">🃏 Convention Dealer</button>` : '')   // boards for a dealing machine: only when the club's TD turned it on (Club info)
         + ((((ui.clubInfo || {})[t.club] || {}).one) ? `<button class="btn clubinfob clubone" data-sbone="${esc(t.club)}" data-sbonename="${esc(t.c || t.club)}">🪑 ${T('Single table')}</button>` : '')   // pairs take turns at one table: only when the club's TD turned it on (Club info; the user, 2026-12-08)
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')
-        + (typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
+        + (typeof Net !== 'undefined' && Net.isAdmin() && !t.nt ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
@@ -5451,12 +5451,12 @@ async function showClubs() {
     const [v, cl] = await Promise.all([Net.Cloud.get('gate/live').catch(() => null), Net.Cloud.get('gate/clubList').catch(() => null)]);
     // a club's running tournament: only a club in the list and switched on (a deleted club's entry may be left over); its name from the list
     const known = id => !cl || (cl[id] && cl[id].a !== false);
-    let live = Object.entries(v || {}).map(([club, t]) => ({ club, ...t, c: (cl && cl[club] && cl[club].n) || t.c })).filter(t => t && known(t.club) && /^\d{2}$/.test(t.p || '') && Date.now() - (t.ts || 0) < (t.q ? 5 : 24) * 3600e3)   // a team match left unfinished: gone after 5 hours.sort((a, b) => b.ts - a.ts);
+    let live = Object.entries(v || {}).map(([club, t]) => ({ club, ...t, c: (cl && cl[club] && cl[club].n) || t.c, nt: cl && cl[club] && cl[club].nt })).filter(t => t && known(t.club) && /^\d{2}$/.test(t.p || '') && Date.now() - (t.ts || 0) < (t.q ? 5 : 24) * 3600e3)   // a team match left unfinished: gone after 5 hours.sort((a, b) => b.ts - a.ts);
     // only a tournament that really runs (an entry left behind by a finished or new one is not)
     const runs = await Promise.all(live.map(t => Net.Cloud.get('gate/clubs/' + t.club + '/bm/state/status').catch(() => null)));
     live = live.filter((t, i) => runs[i] === 'running');
     // the running tournaments first, then every other club (switched off ones are left out)
-    const rest = Object.entries(cl || {}).filter(([id, c]) => c && c.a !== false && !live.some(t => t.club === id)).map(([club, c]) => ({ club, c: c.n })).sort((a, b) => String(a.c).localeCompare(String(b.c)));
+    const rest = Object.entries(cl || {}).filter(([id, c]) => c && c.a !== false && !live.some(t => t.club === id)).map(([club, c]) => ({ club, c: c.n, nt: c.nt })).sort((a, b) => String(a.c).localeCompare(String(b.c)));
     ui.clubLive = [...live, ...rest];
     if (ui.overlay === 'clubs') draw();
     // each club's logo (a card its admin picked), drawn again when they are in

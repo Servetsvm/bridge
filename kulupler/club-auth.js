@@ -378,7 +378,7 @@ async function saListClubs(){
       const url = FB_BASE+'/clubs/'+id+'/info.json'+(token?'?auth='+token:'');
       const rr = await fetch(url,{cache:'no-store'});
       const v = rr.ok ? await rr.json() : null;
-      return {id, name:cleanData((v&&v.name)||id), owner:cleanData((v&&(v.ownerName||v.owner))||''), ownerKey:(v&&v.owner)||'', created:(v&&v.created)||null, active:(v&&v.active!==false), fed:(v&&v.fed)||'nbf'};
+      return {id, name:cleanData((v&&v.name)||id), owner:cleanData((v&&(v.ownerName||v.owner))||''), ownerKey:(v&&v.owner)||'', created:(v&&v.created)||null, active:(v&&v.active!==false), fed:(v&&v.fed)||'nbf', nt:!!(v&&v.nt)};
     }catch(e){ return {id, name:id, created:null, active:true}; }
   }));
   return infos.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
@@ -390,6 +390,16 @@ async function saSetClubActive(id, active){
   const r = await fetch(FB_BASE+'/clubs/'+id+'/info/active.json'+q,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(active)});
   if(!r.ok) throw new Error('Firebase write failed: '+r.status);
   try{ await fetch(FB_BASE+'/clubList/'+id+'/a.json'+q,{method:'PUT',body:JSON.stringify(active)}); }catch(e){}
+}
+
+// the administrator's 🧪 Test BridgeScore button on this club's card in BridgePlay: hidden (nt) or shown
+async function saSetClubTest(id, hide){
+  const token = await fbAuthToken();
+  const q = token?'?auth='+token:'';
+  const r = await fetch(FB_BASE+'/clubs/'+id+'/info/nt.json'+q,{method:hide?'PUT':'DELETE',headers:{'Content-Type':'application/json'},body:hide?'true':undefined});
+  if(!r.ok) throw new Error('Firebase write failed: '+r.status);
+  const r2 = await fetch(FB_BASE+'/clubList/'+id+'/nt.json'+q,{method:hide?'PUT':'DELETE',body:hide?'1':undefined});
+  if(!r2.ok) throw new Error('Firebase write failed: '+r2.status);
 }
 
 async function saRenameClub(id, name, ownerKey){
