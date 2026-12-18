@@ -193,6 +193,20 @@ function bgMine(s,mv){
   }
   return bgPairAt(s,mv,pid);
 }
+/* the phone's own player always at the bottom of the compass (the user, 2026-12-18): the BridgePlay name when it sits at
+   the table, else the first name chosen on this phone in this tournament (who opened the BridgeScore); wherever they sit */
+const bgOwnKey=()=>'bg_me:'+CLUB_ID;
+function bgOwnSet(n){ try{ const sid=getState()._startedAt||'', o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); if(o&&o.sid===sid&&o.n) return; localStorage.setItem(bgOwnKey(),JSON.stringify({sid,n})); }catch(e){} }
+function bgOwnSeat(seats){
+  let o=null; try{ o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); }catch(e){}
+  const u=(typeof me==='function'&&me())||{}, sid=getState()._startedAt||'';
+  for(const c of [u.name, o&&o.sid===sid?o.n:''].filter(Boolean)){ const f=foldName(c).trim(); if(!f) continue;
+    for(const k of ['S','W','N','E']){ const a=foldName((seats||{})[k]||'').trim(); if(a&&(nameKey(a)===nameKey(f)||a.startsWith(f+' ')||f.startsWith(a+' '))) return k; } }
+  return 'S';
+}
+// [top, left, right, bottom] with that seat at the bottom (clockwise: bottom, left, top, right)
+const BG_ROT={S:['N','W','E','S'],W:['E','N','S','W'],N:['S','E','W','N'],E:['W','S','N','E']};
+const bgOwnArea=seats=>{ const [t,l,r,b]=BG_ROT[bgOwnSeat(seats)]; return {[t]:'n',[l]:'w',[r]:'e',[b]:'s'}; };
 /* whose phone is this: 'ns' or 'ew' when its signed-in player sits at this table (the name, or "Umut" for "Umut Kaya"),
    '' when not (a TD's or a test phone; the user, 2026-12-12: two such phones went with the same pair to one table) */
 function bmMeIn(m){
@@ -374,7 +388,7 @@ window.bgPlayerNames=function(prefix,n){
   if(!('playerdb' in _cache)&&!window._bgDbLoad&&!window._bgEntry.dbTry){ window._bgDbLoad=1; window._bgEntry.dbTry=1; DB.get('playerdb').then(()=>{ window._bgDbLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&bgMemOn()) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgDbLoad=0; }); }
   if(bgMemOn()&&!window._bgEntry.sAsked&&!st.S&&(window._bgEntry.pre||bmRndOf(n)<=1)){ bgSeatEdit('S',1); return; }
   const miss=bgMissNames(n), red=k=>miss.includes(k==='N'||k==='S'?'ns':'ew')&&!st[k];
-  const seat=k=>`<button class="pe-pos pe-${k}" ${red(k)?'style="border:3px solid #c0392b;background:#fdecea"':''} onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):red(k)?'<span style="color:#c0392b">＋</span>':'＋'}</b></button>`;
+  const ar=bgOwnArea(st), seat=k=>`<button class="pe-pos pe-${k}" style="grid-area:${ar[k]};${red(k)?'border:3px solid #c0392b;background:#fdecea':''}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):red(k)?'<span style="color:#c0392b">＋</span>':'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), R0=bmRndOf(n), mv=getMovements()[R0+'_'+n];
   if(!mv&&!window._bgMovLoad&&!window._bgEntry.mvTry){ window._bgMovLoad=1; window._bgEntry.mvTry=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
@@ -450,7 +464,7 @@ window.bgSeatNewOk=async function(k){
   await bgFreshPairs(); if(bgDupName(e,k,v)) return;
   try{ await PlayerDB.save([v]); }catch(x){}
   _tdOk=0;   // the TD's password only for this one member
-  e.seats[k]=v; e.sAsked=1; bgPlayerNames(e.prefix,e.n);
+  if(!e.sAsked) bgOwnSet(v); e.seats[k]=v; e.sAsked=1; bgPlayerNames(e.prefix,e.n);
 };
 // a member number typed: its name under the box (or that it is unknown, so a name can be typed instead)
 let _bgLookT=0;
@@ -498,13 +512,13 @@ function bgDupName(e,k,v){
   if(out){ out.className='pe-found no'; out.textContent=msg; } toast(msg);
   return true;
 }
-window.bgSeatPickName=async function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; await bgFreshPairs(); if(bgDupName(e,k,n)) return; e.seats[k]=n.slice(0,40); e.sAsked=1; bgPlayerNames(e.prefix,e.n); };
+window.bgSeatPickName=async function(i){ const e=window._bgEntry, k=window._bgSeatK, n=(window._bgPicks||[])[i]; if(!e||!k||!n) return; await bgFreshPairs(); if(bgDupName(e,k,n)) return; if(!e.sAsked) bgOwnSet(n.slice(0,40)); e.seats[k]=n.slice(0,40); e.sAsked=1; bgPlayerNames(e.prefix,e.n); };
 // a member chosen from the names found: seated at once
 window.bgSeatPick=async function(num){
   const e=window._bgEntry, k=window._bgSeatK; if(!e||!k) return;
   const name=await memberName(num); if(!name) return; await bgFreshPairs(); if(bgDupName(e,k,name)) return;
   try{ await PlayerDB.save([name]); }catch(x){}   // a federation member seated: in the club's list from now on
-  e.seats[k]=name.slice(0,40); e.sAsked=1; bgPlayerNames(e.prefix,e.n);
+  if(!e.sAsked) bgOwnSet(name.slice(0,40)); e.seats[k]=name.slice(0,40); e.sAsked=1; bgPlayerNames(e.prefix,e.n);
 };
 window.bgSeatOk=async function(k){
   const e=window._bgEntry; if(!e) return;
@@ -1174,10 +1188,10 @@ function bm3Draw() {
     back = `<button class="bm3-cancel" onclick="${FX ? 'sceClose()' : 'bmEntryCancel()'}">✕ ${L('Cancel')}</button>`;
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.isPass || f.notPlayed || (f.level && f.suit) ? '' : ' disabled'}>${L('Next')} ›</button>`;
   } else if (bmStepNo === 'decl') {
-    const [n1, s1] = bmNames(P[m.ns]), [e1, w1] = bmNames(P[m.ew]), nm = { N: n1, S: s1, E: e1, W: w1 };
+    const [n1, s1] = bmNames(P[m.ns]), [e1, w1] = bmNames(P[m.ew]), nm = { N: n1, S: s1, E: e1, W: w1 }, o = FX || window._tdEdit ? BG_ROT.S : BG_ROT[bgOwnSeat(nm)];
     const seat = d => `<button class="bm3-seat ${d === 'N' || d === 'S' ? 'ns' : 'ew'}${f.declarer === d ? ' active' : ''}" onclick="bmSet('decl','${d}')"><b>${d}</b><small>${cleanData(bgFirst(nm[d]))}</small></button>`;
     body = `<div class="bm3-step">${L('Who played the contract?')}</div>
-      <div class="bm3-compass"><span></span>${seat('N')}<span></span>${seat('W')}<div class="bm3-tbl">${contr}</div>${seat('E')}<span></span>${seat('S')}<span></span></div>`;
+      <div class="bm3-compass"><span></span>${seat(o[0])}<span></span>${seat(o[1])}<div class="bm3-tbl">${contr}</div>${seat(o[2])}<span></span>${seat(o[3])}<span></span></div>`;
     back = `<button class="bm3-cancel" onclick="bmGo(-1)">‹ ${L('Back')}</button>`;
     next = `<button class="bm3-ok" onclick="bmGo(1)"${f.declarer ? '' : ' disabled'}>${L('Next')} ›</button>`;
   } else if (bmStepNo === 'lead') {
