@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1016`, kulüpler `kulup-v354`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1017`, kulüpler `kulup-v355`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1016`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-18
+- Masada isim ekranında hiçbir düğme çalışmıyordu (kullanıcının ekranı, Nordmenn: üye listesi boş): boş liste (`null`) `!_cache['playerdb']` ile okunmamış sayılıyor, her okumadan sonra ekran yeniden çiziliyordu (saniyede ~160 kez) → artık `'playerdb' in _cache`, okuma ve hareket okuması giriş başına bir kez (`dbTry`, `mvTry`). Masa giriş ekranlarının sağ üstünde 🧑‍⚖️ TD (`.td-toggle-login`, `bgLoginTd`): kulüp şifresi → ⚙️ Kulüp ayarları; TD oturumu (csess) pencereler 4 sn kapalı kalınca silinir (`bgTdWatch`), eklenen üye listede hemen görünür. v1017 / kulup-v355.
 - Tur sonu ekranı (kullanıcının telefon ekranı): büyük kartta "Masa n" 4,2 → 2,8rem, Board kutusu büyük (1,7rem), "Bu masadaki herkes" satırlarında isimler büyük ve her ad ayrı satırda, masa kutuları ve 📦 board kutusu büyük (`.ro4-*`). v1016 / kulup-v354.
 
 ### 2026-12-17

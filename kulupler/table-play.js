@@ -371,13 +371,13 @@ window.bgPlayerNames=function(prefix,n){
     if(m1&&P&&Object.keys(P).length){ window._bgEntry.pre=1; if(!st.N&&!st.S&&!st.E&&!st.W){ const [a,b]=splitPairName((P[m1.ns]||{}).name||''), [c,d]=splitPairName((P[m1.ew]||{}).name||''); const dn=x=>bgNoName(x)?'':x; st.N=dn(a); st.S=dn(b); st.E=dn(c); st.W=dn(d); } }
     else if(!window._bgPairLoad){ window._bgPairLoad=1; Promise.all([DB.get('pairs'),DB.get('movements'),DB.get('state')]).then(()=>{ window._bgPairLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&!window._bgEntry.pre){ window._bgEntry.pre=1; bgPlayerNames(prefix,n); } }).catch(()=>{ window._bgPairLoad=0; }); } }
   // the club's member list (the user, 2026-12-16): South chooses the table, then their own name from the list and sits
-  if(!_cache['playerdb']&&!window._bgDbLoad){ window._bgDbLoad=1; DB.get('playerdb').then(()=>{ window._bgDbLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&bgMemOn()) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgDbLoad=0; }); }
+  if(!('playerdb' in _cache)&&!window._bgDbLoad&&!window._bgEntry.dbTry){ window._bgDbLoad=1; window._bgEntry.dbTry=1; DB.get('playerdb').then(()=>{ window._bgDbLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&bgMemOn()) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgDbLoad=0; }); }
   if(bgMemOn()&&!window._bgEntry.sAsked&&!st.S&&(window._bgEntry.pre||bmRndOf(n)<=1)){ bgSeatEdit('S',1); return; }
   const miss=bgMissNames(n), red=k=>miss.includes(k==='N'||k==='S'?'ns':'ew')&&!st[k];
   const seat=k=>`<button class="pe-pos pe-${k}" ${red(k)?'style="border:3px solid #c0392b;background:#fdecea"':''} onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):red(k)?'<span style="color:#c0392b">＋</span>':'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
   const s0=getState(), R0=bmRndOf(n), mv=getMovements()[R0+'_'+n];
-  if(!mv&&!window._bgMovLoad){ window._bgMovLoad=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
+  if(!mv&&!window._bgMovLoad&&!window._bgEntry.mvTry){ window._bgMovLoad=1; window._bgEntry.mvTry=1; Promise.all([DB.get('movements'),DB.get('state')]).then(()=>{ window._bgMovLoad=0; if(window._bgEntry&&window._bgEntry.n===n) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgMovLoad=0; }); }
   const brd=mv?`<div class="pe-boards"><div><span>Boards</span> <b>${bName(mv.boardStart)}${mv.boardEnd!==mv.boardStart?' – '+bName(mv.boardEnd):''}</b></div><small>Take these boards to the table</small></div>`:'';
   const Lt=window.i18nText?i18nText:x=>x;
   const warn=miss.some(sd=>sd==='ns'?!st.N||!st.S:!st.E||!st.W)?`<div style="background:#fdecea;color:#a93226;border:2px solid #c0392b;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:800;font-size:1.1rem;text-align:center">⚠️ ${Lt('Enter the names of the pair coming from the bye')}</div>`:'';
@@ -389,7 +389,7 @@ window.bgPlayerNames=function(prefix,n){
 // a club with no list yet starts empty and the TD adds each new player (🆕)
 const bgMemOn=()=>true;
 window.bgSeatEdit=function(k,first){
-  window._bgSeatK=k; if(!_cache['playerdb']) DB.get('playerdb');
+  window._bgSeatK=k; if(!('playerdb' in _cache)) DB.get('playerdb');
   if(bgMemOn()) return bgSeatMem(k,first);
   bgFreshPairs().then(()=>{ if(window._bgSeatK===k&&(document.getElementById('peInput')?.value||'').trim()) bgSeatLook(); });   // the other tables' names now
   const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
@@ -1792,3 +1792,22 @@ window.tpStripHtml=function(){
   }
   setInterval(tick,1000);
 })();
+
+// 🧑‍⚖️ TD at the top right of the table's entry screens (the user, 2026-12-18): the club password, then the Club settings.
+// The TD's session lasts while the settings are open; once no window has been open for a few seconds it is dropped
+// (this phone goes on as an ordinary table)
+window.bgLoginTd=async function(){
+  const pw=await bmAskPw(); if(!pw) return;
+  let ok=false; try{ ok=await startSession('admin',CLUB_ID,pw); }catch(e){}
+  if(!ok){ toast('❌ '+BM_L('Wrong password')); return; }
+  window._bgTdSet=1; tdcClub(); bgTdWatch();
+};
+function bgTdWatch(){
+  clearInterval(window._bgTdW); let shut=0;
+  window._bgTdW=setInterval(async()=>{
+    const open=document.getElementById('modalBg')?.classList.contains('open'); shut=open?0:shut+1;
+    if(shut===1&&document.getElementById('peFound')&&typeof bgMemDraw==='function') bgMemDraw();   // a member just added: in the list at once
+    if(shut<4) return; clearInterval(window._bgTdW); window._bgTdSet=0;
+    try{ const token=await authToken(), uid=window._authUid; if(token&&uid) await fetch(FB_BASE+'/csess/'+uid+'.json?auth='+token,{method:'DELETE'}); }catch(e){}
+  },1000);
+}

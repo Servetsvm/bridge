@@ -996,3 +996,8 @@ svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:
 .ro4-ph.warn{background:#fdecea;color:#a93226;border:2px solid #c0392b;border-radius:12px;padding:8px;font-weight:800}
 .ro4-ok{padding:8px 14px calc(14px + env(safe-area-inset-bottom));max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}
 .ro4-ok .btn{min-height:64px!important;font-size:1.3rem!important;border-radius:32px!important;box-shadow:0 6px 16px #0f3d2440}
+
+/* the TD at the table's entry screens (the user, 2026-12-18): top right, the club password, then the Club settings */
+.td-toggle-login{display:none;position:absolute;top:8px;right:12px;z-index:3;background:#d4a017;color:#1b1b1b;border:0;border-radius:20px;padding:6px 14px;font-size:.95rem;font-weight:800;font-family:inherit;cursor:pointer}
+body.bg-device:not(.tp-on) .login-box:has(#playerEntry) .td-toggle-login{display:block}
+body.bg-device .login-box:has(#loginForm[style*="block"]) .td-toggle-login{display:none!important}
