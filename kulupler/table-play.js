@@ -818,7 +818,17 @@ window.bmShowRoundOver=function(tableNo,rnd){
       <div class="ro4-body">${bgMoveGuideHtml(tableNo,cr,nextR,curM,nsNextTable,ewNextTable)}</div>
       <div class="ro4-ok">${okBtns}</div>
     </div>`;
+  ro4Fit(); setTimeout(ro4Fit,300);   // after i18n turned the words into the phone's language
 };
+// the whole round-end screen on the phone without scrolling (the user, 2026-12-18): tighter steps, then smaller as a whole
+window.ro4Fit=function(){
+  const r=document.querySelector('.ro4'), b=r&&r.querySelector('.ro4-body'), g=b&&b.querySelector('.ro4-g'); if(!g) return;
+  r.classList.remove('fit1','fit2'); g.style.zoom='';
+  const over=()=>b.scrollHeight>b.clientHeight+1;
+  if(over()) r.classList.add('fit1'); if(over()) r.classList.add('fit2');
+  if(over()){ const z=Math.max(.6,b.clientHeight/b.scrollHeight); g.style.zoom=z.toFixed(3); for(let i=0;i<8&&over();i++) g.style.zoom=(parseFloat(g.style.zoom)-.03).toFixed(3); }
+};
+window.addEventListener('resize',()=>{ if(document.querySelector('.ro4')) ro4Fit(); });
 
 /* the OK at the end of a round (the user, 2026-12-17): the phone always goes with its pair — the pair of the player
    signed in on it, else the pair of the player who opened its BridgeScore (South, the side it sat on). A table left

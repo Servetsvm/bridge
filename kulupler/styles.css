@@ -1001,3 +1001,32 @@ svg.bmsv{width:.9em;height:.9em;fill:currentColor;vertical-align:-.08em;display:
 .td-toggle-login{display:none;position:absolute;top:8px;right:12px;z-index:3;background:#d4a017;color:#1b1b1b;border:0;border-radius:20px;padding:6px 14px;font-size:.95rem;font-weight:800;font-family:inherit;cursor:pointer}
 body.bg-device:not(.tp-on) .login-box:has(#playerEntry) .td-toggle-login{display:block}
 body.bg-device .login-box:has(#loginForm[style*="block"]) .td-toggle-login{display:none!important}
+
+/* the round-end screen fitted to the phone (ro4Fit): two tighter steps, then zoom */
+.ro4.fit1 .ro4-body{padding:8px 10px 4px}
+.ro4.fit1 .ro4-g{gap:7px}
+.ro4.fit1 .ro4-me{min-height:0;flex:1 0 auto;padding:10px 10px 12px;border-radius:18px}
+.ro4.fit1 .ro4-me::before{display:none}
+.ro4.fit1 .ro4-me .a{margin-top:2px;font-size:1.1rem}
+.ro4.fit1 .ro4-me .t{font-size:2.4rem}
+.ro4.fit1 .ro4-me .s{font-size:1.1rem}
+.ro4.fit1 .ro4-me .b{margin-top:8px;padding:8px 22px;font-size:1.45rem}
+.ro4.fit1 .ro4-lab{margin-top:2px}
+.ro4.fit1 .ro4-row{padding:8px 8px 8px 6px}
+.ro4.fit1 .ro4-nm{font-size:1.2rem}
+.ro4.fit1 .ro4-tag{padding:7px 10px}
+.ro4.fit1 .ro4-tag b{font-size:1.25rem}
+.ro4.fit1 .ro4-bx{padding:6px 12px}
+.ro4.fit1 .ro4-bx .ic{font-size:1.7rem}
+.ro4.fit1 .ro4-bx b{font-size:1.3rem}
+.ro4.fit1 .ro4-ph{font-size:.88rem;padding:2px 4px}
+.ro4.fit1 .ro4-ph.warn,.ro4.fit1 .ro4-ph.bye{padding:6px}
+.ro4.fit2 .ro4-hd{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px}
+.ro4.fit2 .ro4-bell{font-size:1.6rem}
+.ro4.fit2 .ro4-tt{font-size:1.15rem}
+.ro4.fit2 .ro4-me .l{font-size:.9rem}
+.ro4.fit2 .ro4-me .t{font-size:2.1rem}
+.ro4.fit2 .ro4-me .b{margin-top:6px;padding:6px 20px;font-size:1.3rem}
+.ro4.fit2 .ro4-nm small{display:none}
+.ro4.fit2 .ro4-ok{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.ro4.fit2 .ro4-ok .btn{min-height:54px!important}
