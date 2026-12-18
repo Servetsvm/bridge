@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1023`, kulüpler `kulup-v358`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1024`, kulüpler `kulup-v359`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1023`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-18
+- TD şifre kutusu (`bmAskPw`) rakam klavyesiyle açılır (`inputmode=numeric`; kullanıcının ekranı). Alanya raytinginde 5 Aralık arşivinde "Ali Hancı" (p7, C Karadağ ile) üye listesindeki "A Hancı" olarak düzeltildi: yeni elle çalışan Action `.github/workflows/club-rename.yml` (kulüp id + eski ad + yeni ad; yalnız arşivdeki çift adlarında o tam adı değiştirir). v1024 / kulup-v359.
 - Süper yönetici panelinde her kulüpte 🧪 Deneme BridgeScore'u kaldır / göster (kullanıcı): `saToggleTest` → `saSetClubTest` (club-auth.js) `gate/clubs/<id>/info/nt` + `gate/clubList/<id>/nt` (panelin clubList PATCH'i `nt`'yi korur); BridgePlay kulüp kartı `nt` olan kulüpte 🧪 düğmesini göstermez. 4 yazı 9 dil. Sahte DB ile denendi. v1023 / kulup-v358.
 - Online turnuva kartı olan kulüp de sığar (kullanıcının ekranı: Alanya, Pazar Online kartı + Turnuva başlat): `clubFit` (app.js, showClubs her çizimden sonra + resize) taşarsa `.clubsfs.one.tight` (Masa No / Turnuva başlat tek satır, online kart sıkı, düğmeler 44px), yine taşarsa `.clubrow` zoom (≥0,6). `.clubtools` flex 1 0 auto (üst üste binmesin). 412×780/640'ta bakıldı. v1022.
 - Kulüp kartı (tek kulüp) telefona kaydırmasız sığar (kullanıcının ekranı: Deneme BridgeScore altta kesikti): büyük düğmeler clamp ile (Turnuva başlat 92–140px, Masa No 110–150px), Tek masa/Kulüp bilgisi/Deneme 52px, Hareket/Ekran/Sonuçlar kalan yeri paylaşır (`.clubtools` flex 1 1 0, grid-auto-rows 1fr). 412×780 ve 412×640'ta bakıldı. v1021.

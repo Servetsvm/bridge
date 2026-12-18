@@ -1,0 +1,42 @@
+# TD help: renames a player in a club's finished tournaments (bm/archives pair names), e.g. "Ali Hancı" → "A Hancı"
+# as in the member list, so the club rating counts them as one person (the user, 2026-12-18). Only that exact name changes.
+# Run: gh api -X POST repos/Servetsvm/bridge/actions/workflows/club-rename.yml/dispatches -f ref=main -f 'inputs[club]=<id>' -f 'inputs[from]=Ali Hancı' -f 'inputs[to]=A Hancı'
+name: "Club: rename a player in results"
+on:
+  workflow_dispatch:
+    inputs:
+      club:
+        description: club id (e.g. alanya-bric-w6n4)
+        required: true
+      from:
+        description: the name as it is now
+        required: true
+      to:
+        description: the new name
+        required: true
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+      DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+      C: ${{ github.event.inputs.club }}
+      FROM: ${{ github.event.inputs.from }}
+      TO: ${{ github.event.inputs.to }}
+    steps:
+      - name: Rename
+        run: |
+          echo "$C" | grep -Eq '^[a-z0-9-]+$' || { echo "bad club id"; exit 1; }
+          curl -s "$DB/gate/clubs/$C/bm/archives.json?auth=$SECRET" > arc.json
+          node -e '
+            const fs=require("fs"), A=JSON.parse(fs.readFileSync("arc.json","utf8"))||{};
+            const from=process.env.FROM.trim(), to=process.env.TO.trim(), out={};
+            if(!from||!to||to.length>40){ console.log("bad names"); process.exit(1); }
+            for(const [i,t] of Object.entries(A)){ if(!t||!t.pairs) continue;
+              for(const [p,v] of Object.entries(t.pairs)){ if(!v||typeof v.name!=="string") continue;
+                const parts=v.name.split(" & "), nw=parts.map(x=>x.trim()===from?to:x).join(" & ");
+                if(nw!==v.name){ out["archives/"+i+"/pairs/"+p+"/name"]=nw; console.log(i,(t.state||{}).name,p,v.name,"→",nw); } } }
+            if(!Object.keys(out).length){ console.log("nothing to change"); process.exit(1); }
+            fs.writeFileSync("patch.json",JSON.stringify(out));'
+          curl -s -o /dev/null -w "write %{http_code}\n" -X PATCH "$DB/gate/clubs/$C/bm.json?auth=$SECRET" --data-binary @patch.json
