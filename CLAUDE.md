@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1026`, kulüpler `kulup-v361`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1027`, kulüpler `kulup-v362`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1026`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-18
+- "Hangi yöndesin?" sorusu kaldırıldı (kullanıcı): yine "Güney: adını seç" ile başlar; o ad (BridgeScore'u açan) telefonun sahibi, sonraki masalarda hangi yöndeyse altta. v1027 / kulup-v362.
 - Turnuvada telefonun ilk açılışında "🧭 Hangi yöndesin?" (`bgDirAsk`, kullanıcı): yön → o koltuk için "<yön>: adını seç" → o ad telefonun sahibi (`bgOwnSet`), sonraki masalarda sorulmaz, sahip hep altta; telefon sahibin çiftiyle gider (`bgPlayerSit` `bgOwnFind`). club.mjs yön ekranını denetler. 1 yazı 10 dil. v1026 / kulup-v361.
 - BridgeScore'da telefonun sahibi hep altta (kullanıcı): isim ekranı (`.pe-table`, grid-area) ve "Kim oynadı?" pusulası (`.bm3-compass`) döner (`BG_ROT`, `bgOwnSeat`, table-play.js): sahip = BridgePlay adı masadaysa o, yoksa bu turnuvada bu telefonda ilk seçilen ad (`bg_me:<kulüp>` {sid,n}, `bgOwnSet`); her masada oturduğu yön altta, solunda saat yönünde sonraki. TD düzeltmesinde dönmez. v1025 / kulup-v360.
 - TD şifre kutusu (`bmAskPw`) rakam klavyesiyle açılır (`inputmode=numeric`; kullanıcının ekranı). Alanya raytinginde 5 Aralık arşivinde "Ali Hancı" (p7, C Karadağ ile) üye listesindeki "A Hancı" olarak düzeltildi: yeni elle çalışan Action `.github/workflows/club-rename.yml` (kulüp id + eski ad + yeni ad; yalnız arşivdeki çift adlarında o tam adı değiştirir). v1024 / kulup-v359.

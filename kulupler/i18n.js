@@ -385,7 +385,6 @@
     'not free yet — its BridgeScore opens by itself when its game ends.':'henüz boşalmadı — oradaki oyun bitince BridgeScore kendiliğinden açılır.',
     'Correct names / scores':'İsim / skor düzelt',
     'choose your name':'adını seç',
-    'Which direction are you sitting?':'Hangi yöndesin?',
     'New player?':'Yeni oyuncu mu?',
     'Not in the club list':'Kulüp listesinde yok',
     'No federation: the names are typed':'Federasyon yok: isimler yazılır',

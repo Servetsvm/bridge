@@ -197,7 +197,6 @@ function bgMine(s,mv){
    the table, else the first name chosen on this phone in this tournament (who opened the BridgeScore); wherever they sit */
 const bgOwnKey=()=>'bg_me:'+CLUB_ID;
 function bgOwnSet(n){ try{ const sid=getState()._startedAt||'', o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); if(o&&o.sid===sid&&o.n) return; localStorage.setItem(bgOwnKey(),JSON.stringify({sid,n})); }catch(e){} }
-function bgOwnHas(){ try{ const o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); return !!(o&&o.n&&o.sid===(getState()._startedAt||'')); }catch(e){ return false; } }
 const bgOwnSeat=seats=>bgOwnFind(seats)||'S';
 function bgOwnFind(seats){
   let o=null; try{ o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); }catch(e){}
@@ -388,7 +387,7 @@ window.bgPlayerNames=function(prefix,n){
     else if(!window._bgPairLoad){ window._bgPairLoad=1; Promise.all([DB.get('pairs'),DB.get('movements'),DB.get('state')]).then(()=>{ window._bgPairLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&!window._bgEntry.pre){ window._bgEntry.pre=1; bgPlayerNames(prefix,n); } }).catch(()=>{ window._bgPairLoad=0; }); } }
   // the club's member list (the user, 2026-12-16): South chooses the table, then their own name from the list and sits
   if(!('playerdb' in _cache)&&!window._bgDbLoad&&!window._bgEntry.dbTry){ window._bgDbLoad=1; window._bgEntry.dbTry=1; DB.get('playerdb').then(()=>{ window._bgDbLoad=0; if(window._bgEntry&&window._bgEntry.n===n&&bgMemOn()) bgPlayerNames(prefix,n); }).catch(()=>{ window._bgDbLoad=0; }); }
-  if(bgMemOn()&&!window._bgEntry.sAsked&&!st.S&&(window._bgEntry.pre||bmRndOf(n)<=1)){ if(bgOwnHas()) bgSeatEdit('S',1); else bgDirAsk(); return; }
+  if(bgMemOn()&&!window._bgEntry.sAsked&&!st.S&&(window._bgEntry.pre||bmRndOf(n)<=1)){ bgSeatEdit('S',1); return; }
   const miss=bgMissNames(n), red=k=>miss.includes(k==='N'||k==='S'?'ns':'ew')&&!st[k];
   const ar=bgOwnArea(st), seat=k=>`<button class="pe-pos pe-${k}" style="grid-area:${ar[k]};${red(k)?'border:3px solid #c0392b;background:#fdecea':''}" onclick="bgSeatEdit('${k}')"><small>${BG_SEATS[k]}</small><b>${st[k]?cleanData(bgFirst(st[k])):red(k)?'<span style="color:#c0392b">＋</span>':'＋'}</b></button>`;
   // the boards this table plays first: fetched from the board box before sitting down
@@ -399,17 +398,6 @@ window.bgPlayerNames=function(prefix,n){
   const warn=miss.some(sd=>sd==='ns'?!st.N||!st.S:!st.E||!st.W)?`<div style="background:#fdecea;color:#a93226;border:2px solid #c0392b;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:800;font-size:1.1rem;text-align:center">⚠️ ${Lt('Enter the names of the pair coming from the bye')}</div>`:'';
   pe.innerHTML=`<div class="pe-tno">${Lt('Table')} ${n}<small>${Lt('Round')} ${R0||1}</small></div>${brd}${warn}<div class="pe-table">${seat('N')}${seat('W')}<div class="pe-mid">Table ${n}</div>${seat('E')}${seat('S')}</div>
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px;">${tpHere()?`<button class="btn btn-ghost" onclick="tpTd()">🔑 TD</button>`:`<button class="btn btn-ghost" onclick="bgLeaveEntry('${prefix}')">🚪 Leave the table</button>`}<button class="btn-primary" style="margin:0;" onclick="bgPlayerSit()">Continue →</button></div>`;
-};
-// the first screen on a phone in a tournament (the user, 2026-12-18): which seat its player sits in, then their name; that
-// player is at the bottom of every compass on this phone from then on, at every table
-window.bgDirAsk=function(){
-  const pe=document.getElementById('playerEntry'), e=window._bgEntry; if(!pe||!e) return;
-  const L=window.i18nText?i18nText:x=>x, A={N:'n',S:'s',E:'e',W:'w'};
-  const b=k=>`<button class="pe-pos pe-dir" style="grid-area:${A[k]};min-height:96px;border:2px solid #1f5d36" onclick="bgSeatEdit('${k}',1)"><b style="font-size:1.45rem">${L(BG_SEATS[k])}</b></button>`;
-  pe.innerHTML=`<div class="pe-tno">${L('Table')} ${e.n}<small>${L('Round')} ${bmRndOf(e.n)||1}</small></div>
-    <div style="text-align:center;font-weight:800;font-size:1.3rem;margin:8px 0 12px">🧭 ${L('Which direction are you sitting?')}</div>
-    <div class="pe-table">${b('N')}${b('W')}<div class="pe-mid">${L('Table')} ${e.n}</div>${b('E')}${b('S')}</div>
-    <button class="btn btn-ghost" style="width:100%;margin-top:14px" onclick="bgLeaveEntry('${e.prefix}')">‹ ${L('Back')}</button>`;
 };
 // one seat: a member number (its name is shown at once) or a name; OK goes back to the table
 // every club (the user, 2026-12-17: "as in Alanya Briç"): South chooses the table, then their name from the club's member list;
@@ -436,7 +424,7 @@ function bgSeatMem(k,first){
   pe.innerHTML=`${top}<input id="peInput" class="pe-input" maxlength="40" autocomplete="off" placeholder="🔍 ${fedNone()?L('Search'):L('Name or member number')}" oninput="bgMemDraw()" onkeydown="if(event.key==='Enter'){const b=document.querySelectorAll('#peFound .pe-pick:not([disabled])');if(b.length===1)b[0].click();}">
     <div id="peFound" class="pe-found pe-list" style="max-height:52vh;overflow:auto"></div>
     <button class="btn" style="width:100%;margin-top:10px;min-height:54px;font-weight:800;background:#fff7e0;border:2px solid #d4a017;color:#7a5a00" onclick="bgSeatNew('${k}')">🆕 ${L('New player?')} 🔑 TD</button>
-    ${first?`<button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="${bgOwnHas()?`bgLeaveEntry('${e.prefix}')`:'bgDirAsk()'}">‹ ${L('Back')}</button>`:''}`;
+    ${first?`<button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="bgLeaveEntry('${e.prefix}')">‹ ${L('Back')}</button>`:''}`;
   bgMemDraw();
   bgFreshPairs().then(()=>{ if(window._bgSeatK===k) bgMemDraw(); });
 }
