@@ -318,6 +318,10 @@ async function archiveChange(key,fn){
   fn(A,j); await setArchives(A);
   return A.findIndex(a=>arcKey(a)===key);
 }
+// a TD correction in the finished current tournament: its archived copy too, which the results show (the user, 2026-12-19:
+// a board corrected on the TD screen after the end did not change the results)
+async function curArcSync(k,v){ try{ const s=getState(); if(!s||s.status!=='finished'||!s._startedAt) return; const A=await archivesFresh(), a=A.find(x=>x&&x.state&&x.state._startedAt===s._startedAt); if(!a) return;
+  await archiveChange(arcKey(a),(L,i)=>{ const x=L[i]; x.boards=x.boards||{}; if(v) x.boards[k]=v; else delete x.boards[k]; }); }catch(e){} }
 const getApprovals=()=>_cache['approvals']||{};
 const setApprovals=a=>DB.setDiff('approvals',a);
 

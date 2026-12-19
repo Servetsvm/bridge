@@ -82,9 +82,9 @@ function renderSbTab(allRows){
       const pc=r.pct>=60?'mp-high':r.pct>=45?'mp-mid':'mp-low';
       return`<tr>
         <td><span class="rank-badge ${rc}">${rk}</span></td>
-        <td class="c-name"><div style="font-weight:600;">${r.dir==='NS'?'🔵':'🟡'} ${r.name}</div><div class="c-id" style="font-size:0.72rem;color:var(--text3);">${r.id}</div></td>
+        <td class="c-name"><div style="font-weight:600;">${r.dir==='NS'?'🔵 ':r.dir==='EW'?'🟡 ':''}${r.name}</div><div class="c-id" style="font-size:0.72rem;color:var(--text3);">${r.id}</div></td>
         <td class="c-dir"><span style="font-size:0.72rem;color:${r.dir==='NS'?'var(--blue)':'var(--gold)'};">${r.dir}</span></td>
-        ${scoringShows().mp?`<td><span class="mp-pill ${pc}">${r.mp}</span></td>
+        ${scoringShows().mp?`<td><span class="mp-pill ${pc}">${Math.round(r.mp*10)/10}</span></td>
         <td><div style="font-size:0.82rem;font-weight:600;">${r.pct}%</div><div class="pct-bar-bg"><div class="pct-bar" style="width:${r.pct}%"></div></div></td>`:''}${scoringShows().imp?`<td style="font-weight:700;">${fmtImp(r.imp)}</td>`:''}
         <td style="color:var(--text3);font-size:0.78rem;">${r.boards}</td>
       </tr>`;

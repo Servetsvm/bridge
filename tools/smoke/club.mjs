@@ -225,6 +225,13 @@ try {
     const want = await f.evaluate(b => calcScore(3, 'NT', 'N', 1, getVuln(b), ''), b1);
     const ab = (BM().archives.find(a => a && a.state && a.state._startedAt === started) || { boards: {} }).boards[k1], cb = BM().boards[k1];
     if (!ab || !cb || ab.nsScore !== want || cb.nsScore !== want || cb.contract !== '3NT N +1' || cb.lead !== '♠A') fail(`${spec}, results page: the TD's corrected score was not saved (${JSON.stringify(cb && [cb.contract, cb.nsScore, cb.lead])}, archive ${ab && ab.nsScore}, want ${want})`);
+    // the TD's screen after the end (the user, 2026-12-19): a correction reaches the archive (the results) too; ✏️ deletes the old score first
+    { const k2 = Object.keys(rec.boards).find(k => k !== k1 && !rec.boards[k].notPlayed);
+      const r2 = await f.evaluate(async k2 => { await bmTdPut(k2, { contract: 'ADJ(A+/A-)', nsScore: 'A+', ewScore: 'A-', status: 'done', adjusted: true, td: true, time: new Date().toISOString() });
+        window.confirmDialog = async () => true; if (typeof TDC !== 'undefined') TDC.arc = null; await tdcEdit(k2); await new Promise(r => setTimeout(r, 300));
+        return !!document.querySelector('.bm3 .bm3-keys') ? '' : 'no empty BridgeScore screen'; }, k2);
+      const a2 = (BM().archives.find(a => a && a.state && a.state._startedAt === started) || { boards: {} }).boards;
+      if (r2 || k2 in a2 || k2 in BM().boards) fail(`${spec}, TD screen after the end: ${r2 || 'the old score is still there (' + (k2 in a2 ? 'archive' : 'boards') + ')'}`); }
     // the federation's file (TD → Kayıtlar → 📤): a PBN with every board's results and the ranking
     const fed = await f.evaluate(async (nb, np, want) => { let txt = null; navigator.canShare = () => true; navigator.share = async o => { txt = await o.files[0].text(); };
       await ccFedFile(0); if (!txt) return 'no federation file';

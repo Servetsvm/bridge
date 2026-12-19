@@ -477,7 +477,7 @@ window.tdcFinish=async function(){
 // ── one table: its round (‹ ›), its pairs, each board (tap: its BridgeScore), not played, ADJ, delete — the running
 //    tournament or an archived one (TDC.arc) ──
 const D=()=>{ const A=TDC.arc!=null?getArchives()[TDC.arc]:null; return A?{a:A,s:A.state||{},B:A.boards||{},M:A.movements||{},P:A.pairs||{},AP:{}}:{a:null,s:getState(),B:getBoards(),M:getMovements(),P:getPairs(),AP:getApprovals()}; };
-const tdcPut=async(k,v)=>{ if(TDC.arc!=null){ const a0=getArchives()[TDC.arc]; if(!a0) return; const j=await archiveChange(arcKey(a0),(A,i)=>{ const x=A[i]; x.boards=x.boards||{}; if(v) x.boards[k]=v; else delete x.boards[k]; }); if(j>=0) TDC.arc=j; return; } bmTdPut(k,v); };
+const tdcPut=async(k,v)=>{ if(TDC.arc!=null){ const a0=getArchives()[TDC.arc]; if(!a0) return; const j=await archiveChange(arcKey(a0),(A,i)=>{ const x=A[i]; x.boards=x.boards||{}; if(v) x.boards[k]=v; else delete x.boards[k]; }); if(j>=0) TDC.arc=j; return; } await bmTdPut(k,v); };
 function drawTable(){
   const d=D(), s=d.s, t=TDC.t, top=d.a?(s.roundCount||1):(s.currentRound||1); TDC.r=Math.max(1,Math.min(top,TDC.r||top));
   const r=TDC.r, m=d.M[r+'_'+t]||{};
@@ -497,7 +497,8 @@ function drawTable(){
     ${!d.a&&r===s.currentRound?(()=>{ const l=isTableLocked(t)?(getTableLocks()||{})[r+'_'+t]:null; return `<div class="bm3-note" style="font-size:1rem">📱 BridgeScore: ${l?`<b>${cleanData(l.n||L('a phone'))}</b>`:L('not opened yet')}</div>`; })():''}`;
   frame((d.a?'📜 '+cleanData(s.name||'')+' · ':'')+L('Table')+' '+t,body,`<span></span><button class="bm3-ok" onclick="${d.a?"tdcGo('arc',{t:null,r:null})":"tdcGo('run',{t:null,r:null})"}">‹ ${d.a?L('Back'):L('All tables')}</button>`,sub);
 }
-window.tdcEdit=k=>{ const [t,r,b]=String(k).split('_').map(Number); if(TDC.arc!=null){ window._tdEdit={back:'admin',r,arc:TDC.arc}; bmTableNo=t; bmEnterBoard(b); return; } adminEditBoard(k); };
+window.tdcEdit=async k=>{ const [t,r,b]=String(k).split('_').map(Number), d=D();
+  if(d.B[k]||d.AP[k]){ if(!await confirmDialog(L('Delete the old score and enter it again?'),{title:L('Board')+' '+b,confirmLabel:L('Delete')})) return; await tdcPut(k,null); addLog('warn','TD: result deleted',k); } if(TDC.arc!=null){ window._tdEdit={back:'admin',r,arc:TDC.arc}; bmTableNo=t; bmEnterBoard(b); return; } adminEditBoard(k); };
 window.tdcNP=async k=>{ await tdcPut(k,{contract:'Not played',notPlayed:true,status:'done',td:true,time:new Date().toISOString()}); addLog('warn','TD: not played',k); tdcDraw(); };
 window.tdcDel=async(k,b)=>{ if(!await confirmDialog(L('Delete this board result? It cannot be undone; the board is entered again.'),{title:L('Board')+' '+b,confirmLabel:L('Delete')})) return; await tdcPut(k,null); addLog('warn','TD: result deleted',k); tdcDraw(); };
 window.tdcAdj=function(k,b){ const d=D(); bmAdjScreen(k,b,async(ns,ew)=>{ await tdcPut(k,{contract:`ADJ(${ns}/${ew})`,nsScore:ns,ewScore:ew,status:'done',adjusted:true,td:true,time:new Date().toISOString()}); addLog('warn','TD: adjusted score',k+' '+ns+'/'+ew); tdcDraw(); },()=>tdcDraw(),d.B[k]); };

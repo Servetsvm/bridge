@@ -603,6 +603,7 @@
     "The picture is too large":"Resim çok büyük",
     "Not a picture":"Bu bir resim değil",
     "Club settings":"Kulüp ayarları",
+    "Delete the old score and enter it again?":"Eski skor silinsin ve yeniden girilsin mi?",
     "Players' link":"Oyuncu bağlantısı",
     "The club's admins sign in with it. Give the new password to the other admins.":"Kulübün yöneticileri bununla giriş yapar. Yeni şifreyi diğer yöneticilere ver.",
     "New password (4 – 40)":"Yeni şifre (4 – 40)",

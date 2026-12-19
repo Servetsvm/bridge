@@ -20207,6 +20207,23 @@ function clubDayHtml() {
     + `<button class="btn new" data-clubdaygo="${esc(c.id)}">${T('Go to the club')}</button><button class="hinstx" data-clubdayx="${esc(c.id)}">${T('Not today')}</button></div>`).join('');
 }
 setTimeout(() => clubDayCheck(), 7000); setInterval(() => clubDayCheck(), 10 * 60e3);
+/* the BridgeScore phone stays with its player all the tournament (the user, 2026-12-19): the app closed and opened again during a
+   club's running tournament goes straight back to its BridgeScore (the pair's table this round); only the TD takes the phone off */
+async function bsResume() {
+  if (typeof Net === 'undefined' || !Net.Cloud || document.body.classList.contains('clubsopen') || (typeof needGate === 'function' && needGate())) return;
+  const now = Date.now(); let best = null;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || '', r = /^bg_seat:(.+)$/.exec(k); if (!r) continue;
+    let v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+    const st = v && Date.parse(v.sid || '') || 0; if (!st || now - st > 8 * 3600e3) continue;
+    if (!best || st > best.st) best = { c: r[1], st }; } } catch (e) {}
+  if (!best) return;
+  let lv = null; try { lv = await Net.Cloud.get('gate/live/' + best.c); } catch (e) { return; }
+  if (!lv || !lv.ts || Math.abs(lv.ts - best.st) > 30 * 60e3) return;   // not that tournament (ended, or a new one)
+  try { sessionStorage.setItem('bg-auto:' + best.c, '1'); } catch (e) {}
+  if (typeof closeOv === 'function') closeOv();
+  openClubs('?club=' + encodeURIComponent(best.c));
+}
+setTimeout(() => bsResume(), 2500);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => clubDayCheck(), 2500); });
 function clubInfoHtml(x, opts) {
   if (!x) return '';

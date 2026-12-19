@@ -305,8 +305,6 @@ window.bgPlayerEntry=async function(prefix){
         return; }
       pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${cleanData(s.name||'BridgeGate')} · ${L('Round')} ${mine.t?bmRndOf(mine.t):s.currentRound}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">${mine.t?L('Your table'):L('Your pair sits out this round')}</div></div>
         ${mine.t?`<button class="bm3-key" style="width:100%;min-height:150px;font-size:3rem;background:#1f5d36;color:#fff;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="bgPlayerNames('${prefix}',${mine.t})"><small style="font-size:1.1rem;font-weight:600">${L('Table')}</small>${mine.t}${mine.sd?`<small style="font-size:1rem;font-weight:600">${mine.sd==='ew'?L('East–West'):L('North–South')}</small>`:''}<small style="font-size:1rem;font-weight:600;margin-top:6px;opacity:.9">👆 ${L('Open the BridgeScore of table')} ${mine.t}</small></button>`:`<button class="btn-primary" onclick="bgPlayerEntry('${prefix}')">↻</button>`}
-        ${(s.tableCount||0)>1?`<div class="bm3-note" style="margin:16px 2px 8px;text-align:center;font-size:1.1rem;font-weight:700">${L('Wrong table? Choose your table:')}</div>
-        <div class="bm3-keys k4" style="padding:0;">${keysHtml(+mine.t||0,'bgSwitchTable')}</div>`:''}
         <button class="btn" style="width:100%;margin-top:14px" onclick="bgEntryTd('${prefix}')">🔑 ${L('TD: choose another table')}</button>`;
       return; } }
   pe.innerHTML=`<div class="bm-lcd" style="text-align:center;margin-bottom:10px;"><div class="bm-lcd-row inv" style="display:inline-block;">${s.name||'BridgeGate'}</div><div class="bm-lcd-row" style="text-align:center;color:var(--text);">Select your table number</div></div>
@@ -922,7 +920,7 @@ window.bgLeaveEntry=function(prefix){
 window.bgKicked=async function(){
   if(tpHere()){ tpGo(); return; }   // a table phone stays at its table
   if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
-  bmTableNo=null; window.bmCodeTable=null; window._bgSatAt=null;
+  bmTableNo=null; window.bmCodeTable=null; window._bgSatAt=null; bmSeatForget();   // taken off by the TD: it no longer goes with its pair
   try{ await endSession(); }catch(e){}
   try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ P.closeClubs(); if(typeof P.flash==='function') P.flash('🚪 '+(window.i18nText?i18nText('The director took you off the table.'):'The director took you off the table.'),3500); return; } }catch(e){}
   location.reload();
@@ -932,6 +930,7 @@ window.bgLeaveTable=async function(){
   if(tpHere()){ tpTd(); return; }
   const L=window.i18nText?i18nText:x=>x;
   if(!await confirmDialog(L('Leave this table? It becomes free again and you choose your table again.'),{title:'🚪',confirmLabel:L('Leave the table'),danger:false})) return;
+  if(!await bmTdAuth()) return;   // the phone stays with its player all the tournament: only the TD takes it off (the user, 2026-12-19)
   const t=bmTableNo; bmSeatForget(); if(bmPollInterval){clearInterval(bmPollInterval);bmPollInterval=null;}
   try{ if(t){ const lk=getTableLocks(); delete lk[tableLockKey(t)]; await DB.set('tableLocks',lk); } }catch(e){}   // written before the page goes away
   try{ if(typeof bgTestOn==='function'&&bgTestOn()) sessionStorage.removeItem('bgTestMine:'+CLUB_ID); }catch(e){}
@@ -1362,7 +1361,7 @@ window.saveBoardAndSendApproval=function(boardNo){
   // the TD's correction: saved at once, back to where the TD came from
   if(window._tdEdit&&bmArc()){ const k2=bmTableNo+'_'+bmRound()+'_'+boardNo, a0=bmArc(), bd={...boardData,status:'done',td:true,manualEdit:true,time:new Date().toISOString()};
     (async()=>{ const j=await archiveChange(arcKey(a0),(A,i)=>{ const a=A[i]; a.boards=a.boards||{}; a.boards[k2]=bd; }); if(j>=0&&typeof TDC!=='undefined') TDC.arc=j; addLog('warn','TD: archived board corrected',(a0.state&&a0.state.name||'')+' '+k2+' '+(boardData.contract||'')); toast('✅ '+BM_L('Saved')); bmEntryCancel(); })(); return; }
-  if(window._tdEdit){ const k2=bmTableNo+'_'+bmRound()+'_'+boardNo, bs=getBoards(); bs[k2]={...boardData,status:'done',td:true,manualEdit:true,time:new Date().toISOString()}; setBoards(bs); const A=getApprovals(); if(A[k2]){ delete A[k2]; setApprovals(A); } addLog('warn','TD: board corrected',k2+' '+(boardData.contract||'')); toast('✅ '+BM_L('Saved')); bmEntryCancel(); return; }
+  if(window._tdEdit){ const k2=bmTableNo+'_'+bmRound()+'_'+boardNo, bs=getBoards(); bs[k2]={...boardData,status:'done',td:true,manualEdit:true,time:new Date().toISOString()}; setBoards(bs); curArcSync(k2,bs[k2]); const A=getApprovals(); if(A[k2]){ delete A[k2]; setApprovals(A); } addLog('warn','TD: board corrected',k2+' '+(boardData.contract||'')); toast('✅ '+BM_L('Saved')); bmEntryCancel(); return; }
   // Store pending approval
   const aps=getApprovals();
   aps[key]={...boardData,status:'pending',side:bmSide,sentTime:new Date().toISOString()};
@@ -1507,13 +1506,16 @@ window.bmTdMenu=async function(r){
     </div></div>`;
 };
 window.bmTdClose=()=>{ _tdR=null; _tdOk=0; renderTableDetail(bmTableNo); };
-const bmTdPut=(k,v)=>{ const B=getBoards(); if(v) B[k]=v; else delete B[k]; setBoards(B); const A=getApprovals(); if(A[k]){ delete A[k]; setApprovals(A); } };
+const bmTdPut=(k,v)=>{ const B=getBoards(); if(v) B[k]=v; else delete B[k]; setBoards(B); const A=getApprovals(); if(A[k]){ delete A[k]; setApprovals(A); } return curArcSync(k,v); };
 window.bmTdDel=async function(k,b){
   if(!await confirmDialog(BM_L('Delete this board result? It cannot be undone; the board is entered again.'),{title:BM_L('Board')+' '+b,confirmLabel:BM_L('Delete')})) return;
   bmTdPut(k,null); addLog('warn','TD: result deleted',k); bmTdMenu(_tdR);
 };
 window.bmTdNP=function(k){ bmTdPut(k,{contract:'Not played',notPlayed:true,status:'done',td:true,time:new Date().toISOString()}); addLog('warn','TD: not played',k); bmTdMenu(_tdR); };
-window.bmTdEdit=function(b){ window._tdEdit={back:'menu',r:_tdR}; bmEnterBoard(b); };
+// correcting a score (the user, 2026-12-19): the old score is deleted first, then the board is entered again from an empty screen
+window.bmTdEdit=async function(b){ const k=bmTableNo+'_'+_tdR+'_'+b;
+  if(getBoards()[k]||getApprovals()[k]){ if(!await confirmDialog(BM_L('Delete the old score and enter it again?'),{title:BM_L('Board')+' '+b,confirmLabel:BM_L('Delete')})) return; await bmTdPut(k,null); addLog('warn','TD: result deleted',k); }
+  window._tdEdit={back:'menu',r:_tdR}; bmEnterBoard(b); };
 // an adjusted score: average minus, average or average plus for each side
 window.bmTdAdj=function(k,b){ bmAdjScreen(k,b,(ns,ew)=>{ bmTdPut(k,{contract:`ADJ(${ns}/${ew})`,nsScore:ns,ewScore:ew,status:'done',adjusted:true,td:true,time:new Date().toISOString()}); addLog('warn','TD: adjusted score',k+' '+ns+'/'+ew); bmTdMenu(_tdR); },()=>bmTdMenu(_tdR)); };
 // the adjusted score on a BridgeScore screen (used at a table and on the TD's screen)
@@ -1523,7 +1525,7 @@ window.bmAdjAsk=function(b){
   const ed=window._tdEdit, k=bmTableNo+'_'+(ed?bmRound():bmRndOf(bmTableNo))+'_'+b;
   bmAdjScreen(k,b,(ns,ew)=>{ const bd={contract:`ADJ(${ns}/${ew})`,nsScore:ns,ewScore:ew,status:'done',adjusted:true,td:true,time:new Date().toISOString()};
     if(ed&&bmArc()){ const a0=bmArc(); (async()=>{ const j=await archiveChange(arcKey(a0),(A,i)=>{ const a=A[i]; a.boards=a.boards||{}; a.boards[k]=bd; }); if(j>=0&&typeof TDC!=='undefined') TDC.arc=j; toast('✅ '+BM_L('Saved')); bmEntryCancel(); })(); return; }
-    const B=getBoards(); B[k]=bd; setBoards(B); const A=getApprovals(); if(A[k]){ delete A[k]; setApprovals(A); }
+    const B=getBoards(); B[k]=bd; setBoards(B); curArcSync(k,bd); const A=getApprovals(); if(A[k]){ delete A[k]; setApprovals(A); }
     addLog('warn','TD: adjusted score',k+' '+ns+'/'+ew); toast('✅ '+BM_L('Saved')); bmEntryCancel(); },()=>bm3Draw());
 };
 window.bmAdjScreen=function(k,b,ok,back,cur){
