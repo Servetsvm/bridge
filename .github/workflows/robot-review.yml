@@ -1,0 +1,47 @@
+# Robot review: copies one player's recent boards (data/<pin>/hist, the last 60) and their robot-mistake records
+# (roboterr/<name>) into an artifact, ENCRYPTED with the public key given at run time (RSA + AES), so the public
+# Actions log and artifact never show them in clear. Only the holder of the private key can read the file.
+name: "Robot review: a player's boards (encrypted)"
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: player key (lower case, e.g. nora)
+        required: true
+      pub:
+        description: RSA public key, PEM base64 (one line, base64 -w0 of the .pem)
+        required: true
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+      DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+      K: ${{ github.event.inputs.name }}
+      PUB: ${{ github.event.inputs.pub }}
+    steps:
+      - name: Read and encrypt
+        run: |
+          echo "$K" | grep -Eq '^[a-z0-9_-]{1,40}$' || { echo "bad name"; exit 1; }
+          echo "$PUB" | base64 -d > pub.pem && openssl pkey -pubin -in pub.pem -noout || { echo "bad key"; exit 1; }
+          PIN=$(curl -s "$DB/users/$K/pin.json?auth=$SECRET" | tr -d '"')
+          curl -s "$DB/roboterr/$K.json?auth=$SECRET" > err.json
+          if echo "$PIN" | grep -Eq '^[0-9a-f]{32}$'; then curl -s "$DB/data/$PIN/hist.json?auth=$SECRET" > hist.json; else echo null > hist.json; fi
+          node -e '
+            const fs=require("fs"); const h=JSON.parse(fs.readFileSync("hist.json","utf8"))||[]; const e=JSON.parse(fs.readFileSync("err.json","utf8"))||{};
+            const H=Array.isArray(h)?h.slice(-60):Object.values(h).slice(-60);
+            fs.writeFileSync("out.json",JSON.stringify({hist:H,err:e}));
+            console.log("boards",H.length,"mistake records",Object.keys(e).length);'
+          openssl rand -out k.bin 32
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in k.bin -out k.enc
+          gzip -9 out.json
+          openssl enc -aes-256-cbc -pbkdf2 -iter 10000 -salt -in out.json.gz -out out.enc -pass file:k.bin
+          rm -f k.bin out.json.gz hist.json err.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: |
+            k.enc
+            out.enc
+          retention-days: 1
