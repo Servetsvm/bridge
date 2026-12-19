@@ -4557,6 +4557,11 @@ function cands(x) {
     add(B(3, 4), () => true, { min: 14, cv: 'nmf', t: 'New Minor Forcing reply: no fit, maximum' });
     return L;
   }
+  /* ===== responder after opener's minimum denial of New Minor Forcing / Checkback: 12+ and no major fit = 3NT ===== */
+  if (!oppOpened && opening.seat === p && my.length === 2 && my[1].m && (my[1].m.tag === 'nmf' || my[1].m.tag === 'chk') && pLast && pJust && rhoPass && ourOnly(x) && pLast.call === B(2, 1)) {
+    const ms = my[1].m.ms, cvk = my[1].m.tag;
+    add(B(3, 4), h => h.hcp >= 12 && h.hcp <= 17 && h.len[ms] <= 5, { min: 12, max: 17, cv: cvk, t: 'Game: no major fit, 12+' });
+  }
   /* ===== support double ===== */
   if (!oppOpened && C.supx && opening.seat === x.seat && my.length === 1 && pa.length === 1 && isNum(pa[0].call) && LV(pa[0].call) === 1 && ST(pa[0].call) >= 2 && isNum(x.rhoCall) && ST(x.rhoCall) < 4 && pJust && x.rhoCall < B(2, ST(pa[0].call))) {
     const M = ST(pa[0].call);
@@ -17713,6 +17718,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 1032, tr: 'Nora\'nın ellerinden: 1x–1y–1SA–2♣ (Yeni Minör Forsing) ya da Checkback sorusuna açıcı en düşük cevabı (2♦) verince 12+ puanlı ortak artık 2SA ile davet etmez, 3SA manşı söyler (2SA\'da kalınıp manş kaçmıştı). Robotların kendi aralarında oynadığı 6 sistem × 20.000 elde hiçbir kontrat değişmedi; yalnız insan ortakla çıkan durum.', en: 'From Nora\'s boards: after 1x–1y–1NT–2♣ (New Minor Forcing) or Checkback, when opener gives the minimum answer (2♦), a 12+ partner now bids 3NT instead of inviting with 2NT (the game was missed). No contract changed in 6 systems × 20,000 robot-only deals; it only arises with a human partner.' },
   { v: 1031, tr: 'Öğrenme raporundan: 2SA açışına (ya da 2♣–2♦–2SA\'ya) Stayman soran el artık puanını unutmaz: 11-12 puanla kantitatif 4SA, 13-15 ile 6SA (majör uyumunda 6M), 16+ ile 7SA (2♣–2♦–2SA–3♣–3♦–3SA 13 löve yapmıştı). 6 sistem × 40.000 el: 56 kontrat, +121 IMP (hiçbir ölçüm eksi değil).', en: 'From the learning report: a hand that uses Stayman over 2NT (or 2♣–2♦–2NT) no longer forgets its strength: 11-12 HCP bids a quantitative 4NT, 13-15 bids 6NT (6M with a major fit), 16+ bids 7NT (2♣–2♦–2NT–3♣–3♦–3NT had made 13 tricks). 6 systems × 40,000 deals: 56 contracts, +121 IMP (no run negative).' },
   { v: 966, tr: 'Öğrenme raporundan: ortak 2SA ile iki minör (Unusual) gösterince 12+ puanlı ve uyumlu el artık en ucuz minörü değil manşı (5♣/5♦) söyler (1♠ 2SA – 3♣\'te kalıp 6♣ kaçırılıyordu). Ortağın 3 seviyesi majör barajına 15+ puan ve iki kartla 3SA yerine 4M (3♠ – 3SA 8 löve kalmıştı). 6 sistem × 40.000 el: 156 kontrat, +446 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: when partner shows both minors with an Unusual 2NT, a 12+ HCP hand with a fit now bids game (5♣/5♦), not the cheapest minor (1♠ 2NT – 3♣ stopped and missed 6♣). Over partner\'s 3-level major preempt, 15+ HCP and a doubleton bid 4M instead of 3NT (3♠ – 3NT made only 8 tricks). 6 systems × 40,000 deals: 156 contracts, +446 IMP (all 12 runs positive).' },
   { v: 869, tr: 'Öğrenme raporundan: 1♣–(1♦) sonrası negatif kontr artık iki majörde de 4\'lü ister; tek 4\'lü majörle o renk 1 seviyesinde söylenir (eskiden tek kupayla kontr edip ortağı 4♠\'e götürüyordu). Ortak cezalı kontr edip rakip kaçınca, kendi renk söylememiş ortağıyla 0-3 puanlık el artık kısalık puanıyla manş daveti yapmaz. 6 sistem × 40.000 el: 969 kontrat, +1106 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: after 1♣–(1♦) the negative double now needs four cards in both majors; with one four-card major that suit is bid at the one level (it used to double with hearts only and partner bid 4♠). After partner\'s penalty double and their escape, a 0-3 HCP hand no longer invites game on shortness points. 6 systems × 40,000 deals: 969 contracts, +1106 IMP (all 12 runs positive).' },
@@ -19999,7 +20005,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-19T12:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-19T18:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

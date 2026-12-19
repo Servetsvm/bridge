@@ -1101,6 +1101,11 @@ function cands(x) {
     add(B(3, 4), () => true, { min: 14, cv: 'nmf', t: 'New Minor Forcing reply: no fit, maximum' });
     return L;
   }
+  /* ===== responder after opener's minimum denial of New Minor Forcing / Checkback: 12+ and no major fit = 3NT ===== */
+  if (!oppOpened && opening.seat === p && my.length === 2 && my[1].m && (my[1].m.tag === 'nmf' || my[1].m.tag === 'chk') && pLast && pJust && rhoPass && ourOnly(x) && pLast.call === B(2, 1)) {
+    const ms = my[1].m.ms, cvk = my[1].m.tag;
+    add(B(3, 4), h => h.hcp >= 12 && h.hcp <= 17 && h.len[ms] <= 5, { min: 12, max: 17, cv: cvk, t: 'Game: no major fit, 12+' });
+  }
   /* ===== support double ===== */
   if (!oppOpened && C.supx && opening.seat === x.seat && my.length === 1 && pa.length === 1 && isNum(pa[0].call) && LV(pa[0].call) === 1 && ST(pa[0].call) >= 2 && isNum(x.rhoCall) && ST(x.rhoCall) < 4 && pJust && x.rhoCall < B(2, ST(pa[0].call))) {
     const M = ST(pa[0].call);
