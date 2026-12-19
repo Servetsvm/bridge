@@ -1184,7 +1184,7 @@ function bm3Draw() {
   if (bmStepNo === 'contract') {
     body = `${bmDealNote(boardNo, f._editing)}<div class="bm3-step">${L('Contract')}</div>
       <div class="bm3-keys k4">${[1, 2, 3, 4, 5, 6, 7].map(l => key(f.level === l && !f.isPass, l, `bmSet('lvl',${l})`)).join('')}${key(f.isPass, 'PASS', "bmSet('pass')", 'pass')}</div>
-      ${FX ? '' : `<div class="bm3-keys k1">${key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>`}
+      <div class="bm3-keys k1">${key(false, '⚖️ A · ' + L('Average'), "bmSet('adj')", 'np')}</div>
       <div class="bm3-keys k5">${['♣', '♦', '♥', '♠', 'NT'].map(x => key(f.suit === x && !f.isPass, bmSuitSvg(x), `bmSet('suit','${x}')`, 'suit ' + bmSuitCls(x))).join('')}</div>
       <div class="bm3-keys k3">${key(!f.doubled, '—', "bmSet('dbl','')")}${key(f.doubled === 'X', 'X', "bmSet('dbl','X')", 'dbl')}${key(f.doubled === 'XX', 'XX', "bmSet('dbl','XX')", 'dbl')}</div>`;
     back = `<button class="bm3-cancel" onclick="${FX ? 'sceClose()' : 'bmEntryCancel()'}">✕ ${L('Cancel')}</button>`;
@@ -1243,7 +1243,7 @@ window.bmGo = function (d) {
 // a key: the step's choice; a step with one choice goes on by itself
 window.bmSet = function (k, v) {
   const f = boardForm;
-  if (k === 'adj') { (async () => { if (!await bmTdAuth()) return; bmAdjAsk(f.boardNo); })(); return; }
+  if (k === 'adj') { const X = window._bmFix; if (X) { bmAdjScreen(X.key, f.boardNo, (ns, ew) => sceSaveAdj(ns, ew), () => bm3Draw()); return; } (async () => { if (!await bmTdAuth()) return; bmAdjAsk(f.boardNo); })(); return; }
   if (k === 'np') { (async () => { if (!f.notPlayed && !window._bmFix && !await bmTdAuth()) return; f.notPlayed = !f.notPlayed; if (f.notPlayed) Object.assign(f, { isPass: false, level: null, suit: null, declarer: null, doubled: '', result: 0, leadSuit: '', leadRank: '' }); bm3Draw(); })(); return; }
   if (k !== 'dbl') f.notPlayed = false;
   if (k === 'lvl') { f.level = v; f.isPass = false; }
@@ -1534,7 +1534,7 @@ window.bmAdjScreen=function(k,b,ok,back,cur){
 const ADJ_OPT=[['A-','Average minus','40%'],['A','Average','50%'],['A+','Average plus','60%']];
 function bmAdjDraw(){
   const x=_adj, row=side=>`<div class="bm3-step">${side==='ns'?'NS':'EW'}</div><div class="bm3-keys k3">${ADJ_OPT.map(([v,n,p])=>`<button class="bm3-key adjk${x[side]===v?' active':''}" onclick="bmAdjSet('${side}','${v}')"><b>${v}</b><small>${BM_L(n)} · ${p}</small></button>`).join('')}</div>`;
-  document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w"><div class="bm3-screen">
+  (window._bmFix&&window._bmFix.el()||document.getElementById('panelContent')).innerHTML=`<div class="bm3 bm3w"><div class="bm3-screen">
     <div class="bm3-display"><div class="bm3-contract">${BM_L('Board')} ${bName(x.b)} · ADJ</div><div class="bm3-sub"><span>${BM_L('Adjusted score')}</span></div><div class="bm3-score"><small>NS / EW</small><b>${x.ns} / ${x.ew}</b></div></div>
     <div class="bm3-body">${row('ns')}${row('ew')}</div>
     <div class="bm3-actions"><button class="bm3-cancel" onclick="bmAdjBack()">‹ ${BM_L('Back')}</button><button class="bm3-ok" onclick="bmAdjOk()">✓ OK</button></div></div></div>`;

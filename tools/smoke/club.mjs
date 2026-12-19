@@ -241,6 +241,11 @@ try {
       if (boards !== nb || st !== nb) return `boards ${boards}/${st} of ${nb}`; if (rows !== np) return `ranking rows ${rows} of ${np}`;
       if (!txt.includes(' 3NT N 10 SA ' + want + ' ')) return 'the corrected result is not in it'; return ''; }, new Set(Object.keys(rec.boards).filter(k => !rec.boards[k].notPlayed).map(k => k.split('_')[2])).size, Object.values(rec.pairs).filter(p => !p.isPhantom).length, want);
     if (fed) fail(spec + ', federation file: ' + fed);
+    // ⚖️ A · Average on the results page's correction screen (the user, 2026-12-19)
+    { const ax = await f.evaluate(async k1 => { await ccResultsPage(); const cd0 = confirmDialog; confirmDialog = async () => true; await ccScoreEdit(k1); confirmDialog = cd0; if (!document.querySelector('#sceBox [onclick="bmSet(\'adj\')"]')) return 'no Average key on the correction screen'; bmSet('adj'); if (!document.querySelector('#sceBox .adjk')) return 'the Average screen did not open'; bmAdjSet('ns', 'A+'); bmAdjSet('ew', 'A-'); bmAdjOk(); for (let i = 0; i < 30 && document.getElementById('sceBox'); i++) await new Promise(r => setTimeout(r, 100)); if (document.getElementById('sceBox')) return 'the screen stayed open'; ccResultsClose && ccResultsClose(); return ''; }, k1);
+      if (ax) fail(spec + ', results page Average: ' + ax);
+      const ab2 = (BM().archives.find(a => a && a.state && a.state._startedAt === started) || { boards: {} }).boards[k1], cb2 = BM().boards[k1];
+      if (!ab2 || !cb2 || cb2.contract !== 'ADJ(A+/A-)' || ab2.nsScore !== 'A+' || !cb2.adjusted) fail(`${spec}, results page Average was not saved (${JSON.stringify(cb2)}, archive ${ab2 && ab2.nsScore})`); }
     // Neuberg: board 1 at three tables, board 2 at two → board 2's top 2 scaled to 4: (2+1)·3/2 − 1 = 3.5
     const nbx = await f.evaluate(() => { const M = { '1_1': { ns: 'a', ew: 'x' }, '1_2': { ns: 'b', ew: 'y' }, '1_3': { ns: 'c', ew: 'z' } };
       const B = { '1_1_1': { status: 'done', nsScore: 100 }, '2_1_1': { status: 'done', nsScore: 50 }, '3_1_1': { status: 'done', nsScore: 0 }, '1_1_2': { status: 'done', nsScore: 10 }, '2_1_2': { status: 'done', nsScore: 0 } };

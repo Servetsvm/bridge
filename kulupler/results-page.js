@@ -209,15 +209,18 @@ window.ccScoreEdit=async function(key,fresh){
   renderBoardForm(boardForm.boardNo,vuln,fresh?undefined:b);
 };
 window.sceClose=function(){ window._bmFix=null; const el=document.getElementById('sceBox'); if(el) el.remove(); };
-window.sceSave=async function(){
+// ⚖️ A · Average on the correction screen (the user, 2026-12-19)
+window.sceSaveAdj=function(ns,ew){ return sceSave({contract:`ADJ(${ns}/${ew})`,nsScore:ns,ewScore:ew,adjusted:true,td:true,notPlayed:false,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',leadSuit:'',leadRank:''}); };
+window.sceSave=async function(adj){
   const L=v=>window.i18nText?i18nText(v):v, X=window._bmFix, f=boardForm; if(!X) return;
   let d;
-  if(f.notPlayed) d={contract:'Not played',notPlayed:true,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',leadSuit:'',leadRank:'',nsScore:null,ewScore:null};
+  if(adj&&adj.contract) d=adj;
+  else if(f.notPlayed) d={contract:'Not played',notPlayed:true,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',leadSuit:'',leadRank:'',nsScore:null,ewScore:null};
   else if(f.isPass) d={contract:'PASS',notPlayed:false,level:null,suit:null,declarer:null,result:0,doubled:'',lead:'',leadSuit:'',leadRank:'',nsScore:0,ewScore:0};
   else { if(!f.level||!f.suit||!f.declarer) return; const sc=calcScore(f.level,f.suit,f.declarer,f.result||0,f.vuln,f.doubled), res=f.result||0;
     d={contract:f.level+f.suit+(f.doubled||'')+' '+f.declarer+(res>0?' +'+res:res===0?' =':' '+res),notPlayed:false,level:f.level,suit:f.suit,declarer:f.declarer,result:res,doubled:f.doubled||'',
       lead:f.leadSuit&&f.leadRank?f.leadSuit+f.leadRank:'',leadSuit:f.leadSuit||'',leadRank:f.leadRank||'',nsScore:sc,ewScore:-sc}; }
-  const old=sceBoards()[X.key]||((window._sceOld||{}).key===X.key?{...window._sceOld.b}:{}), nb={...old,...d,vuln:f.vuln,adjusted:false,status:'done',tdFix:Date.now()};
+  const old=sceBoards()[X.key]||((window._sceOld||{}).key===X.key?{...window._sceOld.b}:{}), nb={...old,...d,vuln:f.vuln,adjusted:!!d.adjusted,status:'done',tdFix:Date.now()};
   Object.keys(nb).forEach(k=>{ if(nb[k]===null&&(k==='nsScore'||k==='ewScore')) delete nb[k]; });
   try{ await sceStore(X.key,nb); window._sceOld=null; }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
   sceClose(); toast('✅ '+L('Saved')); if(RUN_OK==='s'&&SRC==null){ scePickBoard(X.t); return; } const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
