@@ -3143,7 +3143,9 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 /* ⚙️ Club settings next to the club's name (the user, 2026-12-18) */
 .clubrow .clubhd{display:flex;align-items:center;gap:10px}
 .clubrow .clubhd .clubname{flex:1;min-width:0}
-.clubrow .clubset{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid #c9a227;background:#fff;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:0}
+.clubrow .clubset{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;padding:0;line-height:1}
+.clubrow .clubset .csi{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:2px solid #c9a227;background:#fff;font-size:32px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.clubrow .clubset small{font-size:14px;font-weight:700;color:#1d4d36;white-space:nowrap}
 .clubrow .clubset:active{transform:scale(.94)}
 
 /* no tournament: the TD's big green ▶ Start a tournament (the user, 2026-12-18); the tools below are then three */
@@ -3156,7 +3158,7 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
    the tool tiles share what is left */
 .clubsfs.one .clubrow{min-height:0;gap:8px;padding:10px 12px}
 .clubsfs.one .clubrow .clubname{padding:2px 0}
-.clubsfs.one .clubrow .clubset{width:54px;height:54px;font-size:28px}
+.clubsfs.one .clubrow .clubset .csi{width:54px;height:54px;font-size:28px}
 .clubsfs.one .clubrow > .muted{margin:0;font-size:14px}
 .clubsfs.one .clubrow > .row2 .cstart{min-height:clamp(92px,14vh,140px)}
 .clubsfs .clubrow > .row2 .btn.cplay[data-clubplay]{min-height:clamp(110px,17vh,150px)}
@@ -3168,7 +3170,8 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 .clubsfs.one.tight .clubrow{gap:6px;padding:8px 10px}
 .clubsfs.one.tight .clubname b{font-size:26px}
 .clubsfs.one.tight .clubname small{font-size:13px}
-.clubsfs.one.tight .clubrow .clubset{width:46px;height:46px;font-size:24px}
+.clubsfs.one.tight .clubrow .clubset .csi{width:46px;height:46px;font-size:24px}
+.clubsfs.one.tight .clubrow .clubset small{font-size:12px}
 .clubsfs.one.tight .clubrow > .row2 .cstart{min-height:0;flex-direction:row;gap:12px;padding:12px}
 .clubsfs.one.tight .cstart .csi{width:44px;height:44px;font-size:22px}
 .clubsfs.one.tight .cstart b{font-size:22px}

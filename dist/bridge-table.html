@@ -3195,7 +3195,9 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 /* ⚙️ Club settings next to the club's name (the user, 2026-12-18) */
 .clubrow .clubhd{display:flex;align-items:center;gap:10px}
 .clubrow .clubhd .clubname{flex:1;min-width:0}
-.clubrow .clubset{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid #c9a227;background:#fff;font-size:32px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);padding:0}
+.clubrow .clubset{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;cursor:pointer;padding:0;line-height:1}
+.clubrow .clubset .csi{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:2px solid #c9a227;background:#fff;font-size:32px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.clubrow .clubset small{font-size:14px;font-weight:700;color:#1d4d36;white-space:nowrap}
 .clubrow .clubset:active{transform:scale(.94)}
 
 /* no tournament: the TD's big green ▶ Start a tournament (the user, 2026-12-18); the tools below are then three */
@@ -3208,7 +3210,7 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
    the tool tiles share what is left */
 .clubsfs.one .clubrow{min-height:0;gap:8px;padding:10px 12px}
 .clubsfs.one .clubrow .clubname{padding:2px 0}
-.clubsfs.one .clubrow .clubset{width:54px;height:54px;font-size:28px}
+.clubsfs.one .clubrow .clubset .csi{width:54px;height:54px;font-size:28px}
 .clubsfs.one .clubrow > .muted{margin:0;font-size:14px}
 .clubsfs.one .clubrow > .row2 .cstart{min-height:clamp(92px,14vh,140px)}
 .clubsfs .clubrow > .row2 .btn.cplay[data-clubplay]{min-height:clamp(110px,17vh,150px)}
@@ -3220,7 +3222,8 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 .clubsfs.one.tight .clubrow{gap:6px;padding:8px 10px}
 .clubsfs.one.tight .clubname b{font-size:26px}
 .clubsfs.one.tight .clubname small{font-size:13px}
-.clubsfs.one.tight .clubrow .clubset{width:46px;height:46px;font-size:24px}
+.clubsfs.one.tight .clubrow .clubset .csi{width:46px;height:46px;font-size:24px}
+.clubsfs.one.tight .clubrow .clubset small{font-size:12px}
 .clubsfs.one.tight .clubrow > .row2 .cstart{min-height:0;flex-direction:row;gap:12px;padding:12px}
 .clubsfs.one.tight .cstart .csi{width:44px;height:44px;font-size:22px}
 .clubsfs.one.tight .cstart b{font-size:22px}
@@ -20280,7 +20283,7 @@ async function showClubs() {
     const logo = id => { let c = (ui.clubLogos || {})[id]; if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(c || '')) return `<img class="clogo clogo-img" src="${c}" alt="">`; if (!/^[AKQJT2-9][SHDC]$/.test(c || '')) c = DEF[Math.max(0, ids.indexOf(id)) % DEF.length];
       return `<span class="clogo${c[1] === 'H' || c[1] === 'D' ? ' r' : ''}"><span class="cr">${c[0] === 'T' ? '10' : c[0]}</span><span class="cs">${SU[c[1]]}</span></span>`; };
     const clubCol = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 6; };   // each club its own colour (always the same)
-    const rows = shown.map(t => `<div class="clubrow cc${clubCol(t.club)}${ui.clubOpen === t.club ? ' open' : ''}${t.tb ? ' live' : ''}">${ui.clubOpen === t.club ? '<div class="clubhd">' : ''}<button class="clubname" data-clubopen="${esc(t.club)}"><b>${logo(t.club)} ${esc(t.c || t.club)}</b>${t.tb ? `<small>🟢 ${esc(t.n || T('Running'))}</small>` : ''}${otOf(t.club).length ? `<small>🌐 ${esc(otOf(t.club)[0].i.n)} · ${esc(ctWhen(otOf(t.club)[0].d))}</small>` : ''}${!t.tb && clubNext((ui.clubInfo || {})[t.club]) ? `<small class="clubnext">⏰ ${esc(clubNext(ui.clubInfo[t.club]))}</small>` : ''}<span class="clubarr">${ui.clubOpen === t.club ? '▾' : '▸'}</span></button>${ui.clubOpen === t.club ? `<button class="clubset" data-clubset="${esc(t.club)}" title="${esc(T('Club settings'))}">⚙️</button></div>` : ''}` +
+    const rows = shown.map(t => `<div class="clubrow cc${clubCol(t.club)}${ui.clubOpen === t.club ? ' open' : ''}${t.tb ? ' live' : ''}">${ui.clubOpen === t.club ? '<div class="clubhd">' : ''}<button class="clubname" data-clubopen="${esc(t.club)}"><b>${logo(t.club)} ${esc(t.c || t.club)}</b>${t.tb ? `<small>🟢 ${esc(t.n || T('Running'))}</small>` : ''}${otOf(t.club).length ? `<small>🌐 ${esc(otOf(t.club)[0].i.n)} · ${esc(ctWhen(otOf(t.club)[0].d))}</small>` : ''}${!t.tb && clubNext((ui.clubInfo || {})[t.club]) ? `<small class="clubnext">⏰ ${esc(clubNext(ui.clubInfo[t.club]))}</small>` : ''}<span class="clubarr">${ui.clubOpen === t.club ? '▾' : '▸'}</span></button>${ui.clubOpen === t.club ? `<button class="clubset" data-clubset="${esc(t.club)}" title="${esc(T('Club settings'))}"><span class="csi">⚙️</span><small>${esc(T('Settings'))}</small></button></div>` : ''}` +
       (ui.clubOpen !== t.club ? '' : (t.tb ? `<div class="row2"><button class="btn gold cplay" data-clubplay="${esc(t.club)}"><span class="cpi"><svg viewBox="2 8 60 50" width="60" height="52" aria-hidden="true"><path d="M8 26h48l-4 8H12z" fill="#7a4a22"/><ellipse cx="32" cy="24" rx="27" ry="9" fill="#8b5a2b"/><ellipse cx="32" cy="22.5" rx="23" ry="7" fill="#1f7a3e"/><rect x="24" y="17" width="7" height="10" rx="1.2" fill="#fff" stroke="#333" stroke-width=".6" transform="rotate(-12 27 22)"/><rect x="33" y="17" width="7" height="10" rx="1.2" fill="#fff" stroke="#333" stroke-width=".6" transform="rotate(12 36 22)"/><text x="27.5" y="24" font-size="6" text-anchor="middle" fill="#c0392b" transform="rotate(-12 27 22)">♥</text><text x="36.5" y="24" font-size="6" text-anchor="middle" fill="#111" transform="rotate(12 36 22)">♠</text><path d="M14 33l-3 22M50 33l3 22M24 34l-1 18M40 34l1 18" stroke="#5c3617" stroke-width="3.5" stroke-linecap="round"/></svg></span><b>${T('Table No')}</b></button></div>` : '') + otRows(t.club) + (t.tb || otLive(t.club) ? '' : `<div class="muted">${T('No tournament at this club now.')}</div><div class="row2"><button class="btn cstart" data-clubadmin="${esc(t.club)}"><span class="csi">▶</span><b>${T('Start a tournament')}</b></button></div>`)) +   // Table No first, then the online card (the user, 2026-12-13)
       (ui.clubOpen !== t.club ? '' :
         (x => `<div class="row4 clubtools ct4${t.tb || x ? '' : ' ct3'}">${t.tb || x ? `<button class="btn" data-clubadmin="${esc(t.club)}">🧑‍⚖️ ${T('TD (tables)')}</button>` : ''}` + (x ? `<button class="btn" data-ctresopen="${esc(x.club + '|' + x.id)}" data-cttab="pair">🔀 ${T('Pairings')}</button>` : `<button class="btn" data-clubmov="${esc(t.club)}">🔀 ${T('Movement')}</button>`) + `<button class="btn" data-clubscr="${esc(t.club)}">📺 ${T('Screen')}</button><button class="btn" data-clubres="${esc(t.club)}">📄 ${T('Results')}</button></div>`)(otLive(t.club))
