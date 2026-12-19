@@ -1751,13 +1751,52 @@ function generic(x, h) {
   return { call, m };
 }
 
+// the convention a meaning stands for (a card's convention, or a key-card / ace / quantitative ask): partner reads a
+// call by its first meaning, so the robot never gives a call another meaning than the one its card gives it
+// (only artificial meanings: Forcing 1NT, 2/1, Walsh and the jump shifts name a sequence, the calls in it stay natural)
+const CVK = new Set(E.CONVS.map(c => c.k).filter(k => !['fnt', 'twoOverOne', 'walsh', 'wjs', 'sjs', 'lav', 'udca', 'roman'].includes(k)));
+const cvOf = m => !m ? null : ['bw', 'gerb', 'q'].includes(m.tag) ? m.tag : CVK.has(m.cv) ? m.cv : null;
 function aiBid(auc, seat, hand, cards) {
-  const x = ctxOf(auc, seat, cards), h = ev(hand);
-  for (const c of cands(x)) if (isLegal(auc, seat, c.call) && c.test(h)) return wAsk(x, h, { call: c.call, m: c.m });
-  const r = wAsk(x, h, generic(x, h));
+  const x = ctxOf(auc, seat, cards), h = ev(hand), L = cands(x), first = new Map();
+  for (const c of L) if (!first.has(c.call)) first.set(c.call, c);
+  let skipped = null;
+  for (const c of L) if (isLegal(auc, seat, c.call) && c.test(h)) {
+    // 1♥–3♣ is Ghestem on this card, 1NT–2♣ Landy, 1NT–(2♥)–X Stolen Bid, 1♠–2NT Jacoby: not a natural call as well
+    const k = first.get(c.call); if (k !== c && cvOf(k.m) && cvOf(k.m) !== cvOf(c.m)) {
+      // a natural 2NT with a stopper (2♦–X–P–2NT) where 2NT is Lebensohl on this card: game values bid 3NT at once
+      if (c.call === B(2, 4) && h.hcp >= 8 && isLegal(auc, seat, B(3, 4)) && !cvOf(explainCall(auc, seat, B(3, 4), cards))) return { call: B(3, 4), m: explainCall(auc, seat, B(3, 4), cards) };
+      if (!skipped) skipped = c; continue;
+    }
+    if (c.call === 'P' && skipped && x.pa.length) break;
+    return wAsk(x, h, { call: c.call, m: c.m });
+  }
+  let r = agreeMeaning(x, h, wAsk(x, h, generic(x, h)), auc, seat, cards);
+  // nothing else fits and the robot would pass: the call it found first is still better than a pass in a forcing auction
+  if (skipped && r.call === 'P' && x.pa.length) return wAsk(x, h, { call: skipped.call, m: skipped.m });
   // a call the explanations read more narrowly (responder's invitational 2NT after a one-level reply: 11-12) carries
   // that meaning, so partner reads a robot's call as a player's (1♣–1♦–1♠–2NT: opener with 12 passes, both times)
   if (r.call === B(2, 4)) { const em = explainCall(auc, seat, r.call, cards); if (em && em.min != null && em.max != null) return { call: r.call, m: em }; }
+  return r;
+}
+// a call the robot finds itself (no rule of the list) must mean to partner what it means to the robot: a key-card ask
+// partner would read as natural or quantitative becomes 4NT or the slam itself; a natural call partner would read as a
+// convention (4♣ Gerber, 4♦ Minorwood, 3♠ Bergen, 2NT Jacoby) goes one level up, to 3NT or pass
+function agreeMeaning(x, h, r, auc, seat, cards) {
+  const em = explainCall(auc, seat, r.call, cards), a = cvOf(r.m), b = cvOf(em);
+  if (a === b) return r;
+  const reads = (c, want) => isLegal(auc, seat, c) && cvOf(explainCall(auc, seat, c, cards)) === want;
+  // Minorwood / Voidwood partner would read as natural: ask with 4NT instead
+  if (r.m && (r.m.cv === 'minorwood' || r.m.cv === 'voidwood') && r.m.trump != null) {
+    const e4 = isLegal(auc, seat, B(4, 4)) && explainCall(auc, seat, B(4, 4), cards);
+    if (e4 && e4.tag === 'bw' && e4.trump === r.m.trump) return { call: B(4, 4), m: e4 };
+    return r;
+  }
+  if (a || !b || r.call === B(4, 4) || !isNum(r.call)) return r;
+  // a natural call partner would read as a convention: an invitation passes, otherwise the same suit one level up, else 3NT
+  if (r.m && /invitation/i.test(r.m.t || '') && LV(r.call) >= 4) return { call: 'P', m: { t: 'Pass' } };
+  for (const c of [r.call + 5, B(3, 4)]) if (c <= B(5, 4) && reads(c, null)) return { call: c, m: explainCall(auc, seat, c, cards) };
+  // a natural 2NT partner reads as Lebensohl: with a stopper-showing invitation, simply bid game
+  if (r.call === B(2, 4) && h.hcp >= 8 && isLegal(auc, seat, B(3, 4))) return { call: B(3, 4), m: explainCall(auc, seat, B(3, 4), cards) };
   return r;
 }
 // a robot without a stopper in their suit asks with a Western cue bid rather than bidding 3NT itself

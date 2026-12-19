@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1033`, kulüpler `kulup-v365`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1034`, kulüpler `kulup-v365`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1033`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-19
+- Robotlar konvansiyon kartına sadık (kullanıcı): denetim scratchpad h/audit.js (her robot teklifinde kartta kapalı konvansiyon kullanıldı mı + robotun anlamı `explainCall` okumasıyla aynı mı; rastgele kartlar dışlamalara uyar). Kapalı konvansiyon kullanımı 0 çıktı; çakışmalar (Ghestem açıkken 3♣ zayıf baraj, Landy açıkken doğal 2♣, Stolen'da ceza X, Jacoby 2SA/Bergen/Gerber/Minorwood/precAsk) düzeltildi: `aiBid` bir teklifin ilk anlamı başka bir yapay konvansiyonsa (`cvOf`, `CVK`; fnt/2/1/Walsh/jump shift aile adı sayılmaz) o adayı atlar (2SA doğal + Lebensohl ise 8+ ile 3SA; başka aday yoksa ve pas çıkacaksa atlanan kullanılır), `agreeMeaning` generic sonucunu ortağın okumasına uydurur (Minorwood/Voidwood → 4SA, 4+ seviyede davet → pas, doğal teklif → bir üst seviye / 3SA). Ceza X → pas denendi (−200), atıldı. cmpold 6 sistem × 20000 × 2 deste: 1415 kontrat, +901 IMP (10/12 artı). ROBOT_LEARNED v1034, ROBOT_FIX_AT 20:00 UTC. v1034.
 - Kulüp kartında ⚙️ çarkın altında "Ayarlar" yazısı (kullanıcının ekranı; `.clubset` artık `.csi` yuvarlak + `small` T('Settings'), 10 dil zaten vardı). v1033.
 - Nora'nın son 60 eli incelendi (kullanıcı izniyle; yeni elle çalışan Action `.github/workflows/robot-review.yml`: oyuncunun `data/<pin>/hist` + `roboterr/<ad>` kayıtlarını çalıştırmada verilen RSA açık anahtarıyla şifreleyip iş günlüğüne yazar, özel anahtar scratchpad rv/): 60 elde alana karşı +1,9 IMP; kayıtlı kart hatalarının çoğu rakip robotların. Düzeltme: NMF/Checkback'e açıcı 2♦ (en düşük) cevap verince 12+ ortak 3SA (önce 2SA davet). Daha geniş kural (uyum/davet) cmpold'da eksi çıktı, atıldı. Robot-robot 6 sistem × 20000: 0 değişiklik. ROBOT_LEARNED v1032. v1032.
 - Öğrenme raporundan robot (kullanıcı raporu yapıştırdı; 8 örnek scratchpad h/rep10.json): 2SA açışına / 2♣–2♦–2SA'ya Stayman sonrası cevapçı puanını sayar (11-12 4SA kantitatif, 13-15 6SA / uyumda 6M, 16+ 7SA; 3SA/4M en çok 10/12). Kalan 7 örnek (rekabet, şanslı dağılım, 14 puanla 1SA–3SA) dokunulmadı. cmpold 6 sistem × 20000 × 2 deste (seed 7, 11): 56 kontrat, +121 IMP, hiçbiri eksi. ROBOT_LEARNED v1031, ROBOT_FIX_AT 2026-12-19 12:00 UTC. v1031.
