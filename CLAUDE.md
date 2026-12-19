@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1028`, kulüpler `kulup-v363`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1029`, kulüpler `kulup-v364`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1028`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-19
+- Sonuç sayfasında TD ✏️ skor düzeltmesi de önce siler (kullanıcının ekranı): "Eski skor silinsin ve yeniden girilsin mi?" → skor `boards` + arşivden silinir (`sceStore`, results-page.js), boş BridgeScore ekranı, OK yine ikisine yazar (sonuçlar değişir); İptal'de skor silinmiş kalır. club.mjs denetler. v1029 / kulup-v364.
 - Alanya turnuvası sonrası (kullanıcı; DB yalnız okundu): (1) TD bitmiş turnuvada board düzeltince yalnız `bm/boards` değişiyordu, sonuçlar arşivden okunduğu için değişmiyordu (2_2_2 ADJ arşivde eski 4♠ E =) → `curArcSync` (core.js) `bmTdPut`, TD düzeltmesi ve A·Ortalama'da arşiv kopyasını da yazar. (2) TD ✏️ düzelt (masa TD menüsü `bmTdEdit`, TD konsolu `tdcEdit`): önce "Eski skor silinsin ve yeniden girilsin mi?" → silinir → boş BridgeScore ekranı. (3) Ekran sıralamasında MP uzun kesirli (Neuberg) yazılıp yüzdeyle üst üste biniyordu → bir ondalık; yönsüz (Howell) çiftte 🟡 yok. (4) BridgeScore telefonu bütün turnuva sahibinde (kullanıcı: yalnız TD çıkarır): "Yanlış masa mı? Masanı seç" (şifresiz başka masa, `bgSwitchTable` çağrılmıyor) kalktı, 🚪 Masadan çık TD şifresi ister, TD'nin çıkardığı telefon (`bgKicked`) çiftini artık izlemez (`bmSeatForget`); uygulama kapanıp açılınca süren turnuvadaki `bg_seat` (sid ≤ 8 saat, `gate/live` ts ile aynı turnuva) → doğrudan BridgeScore, çiftin bu turdaki masası (`bsResume`, app.js). Kayıtlarda bugün 7 TD devralması (kicks) ve 9. turda bir telefonun Masa 1'den Masa 3'e TD ile geçtiği görüldü. club.mjs TD ekranı düzeltmesini (arşiv + önce sil) denetler; follow 4½ 3x27 geçti. 1 yazı 10 dil. v1028 / kulup-v363.
 
 ### 2026-12-18

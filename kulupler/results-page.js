@@ -184,8 +184,21 @@ window.ccNamesSave=async function(){
 };
 // a score corrected by the TD (in the same mode as the names): the contract, who played it, the tricks, the lead → the score again
 const sceBoards=()=>withSrc(()=>getBoards());
-window.ccScoreEdit=function(key,fresh){
-  const b=sceBoards()[key]; if(!b) return;
+// stores one board result (null = deleted) in the running tournament (+ its archive copy) or in the archive shown
+async function sceStore(key,nb){
+  const put=o=>{ if(nb) o[key]=nb; else delete o[key]; };
+  if(SRC==null){ const B=JSON.parse(JSON.stringify(getBoards())); put(B); await setBoards(B);
+    const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; put(A[k].boards); }); }
+  else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; put(A[k].boards); }); if(j<0) throw new Error('gone'); SRC=j; }
+}
+window.ccScoreEdit=async function(key,fresh){
+  const L=v=>window.i18nText?i18nText(v):v;
+  let b=sceBoards()[key]; if(!b) return;
+  // the user (2026-12-19): the old score is deleted first, then the score is entered again
+  if(!fresh){ const [,,bn0]=key.split('_'); if(!await confirmDialog(L('Delete the old score and enter it again?'),{title:L('Board')+' '+bn0,confirmLabel:L('Delete')})) return;
+    try{ await sceStore(key,null); }catch(e){ toast('❌ '+L('Not saved — please log in again')); return; }
+    window._sceOld={key,b}; ccResultsDraw(); fresh=1; }
+  else window._sceOld={key,b};
   const [t,r,bn]=key.split('_'), x=withSrc(()=>({s:getState(),m:getMovements()[r+'_'+t]||{},P:getPairs()}));
   let el=document.getElementById('sceBox'); if(!el){ el=document.createElement('div'); el.id='sceBox'; document.body.appendChild(el); }
   el.style.cssText='position:fixed;inset:0;z-index:100000;overflow:auto;background:var(--bg,#e3ebe5)';
@@ -204,13 +217,9 @@ window.sceSave=async function(){
   else { if(!f.level||!f.suit||!f.declarer) return; const sc=calcScore(f.level,f.suit,f.declarer,f.result||0,f.vuln,f.doubled), res=f.result||0;
     d={contract:f.level+f.suit+(f.doubled||'')+' '+f.declarer+(res>0?' +'+res:res===0?' =':' '+res),notPlayed:false,level:f.level,suit:f.suit,declarer:f.declarer,result:res,doubled:f.doubled||'',
       lead:f.leadSuit&&f.leadRank?f.leadSuit+f.leadRank:'',leadSuit:f.leadSuit||'',leadRank:f.leadRank||'',nsScore:sc,ewScore:-sc}; }
-  const old=sceBoards()[X.key]||{}, nb={...old,...d,vuln:f.vuln,adjusted:false,status:'done',tdFix:Date.now()};
+  const old=sceBoards()[X.key]||((window._sceOld||{}).key===X.key?{...window._sceOld.b}:{}), nb={...old,...d,vuln:f.vuln,adjusted:false,status:'done',tdFix:Date.now()};
   Object.keys(nb).forEach(k=>{ if(nb[k]===null&&(k==='nsScore'||k==='ewScore')) delete nb[k]; });
-  try{
-    if(SRC==null){ const B=JSON.parse(JSON.stringify(getBoards())); B[X.key]=nb; await setBoards(B);
-      const st=getState()._startedAt, a=st&&(await archivesFresh()).find(x=>x&&x.state&&x.state._startedAt===st); if(a) await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[X.key]=nb; }); }
-    else { const a=resArc()[SRC]; const j=await archiveChange(arcKey(a),(A,k)=>{ A[k].boards=A[k].boards||{}; A[k].boards[X.key]=nb; }); if(j<0) throw new Error('gone'); SRC=j; }
-  }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
+  try{ await sceStore(X.key,nb); window._sceOld=null; }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
   sceClose(); toast('✅ '+L('Saved')); if(RUN_OK==='s'&&SRC==null){ scePickBoard(X.t); return; } const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
 };
 function pageHtml(withBar){
