@@ -1140,7 +1140,8 @@ function cands(x) {
       } else if (mm.tag === 'stay') {
         const aS = ST(ans);
         if (aS === 2 || aS === 3) {
-          A(B(4, aS), h => h.len[aS] >= 4 && (lv === 2 || h.hcp >= 10) && h.hcp <= 15, { min: lv === 1 ? 10 : 4, len: { [aS]: 4 }, t: 'Major fit: game' });
+          if (lv === 2) A(B(6, aS), h => h.len[aS] >= 4 && h.hcp >= 13 && h.hcp <= 15, { min: 13, max: 15, len: { [aS]: 4 }, t: 'Major fit: small slam' });
+          A(B(4, aS), h => h.len[aS] >= 4 && (lv === 2 || h.hcp >= 10) && h.hcp <= (lv === 2 ? 12 : 15), { min: lv === 1 ? 10 : 4, len: { [aS]: 4 }, t: 'Major fit: game' });
           if (lv === 1) A(B(3, aS), h => h.len[aS] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [aS]: 4 }, t: 'Major fit: invitational' });
         }
         if (aS === 1 && C.smolen) {
@@ -1152,7 +1153,12 @@ function cands(x) {
         if (aS === 1 && lv === 1) for (const M of [3, 2]) A(B(2, M), h => h.len[M] >= 5 && h.len[otherMajor(M)] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [M]: 5, [otherMajor(M)]: 4 }, cv: 'stayman', t: 'Five ' + SUIT[M] + ' and four ' + SUIT[otherMajor(M)] + ', invitational' });
         if (aS === 2 && lv === 1) A(B(2, 3), h => h.len[3] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { 3: 4 }, t: 'Four spades, invitational' });
         if (lv === 1) A(B(2, 4), h => h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
-        A(B(3, 4), h => h.hcp <= 15, { min: lv === 1 ? 10 : 4, max: 15, t: 'Game' });
+        if (lv === 2) {   // opposite a 2NT (or 2♣–2♦–2NT) opener: slam values still count after Stayman
+          A(B(4, 4), h => h.hcp >= 11 && h.hcp <= 12, { min: 11, max: 12, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, 11-12 HCP' });
+          A(B(6, 4), h => h.hcp >= 13 && h.hcp <= 15, { min: 13, max: 15, t: 'Small slam' });
+          A(B(7, 4), h => h.hcp >= 16, { min: 16, t: 'Grand slam' });
+        }
+        A(B(3, 4), h => h.hcp <= (lv === 2 ? 10 : 15), { min: lv === 1 ? 10 : 4, max: lv === 2 ? 10 : 15, t: 'Game' });
       } else {
         const M = ST(ans);
         if (lv === 1 && ans === B(3, M)) {

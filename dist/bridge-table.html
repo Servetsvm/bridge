@@ -4596,7 +4596,8 @@ function cands(x) {
       } else if (mm.tag === 'stay') {
         const aS = ST(ans);
         if (aS === 2 || aS === 3) {
-          A(B(4, aS), h => h.len[aS] >= 4 && (lv === 2 || h.hcp >= 10) && h.hcp <= 15, { min: lv === 1 ? 10 : 4, len: { [aS]: 4 }, t: 'Major fit: game' });
+          if (lv === 2) A(B(6, aS), h => h.len[aS] >= 4 && h.hcp >= 13 && h.hcp <= 15, { min: 13, max: 15, len: { [aS]: 4 }, t: 'Major fit: small slam' });
+          A(B(4, aS), h => h.len[aS] >= 4 && (lv === 2 || h.hcp >= 10) && h.hcp <= (lv === 2 ? 12 : 15), { min: lv === 1 ? 10 : 4, len: { [aS]: 4 }, t: 'Major fit: game' });
           if (lv === 1) A(B(3, aS), h => h.len[aS] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [aS]: 4 }, t: 'Major fit: invitational' });
         }
         if (aS === 1 && C.smolen) {
@@ -4608,7 +4609,12 @@ function cands(x) {
         if (aS === 1 && lv === 1) for (const M of [3, 2]) A(B(2, M), h => h.len[M] >= 5 && h.len[otherMajor(M)] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [M]: 5, [otherMajor(M)]: 4 }, cv: 'stayman', t: 'Five ' + SUIT[M] + ' and four ' + SUIT[otherMajor(M)] + ', invitational' });
         if (aS === 2 && lv === 1) A(B(2, 3), h => h.len[3] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { 3: 4 }, t: 'Four spades, invitational' });
         if (lv === 1) A(B(2, 4), h => h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
-        A(B(3, 4), h => h.hcp <= 15, { min: lv === 1 ? 10 : 4, max: 15, t: 'Game' });
+        if (lv === 2) {   // opposite a 2NT (or 2♣–2♦–2NT) opener: slam values still count after Stayman
+          A(B(4, 4), h => h.hcp >= 11 && h.hcp <= 12, { min: 11, max: 12, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, 11-12 HCP' });
+          A(B(6, 4), h => h.hcp >= 13 && h.hcp <= 15, { min: 13, max: 15, t: 'Small slam' });
+          A(B(7, 4), h => h.hcp >= 16, { min: 16, t: 'Grand slam' });
+        }
+        A(B(3, 4), h => h.hcp <= (lv === 2 ? 10 : 15), { min: lv === 1 ? 10 : 4, max: lv === 2 ? 10 : 15, t: 'Game' });
       } else {
         const M = ST(ans);
         if (lv === 1 && ans === B(3, M)) {
@@ -17707,6 +17713,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 1031, tr: 'Öğrenme raporundan: 2SA açışına (ya da 2♣–2♦–2SA\'ya) Stayman soran el artık puanını unutmaz: 11-12 puanla kantitatif 4SA, 13-15 ile 6SA (majör uyumunda 6M), 16+ ile 7SA (2♣–2♦–2SA–3♣–3♦–3SA 13 löve yapmıştı). 6 sistem × 40.000 el: 56 kontrat, +121 IMP (hiçbir ölçüm eksi değil).', en: 'From the learning report: a hand that uses Stayman over 2NT (or 2♣–2♦–2NT) no longer forgets its strength: 11-12 HCP bids a quantitative 4NT, 13-15 bids 6NT (6M with a major fit), 16+ bids 7NT (2♣–2♦–2NT–3♣–3♦–3NT had made 13 tricks). 6 systems × 40,000 deals: 56 contracts, +121 IMP (no run negative).' },
   { v: 966, tr: 'Öğrenme raporundan: ortak 2SA ile iki minör (Unusual) gösterince 12+ puanlı ve uyumlu el artık en ucuz minörü değil manşı (5♣/5♦) söyler (1♠ 2SA – 3♣\'te kalıp 6♣ kaçırılıyordu). Ortağın 3 seviyesi majör barajına 15+ puan ve iki kartla 3SA yerine 4M (3♠ – 3SA 8 löve kalmıştı). 6 sistem × 40.000 el: 156 kontrat, +446 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: when partner shows both minors with an Unusual 2NT, a 12+ HCP hand with a fit now bids game (5♣/5♦), not the cheapest minor (1♠ 2NT – 3♣ stopped and missed 6♣). Over partner\'s 3-level major preempt, 15+ HCP and a doubleton bid 4M instead of 3NT (3♠ – 3NT made only 8 tricks). 6 systems × 40,000 deals: 156 contracts, +446 IMP (all 12 runs positive).' },
   { v: 869, tr: 'Öğrenme raporundan: 1♣–(1♦) sonrası negatif kontr artık iki majörde de 4\'lü ister; tek 4\'lü majörle o renk 1 seviyesinde söylenir (eskiden tek kupayla kontr edip ortağı 4♠\'e götürüyordu). Ortak cezalı kontr edip rakip kaçınca, kendi renk söylememiş ortağıyla 0-3 puanlık el artık kısalık puanıyla manş daveti yapmaz. 6 sistem × 40.000 el: 969 kontrat, +1106 IMP (12 ölçümün hepsi artı).', en: 'From the learning report: after 1♣–(1♦) the negative double now needs four cards in both majors; with one four-card major that suit is bid at the one level (it used to double with hearts only and partner bid 4♠). After partner\'s penalty double and their escape, a 0-3 HCP hand no longer invites game on shortness points. 6 systems × 40,000 deals: 969 contracts, +1106 IMP (all 12 runs positive).' },
   { v: 786, tr: 'BEN ile ikinci tarama: ortağın 3SA\'sından sonra 4SA artık şlem daveti (kantitatif); 1♠–3♥ gibi atlamalı yeni renk 6\'lı davet (9-12); uyum varken yeni renk zorlayıcı, atlamalıysa splinter; manş zorlamasında doğal teklifler pas geçilmez; RKCB kozu splinter ve yapay tekliflerden sonra doğru bulunur; zorunlu cevapta ortağın doğal minörüne 5 seviyesi. 6 sistem × 40.000 el: 49 kontrat, +47 IMP; BEN ile 600 el: +28 IMP.', en: 'Second BEN scan: 4NT after partner\'s 3NT is now a quantitative slam try; a jump new suit like 1♠–3♥ is a 6-card invitation (9-12); a new suit after a fit is forcing, a splinter if it jumps; natural bids in a game force are not passed; the RKCB trump suit is found after splinters and artificial bids; a forced answer goes to 5 of partner\'s natural minor. 6 systems × 40,000 deals: 49 contracts, +47 IMP; 600 boards with BEN: +28 IMP.' },
@@ -19992,7 +19999,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-13T09:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-19T12:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {
