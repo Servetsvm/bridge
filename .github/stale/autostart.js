@@ -8,9 +8,11 @@ const DB = 'https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase
 const SECRET = process.env.FIREBASE_DB_SECRET, DRY = !!process.env.DRY;
 if (!SECRET) { console.log('No FIREBASE_DB_SECRET'); process.exit(1); }
 const url = p => `${DB}/${p}.json?auth=${SECRET}`;
-const get = async p => { const r = await fetch(url(p)); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
-const put = async (p, v) => { if (DRY) return; const r = await fetch(url(p), { method: 'PUT', body: JSON.stringify(v) }); if (!r.ok) throw new Error('PUT ' + p + ' ' + r.status); };
-const del = async p => { if (DRY) return; await fetch(url(p), { method: 'DELETE' }); };
+// a dropped connection (GitHub's network, 2026-12-20) is tried again up to 3 times
+const fetchR = async (u, o) => { for (let i = 0; ; i++) { try { return await fetch(u, o); } catch (e) { if (i >= 3) throw e; await new Promise(r => setTimeout(r, 3000 * (i + 1))); } } };
+const get = async p => { const r = await fetchR(url(p)); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
+const put = async (p, v) => { if (DRY) return; const r = await fetchR(url(p), { method: 'PUT', body: JSON.stringify(v) }); if (!r.ok) throw new Error('PUT ' + p + ' ' + r.status); };
+const del = async p => { if (DRY) return; await fetchR(url(p), { method: 'DELETE' }); };
 const BEFORE = 30, AFTER = 60, TABLES = 10, BOARDS = 24;
 
 // the date, the weekday (1 Monday … 7 Sunday) and the minutes of the day on a club's clock

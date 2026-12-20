@@ -60,6 +60,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1034`, kul�
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
+### 2026-12-20
+- GitHub'dan "❌ Unutulan turnuvayı kapatma: HATA" mesajı (kullanıcı): Firebase bağlantısı bir kez koptu (ECONNRESET, autostart.js), önceki/sonraki çalışmalar başarılı. Artık close.js ve autostart.js kopan bağlantıyı 3 kez yeniden dener (`fetchR`).
+
 ### 2026-12-19
 - Robotlar konvansiyon kartına sadık (kullanıcı): denetim scratchpad h/audit.js (her robot teklifinde kartta kapalı konvansiyon kullanıldı mı + robotun anlamı `explainCall` okumasıyla aynı mı; rastgele kartlar dışlamalara uyar). Kapalı konvansiyon kullanımı 0 çıktı; çakışmalar (Ghestem açıkken 3♣ zayıf baraj, Landy açıkken doğal 2♣, Stolen'da ceza X, Jacoby 2SA/Bergen/Gerber/Minorwood/precAsk) düzeltildi: `aiBid` bir teklifin ilk anlamı başka bir yapay konvansiyonsa (`cvOf`, `CVK`; fnt/2/1/Walsh/jump shift aile adı sayılmaz) o adayı atlar (2SA doğal + Lebensohl ise 8+ ile 3SA; başka aday yoksa ve pas çıkacaksa atlanan kullanılır), `agreeMeaning` generic sonucunu ortağın okumasına uydurur (Minorwood/Voidwood → 4SA, 4+ seviyede davet → pas, doğal teklif → bir üst seviye / 3SA). Ceza X → pas denendi (−200), atıldı. cmpold 6 sistem × 20000 × 2 deste: 1415 kontrat, +901 IMP (10/12 artı). ROBOT_LEARNED v1034, ROBOT_FIX_AT 20:00 UTC. v1034.
 - Kulüp kartında ⚙️ çarkın altında "Ayarlar" yazısı (kullanıcının ekranı; `.clubset` artık `.csi` yuvarlak + `small` T('Settings'), 10 dil zaten vardı). v1033.
