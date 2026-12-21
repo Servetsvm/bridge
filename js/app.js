@@ -652,7 +652,7 @@ function pracNames() { return pracList().map(pracName).join(', '); }
 // does a practised convention ever come up in the base system? a short search in the background, one convention at a
 // time; the answer is kept per system and convention, and a "no" shows a warning under the choice. Rare conventions
 // (about one deal in a thousand or fewer) are not checked: a short search would miss them even where they belong.
-const PRAC_CHK = {}, PRAC_RARE = new Set(['benji', 'gerber', 'smolen', 'puppet', 'texasInt', 'fsf', 'respx', 'gamb', 'sjs', 'lav', 'roman', 'udca']), PRAC_Q = [];
+const PRAC_CHK = {}, PRAC_RARE = new Set(['benji', 'gerber', 'smolen', 'puppet', 'texasInt', 'fsf', 'respx', 'gamb', 'bwk', 'sjs', 'lav', 'roman', 'udca']), PRAC_Q = [];
 function pracCheck(k) {
   if (PRAC_RARE.has(k)) return true;
   const key = (SET.sys || 'twoone') + ':' + k;
@@ -1870,7 +1870,7 @@ function acctLoad(k) {
 const PRAC_GROUPS = [
   ['After 1NT', ['stayman', 'puppet', 'fourWay', 'smolen', 'texas', 'leb', 'lebw', 'baron', 'stolen']],
   ['Major openings', ['j2nt', 'bergen', 'splinter', 'serious', 'drury', 'jordan', 'gazilli', 'flannery', 'benji']],
-  ['Slam bidding', ['rkc', 'rkc0314', 'gerber', 'minorwood', 'voidwood']],
+  ['Slam bidding', ['rkc', 'rkc0314', 'bwk', 'gerber', 'minorwood', 'voidwood']],
   ['When they bid', ['capp', 'dont', 'landy', 'michaels', 'ghestem', 'supx', 'respx']],
   ['Responses and more', ['twoOverOne', 'invMin', 'walsh', 'wjs', 'sjs', 'nmf', 'xyz', 'chk', 'precAsk', 'fsf', 'ogust', 'gamb', 'kokish']],
 ];
@@ -1879,7 +1879,7 @@ function pracHtml() {
   // the title with its explanation; under it two drop-downs: the base system (one) and the conventions to practise
   // (any number, your system's first); under each, what is chosen
   const sel = pracList(), cur = E.sysOf(SET.sys);
-  const sysName = k => ({ twoone: '2/1 Game Force', sayc: 'SAYC', acol: 'Acol', sef: 'French Standard', precision: 'Precision Club', polish: 'Polish Club' })[k] || (E.SYSTEMS.find(s => s.k === k) || {}).n || k;
+  const sysName = k => ({ twoone: '2/1 Game Force', sayc: 'SAYC', acol: 'Acol', svensk: 'Svensk', sef: 'French Standard', precision: 'Precision Club', polish: 'Polish Club' })[k] || (E.SYSTEMS.find(s => s.k === k) || {}).n || k;
   const bid = c => pracKnown(c.k) && !CARD_KEYS.includes(c.k), on = E.CONVS.filter(c => SET.conv[c.k] && bid(c)), off = E.CONVS.filter(c => !SET.conv[c.k] && bid(c));
   const item = (attr, k, label, checked) => `<label class="pdi${checked ? ' on' : ''}"><input type="checkbox" ${attr}="${k}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
   const sysPanel = ui.pracDrop === 'sys' ? `<div class="pdpanel"><div class="pdh">${T('Base system')}</div>${E.SYSTEMS.map(s => item('data-pdsys', s.k, esc(sysName(s.k)), sysIs(s.k))).join('')}<button class="btn gold pddone" id="pdDone">${T('Done')}</button></div>` : '';
@@ -2405,7 +2405,7 @@ const CONV_SHORT = { flannery: 'Flannery', voidwood: 'Voidwood', ghestem: 'Ghest
 function convLine(p) {
   if (p.cline && p.cline.trim()) return esc(p.cline.trim());   // the player wrote it themselves
   const y = p.sys && p.sys !== 'none' ? E.sysOf(p.sys) : null;
-  const head = y ? [{ twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish Club' }[y.k] || y.k, y.maj5 ? '5-card majors' : '4-card majors', '1NT ' + y.nt[0] + '-' + y.nt[1]] : [];
+  const head = y ? [{ twoone: '2/1', sayc: 'SAYC', acol: 'Acol', svensk: 'Svensk', sef: 'SEF', precision: 'Precision', polish: 'Polish Club' }[y.k] || y.k, y.maj5 ? '5-card majors' : '4-card majors', '1NT ' + y.nt[0] + '-' + y.nt[1]] : [];
   const on = p.conv ? Object.keys(CONV_SHORT).filter(k => p.conv[k]).map(k => CONV_SHORT[k]) : [];
   return esc([...head, ...on].join(', '));
 }
@@ -3345,7 +3345,7 @@ const fileDay = () => new Date().toISOString().slice(0, 10);
 /* Practice boards (the owner, 2026-12-05): a club's TD chooses conventions and systems (any number of each) and gets the
    files for the dealing machine — PBN, DLM (Dealer4), DUP (Duplimate), BRI: on every board the robots, bidding with
    one of the conventions on, use it. The robots' auction goes with each board (PBN). A full page. */
-const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
+const PF_SYS = { twoone: '2/1', sayc: 'SAYC', acol: 'Acol', svensk: 'Svensk', sef: 'SEF', precision: 'Precision', polish: 'Polish' };
 const PF_FMT = [['pbn', 'PBN', 'all programs'], ['dlm', 'DLM', 'Dealer4'], ['dup', 'DUP', 'Duplimate'], ['bri', 'BRI', '']];
 const pfBox = (attr, k, label, on) => `<label class="pdi${on ? ' on' : ''}"><input type="checkbox" ${attr}="${esc(k)}"${on ? ' checked' : ''}><span>${label}</span></label>`;
 // the conventions the robots bid, in groups, as check boxes (attr names them)

@@ -11,7 +11,7 @@ const groups = eval(app.match(/const PRAC_GROUPS = (\[[\s\S]*?\n\]);/)[1]);
 groups.push(['Defence', ['lav', 'roman', 'udca']]);
 const seen = new Set(groups.flatMap(g => g[1])), rest = E.CONVS.map(c => c.k).filter(k => !seen.has(k));
 if (rest.length) groups.push(['Responses and more', rest]);
-const SYS = [['twoone', '2/1'], ['sayc', 'SAYC'], ['acol', 'Acol'], ['sef', 'SEF'], ['precision', 'Prec.'], ['polish', 'Polish']];
+const SYS = [['twoone', '2/1'], ['sayc', 'SAYC'], ['acol', 'Acol'], ['svensk', 'Svensk'], ['sef', 'SEF'], ['precision', 'Prec.'], ['polish', 'Polish']];
 const H = { // header: convention, description, on by default in, intro
   en: ['Convention', 'What it means', 'On in', 'Every convention can be switched on or off in Our convention card; the base system switches its own ones on (column “On in”). Pairs marked ↔ exclude each other: switching one on switches the other off. The robot partner plays and explains exactly these meanings.'],
   tr: ['Konvansiyon', 'Anlamı', 'Açık olduğu sistem', 'Her konvansiyon Konvansiyon kartımız’da açılıp kapatılabilir; temel sistem kendi konvansiyonlarını açar (“Açık olduğu sistem” sütunu). ↔ ile işaretliler birbirini dışlar: biri açılınca diğeri kapanır. Robot partner tam olarak bu anlamlarla oynar ve açıklar.'],

@@ -146,6 +146,8 @@ function cands(x) {
     // a void: not 7♥); a small slam a six-card suit at least, else it is played in notrump
     const fitOK = h => t >= 4 || h.len[t] + P.len[t] >= 8 || (h.len[t] >= 7 && h.top5(t) >= 4), fit6 = h => t >= 4 || h.len[t] + P.len[t] >= 8 || h.len[t] >= 6;
     add(B(7, t), h => count(h) === total && queen(h) && fitOK(h) && ((est(h) >= 36 && h.hcp + P.min >= 33) || (t < 4 && h.len[t] + P.len[t] >= 8 && est(h) >= 34 && h.hcp + P.min >= 31)), { t: 'Grand slam: we hold every key card' });
+    // Blackwood 5NT king ask (plain Blackwood, every ace ours, when the grand slam is not sure yet): 6♣ = 0 or 4 kings, 6♦ 1, 6♥ 2, 6♠ 3
+    if (C.bwk && !mm.rkc && vd == null) add(B(5, 4), h => count(h) === total && fitOK(h) && h.hcp + P.min >= 30, { tag: 'bwk', trump: t, cv: 'bwk', f: 1, t: 'Blackwood 5NT: every ace is ours, asking for kings' });
     if (t < 4) add(B(6, 4), h => count(h) >= total - 1 && !fit6(h), { t: 'Small slam in notrump: no trump fit' });
     // a key card and the trump queen both missing (the queen shown missing by the answer, or not shown and only an
     // eight-card fit): two losers, so five (1♥–2♦–2♥–4NT–5♥ with ♥A9843 and one ace out: 5♥)
@@ -155,10 +157,24 @@ function cands(x) {
     add(B(6, t), h => count(h) >= total - 1 && !(count(h) === total - 1 && qOut(h)), { t: 'Small slam: at most one key card missing' });
     add('P', () => pLast.call === B(5, t), { t: 'Two key cards missing: stop at the five level' });
     add(B(5, t), () => true, { t: 'Two key cards missing: sign off at the five level', tag: 'stop' });
-    if (!mm.cv || !['minorwood', 'voidwood'].includes(mm.cv)) add(B(5, 4), () => true, { t: 'Two key cards missing: to play', tag: 'stop' });
+    if ((!mm.cv || !['minorwood', 'voidwood'].includes(mm.cv)) && !(C.bwk && !mm.rkc)) add(B(5, 4), () => true, { t: 'Two key cards missing: to play', tag: 'stop' });
     add(B(6, t), () => true, { t: 'Small slam (no lower sign-off left)', tag: 'stop' });
     return L;
   }
+  if (pJust && pm.tag === 'bwk') {
+    const kings = h => [0, 1, 2, 3].filter(s => h.has(s, 11)).length;
+    [B(6, 0), B(6, 1), B(6, 2), B(6, 3)].forEach((c, k) => add(c, h => k === 0 ? (kings(h) === 0 || kings(h) === 4) : kings(h) === k, { tag: 'bwkr', kc: k, cv: 'bwk', t: 'Blackwood king reply: ' + (k === 0 ? '0 or 4' : k) + ' king' + (k === 1 ? '' : 's') }));
+    return L;
+  }
+  if (myLast && mm.tag === 'bwk' && pLast && pm.tag === 'bwkr') {
+    const t = mm.trump, P = pInfo(x), kings = h => { const n = [0, 1, 2, 3].filter(s => h.has(s, 11)).length; return n + (pm.kc === 0 && n === 0 ? 4 : pm.kc); };
+    add(B(7, t), h => kings(h) === 4 && h.hcp + P.min >= 31, { t: 'Grand slam: every ace and king is ours' });
+    add(B(6, t), () => true, { t: 'Small slam: a king missing' });
+    add(B(6, 4), () => true, { t: 'Small slam in notrump: a king missing' });
+    add(B(7, t), () => true, { t: 'Grand slam (no lower contract left)' });
+    return L;
+  }
+  if (pJust && myLast && mm.tag === 'bwkr' && isNum(pLast.call)) { add('P', () => true, { t: 'Partner, who asked for kings, has chosen the contract' }); return L; }
   if (pJust && pm.tag === 'gerb') {
     [B(4, 1), B(4, 2), B(4, 3), B(4, 4)].forEach((c, k) => add(c, h => k === 0 ? (h.aces === 0 || h.aces === 4) : h.aces === k, { tag: 'gerbr', kc: k, cv: 'gerber', t: 'Gerber reply: ' + (k === 0 ? '0 or 4' : k) + ' ace' + (k === 1 ? '' : 's') }));
     return L;
@@ -569,13 +585,14 @@ function cands(x) {
         add(B(1, 1), h => can(h) && (h.len[1] > h.len[0] || (h.len[1] === h.len[0] && h.len[1] >= 4)), { min: 11, max: 21, len: { 1: 3 }, t: '3+ ♦, 12-21 HCP' });
         add(B(1, 0), h => can(h), { min: 11, max: 21, len: { 0: 2 }, t: '3+ ♣, 12-21 HCP' });
       } else {
-        // Acol: 4-card majors; open the longest suit (with 4-4 in the majors, 1♥; a 4-card major before a 4-card minor)
-        const top = h => Math.max(...h.len);
-        add(B(1, 3), h => can(h) && h.len[3] >= 4 && h.len[3] === top(h) && h.len[2] < h.len[3], { min: 11, max: 22, len: { 3: 4 }, t: '4+ ♠, 12-22 HCP (Acol: a 4-card major)' });
-        add(B(1, 2), h => can(h) && h.len[2] >= 4 && h.len[2] === top(h), { min: 11, max: 22, len: { 2: 4 }, t: '4+ ♥, 12-22 HCP (Acol: a 4-card major)' });
-        add(B(1, 3), h => can(h) && h.len[3] >= 4 && h.len[3] === top(h), { min: 11, max: 22, len: { 3: 4 }, t: '4+ ♠, 12-22 HCP (Acol: a 4-card major)' });
-        add(B(1, 1), h => can(h) && h.len[1] >= h.len[0] && h.len[1] >= 4, { min: 11, max: 22, len: { 1: 4 }, t: '4+ ♦, 12-22 HCP (Acol)' });
-        add(B(1, 0), h => can(h), { min: 11, max: 22, len: { 0: 3 }, t: '3+ ♣, 12-22 HCP (Acol)' });
+        // Acol and Svensk: 4-card majors; open the longest suit (with 4-4 in the majors, 1♥; a 4-card major before a 4-card minor)
+        const top = h => Math.max(...h.len), sv = sk === 'svensk', AN = sv ? 'Svensk' : 'Acol', mx = sv ? 19 : 22;
+        const can4 = h => can(h) && h.hcp <= (sv ? 21 : 99);
+        add(B(1, 3), h => can4(h) && h.len[3] >= 4 && h.len[3] === top(h) && h.len[2] < h.len[3], { min: 11, max: mx, len: { 3: 4 }, t: '4+ ♠, 12-' + mx + ' HCP (' + AN + ': a 4-card major)' });
+        add(B(1, 2), h => can4(h) && h.len[2] >= 4 && h.len[2] === top(h), { min: 11, max: mx, len: { 2: 4 }, t: '4+ ♥, 12-' + mx + ' HCP (' + AN + ': a 4-card major)' });
+        add(B(1, 3), h => can4(h) && h.len[3] >= 4 && h.len[3] === top(h), { min: 11, max: mx, len: { 3: 4 }, t: '4+ ♠, 12-' + mx + ' HCP (' + AN + ': a 4-card major)' });
+        add(B(1, 1), h => can4(h) && h.len[1] >= h.len[0] && h.len[1] >= 4, { min: 11, max: mx, len: { 1: 4 }, t: '4+ ♦, 12-' + mx + ' HCP (' + AN + ')' });
+        add(B(1, 0), h => can4(h), { min: 11, max: mx, len: { 0: 3 }, t: '3+ ♣, 12-' + mx + ' HCP (' + AN + ')' });
       }
       preempts();
       weakTwos(sk === 'sef' || benji ? [3, 2] : [3, 2, 1]);
@@ -1262,8 +1279,14 @@ function ntResponses(x, add, lv, own) {
   const pup = lv === 2 && C.puppet;   // Puppet Stayman over 2NT (Stayman stays over 1NT)
   if (pup) add(B(3, 0), h => h.hcp >= 4 && h.len[2] <= 4 && h.len[3] <= 4 && (h.len[2] >= 4 || h.len[3] >= 4), { min: 4, tag: 'pup', cv: 'puppet', t: 'Puppet Stayman: asking for a 4- or 5-card major', f: 1 });
   if (C.stayman && !pup) add(B(2 + off, 0), h => h.len[2] >= 4 && h.len[3] >= 4 && h.hcp >= (lv === 1 ? 8 : 4), { min: lv === 1 ? 8 : 4, tag: 'stay', cv: 'stayman', t: 'Stayman: asking for a 4-card major', f: 1 });
-  add(B(2 + off, 1), h => h.len[2] >= 5 && h.len[2] >= h.len[3], { len: { 2: 5 }, tag: 'tr', cv: 'jtr', t: 'Transfer: 5+ ♥ (partner bids hearts)', f: 1 });
-  add(B(2 + off, 2), h => h.len[3] >= 5, { len: { 3: 5 }, tag: 'tr', cv: 'jtr', t: 'Transfer: 5+ ♠ (partner bids spades)', f: 1 });
+  const natNT = lv === 1 && x.sys && x.sys.k === 'svensk';   // Svensk (Modern Standard): 1NT–2♦/2♥/2♠ are natural, to play
+  if (natNT) for (const s of [3, 2, 1]) if (s !== 3 || !(C.fourWay || C.baron)) add(B(2, s), h => h.len[s] >= 5 && h.len[s] === h.len[h.longest] && h.hcp <= 7, { max: 7, len: { [s]: 5 }, tag: 'stop', t: 'Natural: 5+ ' + SUIT[s] + ', 0-7 HCP, to play' });
+  if (natNT) for (const s of [3, 2]) {
+    add(B(4, s), h => h.len[s] >= 6 && h.hcp >= 10 && h.hcp <= 15, { min: 10, max: 15, len: { [s]: 6 }, tag: 'stop', t: 'Natural: 6+ ' + SUIT[s] + ', game' });
+    add(B(3, s), h => h.len[s] >= 6 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [s]: 6 }, t: 'Natural: 6+ ' + SUIT[s] + ', game invitation (8-9 HCP)' });
+  }
+  if (!natNT) add(B(2 + off, 1), h => h.len[2] >= 5 && h.len[2] >= h.len[3], { len: { 2: 5 }, tag: 'tr', cv: 'jtr', t: 'Transfer: 5+ ♥ (partner bids hearts)', f: 1 });
+  if (!natNT) add(B(2 + off, 2), h => h.len[3] >= 5, { len: { 3: 5 }, tag: 'tr', cv: 'jtr', t: 'Transfer: 5+ ♠ (partner bids spades)', f: 1 });
   if (pup) add(B(3, 0), h => h.hcp >= 4 && h.hcp <= 10 && h.len[2] <= 4 && h.len[3] <= 4 && (h.len[2] === 3 || h.len[3] === 3), { min: 4, tag: 'pup', cv: 'puppet', t: 'Puppet Stayman: asking for a 4- or 5-card major', f: 1 });
   if (C.stayman && !pup) add(B(2 + off, 0), h => h.hcp >= (lv === 1 ? 8 : 4) && (h.len[2] === 4 || h.len[3] === 4) && h.pat !== '4333', { min: lv === 1 ? 8 : 4, tag: 'stay', cv: 'stayman', t: 'Stayman: asking for a 4-card major', f: 1 });
   // Baron: a balanced slam try with no four-card major (1NT–2♠, 2NT–3♠): opener shows four-card suits up the line
@@ -1277,7 +1300,7 @@ function ntResponses(x, add, lv, own) {
     } else {
       add(B(2, 4), h => h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
       // SAYC: 2♠ asks opener to bid 3♣, to play in either minor (responder passes or bids 3♦)
-      if (!C.baron) add(B(2, 3), h => (h.len[0] >= 6 || h.len[1] >= 6) && h.hcp <= 7, { max: 7, tag: 'trm', either: 1, to: B(3, 0), cv: 'sys', t: '2♠: partner bids 3♣, to play in a long minor (3♦ next = diamonds)' });
+      if (!C.baron && !natNT) add(B(2, 3), h => (h.len[0] >= 6 || h.len[1] >= 6) && h.hcp <= 7, { max: 7, tag: 'trm', either: 1, to: B(3, 0), cv: 'sys', t: '2♠: partner bids 3♣, to play in a long minor (3♦ next = diamonds)' });
     }
     add(B(3, 4), h => h.hcp >= 10 && h.hcp <= 15, { min: 10, max: 15, t: 'Game: 10-15 HCP' });
     add(B(4, 4), h => h.hcp >= 16 && h.hcp <= 17, { min: 16, max: 17, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, 16-17 HCP' });

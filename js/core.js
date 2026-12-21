@@ -140,6 +140,7 @@ const CONVS = [
   { k: 'walsh', n: 'Walsh', off: 1, d: 'Over partner\'s 1♣, responder with a four-card major and a weak or invitational hand (6-11 HCP) bids the major at once, skipping diamonds: 1♦ shows longer diamonds (six or more, or five with game values) or a game-forcing hand. With both majors, 1♥. Over 1♦, 1♥ and 1♠ stay natural.' },
   { k: 'baron', n: 'Baron', off: 1, xs: ['fourWay'], d: 'Over partner\'s 1NT, 2♠ (over 2NT, 3♠) = a balanced hand with slam interest, asking opener to show four-card suits up the line (clubs first): 3♣, 3♦, 3♥, 3♠; with no four-card suit left, 3NT. Responder raises a 4-4 fit (slam if the points are there), shows his own four-card suit, or bids notrump: 4NT quantitative, 6NT with 33+ HCP together. Replaces 4-way and minor transfers.' },
   { k: 'gazilli', n: 'Gazilli', off: 1, d: 'After 1♥/1♠–1NT, opener\'s 2♣ = either a natural minimum with clubs (11-15) or any strong hand (16+). Responder: 2♦ = artificial, 8+ points (relay); with less, natural (pass with long clubs, 2 of the major = preference, a new suit = to play). After 2♦, opener: 2 of the major = the minimum with clubs; 2NT = 18-19 balanced; 3♣ / 3♦ = 16+ with that second suit; 3 of the major = 16+ with six cards in it; 2♠ over 1♥ = 16+ with four spades. Opener\'s direct jump shifts and reverses are not needed.' },
+  { k: 'bwk', n: 'Blackwood 5NT king ask', off: 1, xs: ['rkc', 'rkc0314'], d: 'Plain Blackwood: 4NT asks for aces (5♣ = 0 or 4, 5♦ = 1, 5♥ = 2, 5♠ = 3). Holding every ace, 5NT asks for kings: 6♣ = 0 or 4, 6♦ = 1, 6♥ = 2, 6♠ = 3; then the asker chooses the small or grand slam.' },
   { k: 'gamb', n: 'Gambling 3NT', off: 1, d: 'A 3NT opening shows a solid 7+ card minor (AKQ at the top) with no ace or king outside. Partner passes with stoppers, otherwise bids 4♣ (pass or correct).' },
 ];
 CONVS.forEach(c => { if (c.x) { const o = CONVS.find(y => y.k === c.x); if (o) o.x = c.k; } });
@@ -173,6 +174,9 @@ const SYSTEMS = [
   { k: 'acol', n: 'Acol (British)', nt: [12, 14], nt2: [20, 22], maj5: false,
     d: '4-card majors, weak 1NT (12-14), strong 2♣ (23+ or game force), weak twos in ♦ ♥ ♠, limit raises (a raise promises four cards), 2NT 20-22, Stayman and transfers, RKCB. A two-level new suit is forcing for one round (10+).',
     conv: on('rkc', 'stayman', 'splinter', 'michaels', 'texas', 'leb', 'lebw', 'lav', 'sjs', 'stolen') },
+  { k: 'svensk', n: 'Svensk (Modern Standard)', nt: [15, 17], nt2: [20, 21], maj5: false,
+    d: 'Swedish Modern Standard: 4-card suits (open the longest; with two 4-card suits hearts before spades, a major before a minor), 15-17 1NT, 2NT 20-21, strong 2♣ (22+), weak twos in ♦ ♥ ♠, a raise promises four cards (limit raises), a two-level new suit 11+ (not game forcing), natural 1NT responses with Stayman (2♦/2♥/2♠ to play), Blackwood.',
+    conv: on('stayman', 'bwk') },
   { k: 'sef', n: 'French Standard (SEF)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: 'Système d\'Enseignement Français: 5-card majors, "best minor" 1♣/1♦, 15-17 1NT, 2♣ strong and forcing, 2♦ artificial game force, weak 2♥/2♠. A two-level new suit is forcing for one round; RKCB.',
     conv: on('rkc', 'stayman', 'j2nt', 'texas', 'ghestem', 'landy', 'splinter', 'leb', 'lebw', 'lav', 'chk', 'stolen') },

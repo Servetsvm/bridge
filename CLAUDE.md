@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1034`, kulüpler `kulup-v365`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1035`, kulüpler `kulup-v366`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1034`, kul�
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-21
+- **Yeni temel sistem Svensk** (İsveç Modern Standard; kullanıcı, kaynak SBF'nin "Budgivning för nybörjare" belgesi, svenskbridge.se): `SYSTEMS` `svensk` (maj5 false → Acol'un 4'lü dalı: en uzun renk, 4-4'te önce ♥, majör minörden önce; renk açışı 12-19), 1NT 15-17, 2NT 20-21, güçlü 2♣ 22+, ♦♥♠ zayıf ikiler, artırma 4 kart, iki seviyesi yeni renk 11+ GF değil; 1NT'ye doğal cevaplar (`natNT`: 2♦/2♥/2♠ 5+ 0-7 oynamak için `stop`, 3M 6'lı davet 8-9, 4M 6'lı manş; transfer yok), kartta Stayman + yeni konvansiyon **`bwk` Blackwood 5NT papaz sorusu** (sade Blackwood, bütün aslar bizdeyse ve büyük şlem kesin değilse 5NT → 6♣ 0/4, 6♦ 1, 6♥ 2, 6♠ 3; xs rkc/rkc0314; diğer sistemlerde kapalı). Svensk 2×20000 el: bwk açık/kapalı 40 kontrat, +12 IMP. Robot sistem masalarında (robots.yml) Svensk yok. 10 dil açıklama, kılavuz tablosu yenilendi. v1035 / kulup-v366.
 
 ### 2026-12-20
 - GitHub'dan "❌ Unutulan turnuvayı kapatma: HATA" mesajı (kullanıcı): Firebase bağlantısı bir kez koptu (ECONNRESET, autostart.js), önceki/sonraki çalışmalar başarılı. Artık close.js ve autostart.js kopan bağlantıyı 3 kez yeniden dener (`fetchR`).
