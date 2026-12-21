@@ -1958,6 +1958,7 @@ function homeShell2() {
         <div class="h2orow h2crow">${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}</div>
         <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
+        ${tile('id="hBidHelp" type="button"', '💡', T('Bid helper'), T('Your hand and the auction: what does the system bid?'))}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -2736,6 +2737,90 @@ function pzHand(h) { return `<div class="pzhand">${[3, 2, 1, 0].map(s => `<div>$
 function pzTabs(on) { return `<div class="pztabs"><button class="btn${on === 'pz' ? ' gold' : ''}" data-pztab="pz">🧩 ${T('Problem of the day')}</button><button class="btn${on === 'bp' ? ' gold' : ''}" data-pztab="bp">🎯 ${T('Bidding practice')}</button></div>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-pztab]'); if (!b) return;
   if (b.dataset.pztab === 'pz') { ui.pzSel = null; showPuzzle(); } else if (typeof bpShow === 'function') { if (BP.deal) bpShow(); else bpNew(); } });
+/* ---- Bid helper (the user, 2026-12-21): for players learning a system (Svensk first). Your seat, the dealer, the calls
+   so far (partner's opening, their overcall...) and your 13 cards: what the system bids now, and why. The same engine as
+   the robots (aiBid), so the answer is what a robot partner playing that card would bid. ---- */
+const BH = { sys: 'svensk', me: 2, dl: 0, auc: [], hand: [], step: 1, lv: 0, ask: null };
+function bhCards() {
+  const c = BH.sys === 'mine' ? { conv: { ...SET.conv }, agg: 0, sys: SET.sys && SET.sys !== 'none' ? SET.sys : 'twoone' } : { conv: { ...E.sysOf(BH.sys).conv }, agg: 0, sys: BH.sys };
+  return [c, { ...c, conv: { ...c.conv } }];
+}
+const bhNext = () => (BH.dl + BH.auc.length) % 4;
+const bhOver = () => { const a = BH.auc; return (a.length >= 4 && a.slice(-3).every(e => e.call === 'P') && a.some(e => e.call !== 'P')) || (a.length === 4 && a.every(e => e.call === 'P')); };
+// every call in the auction with its meaning, as the system reads it (the robots need the meanings of the calls before)
+function bhAuc() { const cards = bhCards(), out = []; for (const e of BH.auc) out.push({ seat: e.seat, call: e.call, m: E.explainCall(out.slice(), e.seat, e.call, cards) || { t: '' } }); return out; }
+const bhHcp = () => BH.hand.reduce((t, c) => t + Math.max(0, c % 13 - 8), 0);
+const bhLen = s => BH.hand.filter(c => Math.floor(c / 13) === s).length;
+function bhAuctionHtml(hi) {
+  const cols = [3, 0, 1, 2], rows = [], cells = Array(cols.indexOf(BH.dl)).fill('<td></td>');
+  BH.auc.forEach((e, i) => { cells.push(`<td${i === hi ? ' class="bhhi"' : ''}>${isNum(e.call) ? callHtml(e.call) : T(callTxt(e.call))}</td>`); });
+  if (!bhOver()) cells.push(`<td class="bhq">${bhNext() === BH.me ? '?' : '…'}</td>`);
+  for (let i = 0; i < cells.length; i += 4) rows.push('<tr>' + cells.slice(i, i + 4).join('') + '</tr>');
+  return `<table class="bhauc"><tr>${cols.map(s => `<th${s === BH.me ? ' class="me"' : ''}>${esc(SEAT[s])}${s === BH.me ? ' 👤' : ''}</th>`).join('')}</tr>${rows.join('')}</table>`;
+}
+// the bidding box: a level, then a strain; Pass, Double, Redouble; calls that are not legal now are greyed
+function bhBoxHtml(mode) {
+  const a = BH.auc, s = bhNext(), lg = c => isLegal(a, s, c);
+  const lv = [1, 2, 3, 4, 5, 6, 7].map(l => `<button class="bhb${BH.lv === l ? ' on' : ''}" data-bhlv="${l}"${[0, 1, 2, 3, 4].some(t => lg(B(l, t))) ? '' : ' disabled'}>${l}</button>`).join('');
+  const st = BH.lv ? [0, 1, 2, 3, 4].map(t => `<button class="bhb bhs" data-bhc="${B(BH.lv, t)}" data-bhm="${mode}"${lg(B(BH.lv, t)) ? '' : ' disabled'}>${symHtml(t)}</button>`).join('') : '';
+  const sp = ['P', 'X', 'XX'].map(c => `<button class="bhb bh${c}" data-bhc="${c}" data-bhm="${mode}"${lg(c) ? '' : ' disabled'}>${T(callTxt(c))}</button>`).join('');
+  return `<div class="bhbox"><div class="bhrow">${lv}</div>${st ? `<div class="bhrow">${st}</div>` : ''}<div class="bhrow">${sp}${mode === 'add' ? `<button class="bhb" data-bhundo="1"${a.length ? '' : ' disabled'}>↶ ${T('Undo')}</button>` : ''}</div></div>`;
+}
+const bhHandTxt = () => [3, 2, 1, 0].map(s => `<div>${symHtml(s)} ${BH.hand.filter(c => Math.floor(c / 13) === s).sort((x, y) => y - x).map(c => RTXT[c % 13]).join(' ') || '—'}</div>`).join('');
+function showBidHelp() {
+  const sysOpt = [...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', T('My card')]].map(([k, n]) => `<option value="${k}"${BH.sys === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const head = `<div class="bhhead"><h2>💡 ${T('Bid helper')}</h2><button class="btn closeb" data-bhclose="1">${T('Close')}</button></div>`;
+  let body = '';
+  if (BH.step === 1) {
+    const seg = (key, v) => [0, 1, 2, 3].map(s => `<button class="${v === s ? 'on' : ''}" data-${key}="${s}">${esc(SEAT[s])}</button>`).join('');
+    const myTurn = !bhOver() && bhNext() === BH.me;
+    body = `<label class="bhsys">${T('System')} <select id="bhSys" class="sel">${sysOpt}</select></label>
+      <div class="bhlbl">${T('Me')}</div><div class="seg bhseg">${seg('bhme', BH.me)}</div>
+      <div class="bhlbl">${T('Dealer')}</div><div class="seg bhseg">${seg('bhdl', BH.dl)}</div>
+      ${bhAuctionHtml()}
+      ${bhOver() ? `<p class="bhnote">${T('The auction is over')}</p>` : myTurn ? '' : `<div class="bhlbl">${T('Add a call')}: ${esc(SEAT[bhNext()])}</div>${bhBoxHtml('add')}`}
+      ${myTurn ? `<button class="btn gold bhgo" data-bhstep="${BH.hand.length === 13 ? 3 : 2}">${BH.hand.length === 13 ? '💡 ' + T('What should I bid?') : '▶ ' + T('My turn: enter my hand')}</button>` : ''}
+      ${BH.auc.length || BH.hand.length ? `<button class="btn" data-bhnew="1">🔄 ${T('New deal')}</button>` : ''}`;
+  } else if (BH.step === 2) {
+    const grid = [3, 2, 1, 0].map(s => `<div class="bhgr"><span>${symHtml(s)}</span>${[12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => { const c = s * 13 + r; return `<button class="${BH.hand.includes(c) ? 'on' : ''}" data-bhcard="${c}">${RTXT[r]}</button>`; }).join('')}</div>`).join('');
+    body = `<div class="bhlbl">${T('Mark your 13 cards')}</div><div class="bhgrid">${grid}</div>
+      <div class="bhsum">${T('{0} / 13 cards', BH.hand.length)} · <b>${T('{0} HCP', bhHcp())}</b> · ${[3, 2, 1, 0].map(bhLen).join('-')}</div>
+      <div class="bhhand">${bhHandTxt()}</div>
+      <div class="row2"><button class="btn" data-bhstep="1">‹ ${T('Back')}</button><button class="btn gold" data-bhstep="3"${BH.hand.length === 13 ? '' : ' disabled'}>💡 ${T('What should I bid?')}</button></div>`;
+  } else {
+    const cards = bhCards(), auc = bhAuc(), r = E.aiBid(auc, BH.me, BH.hand.slice(), cards);
+    BH.ans = r.call;
+    const why = auc.filter(e => e.call !== 'P' || e.m.cv).map(e => `<div><b>${esc(SEAT[e.seat])} ${callHtml(e.call)}</b>: ${symText(esc(bidTxt(e.m.t || '')))}</div>`).join('');
+    const ask = BH.ask ? `<div class="bhask"><b>${callHtml(BH.ask)}</b>: ${symText(esc(bidTxt((E.explainCall(auc, BH.me, BH.ask, cards) || {}).t || T('Natural'))))}</div>` : '';
+    body = `${bhAuctionHtml()}
+      <div class="bhans"><div class="bhbig">${callHtml(r.call)}</div><p>${symText(esc(bidTxt((r.m && r.m.t) || '')))}</p></div>
+      <div class="bhhand sm">${bhHandTxt()}<div class="bhsum">${T('{0} HCP', bhHcp())} · ${[3, 2, 1, 0].map(bhLen).join('-')}</div></div>
+      ${why ? `<div class="bhlbl">${T('Why')}</div><div class="bhwhy">${why}</div>` : ''}
+      <button class="btn gold bhgo" data-bhput="1">▶ ${T('Put the call on the table and go on')}</button>
+      <div class="row2"><button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button><button class="btn" data-bhstep="1">‹ ${T('Back')}</button></div>
+      <div class="bhlbl">${T('What does another call mean?')}</div>${ask}${bhBoxHtml('ask')}`;
+  }
+  openOv('bidhelp', `${head}<div class="bhpage">${body}</div>`);
+}
+// the clicks of the bid helper (true when handled)
+function bhClick(t) {
+  const d = t.dataset;
+  if (d.bhclose) { closeOv(); return true; }
+  if (d.bhme != null) { BH.me = +d.bhme; showBidHelp(); return true; }
+  if (d.bhdl != null) { if (BH.auc.length && +d.bhdl !== BH.dl) BH.auc = []; BH.dl = +d.bhdl; showBidHelp(); return true; }
+  if (d.bhlv) { BH.lv = BH.lv === +d.bhlv ? 0 : +d.bhlv; showBidHelp(); return true; }
+  if (d.bhc) {
+    const c = isNaN(+d.bhc) ? d.bhc : +d.bhc; BH.lv = 0;
+    if (d.bhm === 'ask') BH.ask = c; else BH.auc.push({ seat: bhNext(), call: c });
+    showBidHelp(); return true;
+  }
+  if (d.bhundo) { BH.auc.pop(); BH.lv = 0; showBidHelp(); return true; }
+  if (d.bhnew) { BH.auc = []; BH.hand = []; BH.lv = 0; BH.ask = null; BH.step = 1; showBidHelp(); return true; }
+  if (d.bhstep) { BH.step = +d.bhstep; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
+  if (d.bhcard != null) { const c = +d.bhcard, i = BH.hand.indexOf(c); if (i >= 0) BH.hand.splice(i, 1); else if (BH.hand.length < 13) BH.hand.push(c); showBidHelp(); return true; }
+  if (d.bhput) { BH.auc.push({ seat: BH.me, call: BH.ans }); BH.step = 1; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
+  return false;
+}
 function showPuzzle() {
   if (pzWait()) { pzLoad(); return; }
   { const p0 = pzToday(); if (p0 && p0.kind === 'play') { showPlayPuzzle(p0); return; } }
@@ -4159,6 +4244,7 @@ function showHist() {
 // what you type as an alert is kept while the bidding box is redrawn
 document.addEventListener('input', e => { if (e.target && e.target.id === 'alTxt') ui.alertTxt = e.target.value; if (e.target && e.target.id === 'plQ') { ui.plQ = e.target.value; ui.plFocus = 1; showPlayers(); } });
 document.addEventListener('change', e => {
+  if (e.target.id === 'bhSys') { BH.sys = e.target.value; showBidHelp(); return; }
   if (e.target.dataset && e.target.dataset.plk) { const s = ui.plSel || (ui.plSel = new Set()), k = e.target.dataset.plk; if (e.target.checked) s.add(k); else s.delete(k); ui.plFocus = 0; showPlayers(); return; }
   const t = e.target;
   if (t.dataset.conv) {
@@ -4334,6 +4420,8 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
+  if (t.id === 'hBidHelp' || (t.closest && t.closest('#hBidHelp'))) { BH.step = 1; showBidHelp(); return; }
+  if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
   if (t.id === 'bRtList') { rtOpen(G && G.rtv ? G.rtv.k : RT.cur); return; }
