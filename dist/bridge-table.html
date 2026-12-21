@@ -3263,6 +3263,10 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .bhbig{font-size:48px;font-weight:900}.bhans p{margin:4px 0;font-size:17px}
 .bhwhy{font-size:15px;line-height:1.5}.bhask{background:#fff8e1;color:#222;border-radius:10px;padding:8px 10px;font-size:16px}
 .bhnote{text-align:center;font-weight:700}
+.bhsyss{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.bhsyss .btn{min-height:64px;font-size:18px;font-weight:800}
+.btn.clubbh{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;width:100%;margin:0 0 10px;padding:10px 14px;min-height:64px;background:linear-gradient(#fff6d6,#f3df9a)!important;color:#3b2a00!important;border:2px solid #c9a227!important;border-radius:14px}
+.btn.clubbh span{grid-row:1/3;font-size:30px}.btn.clubbh b{font-size:19px}.btn.clubbh small{font-size:13px;opacity:.8;font-weight:500}
+.bhsum .btn{margin-left:8px;min-height:32px;padding:4px 10px;font-size:14px}
 
 </style>
 
@@ -7209,6 +7213,7 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Choose a system": "Sistem seç",
     "Bid helper": "Teklif yardımcısı",
     "Your hand and the auction: what does the system bid?": "Elin ve teklifler: sistem ne der?",
     "My card": "Benim kartım",
@@ -7892,6 +7897,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Choose a system": "Velg system",
     "Bid helper": "Meldehjelper",
     "Your hand and the auction: what does the system bid?": "Hånden din og meldingene: hva melder systemet?",
     "My card": "Mitt kort",
@@ -8603,6 +8609,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Choose a system": "Elige un sistema",
     "Bid helper": "Asistente de subasta",
     "Your hand and the auction: what does the system bid?": "Tu mano y la subasta: ¿qué dice el sistema?",
     "My card": "Mi tarjeta",
@@ -9409,6 +9416,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Choose a system": "Choisissez un système",
     "Bid helper": "Aide aux enchères",
     "Your hand and the auction: what does the system bid?": "Votre main et les enchères : que dit le système ?",
     "My card": "Ma carte",
@@ -10215,6 +10223,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Choose a system": "Scegli un sistema",
     "Bid helper": "Aiuto licita",
     "Your hand and the auction: what does the system bid?": "La tua mano e la licita: cosa dice il sistema?",
     "My card": "La mia carta",
@@ -11021,6 +11030,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Choose a system": "System wählen",
     "Bid helper": "Reizhilfe",
     "Your hand and the auction: what does the system bid?": "Deine Hand und die Reizung: was reizt das System?",
     "My card": "Meine Karte",
@@ -11827,6 +11837,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Choose a system": "Выберите систему",
     "Bid helper": "Помощник торговли",
     "Your hand and the auction: what does the system bid?": "Ваша рука и торговля: что говорит система?",
     "My card": "Моя карта",
@@ -12633,6 +12644,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Choose a system": "Wybierz system",
     "Bid helper": "Pomocnik licytacji",
     "Your hand and the auction: what does the system bid?": "Twoja ręka i licytacja: co mówi system?",
     "My card": "Moja karta",
@@ -13439,6 +13451,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Choose a system": "选择体系",
     "Bid helper": "叫牌助手",
     "Your hand and the auction: what does the system bid?": "你的牌和叫牌过程:体系怎么叫?",
     "My card": "我的约定卡",
@@ -17041,7 +17054,6 @@ function homeShell2() {
         <div class="h2orow h2crow">${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}</div>
         <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
-        ${tile('id="hBidHelp" type="button"', '💡', T('Bid helper'), T('Your hand and the auction: what does the system bid?'))}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -17854,11 +17866,14 @@ function showBidHelp() {
   const sysOpt = [...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', T('My card')]].map(([k, n]) => `<option value="${k}"${BH.sys === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
   const head = `<div class="bhhead"><h2>💡 ${T('Bid helper')}</h2><button class="btn closeb" data-bhclose="1">${T('Close')}</button></div>`;
   let body = '';
-  if (BH.step === 1) {
+  if (BH.step === 0) {   // opened from the clubs' page: first the system (the user, 2026-12-21)
+    body = `<div class="bhlbl">${T('Choose a system')}</div><div class="bhsyss">${[...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', '📋 ' + T('My card')]].map(([k, n]) => `<button class="btn${BH.sys === k ? ' gold' : ''}" data-bhsys="${k}">${esc(n)}</button>`).join('')}</div>`;
+  } else if (BH.step === 1) {
     const seg = (key, v) => [0, 1, 2, 3].map(s => `<button class="${v === s ? 'on' : ''}" data-${key}="${s}">${esc(SEAT[s])}</button>`).join('');
     const myTurn = !bhOver() && bhNext() === BH.me;
     body = `<label class="bhsys">${T('System')} <select id="bhSys" class="sel">${sysOpt}</select></label>
       <div class="bhlbl">${T('Me')}</div><div class="seg bhseg">${seg('bhme', BH.me)}</div>
+      ${BH.hand.length === 13 ? `<div class="bhhand sm">${bhHandTxt()}<div class="bhsum">${T('{0} HCP', bhHcp())} · ${[3, 2, 1, 0].map(bhLen).join('-')} <button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button></div></div>` : ''}
       <div class="bhlbl">${T('Dealer')}</div><div class="seg bhseg">${seg('bhdl', BH.dl)}</div>
       ${bhAuctionHtml()}
       ${bhOver() ? `<p class="bhnote">${T('The auction is over')}</p>` : myTurn ? '' : `<div class="bhlbl">${T('Add a call')}: ${esc(SEAT[bhNext()])}</div>${bhBoxHtml('add')}`}
@@ -17869,7 +17884,7 @@ function showBidHelp() {
     body = `<div class="bhlbl">${T('Mark your 13 cards')}</div><div class="bhgrid">${grid}</div>
       <div class="bhsum">${T('{0} / 13 cards', BH.hand.length)} · <b>${T('{0} HCP', bhHcp())}</b> · ${[3, 2, 1, 0].map(bhLen).join('-')}</div>
       <div class="bhhand">${bhHandTxt()}</div>
-      <div class="row2"><button class="btn" data-bhstep="1">‹ ${T('Back')}</button><button class="btn gold" data-bhstep="3"${BH.hand.length === 13 ? '' : ' disabled'}>💡 ${T('What should I bid?')}</button></div>`;
+      <div class="row2"><button class="btn" data-bhstep="1">‹ ${T('Back')}</button><button class="btn gold" data-bhstep="${!bhOver() && bhNext() === BH.me && BH.auc.length ? 3 : 1}"${BH.hand.length === 13 ? '' : ' disabled'}>${!bhOver() && bhNext() === BH.me && BH.auc.length ? '💡 ' + T('What should I bid?') : '▶ ' + T('Continue')}</button></div>`;
   } else {
     const cards = bhCards(), auc = bhAuc(), r = E.aiBid(auc, BH.me, BH.hand.slice(), cards);
     BH.ans = r.call;
@@ -17888,8 +17903,9 @@ function showBidHelp() {
 // the clicks of the bid helper (true when handled)
 function bhClick(t) {
   const d = t.dataset;
-  if (d.bhclose) { closeOv(); return true; }
-  if (d.bhme != null) { BH.me = +d.bhme; showBidHelp(); return true; }
+  if (d.bhclose) { closeOv(); if (BH.from === 'clubs') { BH.from = ''; showClubs(); } return true; }
+  if (d.bhsys) { BH.sys = d.bhsys; BH.step = 1; showBidHelp(); return true; }
+  if (d.bhme != null) { BH.me = +d.bhme; if (BH.hand.length < 13) BH.step = 2; showBidHelp(); return true; }   // the direction chosen: the hand at once (the user, 2026-12-21)
   if (d.bhdl != null) { if (BH.auc.length && +d.bhdl !== BH.dl) BH.auc = []; BH.dl = +d.bhdl; showBidHelp(); return true; }
   if (d.bhlv) { BH.lv = BH.lv === +d.bhlv ? 0 : +d.bhlv; showBidHelp(); return true; }
   if (d.bhc) {
@@ -19503,7 +19519,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
-  if (t.id === 'hBidHelp' || (t.closest && t.closest('#hBidHelp'))) { BH.step = 1; showBidHelp(); return; }
+  if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
@@ -20642,6 +20658,7 @@ async function showClubs() {
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')
         + (typeof Net !== 'undefined' && Net.isAdmin() && !t.nt ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
+      ${ui.clubOpen ? '' : `<button class="btn clubbh" id="clubBidHelp"><span>💡</span><b>${T('Bid helper')}</b><small>${T('Your hand and the auction: what does the system bid?')}</small></button>`}
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
   const draw0 = draw; draw = () => { draw0(); clubFit(); };

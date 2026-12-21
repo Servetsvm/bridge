@@ -1958,7 +1958,6 @@ function homeShell2() {
         <div class="h2orow h2crow">${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}</div>
         <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
-        ${tile('id="hBidHelp" type="button"', '💡', T('Bid helper'), T('Your hand and the auction: what does the system bid?'))}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
@@ -2771,11 +2770,14 @@ function showBidHelp() {
   const sysOpt = [...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', T('My card')]].map(([k, n]) => `<option value="${k}"${BH.sys === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
   const head = `<div class="bhhead"><h2>💡 ${T('Bid helper')}</h2><button class="btn closeb" data-bhclose="1">${T('Close')}</button></div>`;
   let body = '';
-  if (BH.step === 1) {
+  if (BH.step === 0) {   // opened from the clubs' page: first the system (the user, 2026-12-21)
+    body = `<div class="bhlbl">${T('Choose a system')}</div><div class="bhsyss">${[...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', '📋 ' + T('My card')]].map(([k, n]) => `<button class="btn${BH.sys === k ? ' gold' : ''}" data-bhsys="${k}">${esc(n)}</button>`).join('')}</div>`;
+  } else if (BH.step === 1) {
     const seg = (key, v) => [0, 1, 2, 3].map(s => `<button class="${v === s ? 'on' : ''}" data-${key}="${s}">${esc(SEAT[s])}</button>`).join('');
     const myTurn = !bhOver() && bhNext() === BH.me;
     body = `<label class="bhsys">${T('System')} <select id="bhSys" class="sel">${sysOpt}</select></label>
       <div class="bhlbl">${T('Me')}</div><div class="seg bhseg">${seg('bhme', BH.me)}</div>
+      ${BH.hand.length === 13 ? `<div class="bhhand sm">${bhHandTxt()}<div class="bhsum">${T('{0} HCP', bhHcp())} · ${[3, 2, 1, 0].map(bhLen).join('-')} <button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button></div></div>` : ''}
       <div class="bhlbl">${T('Dealer')}</div><div class="seg bhseg">${seg('bhdl', BH.dl)}</div>
       ${bhAuctionHtml()}
       ${bhOver() ? `<p class="bhnote">${T('The auction is over')}</p>` : myTurn ? '' : `<div class="bhlbl">${T('Add a call')}: ${esc(SEAT[bhNext()])}</div>${bhBoxHtml('add')}`}
@@ -2786,7 +2788,7 @@ function showBidHelp() {
     body = `<div class="bhlbl">${T('Mark your 13 cards')}</div><div class="bhgrid">${grid}</div>
       <div class="bhsum">${T('{0} / 13 cards', BH.hand.length)} · <b>${T('{0} HCP', bhHcp())}</b> · ${[3, 2, 1, 0].map(bhLen).join('-')}</div>
       <div class="bhhand">${bhHandTxt()}</div>
-      <div class="row2"><button class="btn" data-bhstep="1">‹ ${T('Back')}</button><button class="btn gold" data-bhstep="3"${BH.hand.length === 13 ? '' : ' disabled'}>💡 ${T('What should I bid?')}</button></div>`;
+      <div class="row2"><button class="btn" data-bhstep="1">‹ ${T('Back')}</button><button class="btn gold" data-bhstep="${!bhOver() && bhNext() === BH.me && BH.auc.length ? 3 : 1}"${BH.hand.length === 13 ? '' : ' disabled'}>${!bhOver() && bhNext() === BH.me && BH.auc.length ? '💡 ' + T('What should I bid?') : '▶ ' + T('Continue')}</button></div>`;
   } else {
     const cards = bhCards(), auc = bhAuc(), r = E.aiBid(auc, BH.me, BH.hand.slice(), cards);
     BH.ans = r.call;
@@ -2805,8 +2807,9 @@ function showBidHelp() {
 // the clicks of the bid helper (true when handled)
 function bhClick(t) {
   const d = t.dataset;
-  if (d.bhclose) { closeOv(); return true; }
-  if (d.bhme != null) { BH.me = +d.bhme; showBidHelp(); return true; }
+  if (d.bhclose) { closeOv(); if (BH.from === 'clubs') { BH.from = ''; showClubs(); } return true; }
+  if (d.bhsys) { BH.sys = d.bhsys; BH.step = 1; showBidHelp(); return true; }
+  if (d.bhme != null) { BH.me = +d.bhme; if (BH.hand.length < 13) BH.step = 2; showBidHelp(); return true; }   // the direction chosen: the hand at once (the user, 2026-12-21)
   if (d.bhdl != null) { if (BH.auc.length && +d.bhdl !== BH.dl) BH.auc = []; BH.dl = +d.bhdl; showBidHelp(); return true; }
   if (d.bhlv) { BH.lv = BH.lv === +d.bhlv ? 0 : +d.bhlv; showBidHelp(); return true; }
   if (d.bhc) {
@@ -4420,7 +4423,7 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
-  if (t.id === 'hBidHelp' || (t.closest && t.closest('#hBidHelp'))) { BH.step = 1; showBidHelp(); return; }
+  if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
@@ -5559,6 +5562,7 @@ async function showClubs() {
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')
         + (typeof Net !== 'undefined' && Net.isAdmin() && !t.nt ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
+      ${ui.clubOpen ? '' : `<button class="btn clubbh" id="clubBidHelp"><span>💡</span><b>${T('Bid helper')}</b><small>${T('Your hand and the auction: what does the system bid?')}</small></button>`}
       ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
   const draw0 = draw; draw = () => { draw0(); clubFit(); };
