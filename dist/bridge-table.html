@@ -3268,6 +3268,17 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .btn.clubbh span{grid-row:1/3;font-size:30px}.btn.clubbh b{font-size:19px}.btn.clubbh small{font-size:13px;opacity:.8;font-weight:500}
 .bhsum .btn{margin-left:8px;min-height:32px;padding:4px 10px;font-size:14px}
 
+/* bid helper, choosing the 13 cards: the page fills the screen, the hand in the middle, the buttons at the bottom (the user, 2026-12-21) */
+.sheet[data-ov="bidhelp"]:has(.bhpage.full){display:flex;flex-direction:column}
+.bhpage.full{flex:1;min-height:0;gap:12px}
+.bhpage.full .bhgrid{gap:8px}
+.bhpage.full .bhgr span{font-size:30px;width:30px}
+.bhpage.full .bhgr button{height:72px;font-size:clamp(16px,4.6vw,21px)}
+.bhpage.full .bhsum{font-size:19px}
+.bhpage.full .bhhand{margin:auto 0;font-size:30px;padding:14px 20px;line-height:1.5}
+.bhpage.full .row2 .btn{min-height:62px;font-size:19px}
+@media (max-height:700px){.bhpage.full .bhgr button{height:52px}.bhpage.full .bhhand{font-size:22px}}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -21290,7 +21301,7 @@ function showBidHelp() {
       <div class="row2"><button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button><button class="btn" data-bhstep="1">‹ ${T('Back')}</button></div>
       <div class="bhlbl">${T('What does another call mean?')}</div>${ask}${bhBoxHtml('ask')}`;
   }
-  openOv('bidhelp', `${head}<div class="bhpage">${body}</div>`);
+  openOv('bidhelp', `${head}<div class="bhpage${BH.step === 2 ? ' full' : ''}">${body}</div>`);   // the 13 cards: full page (the user, 2026-12-21)
 }
 // the clicks of the bid helper (true when handled)
 function bhClick(t) {

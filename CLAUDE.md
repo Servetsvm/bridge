@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1041`, kulüpler `kulup-v367`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1042`, kulüpler `kulup-v367`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1041`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-21
+- Teklif yardımcısında 13 kart ekranı tam sayfa (kullanıcı, örnek resim onaylandı): `.bhpage.full` (BH.step 2), kartlar 72px (alçak ekranda 52px), el büyük yazıyla ortada, Geri/Devam altta. v1042.
 - 💡 Teklif yardımcısı düğmesi Kulüpler sayfasında artık kulüp listesinin en altında (kullanıcı: yardımcı olduğu için aşağıda). v1041.
 - Kulüp programı (BridgeScore) İsveççe ve Fince (kullanıcı): `kulupler/lang/sv.js`, `fi.js` (1062 yazı + 118 kalıp, no.js biçiminde; üretici scratchpad kl/build.cjs), dil listeleri i18n.js `LANGS`, bridge-auth.js `ok`, tarih/ses dili (results-page, cardcam) ve cardcam yön adları. Kulüp sayfası sv/fi açıldı, hata yok; club.mjs geçti. kulup-v367.
 - **İsveççe (sv) ve Fince (fi) dil paketi** (kullanıcı): `I18N` sv/fi bütün 1693 yazı, `LANGS` (Svenska, Suomi), `SEAT_T`/`SEAT_AB_T` (NÖSV, PIEL), `SYS_T` 7 sistem, `BID_PH` iki yeni sütun (app.js `bidTxt` sütun listesi), sw.js/index.html dil listeleri + saat dilimi (Stockholm, Helsinki). Eksik (İngilizce kalır): konvansiyon açıklamaları (`CONV_T`), kulüp programı (kulupler/lang), Rıfkı, kılavuz, günün eli ve SEO sayfaları. Yeni dil eklerken bu listelere bak. v1040.

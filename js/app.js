@@ -2802,7 +2802,7 @@ function showBidHelp() {
       <div class="row2"><button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button><button class="btn" data-bhstep="1">‹ ${T('Back')}</button></div>
       <div class="bhlbl">${T('What does another call mean?')}</div>${ask}${bhBoxHtml('ask')}`;
   }
-  openOv('bidhelp', `${head}<div class="bhpage">${body}</div>`);
+  openOv('bidhelp', `${head}<div class="bhpage${BH.step === 2 ? ' full' : ''}">${body}</div>`);   // the 13 cards: full page (the user, 2026-12-21)
 }
 // the clicks of the bid helper (true when handled)
 function bhClick(t) {
