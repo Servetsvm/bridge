@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1042`, kulüpler `kulup-v367`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1043`, kulüpler `kulup-v367`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1042`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-21
+- **Yeni konvansiyon Stenberg 2NT** (`stenberg`, kartta kapalı, xs j2nt + jordan; kullanıcının seçimleri): 1♥/1♠–2NT = 4+ destek, 11+ (davet+), rakip kontr ettiyse de açık, renkle araya girişte 2NT doğal. Açan (`stb` bloğu, cands'ta Jordan'dan sonra): 3♣ = minimum 12-14 (`stbMin`), 15+ ile yeni renkte 3 = tekli/şikan (sinekte 4♣), 3NT 15-17 dengeli, 3M kısalık yok (`stbx`); cevapçı: minimuma 3M dur (≤11) / 4M / 17+ RKCB, fazlaya 4M / 14+ RKCB. Kullanıcıya söylenen 4M = minimum cevabı yok (davet eden duramazdı). Ölçüm (scratchpad h/stb.js, kapalı/açık, 3 sistem × 8000 × 2 deste): −98 IMP (kullanıldığı ~260 elde; Jacoby/limit artırmaya göre biraz eksi). CONV_T 9 dil + BID_PH 8 ifade, kılavuz tablosu yenilendi. ROBOT_LEARNED v1043. v1043.
 - Teklif yardımcısında 13 kart ekranı tam sayfa (kullanıcı, örnek resim onaylandı): `.bhpage.full` (BH.step 2), kartlar 72px (alçak ekranda 52px), el büyük yazıyla ortada, Geri/Devam altta. v1042.
 - 💡 Teklif yardımcısı düğmesi Kulüpler sayfasında artık kulüp listesinin en altında (kullanıcı: yardımcı olduğu için aşağıda). v1041.
 - Kulüp programı (BridgeScore) İsveççe ve Fince (kullanıcı): `kulupler/lang/sv.js`, `fi.js` (1062 yazı + 118 kalıp, no.js biçiminde; üretici scratchpad kl/build.cjs), dil listeleri i18n.js `LANGS`, bridge-auth.js `ok`, tarih/ses dili (results-page, cardcam) ve cardcam yön adları. Kulüp sayfası sv/fi açıldı, hata yok; club.mjs geçti. kulup-v367.

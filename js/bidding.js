@@ -991,6 +991,23 @@ function cands(x) {
     add('P', () => true, { t: 'A limit raise only: pass' });
     return L;
   }
+  /* ===== Stenberg 2NT (Norwegian): 4+ support, invitational or better. Opener: 3♣ = any minimum; with extras (15+)
+     3 of a new suit (4♣ for clubs) = singleton or void there, 3NT = 15-17 balanced, 3 of the major = no shortness ===== */
+  if (!oppOpened && opening.seat === x.seat && my.length === 1 && pa.length === 1 && pm.tag === 'stb' && pJust && rhoPass) {
+    const os = ST(opening.call), SM = { cv: 'stenberg', f: 1 };
+    for (const s of [0, 1, 2, 3]) if (s !== os) add(s === 0 ? B(4, 0) : B(3, s), h => h.len[s] <= 1 && h.hcp >= 15, { ...SM, min: 15, len: { [os]: 5 }, tag: 'stbx', t: 'Stenberg reply: extra values (15+), singleton or void in ' + SUIT[s] });
+    add(B(3, 4), h => h.bal && h.hcp >= 15 && h.hcp <= 17, { ...SM, min: 15, max: 17, tag: 'stbx', t: 'Stenberg reply: 15-17 balanced' });
+    add(B(3, os), h => h.hcp >= 15, { ...SM, min: 15, tag: 'stbx', t: 'Stenberg reply: extra values (15+), no shortness' });
+    add(B(3, 0), () => true, { ...SM, max: 14, tag: 'stbMin', t: 'Stenberg reply: minimum opening (12-14), any shape' });
+    return L;
+  }
+  if (!oppOpened && opening.seat === p && my.length === 1 && mm.tag === 'stb' && pa.length === 2 && pJust && rhoPass && ['stbMin', 'stbx'].includes(pm.tag)) {
+    const os = ST(opening.call), mn = pm.tag === 'stbMin', bw = { tag: 'bw', trump: os, rkc: x.C.rkc0314 ? 2 : x.C.rkc ? 1 : 0, cv: x.C.rkc0314 ? 'rkc0314' : x.C.rkc ? 'rkc' : 'bw', t: x.C.rkc0314 || x.C.rkc ? (x.C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[os] + ')' : 'Blackwood: how many aces?', f: 1 };
+    add(B(4, 4), h => h.aces >= 1 && h.sup(os) >= (mn ? 17 : 14), { min: mn ? 16 : 13, ...bw });
+    add(B(4, os), h => !mn || h.sup(os) >= 12, { tag: 'stop', cv: 'stenberg', t: mn ? 'After Stenberg: game opposite a minimum' : 'After Stenberg: game' });
+    if (mn) add(B(3, os), () => true, { max: 11, tag: 'stop', cv: 'stenberg', t: 'After Stenberg: invitational only, stop in three of the major' });
+    return L;
+  }
   /* ===== Flannery: opener after an invitation or the 2NT ask; responder after the answer ===== */
   if (!oppOpened && opening.seat === x.seat && opening.m && opening.m.tag === 'flan' && my.length === 1 && pa.length === 1 && pJust && rhoPass) {
     if (pm.tag === 'flan2s') { add(B(4, 3), h => h.hcp >= 14, { min: 14, tag: 'stop', cv: 'flannery', t: 'Accepting: game in spades (14-15)' }); add('P', () => true, { t: 'Minimum: pass' }); return L; }
@@ -1339,6 +1356,7 @@ function suitResponses(x, add, o, os) {
       if (s === os) continue; const n = B(1, s) > o ? 1 : 2; const lvl = n + 2; if (lvl > 4) continue;
       add(B(lvl, s), h => h.len[os] >= 4 && h.len[s] <= 1 && h.hcp >= 11 && h.hcp <= 15, { min: 11, max: 15, len: { [os]: 4 }, tag: 'splinter', cv: 'splinter', t: 'Splinter: 4+ ' + SUIT[os] + ' support, singleton or void in ' + SUIT[s] + ', game forcing', f: 1, gf: 1 });
     }
+    if (C.stenberg && un) add(B(2, 4), h => h.len[os] >= 4 && h.hcp >= 9 && h.sup(os) >= 11, { min: 11, len: { [os]: 4 }, tag: 'stb', cv: 'stenberg', t: 'Stenberg 2NT: 4+ ' + SUIT[os] + ' support, 11+ points (invitational or better)', f: 1 });
     if (C.j2nt && un && !rhoX) add(B(2, 4), h => h.len[os] >= 4 && h.hcp >= 11 && h.sup(os) >= 13, { min: 12, len: { [os]: 4 }, tag: 'j2nt', cv: 'j2nt', t: 'Jacoby 2NT: 4+ support, 13+ points, game forcing', f: 1, gf: 1 });
     if (C.bergen && !rhoX) {
       add(B(3, os), h => h.len[os] >= 4 && h.hcp <= 6, { max: 6, len: { [os]: 4 }, tag: 'bergenP', cv: 'bergen', t: 'Bergen: 4+ support, 0-6 points (preemptive)' });
