@@ -147,7 +147,7 @@ function cands(x) {
     const fitOK = h => t >= 4 || h.len[t] + P.len[t] >= 8 || (h.len[t] >= 7 && h.top5(t) >= 4), fit6 = h => t >= 4 || h.len[t] + P.len[t] >= 8 || h.len[t] >= 6;
     add(B(7, t), h => count(h) === total && queen(h) && fitOK(h) && ((est(h) >= 36 && h.hcp + P.min >= 33) || (t < 4 && h.len[t] + P.len[t] >= 8 && est(h) >= 34 && h.hcp + P.min >= 31)), { t: 'Grand slam: we hold every key card' });
     // Blackwood 5NT king ask (plain Blackwood, every ace ours, when the grand slam is not sure yet): 6♣ = 0 or 4 kings, 6♦ 1, 6♥ 2, 6♠ 3
-    if (C.bwk && !mm.rkc && vd == null) add(B(5, 4), h => count(h) === total && fitOK(h) && h.hcp + P.min >= 30, { tag: 'bwk', trump: t, cv: 'bwk', f: 1, t: 'Blackwood 5NT: every ace is ours, asking for kings' });
+    if (C.bwk && vd == null && !['minorwood', 'voidwood'].includes(mm.cv)) add(B(5, 4), h => count(h) === total && queen(h) && fitOK(h) && h.hcp + P.min >= 30, { tag: 'bwk', trump: t, rkc: !!mm.rkc, cv: 'bwk', f: 1, t: 'Blackwood 5NT: every ace is ours, asking for kings' });
     if (t < 4) add(B(6, 4), h => count(h) >= total - 1 && !fit6(h), { t: 'Small slam in notrump: no trump fit' });
     // a key card and the trump queen both missing (the queen shown missing by the answer, or not shown and only an
     // eight-card fit): two losers, so five (1♥–2♦–2♥–4NT–5♥ with ♥A9843 and one ace out: 5♥)
@@ -157,18 +157,19 @@ function cands(x) {
     add(B(6, t), h => count(h) >= total - 1 && !(count(h) === total - 1 && qOut(h)), { t: 'Small slam: at most one key card missing' });
     add('P', () => pLast.call === B(5, t), { t: 'Two key cards missing: stop at the five level' });
     add(B(5, t), () => true, { t: 'Two key cards missing: sign off at the five level', tag: 'stop' });
-    if ((!mm.cv || !['minorwood', 'voidwood'].includes(mm.cv)) && !(C.bwk && !mm.rkc)) add(B(5, 4), () => true, { t: 'Two key cards missing: to play', tag: 'stop' });
+    if ((!mm.cv || !['minorwood', 'voidwood'].includes(mm.cv)) && !C.bwk) add(B(5, 4), () => true, { t: 'Two key cards missing: to play', tag: 'stop' });
     add(B(6, t), () => true, { t: 'Small slam (no lower sign-off left)', tag: 'stop' });
     return L;
   }
   if (pJust && pm.tag === 'bwk') {
-    const kings = h => [0, 1, 2, 3].filter(s => h.has(s, 11)).length;
+    const kings = h => [0, 1, 2, 3].filter(s => h.has(s, 11) && !(pm.rkc && s === pm.trump)).length;   // after RKCB the trump king was a key card already
     [B(6, 0), B(6, 1), B(6, 2), B(6, 3)].forEach((c, k) => add(c, h => k === 0 ? (kings(h) === 0 || kings(h) === 4) : kings(h) === k, { tag: 'bwkr', kc: k, cv: 'bwk', t: 'Blackwood king reply: ' + (k === 0 ? '0 or 4' : k) + ' king' + (k === 1 ? '' : 's') }));
     return L;
   }
   if (myLast && mm.tag === 'bwk' && pLast && pm.tag === 'bwkr') {
-    const t = mm.trump, P = pInfo(x), kings = h => { const n = [0, 1, 2, 3].filter(s => h.has(s, 11)).length; return n + (pm.kc === 0 && n === 0 ? 4 : pm.kc); };
-    add(B(7, t), h => kings(h) === 4 && h.hcp + P.min >= 31, { t: 'Grand slam: every ace and king is ours' });
+    const t = mm.trump, P = pInfo(x), all = mm.rkc ? 3 : 4;
+    const kings = h => { const n = [0, 1, 2, 3].filter(s => h.has(s, 11) && !(mm.rkc && s === t)).length; return n + (pm.kc === 0 && n === 0 && !mm.rkc ? 4 : pm.kc); };
+    add(B(7, t), h => kings(h) >= all && h.hcp + P.min >= 31, { t: 'Grand slam: every ace and king is ours' });
     add(B(6, t), () => true, { t: 'Small slam: a king missing' });
     add(B(6, 4), () => true, { t: 'Small slam in notrump: a king missing' });
     add(B(7, t), () => true, { t: 'Grand slam (no lower contract left)' });

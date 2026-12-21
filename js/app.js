@@ -2884,6 +2884,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 1036, tr: 'Yeni temel sistem Svensk (İsveç Modern Standard): 4 kartlı renklerle açış, 1SA 15-17, 1SA’ya doğal cevaplar ve Stayman, sade Blackwood (5♣ = 0 ya da 4 as, 5♦ = 1, 5♥ = 2, 5♠ = 3). Yeni konvansiyon Blackwood 5NT king ask: bütün aslar (RKCB’de bütün anahtar kartlar ve koz kızı) bizdeyse 5SA papazları sorar (6♣ = 0 ya da 4, 6♦ = 1, 6♥ = 2, 6♠ = 3). Svensk ve 2/1 kartında açık: 2/1’de 40.000 el, 69 kontrat, +111 IMP. Svensk sistem masası da eklendi.', en: 'New base system Svensk (Swedish Modern Standard): 4-card suit openings, 15-17 1NT, natural 1NT responses with Stayman, plain Blackwood (5♣ = 0 or 4 aces, 5♦ = 1, 5♥ = 2, 5♠ = 3). New convention Blackwood 5NT king ask: holding every ace (with RKCB every key card and the trump queen), 5NT asks for kings (6♣ = 0 or 4, 6♦ = 1, 6♥ = 2, 6♠ = 3). On in Svensk and 2/1: 2/1 over 40,000 deals, 69 contracts, +111 IMP. A Svensk system table too.' },
   { v: 1034, tr: 'Robotlar konvansiyon kartına sadık: kartta bir teklifin konvansiyon anlamı varsa robot onu başka anlamda kullanmaz (Ghestem açıkken 1♥–3♣ zayıf baraj değil, Landy açıkken 1SA–2♣ doğal değil, Jacoby 2SA / Bergen / Gerber / Minorwood / Precision soru teklifleri de öyle) ve ortağına kartın söylediği anlamı yollar; ortağın doğal sanacağı Minorwood/Voidwood yerine 4SA ile anahtar kart sorar. Robotlar kartta kapalı bir konvansiyonu hiç kullanmıyor (6 sistem × 18.000 açık artırma: 0). 6 sistem × 40.000 el: 1415 kontrat, +901 IMP (12 ölçümün 10\'u artı).', en: 'The robots keep to the convention card: when the card gives a call a conventional meaning, a robot no longer uses it with another one (with Ghestem on, 1♥–3♣ is not a weak jump; with Landy, 1NT–2♣ is not natural; likewise Jacoby 2NT, Bergen, Gerber, Minorwood and Precision asking bids), so partner reads every call as the card says; a Minorwood/Voidwood partner would read as natural becomes 4NT. No robot ever uses a convention that is off on its card (6 systems × 18,000 auctions: 0). 6 systems × 40,000 deals: 1415 contracts, +901 IMP (10 of 12 runs plus).' },
   { v: 1032, tr: 'Nora\'nın ellerinden: 1x–1y–1SA–2♣ (Yeni Minör Forsing) ya da Checkback sorusuna açıcı en düşük cevabı (2♦) verince 12+ puanlı ortak artık 2SA ile davet etmez, 3SA manşı söyler (2SA\'da kalınıp manş kaçmıştı). Robotların kendi aralarında oynadığı 6 sistem × 20.000 elde hiçbir kontrat değişmedi; yalnız insan ortakla çıkan durum.', en: 'From Nora\'s boards: after 1x–1y–1NT–2♣ (New Minor Forcing) or Checkback, when opener gives the minimum answer (2♦), a 12+ partner now bids 3NT instead of inviting with 2NT (the game was missed). No contract changed in 6 systems × 20,000 robot-only deals; it only arises with a human partner.' },
   { v: 1031, tr: 'Öğrenme raporundan: 2SA açışına (ya da 2♣–2♦–2SA\'ya) Stayman soran el artık puanını unutmaz: 11-12 puanla kantitatif 4SA, 13-15 ile 6SA (majör uyumunda 6M), 16+ ile 7SA (2♣–2♦–2SA–3♣–3♦–3SA 13 löve yapmıştı). 6 sistem × 40.000 el: 56 kontrat, +121 IMP (hiçbir ölçüm eksi değil).', en: 'From the learning report: a hand that uses Stayman over 2NT (or 2♣–2♦–2NT) no longer forgets its strength: 11-12 HCP bids a quantitative 4NT, 13-15 bids 6NT (6M with a major fit), 16+ bids 7NT (2♣–2♦–2NT–3♣–3♦–3NT had made 13 tricks). 6 systems × 40,000 deals: 56 contracts, +121 IMP (no run negative).' },
@@ -2988,10 +2989,10 @@ async function robotCardFor(g, t) {
    time, each with its start time, on the robots-data branch); every watcher sees each call and card at its time, so
    all see the same moment. A player can take a robot's seat: the next boards with those robots, on their device ---- */
 const RT_URL = 'https://raw.githubusercontent.com/Servetsvm/bridge/robots-data/';
-const RT_KEYS = ['sayc', 'twoone', 'acol', 'sef', 'precision', 'polish'];
+const RT_KEYS = ['sayc', 'twoone', 'acol', 'svensk', 'sef', 'precision', 'polish'];
 const RT = { all: {}, data: null, cur: 'sayc', at: 0, busy: null, tab: 'live', sel: null, view: null, timer: null };
 const rtSysName = k => T(RT_SYS[k] || k);   // a system's name in the player's language
-const RT_SYS = { twoone: '2/1 Game Force', sayc: 'SAYC', acol: 'Acol', sef: 'French Standard', precision: 'Precision Club', polish: 'Polish Club' };
+const RT_SYS = { twoone: '2/1 Game Force', sayc: 'SAYC', acol: 'Acol', svensk: 'Svensk', sef: 'French Standard', precision: 'Precision Club', polish: 'Polish Club' };
 const rtGet = f => fetch(RT_URL + f + '?t=' + Math.floor(Date.now() / 120e3), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
 function rtLoad(force) {
   if (RT.busy) return RT.busy;
@@ -5172,7 +5173,7 @@ async function showRoboErrs0() {
 // ones; Remove, Fixed and Delete all hide them on this device
 const RT_HIDE = 'bridge-rt-hide';
 // the last robot fix (set with each one): the mistakes played before it leave the list by themselves
-const ROBOT_FIX_AT = Date.parse('2026-12-19T20:00:00Z');
+const ROBOT_FIX_AT = Date.parse('2026-12-21T12:00:00Z');
 const rtHidden = () => { try { return new Set(JSON.parse(localStorage.getItem(RT_HIDE) || '[]')); } catch (e) { return new Set(); } };
 function rtHide(path) { const h = rtHidden(); h.add(path); try { localStorage.setItem(RT_HIDE, JSON.stringify([...h].slice(-20000))); } catch (e) {} return Promise.resolve(); }
 async function rtErrs() {

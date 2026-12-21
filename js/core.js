@@ -140,7 +140,7 @@ const CONVS = [
   { k: 'walsh', n: 'Walsh', off: 1, d: 'Over partner\'s 1♣, responder with a four-card major and a weak or invitational hand (6-11 HCP) bids the major at once, skipping diamonds: 1♦ shows longer diamonds (six or more, or five with game values) or a game-forcing hand. With both majors, 1♥. Over 1♦, 1♥ and 1♠ stay natural.' },
   { k: 'baron', n: 'Baron', off: 1, xs: ['fourWay'], d: 'Over partner\'s 1NT, 2♠ (over 2NT, 3♠) = a balanced hand with slam interest, asking opener to show four-card suits up the line (clubs first): 3♣, 3♦, 3♥, 3♠; with no four-card suit left, 3NT. Responder raises a 4-4 fit (slam if the points are there), shows his own four-card suit, or bids notrump: 4NT quantitative, 6NT with 33+ HCP together. Replaces 4-way and minor transfers.' },
   { k: 'gazilli', n: 'Gazilli', off: 1, d: 'After 1♥/1♠–1NT, opener\'s 2♣ = either a natural minimum with clubs (11-15) or any strong hand (16+). Responder: 2♦ = artificial, 8+ points (relay); with less, natural (pass with long clubs, 2 of the major = preference, a new suit = to play). After 2♦, opener: 2 of the major = the minimum with clubs; 2NT = 18-19 balanced; 3♣ / 3♦ = 16+ with that second suit; 3 of the major = 16+ with six cards in it; 2♠ over 1♥ = 16+ with four spades. Opener\'s direct jump shifts and reverses are not needed.' },
-  { k: 'bwk', n: 'Blackwood 5NT king ask', off: 1, xs: ['rkc', 'rkc0314'], d: 'Plain Blackwood: 4NT asks for aces (5♣ = 0 or 4, 5♦ = 1, 5♥ = 2, 5♠ = 3). Holding every ace, 5NT asks for kings: 6♣ = 0 or 4, 6♦ = 1, 6♥ = 2, 6♠ = 3; then the asker chooses the small or grand slam.' },
+  { k: 'bwk', n: 'Blackwood 5NT king ask', off: 1, d: 'After 4NT (plain Blackwood: 5♣ = 0 or 4 aces, 5♦ = 1, 5♥ = 2, 5♠ = 3; or RKCB when it is on), holding every ace (with RKCB every key card and the trump queen), 5NT asks for kings: 6♣ = 0 or 4, 6♦ = 1, 6♥ = 2, 6♠ = 3 (with RKCB the trump king is not counted again); then the asker chooses the small or grand slam.' },
   { k: 'gamb', n: 'Gambling 3NT', off: 1, d: 'A 3NT opening shows a solid 7+ card minor (AKQ at the top) with no ace or king outside. Partner passes with stoppers, otherwise bids 4♣ (pass or correct).' },
 ];
 CONVS.forEach(c => { if (c.x) { const o = CONVS.find(y => y.k === c.x); if (o) o.x = c.k; } });
@@ -167,7 +167,7 @@ const on = (...ks) => Object.fromEntries(CONVS.map(c => [c.k, ks.includes(c.k)])
 const SYSTEMS = [
   { k: 'twoone', n: '2/1 Game Force', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣. An unpassed responder\'s new suit at the two level is game forcing; 1NT over a major is forcing.',
-    conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off || ['ogust', 'supx', 'fsf', 'xyz', 'lebw', 'serious'].includes(c.k)])) },
+    conv: Object.fromEntries(CONVS.map(c => [c.k, !c.off || ['ogust', 'supx', 'fsf', 'xyz', 'lebw', 'serious', 'bwk'].includes(c.k)])) },
   { k: 'sayc', n: 'SAYC (Standard American Yellow Card)', nt: [15, 17], nt2: [20, 21], maj5: true,
     d: '5-card majors, 15-17 1NT, weak twos, strong 2♣, Jacoby transfers and Stayman, Blackwood. A two-level new suit is forcing for one round (10+); 1NT over a major is 6-10 and not forcing; jump shifts are strong.',
     conv: on('stayman', 'gerber', 'j2nt', 'texas', 'michaels', 'sjs', 'leb', 'lebw', 'lav', 'jordan', 'stolen') },

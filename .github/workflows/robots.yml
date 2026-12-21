@@ -25,7 +25,7 @@ jobs:
     steps:
       - id: w
         run: |
-          ALL='["sayc","twoone","acol","sef","precision","polish"]'
+          ALL='["sayc","twoone","acol","svensk","sef","precision","polish"]'
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "sys=$ALL" >> "$GITHUB_OUTPUT"; exit 0; fi
           W=$(curl -sf "https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app/rtw.json" || echo null)
           S=$(echo "$W" | jq -c --argjson all "$ALL" --argjson now "$(date +%s%3N)" '[($all[]) as $k | select(((. // {})[$k] // 0) > ($now - 3*3600*1000)) | $k]')
@@ -69,7 +69,7 @@ jobs:
       - name: The tables so far
         run: |
           mkdir -p out
-          for s in sayc twoone acol sef precision polish; do for f in live-$s.json errors-$s.json; do curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/robots-data/$f?$(date +%s)" -o out/$f || rm -f out/$f; done; done
+          for s in sayc twoone acol svensk sef precision polish; do for f in live-$s.json errors-$s.json; do curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/robots-data/$f?$(date +%s)" -o out/$f || rm -f out/$f; done; done
           curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/robots-data/lessons.json?$(date +%s)" -o out/lessons.json || rm -f out/lessons.json
       - uses: actions/download-artifact@v4
         with:

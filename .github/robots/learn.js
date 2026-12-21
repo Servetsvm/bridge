@@ -8,7 +8,7 @@
 // Servet is told what was learned), else dropped; either way a new candidate is made from the mistakes so far.
 const fs = require('fs'), path = require('path');
 const DIR = path.resolve(process.argv[2] || 'out') + '/';
-const SYS = ['sayc', 'twoone', 'acol', 'sef', 'precision', 'polish'];
+const SYS = ['sayc', 'twoone', 'acol', 'svensk', 'sef', 'precision', 'polish'];
 const MIN = 3;          // a lesson: a kind better at least this many times more often than the reverse (net)
 const TRIAL = 300;      // boards each arm needs before the candidate is judged
 const GAIN = 0.95;      // the candidate is accepted when its arm loses at most 95% of the tricks the other arm loses
