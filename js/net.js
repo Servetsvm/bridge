@@ -84,6 +84,7 @@ const Net = (() => {
     }
     v.ctl = [0, 1, 2, 3].map(owner); v.names = st.names; v.bots = st.botNames || {}; v.away = Object.keys(st.away || {}).map(Number); v.score = st.score; v.profs = st.profs || {};
     v.watchers = [...(st.watch || new Map()).values()].map(w => w.name); v.later = [0, 1, 2, 3].filter(laterSeat);
+    v.teach = st.teach ? (st.names[[0, 1, 2, 3].find(s => st.seats[s] === 'host')] || '?') : '';   // a teacher's table: the student is told the teacher sees the hand
     // where each player's own table opens: if the host disappears, the players left move to the first of them
     v.ks = Object.fromEntries([0, 1, 2, 3].map(s => [s, st.seats[s] === 'host' ? (st.slot ? st.slot.k : 0) : (st.ks || {})[(st.toks || {})[s]] || 0]));
     return v;
@@ -1948,7 +1949,7 @@ const Net = (() => {
   function applyState(v) {
     clearTimeout(timer);
     if (v.phase !== "done") HIST = HIST.filter(h => !(h.id === v.id && h.online)); // a finished board was taken back
-    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
+    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.teachBy = typeof v.teach === 'string' ? v.teach.slice(0, 30) : ''; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
     touchTable();
     G = v;
     if (G.phase === 'done' && G.result) {
@@ -2116,6 +2117,8 @@ const Net = (() => {
         ${pendHtml()}
         <div class="grp"><span>👥 ${T('Invite players')}${st.priv ? ' · 🔒 ' + T('Private table') : ''}</span>${peopleHtml()}</div>
         <div class="row2"><a class="btn gold" href="${wa}" target="_blank" rel="noopener">${T('Send on WhatsApp')}</a><button class="btn" id="nCopy">${T('Copy link')}</button></div>
+        <button class="btn${st.teach ? ' gold' : ''} teachb" id="nTeach">🎓 ${T('Teacher table')}: ${st.teach ? T('On') : T('Off')}</button>
+        <div class="muted">${T('Teacher table: you see your partner\'s hand and the robots\' hands, and the robot\'s suggestion when it is your student\'s turn. Your student sees only their own hand.')}</div>
         <div class="grp seats"><span>${T('Seats')}</span>${[0, 1, 2, 3].map(s => `<div class="helprow"><span><b>${SEAT[s]}</b></span><span>${st.seats[s] === 'host' ? esc(st.names[s]) + ' (' + T('you') + ')' : st.seats[s] ? esc(st.names[s]) + ` <button class="btn" data-kick="${s}">${T('Remove')}</button>` : `<i>${T('Robot')}</i>`}</span></div>`).join('')}</div>
         <div class="muted">${T('Anyone who opens the app link while your table is open can ask to join; you accept or decline each request. Keep this app open while you play: your device runs the table. Robots play any seat that is empty or whose player leaves.')}</div>
         ${st.msg ? `<div class="err">${esc(T(st.msg))}</div>` : ''}
@@ -2168,6 +2171,7 @@ const Net = (() => {
     if (t.dataset.want) { st.want = t.dataset.want; const n = document.getElementById('nName'); if (n) setName(n.value.trim()); showJoin(st.joinCode); return; }
     switch (t.id) {
       case "bNet": panel(); break;
+      case "nTeach": st.teach = !st.teach; broadcast(); if (ui.overlay === 'net') panel(); else { ui.menu = false; flash('🎓 ' + T('Teacher table') + ': ' + T(st.teach ? 'On' : 'Off'), 1800); } render(); break;
       case "nSend": { const i = document.getElementById("nMsg"); if (i && i.value.trim()) { sendChat(i.value); st.draft = ""; i.value = ""; } break; }
       case 'nStart': {
         const n = document.getElementById('nName');

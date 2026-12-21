@@ -1165,6 +1165,7 @@ function isVisible(seat) {
   if (ui.ask && ui.ask.hands && G.phase === "play") return true;
   if (guest()) return handsNow()[seat].every(c => c >= 0); // the host only sends the cards you may see
   if (seat === U() || G.phase === "done") return true;
+  if (teachOn() && (seat === pd(U()) || !Net.st.seats[seat])) return true;   // a teacher's table: the student's (partner's) hand and the robots' hands
   if (ui.fixSeat === seat && G.phase === "play") return true;   // correcting a robot: its hand is shown to pick the card
   if (G.phase !== 'play') return false;
   const g = G.play;
@@ -1447,6 +1448,7 @@ function renderBar() {
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
        <button class="btn" id="bBell" title="${T("Sound when it is your turn")}">${(SET.alert || "online") === "off" ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on")}</button>
+       ${online() && !guest() ? `<button class="btn${Net.st.teach ? ' gold' : ''}" id="nTeach">🎓 ${T('Teacher table')}: ${T(Net.st.teach ? 'On' : 'Off')}</button>` : ''}
        <button class="btn" id="bHist">📜 ${T('History')}</button>
        <button class="btn" id="bRes">📊 ${T('Results')}</button>
        <button class="btn" id="bSet">⚙ ${T('Settings')}</button>
@@ -1644,6 +1646,19 @@ document.addEventListener('click', e => {
   const s = +b.dataset.s, who = (Net.st.names || {})[Object.keys(Net.st.seats || {}).find(k => Net.st.seats[k] === Net.owner(s))] || SEAT[s];
   Net.forceRobot(s, who); ui.turnW = null; render(); tick();
 });
+// a teacher's online table (the user, 2026-12-21): the host sees the partner's and the robots' hands; when the student is to act,
+// the robot's suggestion for them is shown to the teacher only
+const teachOn = () => typeof Net !== 'undefined' && online() && !guest() && !!Net.st.teach;
+function teachTip() {
+  if (!teachOn() || !G) return '';
+  const st = Net.st, human = s => st.seats[s] && st.seats[s] !== 'host';
+  let k = '', f = null;
+  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
+  else if (G.phase === 'play' && G.play.trick.length < 4) { const s = G.play.turn, o = Net.owner(s); if (o !== 'robot' && o !== 'host' && !userControls(s)) { k = 'p' + G.id + ':' + G.play.history.length + ':' + G.play.trick.length; f = () => { const c = E.aiPlay(G.play, s); return `${SEAT[s]}: ${symText(esc(RTXT[R(c)] + SUIT[S(c)]))}`; }; } }
+  if (!k) return '';
+  if (ui.teachK !== k) { ui.teachK = k; try { ui.teachV = f(); } catch (e) { ui.teachV = ''; } }
+  return ui.teachV ? `<div class="teachtip">🎓 ${T('Suggestion for your student')}: ${ui.teachV}</div>` : '';
+}
 function renderStatus() {
   let s = "";
   // at an online table the player's name is shown when a friend (not a robot) is to act
@@ -1661,6 +1676,8 @@ function renderStatus() {
   // sat down in the middle of a board: the robot finishes it, you play from the next one
   const lat = online() && G && (G.phase === 'bid' || G.phase === 'play') && meSeat() >= 0 && (guest() ? (Net.st.later || []).includes(meSeat()) : false);
   if (lat) s = '⏳ ' + T('You play from the next board — a robot finishes this one') + '<br>' + s;
+  if (guest() && Net.st.teachBy && !Net.st.watching && (G.phase === 'bid' || G.phase === 'play')) s = `<div class="teachtip">🎓 ${esc(T('{0} is your teacher and sees your hand', Net.st.teachBy))}</div>` + s;
+  s += teachTip();
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
@@ -4429,6 +4446,14 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
+  // a teacher's table (the user, 2026-12-21): the steps, then an online table with the teacher's view on
+  if (t.id === 'clubTeach') { openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
+      <ol class="teachst"><li>${T('Choose your system and conventions on your convention card.')}</li><li>${T('Open the table and send the link to your student: they sit as your partner.')}</li><li>${T('You see your student\'s hand and the robots\' hands. Explain the bidding, then the play.')}</li></ol>
+      <button class="btn h2conv teachbig" id="teachConv">📋 ${T('My convention card')}</button>
+      <button class="btn gold teachbig" id="teachOpen">🎓 ${T('Open the teacher table')}</button>
+      <button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (t.id === 'teachOpen') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.openTable(false); return; }
   if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
@@ -5568,7 +5593,7 @@ async function showClubs() {
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')
         + (typeof Net !== 'undefined' && Net.isAdmin() && !t.nt ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
-      ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${ui.clubOpen ? '' : `<button class="btn clubbh" id="clubBidHelp"><span>💡</span><b>${T('Bid helper')}</b><small>${T('Your hand and the auction: what does the system bid?')}</small></button>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
+      ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${ui.clubOpen ? '' : `<button class="btn clubbh" id="clubBidHelp"><span>💡</span><b>${T('Bid helper')}</b><small>${T('Your hand and the auction: what does the system bid?')}</small></button><button class="btn clubbh clubteach" id="clubTeach"><span>🎓</span><b>${T('Teacher table')}</b><small>${T('Teach a beginner: they are your partner, you see their hand')}</small></button>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
   const draw0 = draw; draw = () => { draw0(); clubFit(); };
   if (ui.overlay !== 'clubs' && ui.overlay !== 'clubinfo') ui.clubLive = null;   // back from a club's info: the list as it was

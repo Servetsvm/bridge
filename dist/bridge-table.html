@@ -3284,6 +3284,13 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .bhexp{background:#fff8e1;color:#222;border:2px solid #d4a72c;border-radius:10px;padding:9px 12px;font-size:17px;line-height:1.45;margin-top:6px}
 .bhtip{font-size:13px;opacity:.75;text-align:center;margin-top:4px}
 
+/* a teacher's online table (the user, 2026-12-21) */
+.teachtip{background:#fff3c4;color:#3a2a00;border:1px solid #d4a72c;border-radius:8px;padding:4px 8px;margin:4px auto;font-size:14px;max-width:520px;line-height:1.35}
+.teachb{width:100%;margin:6px 0}
+.btn.clubteach{margin-top:8px;background:linear-gradient(#e8f5e9,#b9dfbf)!important;border-color:#2e7d32!important;color:#123b17!important}
+.teachpg{display:flex;flex-direction:column;gap:12px;font-size:17px}.teachst{margin:0;padding-left:22px;line-height:1.5}.teachst li{margin:6px 0}
+.btn.teachbig{min-height:60px;font-size:19px;font-weight:700}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -7248,6 +7255,15 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Teach a beginner: they are your partner, you see their hand": "Yeni başlayana öğret: ortağın olur, elini sen görürsün",
+    "Choose your system and conventions on your convention card.": "Konvansiyon kartında sistemini ve konvansiyonlarını seç.",
+    "Open the table and send the link to your student: they sit as your partner.": "Masayı aç ve bağlantıyı öğrencine gönder: ortağın olarak oturur.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Öğrencinin ve robotların ellerini görürsün. Önce deklarasyonu, sonra oyunu anlat.",
+    "Open the teacher table": "Öğretmen masasını aç",
+    "Teacher table": "Öğretmen masası",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Öğretmen masası: ortağının (öğrencinin) ve robotların ellerini görürsün; sıra öğrencindeyken robotun önerisi de sana görünür. Öğrencin yalnız kendi elini görür.",
+    "Suggestion for your student": "Öğrencine öneri",
+    "{0} is your teacher and sees your hand": "{0} öğretmenin, senin elini görüyor",
     "Tap a call to see what it means": "Ne demek olduğunu görmek için bir teklife dokun",
     "Choose a system": "Sistem seç",
     "Bid helper": "Teklif yardımcısı",
@@ -7933,6 +7949,15 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Teach a beginner: they are your partner, you see their hand": "Lær bort til en nybegynner: eleven er makkeren din, du ser hånden",
+    "Choose your system and conventions on your convention card.": "Velg system og konvensjoner på konvensjonskortet ditt.",
+    "Open the table and send the link to your student: they sit as your partner.": "Åpne bordet og send lenken til eleven: eleven sitter som makkeren din.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Du ser elevens og robotenes hender. Forklar meldingene, deretter spillet.",
+    "Open the teacher table": "Åpne lærerbordet",
+    "Teacher table": "Lærerbord",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Lærerbord: du ser makkerens (elevens) og robotenes hender, og robotens forslag når det er elevens tur. Eleven ser bare sin egen hånd.",
+    "Suggestion for your student": "Forslag til eleven",
+    "{0} is your teacher and sees your hand": "{0} er læreren din og ser hånden din",
     "Tap a call to see what it means": "Trykk på et bud for å se hva det betyr",
     "Choose a system": "Velg system",
     "Bid helper": "Meldehjelper",
@@ -8646,6 +8671,15 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Teach a beginner: they are your partner, you see their hand": "Enseña a un principiante: es tu compañero y ves su mano",
+    "Choose your system and conventions on your convention card.": "Elige tu sistema y convenciones en tu tarjeta de convenciones.",
+    "Open the table and send the link to your student: they sit as your partner.": "Abre la mesa y envía el enlace a tu alumno: se sienta como tu compañero.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Ves la mano de tu alumno y las de los robots. Explica la subasta y luego el juego.",
+    "Open the teacher table": "Abrir la mesa de profesor",
+    "Teacher table": "Mesa de profesor",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Mesa de profesor: ves la mano de tu compañero (alumno) y las de los robots, y la sugerencia del robot cuando le toca a tu alumno. Tu alumno solo ve su propia mano.",
+    "Suggestion for your student": "Sugerencia para tu alumno",
+    "{0} is your teacher and sees your hand": "{0} es tu profesor y ve tu mano",
     "Tap a call to see what it means": "Toca una voz para ver qué significa",
     "Choose a system": "Elige un sistema",
     "Bid helper": "Asistente de subasta",
@@ -9454,6 +9488,15 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Teach a beginner: they are your partner, you see their hand": "Enseignez à un débutant : il est votre partenaire, vous voyez sa main",
+    "Choose your system and conventions on your convention card.": "Choisissez votre système et vos conventions sur votre carte de conventions.",
+    "Open the table and send the link to your student: they sit as your partner.": "Ouvrez la table et envoyez le lien à votre élève : il s'assoit comme votre partenaire.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Vous voyez la main de votre élève et celles des robots. Expliquez les enchères, puis le jeu.",
+    "Open the teacher table": "Ouvrir la table du professeur",
+    "Teacher table": "Table du professeur",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Table du professeur : vous voyez la main de votre partenaire (élève) et celles des robots, et la suggestion du robot quand c'est au tour de votre élève. Votre élève ne voit que sa propre main.",
+    "Suggestion for your student": "Suggestion pour votre élève",
+    "{0} is your teacher and sees your hand": "{0} est votre professeur et voit votre main",
     "Tap a call to see what it means": "Touchez une enchère pour voir sa signification",
     "Choose a system": "Choisissez un système",
     "Bid helper": "Aide aux enchères",
@@ -10262,6 +10305,15 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Teach a beginner: they are your partner, you see their hand": "Insegna a un principiante: è il tuo compagno e vedi la sua mano",
+    "Choose your system and conventions on your convention card.": "Scegli sistema e convenzioni sulla tua carta delle convenzioni.",
+    "Open the table and send the link to your student: they sit as your partner.": "Apri il tavolo e invia il link al tuo allievo: si siede come tuo compagno.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Vedi la mano del tuo allievo e quelle dei robot. Spiega la licita, poi il gioco.",
+    "Open the teacher table": "Apri il tavolo dell'insegnante",
+    "Teacher table": "Tavolo dell'insegnante",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Tavolo dell'insegnante: vedi la mano del compagno (allievo) e quelle dei robot, e il suggerimento del robot quando tocca al tuo allievo. Il tuo allievo vede solo la propria mano.",
+    "Suggestion for your student": "Suggerimento per il tuo allievo",
+    "{0} is your teacher and sees your hand": "{0} è il tuo insegnante e vede la tua mano",
     "Tap a call to see what it means": "Tocca una dichiarazione per vedere cosa significa",
     "Choose a system": "Scegli un sistema",
     "Bid helper": "Aiuto licita",
@@ -11070,6 +11122,15 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Teach a beginner: they are your partner, you see their hand": "Einem Anfänger beibringen: er ist dein Partner, du siehst seine Hand",
+    "Choose your system and conventions on your convention card.": "Wähle System und Konventionen auf deiner Konventionskarte.",
+    "Open the table and send the link to your student: they sit as your partner.": "Öffne den Tisch und schicke den Link an deinen Schüler: er sitzt als dein Partner.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Du siehst die Hand deines Schülers und die der Roboter. Erkläre die Reizung, dann das Spiel.",
+    "Open the teacher table": "Lehrertisch öffnen",
+    "Teacher table": "Lehrertisch",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Lehrertisch: Du siehst die Hand deines Partners (Schülers) und die der Roboter sowie den Vorschlag des Roboters, wenn dein Schüler dran ist. Dein Schüler sieht nur seine eigene Hand.",
+    "Suggestion for your student": "Vorschlag für deinen Schüler",
+    "{0} is your teacher and sees your hand": "{0} ist dein Lehrer und sieht deine Hand",
     "Tap a call to see what it means": "Tippe auf ein Gebot, um seine Bedeutung zu sehen",
     "Choose a system": "System wählen",
     "Bid helper": "Reizhilfe",
@@ -11878,6 +11939,15 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Teach a beginner: they are your partner, you see their hand": "Учите новичка: он ваш партнёр, вы видите его руку",
+    "Choose your system and conventions on your convention card.": "Выберите систему и конвенции в своей конвенционной карте.",
+    "Open the table and send the link to your student: they sit as your partner.": "Откройте стол и отправьте ссылку ученику: он сядет вашим партнёром.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Вы видите руку ученика и руки роботов. Объясните торговлю, затем розыгрыш.",
+    "Open the teacher table": "Открыть стол учителя",
+    "Teacher table": "Стол учителя",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Стол учителя: вы видите руку партнёра (ученика) и руки роботов, а также подсказку робота, когда ход ученика. Ученик видит только свою руку.",
+    "Suggestion for your student": "Подсказка для ученика",
+    "{0} is your teacher and sees your hand": "{0} — ваш учитель и видит вашу руку",
     "Tap a call to see what it means": "Нажмите на заявку, чтобы увидеть её значение",
     "Choose a system": "Выберите систему",
     "Bid helper": "Помощник торговли",
@@ -12686,6 +12756,15 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Teach a beginner: they are your partner, you see their hand": "Ucz początkującego: jest twoim partnerem, widzisz jego rękę",
+    "Choose your system and conventions on your convention card.": "Wybierz system i konwencje na swojej karcie konwencyjnej.",
+    "Open the table and send the link to your student: they sit as your partner.": "Otwórz stół i wyślij link uczniowi: usiądzie jako twój partner.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Widzisz rękę ucznia i ręce robotów. Wyjaśnij licytację, potem rozgrywkę.",
+    "Open the teacher table": "Otwórz stół nauczyciela",
+    "Teacher table": "Stół nauczyciela",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Stół nauczyciela: widzisz rękę partnera (ucznia) i ręce robotów oraz podpowiedź robota, gdy kolej ucznia. Uczeń widzi tylko swoją rękę.",
+    "Suggestion for your student": "Podpowiedź dla ucznia",
+    "{0} is your teacher and sees your hand": "{0} jest twoim nauczycielem i widzi twoją rękę",
     "Tap a call to see what it means": "Dotknij odzywki, aby zobaczyć, co znaczy",
     "Choose a system": "Wybierz system",
     "Bid helper": "Pomocnik licytacji",
@@ -13494,6 +13573,15 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Teach a beginner: they are your partner, you see their hand": "教新手：他是你的同伴，你能看到他的牌",
+    "Choose your system and conventions on your convention card.": "在你的约定卡上选择体系和约定。",
+    "Open the table and send the link to your student: they sit as your partner.": "开桌并把链接发给学生：他会坐在你的同伴位置。",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "你能看到学生和机器人的牌。先讲叫牌，再讲打牌。",
+    "Open the teacher table": "开设教师牌桌",
+    "Teacher table": "教师牌桌",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "教师牌桌：你能看到同伴（学生）和机器人的牌，轮到学生时还能看到机器人的建议。学生只能看到自己的牌。",
+    "Suggestion for your student": "给学生的建议",
+    "{0} is your teacher and sees your hand": "{0} 是你的老师，能看到你的牌",
     "Tap a call to see what it means": "点击叫品查看其含义",
     "Choose a system": "选择体系",
     "Bid helper": "叫牌助手",
@@ -14302,6 +14390,15 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "Teach a beginner: they are your partner, you see their hand": "Lär en nybörjare: eleven är din partner, du ser handen",
+    "Choose your system and conventions on your convention card.": "Välj system och konventioner på ditt konventionskort.",
+    "Open the table and send the link to your student: they sit as your partner.": "Öppna bordet och skicka länken till eleven: eleven sitter som din partner.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Du ser elevens och robotarnas händer. Förklara budgivningen, sedan spelet.",
+    "Open the teacher table": "Öppna lärarbordet",
+    "Teacher table": "Lärarbord",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Lärarbord: du ser partnerns (elevens) och robotarnas händer, och robotens förslag när det är elevens tur. Eleven ser bara sin egen hand.",
+    "Suggestion for your student": "Förslag till eleven",
+    "{0} is your teacher and sees your hand": "{0} är din lärare och ser din hand",
     "Tap a call to see what it means": "Tryck på ett bud för att se vad det betyder",
     "Bid helper": "Budhjälp",
     "Your hand and the auction: what does the system bid?": "Din hand och budgivningen: vad bjuder systemet?",
@@ -15998,6 +16095,15 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "Teach a beginner: they are your partner, you see their hand": "Opeta aloittelijaa: hän on partnerisi ja näet hänen kätensä",
+    "Choose your system and conventions on your convention card.": "Valitse järjestelmä ja konventiot konventiokortiltasi.",
+    "Open the table and send the link to your student: they sit as your partner.": "Avaa pöytä ja lähetä linkki oppilaalle: hän istuu partneriksesi.",
+    "You see your student's hand and the robots' hands. Explain the bidding, then the play.": "Näet oppilaan ja robottien kädet. Selitä tarjoaminen ja sitten pelaaminen.",
+    "Open the teacher table": "Avaa opettajan pöytä",
+    "Teacher table": "Opettajan pöytä",
+    "Teacher table: you see your partner's hand and the robots' hands, and the robot's suggestion when it is your student's turn. Your student sees only their own hand.": "Opettajan pöytä: näet partnerin (oppilaan) ja robottien kädet sekä robotin ehdotuksen, kun on oppilaan vuoro. Oppilas näkee vain oman kätensä.",
+    "Suggestion for your student": "Ehdotus oppilaalle",
+    "{0} is your teacher and sees your hand": "{0} on opettajasi ja näkee kätesi",
     "Tap a call to see what it means": "Napauta tarjousta nähdäksesi sen merkityksen",
     "Bid helper": "Tarjousapu",
     "Your hand and the auction: what does the system bid?": "Kätesi ja tarjoussarja: mitä järjestelmä tarjoaa?",
@@ -19716,6 +19822,7 @@ function isVisible(seat) {
   if (ui.ask && ui.ask.hands && G.phase === "play") return true;
   if (guest()) return handsNow()[seat].every(c => c >= 0); // the host only sends the cards you may see
   if (seat === U() || G.phase === "done") return true;
+  if (teachOn() && (seat === pd(U()) || !Net.st.seats[seat])) return true;   // a teacher's table: the student's (partner's) hand and the robots' hands
   if (ui.fixSeat === seat && G.phase === "play") return true;   // correcting a robot: its hand is shown to pick the card
   if (G.phase !== 'play') return false;
   const g = G.play;
@@ -19998,6 +20105,7 @@ function renderBar() {
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
        <button class="btn" id="bBell" title="${T("Sound when it is your turn")}">${(SET.alert || "online") === "off" ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on")}</button>
+       ${online() && !guest() ? `<button class="btn${Net.st.teach ? ' gold' : ''}" id="nTeach">🎓 ${T('Teacher table')}: ${T(Net.st.teach ? 'On' : 'Off')}</button>` : ''}
        <button class="btn" id="bHist">📜 ${T('History')}</button>
        <button class="btn" id="bRes">📊 ${T('Results')}</button>
        <button class="btn" id="bSet">⚙ ${T('Settings')}</button>
@@ -20195,6 +20303,19 @@ document.addEventListener('click', e => {
   const s = +b.dataset.s, who = (Net.st.names || {})[Object.keys(Net.st.seats || {}).find(k => Net.st.seats[k] === Net.owner(s))] || SEAT[s];
   Net.forceRobot(s, who); ui.turnW = null; render(); tick();
 });
+// a teacher's online table (the user, 2026-12-21): the host sees the partner's and the robots' hands; when the student is to act,
+// the robot's suggestion for them is shown to the teacher only
+const teachOn = () => typeof Net !== 'undefined' && online() && !guest() && !!Net.st.teach;
+function teachTip() {
+  if (!teachOn() || !G) return '';
+  const st = Net.st, human = s => st.seats[s] && st.seats[s] !== 'host';
+  let k = '', f = null;
+  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
+  else if (G.phase === 'play' && G.play.trick.length < 4) { const s = G.play.turn, o = Net.owner(s); if (o !== 'robot' && o !== 'host' && !userControls(s)) { k = 'p' + G.id + ':' + G.play.history.length + ':' + G.play.trick.length; f = () => { const c = E.aiPlay(G.play, s); return `${SEAT[s]}: ${symText(esc(RTXT[R(c)] + SUIT[S(c)]))}`; }; } }
+  if (!k) return '';
+  if (ui.teachK !== k) { ui.teachK = k; try { ui.teachV = f(); } catch (e) { ui.teachV = ''; } }
+  return ui.teachV ? `<div class="teachtip">🎓 ${T('Suggestion for your student')}: ${ui.teachV}</div>` : '';
+}
 function renderStatus() {
   let s = "";
   // at an online table the player's name is shown when a friend (not a robot) is to act
@@ -20212,6 +20333,8 @@ function renderStatus() {
   // sat down in the middle of a board: the robot finishes it, you play from the next one
   const lat = online() && G && (G.phase === 'bid' || G.phase === 'play') && meSeat() >= 0 && (guest() ? (Net.st.later || []).includes(meSeat()) : false);
   if (lat) s = '⏳ ' + T('You play from the next board — a robot finishes this one') + '<br>' + s;
+  if (guest() && Net.st.teachBy && !Net.st.watching && (G.phase === 'bid' || G.phase === 'play')) s = `<div class="teachtip">🎓 ${esc(T('{0} is your teacher and sees your hand', Net.st.teachBy))}</div>` + s;
+  s += teachTip();
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
@@ -22980,6 +23103,14 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
+  // a teacher's table (the user, 2026-12-21): the steps, then an online table with the teacher's view on
+  if (t.id === 'clubTeach') { openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
+      <ol class="teachst"><li>${T('Choose your system and conventions on your convention card.')}</li><li>${T('Open the table and send the link to your student: they sit as your partner.')}</li><li>${T('You see your student\'s hand and the robots\' hands. Explain the bidding, then the play.')}</li></ol>
+      <button class="btn h2conv teachbig" id="teachConv">📋 ${T('My convention card')}</button>
+      <button class="btn gold teachbig" id="teachOpen">🎓 ${T('Open the teacher table')}</button>
+      <button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (t.id === 'teachOpen') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.openTable(false); return; }
   if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
@@ -24119,7 +24250,7 @@ async function showClubs() {
         + (clubInfoHtml((ui.clubInfo || {})[t.club]) ? `<button class="btn clubinfob" data-clubinfo="${esc(t.club)}" data-clubname="${esc(t.c || t.club)}">ℹ️ ${T('Club info')}</button>` : '')
         + (typeof Net !== 'undefined' && Net.isAdmin() && !t.nt ? `<button class="btn clubinfob clubtestb" data-clubtest="${esc(t.club)}">🧪 ${T('Test BridgeScore')}</button>` : '')) + `</div>`).join('');   // 🧪: the administrator's own test tournament (bm/test; the user, 2026-12-13)
     openOv('clubs', `<div class="clubsfs ${ui.clubOpen ? 'one' : 'list'}" style="--n:${Math.max(1, shown.length)}"><div class="row2 clubstop">${ui.clubOpen ? `<button class="btn" data-clubopen="${esc(ui.clubOpen)}">‹ ${T('Clubs')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>
-      ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${ui.clubOpen ? '' : `<button class="btn clubbh" id="clubBidHelp"><span>💡</span><b>${T('Bid helper')}</b><small>${T('Your hand and the auction: what does the system bid?')}</small></button>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
+      ${ui.clubLive == null ? `<div class="muted">${T('Loading…')}</div>` : rows || `<div class="muted">${T('No clubs yet.')}</div>`}${ui.clubOpen ? '' : `<button class="btn clubbh" id="clubBidHelp"><span>💡</span><b>${T('Bid helper')}</b><small>${T('Your hand and the auction: what does the system bid?')}</small></button><button class="btn clubbh clubteach" id="clubTeach"><span>🎓</span><b>${T('Teacher table')}</b><small>${T('Teach a beginner: they are your partner, you see their hand')}</small></button>`}${!ui.clubOpen && typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn clubsa" id="clubSuper">🛡️ ${T('Super admin')}</button>` : ''}</div>`);
   };
   const draw0 = draw; draw = () => { draw0(); clubFit(); };
   if (ui.overlay !== 'clubs' && ui.overlay !== 'clubinfo') ui.clubLive = null;   // back from a club's info: the list as it was
@@ -24639,6 +24770,7 @@ const Net = (() => {
     }
     v.ctl = [0, 1, 2, 3].map(owner); v.names = st.names; v.bots = st.botNames || {}; v.away = Object.keys(st.away || {}).map(Number); v.score = st.score; v.profs = st.profs || {};
     v.watchers = [...(st.watch || new Map()).values()].map(w => w.name); v.later = [0, 1, 2, 3].filter(laterSeat);
+    v.teach = st.teach ? (st.names[[0, 1, 2, 3].find(s => st.seats[s] === 'host')] || '?') : '';   // a teacher's table: the student is told the teacher sees the hand
     // where each player's own table opens: if the host disappears, the players left move to the first of them
     v.ks = Object.fromEntries([0, 1, 2, 3].map(s => [s, st.seats[s] === 'host' ? (st.slot ? st.slot.k : 0) : (st.ks || {})[(st.toks || {})[s]] || 0]));
     return v;
@@ -26503,7 +26635,7 @@ const Net = (() => {
   function applyState(v) {
     clearTimeout(timer);
     if (v.phase !== "done") HIST = HIST.filter(h => !(h.id === v.id && h.online)); // a finished board was taken back
-    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
+    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.teachBy = typeof v.teach === 'string' ? v.teach.slice(0, 30) : ''; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
     touchTable();
     G = v;
     if (G.phase === 'done' && G.result) {
@@ -26671,6 +26803,8 @@ const Net = (() => {
         ${pendHtml()}
         <div class="grp"><span>👥 ${T('Invite players')}${st.priv ? ' · 🔒 ' + T('Private table') : ''}</span>${peopleHtml()}</div>
         <div class="row2"><a class="btn gold" href="${wa}" target="_blank" rel="noopener">${T('Send on WhatsApp')}</a><button class="btn" id="nCopy">${T('Copy link')}</button></div>
+        <button class="btn${st.teach ? ' gold' : ''} teachb" id="nTeach">🎓 ${T('Teacher table')}: ${st.teach ? T('On') : T('Off')}</button>
+        <div class="muted">${T('Teacher table: you see your partner\'s hand and the robots\' hands, and the robot\'s suggestion when it is your student\'s turn. Your student sees only their own hand.')}</div>
         <div class="grp seats"><span>${T('Seats')}</span>${[0, 1, 2, 3].map(s => `<div class="helprow"><span><b>${SEAT[s]}</b></span><span>${st.seats[s] === 'host' ? esc(st.names[s]) + ' (' + T('you') + ')' : st.seats[s] ? esc(st.names[s]) + ` <button class="btn" data-kick="${s}">${T('Remove')}</button>` : `<i>${T('Robot')}</i>`}</span></div>`).join('')}</div>
         <div class="muted">${T('Anyone who opens the app link while your table is open can ask to join; you accept or decline each request. Keep this app open while you play: your device runs the table. Robots play any seat that is empty or whose player leaves.')}</div>
         ${st.msg ? `<div class="err">${esc(T(st.msg))}</div>` : ''}
@@ -26723,6 +26857,7 @@ const Net = (() => {
     if (t.dataset.want) { st.want = t.dataset.want; const n = document.getElementById('nName'); if (n) setName(n.value.trim()); showJoin(st.joinCode); return; }
     switch (t.id) {
       case "bNet": panel(); break;
+      case "nTeach": st.teach = !st.teach; broadcast(); if (ui.overlay === 'net') panel(); else { ui.menu = false; flash('🎓 ' + T('Teacher table') + ': ' + T(st.teach ? 'On' : 'Off'), 1800); } render(); break;
       case "nSend": { const i = document.getElementById("nMsg"); if (i && i.value.trim()) { sendChat(i.value); st.draft = ""; i.value = ""; } break; }
       case 'nStart': {
         const n = document.getElementById('nName');
