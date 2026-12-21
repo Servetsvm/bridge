@@ -169,7 +169,7 @@ function load(d) {
   if (d) { SET = Object.assign(SET, d.SET || {}); G = d.G || null; HIST = d.HIST || []; BOARD = d.BOARD || 0; }
   if (G && G.phase === "lobby") G = null; // an online waiting room is not restored after a restart
   seasonStart();
-  SET.conv = convFix({ ...E.ALL_ON, ...(SET.conv || {}) }); CARD_CK = cardCk(); fixedSet();
+  SET.conv = convFix({ ...E.ALL_ON, ...(SET.conv || {}) }); bwkMine(); CARD_CK = cardCk(); fixedSet();
   if (!SET.lang) { SET.lang = detectLang(); SET.langAuto = true; }
   // a language page's Play button (/bridge/no/ → ?lang=no) opens the app in that language, as if picked by hand
   try {
@@ -1854,6 +1854,15 @@ function acctStash(k) {
     try { localStorage.setItem(acctKey(k), JSON.stringify({ set: SET, hist: HIST.map((h, i) => i < HIST.length - 30 ? { ...h, deal: undefined, auc: undefined, pl: undefined, fieldList: undefined } : h), board: BOARD, saved, ls, ts: Date.now() })); } catch (x) {}
   }
 }
+// Servet asked (2026-12-21) for Blackwood 5NT king ask on his own card: switched on once, on a card last changed
+// before that day; the new card time then goes to his other devices, and a later change of his own is kept
+function bwkMine() {
+  try {
+    if ((localStorage.getItem('bridge-table-name') || '').trim().toLowerCase() !== 'servet' || SET.conv.bwk || (SET.cardTs || 0) >= Date.parse('2026-12-21T13:00:00Z')) return;
+    SET.conv = convFix({ ...SET.conv, bwk: true }); SET.cardTs = Date.now(); save();
+    if (typeof Net !== 'undefined' && Net.cloudSync) setTimeout(() => Net.cloudSync(), 5000);
+  } catch (e) {}
+}
 // the device as for a new player (keeping its own look); with a stash, that player's things instead
 function acctLoad(k) {
   let a = null; try { a = k && JSON.parse(localStorage.getItem(acctKey(k)) || 'null'); } catch (e) {}
@@ -1862,7 +1871,7 @@ function acctLoad(k) {
   HIST = a ? a.hist || [] : []; BOARD = a ? a.board || 0 : 0; G = idleG(); ui.saved = a && !pracList().length ? a.saved || null : null;   // practising a convention: a new board (Start), never Continue
   seasonStart();   // a player put away before the season: their old boards are kept aside too
   for (const x of ACCT_LS) { try { if (a && a.ls && a.ls[x] != null) localStorage.setItem(x, a.ls[x]); else localStorage.removeItem(x); } catch (e) {} }
-  SET.cloudSet = 0;
+  SET.cloudSet = 0; bwkMine();
   return !!a;
 }
 /* ---- practise a convention: the heart of the home page. Pick one and the robots deal hands where our side uses

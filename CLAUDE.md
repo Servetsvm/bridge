@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1036`, kulüpler `kulup-v366`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1037`, kulüpler `kulup-v366`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1036`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-21
+- Kullanıcının kendi kartında Blackwood 5NT king ask açık: kart cihazda (localStorage + bulut eşitleme), bu yüzden tek seferlik `bwkMine` (app.js): BridgePlay adı servet ve kart 21.12 13:00 UTC'den önce değişmişse `conv.bwk = true`, `cardTs` şimdi → bulutla diğer cihazlara gider; sonra kendi değişikliği korunur. Playwright: Servet açıldı, Nora değişmedi. v1037.
 - Svensk sistem masası (kullanıcı): robots.js/learn.js `SYS`, robots.yml (ALL + publish döngüsü), app.js `RT_KEYS`/`RT_SYS` (isimler Marisol Quintero, Henrik Ödegaard, Tamsin Holloway, Bartek Zielony). `bwk` artık RKCB ile de (kullanıcı: "bizim sistemde de aynı"): xs kalktı, RKCB'de bütün anahtar kart + koz kızı → 5NT papaz sorusu, koz papazı sayılmaz (cevap 0-3); bwk açıkken 5NT artık 'oynamak için' değil. 2/1 kartında açık: cmp 2×20000 −33/+144 = +111 IMP. ROBOT_LEARNED v1036, ROBOT_FIX_AT 21.12 12:00 UTC. v1036.
 - **Yeni temel sistem Svensk** (İsveç Modern Standard; kullanıcı, kaynak SBF'nin "Budgivning för nybörjare" belgesi, svenskbridge.se): `SYSTEMS` `svensk` (maj5 false → Acol'un 4'lü dalı: en uzun renk, 4-4'te önce ♥, majör minörden önce; renk açışı 12-19), 1NT 15-17, 2NT 20-21, güçlü 2♣ 22+, ♦♥♠ zayıf ikiler, artırma 4 kart, iki seviyesi yeni renk 11+ GF değil; 1NT'ye doğal cevaplar (`natNT`: 2♦/2♥/2♠ 5+ 0-7 oynamak için `stop`, 3M 6'lı davet 8-9, 4M 6'lı manş; transfer yok), kartta Stayman + yeni konvansiyon **`bwk` Blackwood 5NT papaz sorusu** (sade Blackwood, bütün aslar bizdeyse ve büyük şlem kesin değilse 5NT → 6♣ 0/4, 6♦ 1, 6♥ 2, 6♠ 3; xs rkc/rkc0314; diğer sistemlerde kapalı). Svensk 2×20000 el: bwk açık/kapalı 40 kontrat, +12 IMP. Robot sistem masalarında (robots.yml) Svensk yok. 10 dil açıklama, kılavuz tablosu yenilendi. v1035 / kulup-v366.
 
