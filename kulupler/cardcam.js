@@ -10,7 +10,7 @@
 const RK='23456789TJQKA', SYM=['♣','♦','♥','♠'];
 const cName=c=>(RK[c%13]==='T'?'10':RK[c%13])+SYM[(c/13)|0];
 const red=c=>((c/13)|0)===1||((c/13)|0)===2;
-const SEAT_W={en:['North','East','South','West'],tr:['Kuzey','Doğu','Güney','Batı'],no:['Nord','Øst','Syd','Vest'],es:['Norte','Este','Sur','Oeste'],fr:['Nord','Est','Sud','Ouest'],it:['Nord','Est','Sud','Ovest'],de:['Nord','Ost','Süd','West'],ru:['Север','Восток','Юг','Запад'],pl:['Północ','Wschód','Południe','Zachód'],zh:['北','东','南','西']};
+const SEAT_W={en:['North','East','South','West'],tr:['Kuzey','Doğu','Güney','Batı'],no:['Nord','Øst','Syd','Vest'],es:['Norte','Este','Sur','Oeste'],fr:['Nord','Est','Sud','Ouest'],it:['Nord','Est','Sud','Ovest'],de:['Nord','Ost','Süd','West'],ru:['Север','Восток','Юг','Запад'],pl:['Północ','Wschód','Południe','Zachód'],zh:['北','东','南','西'],sv:['Nord','Öst','Syd','Väst'],fi:['Pohjoinen','Itä','Etelä','Länsi']};
 const lang=()=>{try{return localStorage.getItem('bricskor_language')||'en';}catch(e){return 'en';}};
 const seatWord=s=>(SEAT_W[lang()]||SEAT_W.en)[s];
 const SEAT_COL=['#2e7d32','#1565c0','#c62828','#6a1b9a'];
@@ -41,7 +41,7 @@ function closeLayer(){
 }
 window.ccClose=closeLayer;
 function say(text){
-  try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); const l=lang(); u.lang={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[l]||'en-GB'; u.rate=1.1; speechSynthesis.speak(u); }catch(e){}
+  try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); const l=lang(); u.lang={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN',sv:'sv-SE',fi:'fi-FI'}[l]||'en-GB'; u.rate=1.1; speechSynthesis.speak(u); }catch(e){}
 }
 // the 52 cards as buttons: on = in this hand, off = elsewhere (can't be tapped)
 

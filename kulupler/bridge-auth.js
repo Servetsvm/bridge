@@ -14,7 +14,7 @@
   // the language: BridgePlay's, whenever it changed there (bricskor_bridge_lang is the one last seen); a language chosen
   // here stays until BridgePlay's changes. A table's phone that never opened BridgePlay: its last choice, or the phone's.
   try {
-    const ok = ['en', 'tr', 'no', 'es', 'fr', 'it', 'de', 'ru', 'pl', 'zh'], st = JSON.parse(localStorage.getItem('bric-masasi-v2') || 'null'), L = st && st.SET && st.SET.lang;
+    const ok = ['en', 'tr', 'no', 'es', 'fr', 'it', 'de', 'ru', 'pl', 'zh', 'sv', 'fi'], st = JSON.parse(localStorage.getItem('bric-masasi-v2') || 'null'), L = st && st.SET && st.SET.lang;
     if (ok.includes(L) && localStorage.getItem('bricskor_bridge_lang') !== L) { localStorage.setItem('bricskor_language', L); localStorage.setItem('bricskor_bridge_lang', L); }
     if (!localStorage.getItem('bricskor_language')) { const nav = String(navigator.language || '').slice(0, 2).toLowerCase().replace(/^n[bn]$/, 'no'); localStorage.setItem('bricskor_language', ok.includes(nav) ? nav : 'en'); }
   } catch (e) {}

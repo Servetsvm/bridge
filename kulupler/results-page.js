@@ -230,7 +230,7 @@ function pageHtml(withBar){
   const {s,sh,ranking,by,nums,hands,dd,rounds}=collect();
   const date=(s._finishedAt||s._startedAt||new Date().toISOString()).slice(0,10);
   // numbers as the reader writes them (46,70 or 46.70)
-  const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
+  const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN',sv:'sv-SE',fi:'fi-FI'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
   const num=v=>typeof v==='number'&&isFinite(v)?(v+0||0).toLocaleString(loc,{minimumFractionDigits:2,maximumFractionDigits:2}):'';
   const pts=x=>sh.byImp?x.imp:x.pm;   // a result's points: ± match points, or IMPs in a team match
   const conCells=b=>{ const pass=!b.level; if(pass&&b.adjusted&&typeof b.nsScore==='string') return `<td class="c" colspan="4">${esc(b.nsScore)} / ${esc(b.ewScore||b.nsScore)}</td>`; return pass?`<td class="c" colspan="3">PASS</td><td class="c">${suitHtml(b.lead||'')}</td>`:`<td class="c l">${suitHtml(b.level+(b.suit||'')+(b.doubled||''))}</td><td>${esc(b.declarer||'')}</td><td>${b.level+6+(+b.result||0)}</td><td class="c">${suitHtml(b.lead||'')}</td>`; };
@@ -438,7 +438,7 @@ const IDX_CSS=`.ccr .ihead{display:flex;align-items:center;justify-content:cente
 @media (max-width:640px){.ccr .ihead h1{font-size:1.6rem}.ccr .ihead span{flex-basis:40px}.ccr .ir{grid-template-columns:105px 1fr;font-size:1rem;padding:12px 8px}.ccr .imon{font-size:1.4rem}.ccr .ytabs a{padding:8px 14px;font-size:1rem}}`;
 function indexHtml(){
   const L=v=>window.i18nText?i18nText(v):v;
-  const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
+  const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN',sv:'sv-SE',fi:'fi-FI'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
   // the team matches are listed apart (their own tab), with the teams' score
   const all=resArc().map((a,i)=>({i,a,team:!!(a.state&&a.state.movement==='team'),onl:!!(a.state&&a.state.online),name:(a.state&&a.state.name)||L('Tournament'),d:new Date(a.finished||(a.state&&a.state._finishedAt)||0)})).filter(x=>x.d.getTime()>0).sort((a,b)=>b.d-a.d);
   const hasTeam=all.some(x=>x.team); if(IDXT==='team'&&!hasTeam) IDXT='res';

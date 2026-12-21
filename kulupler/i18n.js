@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEY='bricskor_language';   // its own (the separate BridgeGate site on this address keeps bg_language)
-  const LANGS=[['en','English'],['tr','Türkçe'],['no','Norsk'],['es','Español'],['fr','Français'],['it','Italiano'],['de','Deutsch'],['ru','Русский'],['pl','Polski'],['zh','中文']];   // as in BridgePlay
+  const LANGS=[['en','English'],['tr','Türkçe'],['no','Norsk'],['es','Español'],['fr','Français'],['it','Italiano'],['de','Deutsch'],['ru','Русский'],['pl','Polski'],['zh','中文'],['sv','Svenska'],['fi','Suomi']];   // as in BridgePlay
   const SUPPORTED=LANGS.map(l=>l[0]);
 
   const TR={
