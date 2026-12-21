@@ -32,7 +32,7 @@ let SEAT_AB = 'NESW';
 // a robot bid explanation in the chosen language: the phrases of BID_PH, longest first, whole words only
 const BID_RE = {};
 function bidTxt(t) {
-  const L = T_FORCE || SET.lang || "en", col = ["en", "tr", "no", "es", "fr", "it", "de", "ru", "pl", "zh"].indexOf(L);
+  const L = T_FORCE || SET.lang || "en", col = ["en", "tr", "no", "es", "fr", "it", "de", "ru", "pl", "zh", "sv", "fi"].indexOf(L);
   if (col < 1 || !t || typeof BID_PH === "undefined") return t;
   let r = BID_RE[L];
   if (!r) {
@@ -125,7 +125,7 @@ function detectLang() {
   const of = l => { l = String(l || '').toLowerCase(); const b = /^(nb|nn|no)\b/.test(l) ? 'no' : l.slice(0, 2); return have.includes(b) ? b : null; };
   for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language])) { const v = of(l); if (v) return v; }
   let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
-  const TZ = { 'Europe/Istanbul': 'tr', 'Asia/Istanbul': 'tr', 'Asia/Nicosia': 'tr', 'Asia/Famagusta': 'tr', 'Europe/Oslo': 'no', 'Arctic/Longyearbyen': 'no',
+  const TZ = { 'Europe/Istanbul': 'tr', 'Asia/Istanbul': 'tr', 'Asia/Nicosia': 'tr', 'Asia/Famagusta': 'tr', 'Europe/Oslo': 'no', 'Arctic/Longyearbyen': 'no', 'Europe/Stockholm': 'sv', 'Europe/Helsinki': 'fi', 'Europe/Mariehamn': 'fi',
     'Europe/Madrid': 'es', 'Atlantic/Canary': 'es', 'America/Mexico_City': 'es', 'America/Argentina/Buenos_Aires': 'es', 'America/Bogota': 'es', 'America/Lima': 'es', 'America/Santiago': 'es', 'America/Caracas': 'es', 'America/Montevideo': 'es',
     'Europe/Paris': 'fr', 'Europe/Brussels': 'fr', 'Europe/Luxembourg': 'fr', 'Europe/Monaco': 'fr', 'Europe/Rome': 'it', 'Europe/San_Marino': 'it', 'Europe/Vatican': 'it',
     'Europe/Berlin': 'de', 'Europe/Vienna': 'de', 'Europe/Zurich': 'de', 'Europe/Busingen': 'de', 'Europe/Moscow': 'ru', 'Europe/Minsk': 'ru', 'Asia/Almaty': 'ru', 'Europe/Kaliningrad': 'ru', 'Europe/Samara': 'ru', 'Europe/Volgograd': 'ru', 'Asia/Yekaterinburg': 'ru', 'Asia/Novosibirsk': 'ru', 'Asia/Vladivostok': 'ru',
