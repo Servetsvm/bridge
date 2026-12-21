@@ -3226,3 +3226,8 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .bhpage.full .bhhand{margin:auto 0;font-size:30px;padding:14px 20px;line-height:1.5}
 .bhpage.full .row2 .btn{min-height:62px;font-size:19px}
 @media (max-height:700px){.bhpage.full .bhgr button{height:52px}.bhpage.full .bhhand{font-size:22px}}
+
+/* the bid helper: a tapped call and its meaning (the user, 2026-12-21) */
+.bhauc td.bhtap{cursor:pointer}.bhauc td.bhhi{background:#fff3c4;box-shadow:inset 0 0 0 2px #d4a72c}
+.bhexp{background:#fff8e1;color:#222;border:2px solid #d4a72c;border-radius:10px;padding:9px 12px;font-size:17px;line-height:1.45;margin-top:6px}
+.bhtip{font-size:13px;opacity:.75;text-align:center;margin-top:4px}

@@ -2752,10 +2752,14 @@ const bhHcp = () => BH.hand.reduce((t, c) => t + Math.max(0, c % 13 - 8), 0);
 const bhLen = s => BH.hand.filter(c => Math.floor(c / 13) === s).length;
 function bhAuctionHtml(hi) {
   const cols = [3, 0, 1, 2], rows = [], cells = Array(cols.indexOf(BH.dl)).fill('<td></td>');
-  BH.auc.forEach((e, i) => { cells.push(`<td${i === hi ? ' class="bhhi"' : ''}>${isNum(e.call) ? callHtml(e.call) : T(callTxt(e.call))}</td>`); });
+  // every call can be tapped: its meaning under the table (the user, 2026-12-21)
+  BH.auc.forEach((e, i) => { cells.push(`<td class="bhtap${i === hi || i === BH.exp ? ' bhhi' : ''}" data-bhexp="${i}">${isNum(e.call) ? callHtml(e.call) : T(callTxt(e.call))}</td>`); });
   if (!bhOver()) cells.push(`<td class="bhq">${bhNext() === BH.me ? '?' : '…'}</td>`);
   for (let i = 0; i < cells.length; i += 4) rows.push('<tr>' + cells.slice(i, i + 4).join('') + '</tr>');
-  return `<table class="bhauc"><tr>${cols.map(s => `<th${s === BH.me ? ' class="me"' : ''}>${esc(SEAT[s])}${s === BH.me ? ' 👤' : ''}</th>`).join('')}</tr>${rows.join('')}</table>`;
+  let ex = '';
+  if (BH.exp != null && BH.auc[BH.exp]) { const e = bhAuc()[BH.exp]; ex = `<div class="bhexp"><b>${esc(SEAT[e.seat])} ${isNum(e.call) ? callHtml(e.call) : T(callTxt(e.call))}</b>: ${symText(esc(bidTxt((e.m && e.m.t) || (e.call === 'P' ? 'Pass' : T('Natural')))))}</div>`; }
+  else if (BH.auc.length) ex = `<div class="bhtip">👆 ${T('Tap a call to see what it means')}</div>`;
+  return `<table class="bhauc"><tr>${cols.map(s => `<th${s === BH.me ? ' class="me"' : ''}>${esc(SEAT[s])}${s === BH.me ? ' 👤' : ''}</th>`).join('')}</tr>${rows.join('')}</table>${ex}`;
 }
 // the bidding box: a level, then a strain; Pass, Double, Redouble; calls that are not legal now are greyed
 function bhBoxHtml(mode) {
@@ -2810,18 +2814,19 @@ function bhClick(t) {
   if (d.bhclose) { closeOv(); if (BH.from === 'clubs') { BH.from = ''; showClubs(); } return true; }
   if (d.bhsys) { BH.sys = d.bhsys; BH.step = 1; showBidHelp(); return true; }
   if (d.bhme != null) { BH.me = +d.bhme; if (BH.hand.length < 13) BH.step = 2; showBidHelp(); return true; }   // the direction chosen: the hand at once (the user, 2026-12-21)
-  if (d.bhdl != null) { if (BH.auc.length && +d.bhdl !== BH.dl) BH.auc = []; BH.dl = +d.bhdl; showBidHelp(); return true; }
+  if (d.bhdl != null) { BH.exp = null; if (BH.auc.length && +d.bhdl !== BH.dl) BH.auc = []; BH.dl = +d.bhdl; showBidHelp(); return true; }
   if (d.bhlv) { BH.lv = BH.lv === +d.bhlv ? 0 : +d.bhlv; showBidHelp(); return true; }
   if (d.bhc) {
     const c = isNaN(+d.bhc) ? d.bhc : +d.bhc; BH.lv = 0;
-    if (d.bhm === 'ask') BH.ask = c; else BH.auc.push({ seat: bhNext(), call: c });
+    if (d.bhm === 'ask') BH.ask = c; else { BH.auc.push({ seat: bhNext(), call: c }); BH.exp = null; }
     showBidHelp(); return true;
   }
-  if (d.bhundo) { BH.auc.pop(); BH.lv = 0; showBidHelp(); return true; }
-  if (d.bhnew) { BH.auc = []; BH.hand = []; BH.lv = 0; BH.ask = null; BH.step = 1; showBidHelp(); return true; }
+  if (d.bhexp != null) { BH.exp = BH.exp === +d.bhexp ? null : +d.bhexp; showBidHelp(); return true; }
+  if (d.bhundo) { BH.exp = null; BH.auc.pop(); BH.lv = 0; showBidHelp(); return true; }
+  if (d.bhnew) { BH.exp = null; BH.auc = []; BH.hand = []; BH.lv = 0; BH.ask = null; BH.step = 1; showBidHelp(); return true; }
   if (d.bhstep) { BH.step = +d.bhstep; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
   if (d.bhcard != null) { const c = +d.bhcard, i = BH.hand.indexOf(c); if (i >= 0) BH.hand.splice(i, 1); else if (BH.hand.length < 13) BH.hand.push(c); showBidHelp(); return true; }
-  if (d.bhput) { BH.auc.push({ seat: BH.me, call: BH.ans }); BH.step = 1; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
+  if (d.bhput) { BH.exp = null; BH.auc.push({ seat: BH.me, call: BH.ans }); BH.step = 1; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
   return false;
 }
 function showPuzzle() {
@@ -4351,7 +4356,7 @@ document.addEventListener('click', ev_ => {
   if (ev_.target.closest('#instCopy')) { const u = ui.instUrl || location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => flash(T("Copied: paste it into Safari's address bar."), 3500)).catch(() => prompt(T('Copy the link'), u)); return; }
   if (ev_.target.closest('#oRevCopy')) { const e = HIST.find(h => h.id === ui.revId); if (e) { const txt = boardText(e); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => flash(T('Copied — paste it into your message'), 2500)).catch(() => { ui.copyTxt = txt; openOv('copy', `<h2>${T('Copy for analysis')}</h2><textarea class="tok copytxt" rows="12" readonly>${esc(txt)}</textarea><div class="row2"><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`); }); } return; }
   if (ev_.target.closest('#oRevBack')) { stopRev(); if (ui.revFrom === 'hist') showHist(); else { ui.resTab = 'list'; showResults(); } return; }
-  const t = ev_.target.closest('button,[data-c],[data-ai],#toast,#dExpl'); if (!t) return;
+  const t = ev_.target.closest('button,[data-c],[data-ai],[data-bhexp],#toast,#dExpl'); if (!t) return;
   if (t.id === 'dExpl') { ui.lastExpl = null; ui.hintBid = null; render(); return; }
   if (t.id === 'toast') { if (ui.toastChat && G && G.phase !== 'idle') { ui.toastChat = false; ui.dockOpen = true; renderDock(); } ui.toast = null; render(); return; }   // a message: tap it to open the chat
   if (t.dataset.sit != null) { Net.sit(+t.dataset.sit); return; }

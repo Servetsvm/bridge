@@ -3,6 +3,7 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Tap a call to see what it means": "Ne demek olduğunu görmek için bir teklife dokun",
     "Choose a system": "Sistem seç",
     "Bid helper": "Teklif yardımcısı",
     "Your hand and the auction: what does the system bid?": "Elin ve teklifler: sistem ne der?",
@@ -687,6 +688,7 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Tap a call to see what it means": "Trykk på et bud for å se hva det betyr",
     "Choose a system": "Velg system",
     "Bid helper": "Meldehjelper",
     "Your hand and the auction: what does the system bid?": "Hånden din og meldingene: hva melder systemet?",
@@ -1399,6 +1401,7 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Tap a call to see what it means": "Toca una voz para ver qué significa",
     "Choose a system": "Elige un sistema",
     "Bid helper": "Asistente de subasta",
     "Your hand and the auction: what does the system bid?": "Tu mano y la subasta: ¿qué dice el sistema?",
@@ -2206,6 +2209,7 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Tap a call to see what it means": "Touchez une enchère pour voir sa signification",
     "Choose a system": "Choisissez un système",
     "Bid helper": "Aide aux enchères",
     "Your hand and the auction: what does the system bid?": "Votre main et les enchères : que dit le système ?",
@@ -3013,6 +3017,7 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Tap a call to see what it means": "Tocca una dichiarazione per vedere cosa significa",
     "Choose a system": "Scegli un sistema",
     "Bid helper": "Aiuto licita",
     "Your hand and the auction: what does the system bid?": "La tua mano e la licita: cosa dice il sistema?",
@@ -3820,6 +3825,7 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Tap a call to see what it means": "Tippe auf ein Gebot, um seine Bedeutung zu sehen",
     "Choose a system": "System wählen",
     "Bid helper": "Reizhilfe",
     "Your hand and the auction: what does the system bid?": "Deine Hand und die Reizung: was reizt das System?",
@@ -4627,6 +4633,7 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Tap a call to see what it means": "Нажмите на заявку, чтобы увидеть её значение",
     "Choose a system": "Выберите систему",
     "Bid helper": "Помощник торговли",
     "Your hand and the auction: what does the system bid?": "Ваша рука и торговля: что говорит система?",
@@ -5434,6 +5441,7 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Tap a call to see what it means": "Dotknij odzywki, aby zobaczyć, co znaczy",
     "Choose a system": "Wybierz system",
     "Bid helper": "Pomocnik licytacji",
     "Your hand and the auction: what does the system bid?": "Twoja ręka i licytacja: co mówi system?",
@@ -6241,6 +6249,7 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Tap a call to see what it means": "点击叫品查看其含义",
     "Choose a system": "选择体系",
     "Bid helper": "叫牌助手",
     "Your hand and the auction: what does the system bid?": "你的牌和叫牌过程:体系怎么叫?",
@@ -7048,6 +7057,7 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "Tap a call to see what it means": "Tryck på ett bud för att se vad det betyder",
     "Bid helper": "Budhjälp",
     "Your hand and the auction: what does the system bid?": "Din hand och budgivningen: vad bjuder systemet?",
     "My card": "Mitt kort",
@@ -8743,6 +8753,7 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "Tap a call to see what it means": "Napauta tarjousta nähdäksesi sen merkityksen",
     "Bid helper": "Tarjousapu",
     "Your hand and the auction: what does the system bid?": "Kätesi ja tarjoussarja: mitä järjestelmä tarjoaa?",
     "My card": "Oma korttini",
