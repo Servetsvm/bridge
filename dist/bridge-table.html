@@ -20786,7 +20786,12 @@ document.addEventListener('visibilitychange', () => { try { turnMark(); } catch 
 /* ================= home page: start, open tables, our convention card and the lobby chat ================= */
 // a base system chosen: another system starts with no conventions ticked (the player ticks the ones they play)
 // a new base system keeps the conventions already on the card (the player adds or removes them; nothing is wiped)
-function setSys(k) { SET.sys = k; SET.practice = ''; }
+// a new base system brings its standard conventions (the user, 2026-12-22); the player can still change them on the card
+function setSys(k) {
+  const was = SET.sys; SET.sys = k; SET.practice = '';
+  const sy = E.SYSTEMS.find(y => y.k === k);
+  if (sy && sy.conv && was !== k) SET.conv = convFix({ ...E.ALL_ON, ...sy.conv });
+}
 const sysIs = k => (SET.sys || 'twoone') === k;   // 'none' (a new player's empty card) marks none
 const myNm = () => { try { return localStorage.getItem('bridge-table-name') || ''; } catch (e) { return ''; } };
 /* ---- several people on one device: each name keeps its own results, settings, progress, friends and messages.
