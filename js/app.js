@@ -1447,7 +1447,7 @@ function renderBar() {
      <button class="btn" id="bUndo" ${(guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '<i>↩</i><span>🤖</span>' : `<i>↩</i><span>${T('Undo')}</span>`}</button>
      <button class="btn gold" id="bHint"><i>💡</i><span>${T('Hint')}</span></button>
      <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}><i>✋</i><span>${T('Claim')}</span></button>
-     ${guest() ? `<button class="btn" id="nLeave" hidden title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" hidden title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
+     ${guest() ? `<button class="btn" id="nLeave" hidden title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" hidden title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" hidden title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
      ${typeof Net !== "undefined" ? (n => `<button class="btn narrowonly${n ? " gold" : ""}" id="bChat" title="${T("Chat")}">💬${n ? `<span class="cbn">${n}</span>` : ""}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0)) : ""}
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
@@ -1636,6 +1636,7 @@ function waitTxt(seat, nameOf) {
   const clock = secs >= 10 ? ` <span class="wclock">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span>` : '';
   const txt = Net.quiet(o) ? '📶 ' + T("{0}'s phone is not answering", who) : (G.phase === 'bid' ? T('{0} is thinking…', who) : T('{0} is playing…', who));
   const btn = !guest() && secs >= 30 ? ` <button class="btn mini-btn" id="wForce" data-s="${seat}">🤖 ${T('Robot plays this turn')}</button>` : '';
+  if (Net.st.teach || Net.st.teachBy) return txt;   // teacher's table: no clock, no robot button (the user, 2026-12-22)
   return txt + clock + btn;
 }
 // the waiting clock ticks once a second (only the status line is drawn again)

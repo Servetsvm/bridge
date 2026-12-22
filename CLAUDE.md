@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1049`, kulüpler `kulup-v367`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1050`, kulüpler `kulup-v367`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1049`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-21
+- Online masada üst sırada Masayı kapat da gizli (kullanıcı: her şey 🏠 Ana sayfa'dan; `nStop` `hidden`, ☰ menüde duruyor); öğretmen masasında bekleme saati ve "🤖 Bu sırayı robot oynasın" yok (`waitTxt`, `st.teach`/`st.teachBy`). v1050.
 - Online masada Kalk düğmesi gizli (kullanıcı: 🏠 Ana sayfa zaten kalkıyor): `nHostLeave` / misafirin `nLeave` `hidden` (bHome onları tıklıyor, DOM'da kalmalı); masa sahibinde yalnız 🚪 Masayı kapat. v1049.
 - Online masada 🏠 Ana sayfa artık masadan da kalkar (kullanıcı): `bHome` online'da `nHostLeave` / misafirde `nLeave` düğmesini tıklar (aynı soru: başka oyuncu varsa masayı ona devret, yoksa masa kapanır); eskiden online paneli açıyordu. v1048.
 - Öğretmen masasında 🎤 artık bas-aç / bas-kapat (kullanıcı: basılı tutmak yerine devamlı konuşma): `talkToggle` açıkken ses 3 sn'lik parçalar halinde gider (`talkSeg`, her parça tek başına çalar; doğrudan hat ya da Firebase aktarması), karşı telefon sırayla çalar (`VQ`, `voiceNext`, en çok 8 parça bekler), kapatınca mikrofon tamamen kapanır, 20 dk ya da masadan ayrılınca kendiliğinden kapanır. ~3 sn gecikme var (canlı telefon görüşmesi değil). Sahte mikrofonla 7 sn'de 3 parça gitti. v1047.
