@@ -162,6 +162,38 @@ function dfDUP(bin){
   return out;
 }
 
+// ── RBN / RBX (Richard's Bridge Notation): "B 1" board line, "H N:AKQ2.T98.5.432:…" hands (dealer first, ':' between hands) ──
+function dfRBN(text){
+  const out=[]; let b=0, v=null;
+  const lines=/\{[A-Z] /.test(text)?(text.match(/\{[A-Z] [^}]*\}/g)||[]).map(x=>x.slice(1,-1)):text.split(/\r?\n/);
+  for(const raw of lines){
+    const l=raw.trim(), k=l[0], val=l.slice(2).trim();
+    if(k==='B'&&l[1]===' ') { b=parseInt(val,10)||b+1; v=null; }
+    else if(k==='V'&&l[1]===' ') v={Z:'None',O:'None',N:'NS',E:'EW',B:'Both',A:'Both'}[val.toUpperCase()[0]]||null;
+    else if(k==='H'&&l[1]===' '){
+      const m=val.match(/^([NESW])\s*:\s*(.*)$/i); if(!m) continue;
+      const parts=m[2].split(':').map(x=>x.trim()||'-'); while(parts.length<4) parts.push('-');
+      const hands=dfFromPBNDeal(m[1]+':'+parts.join(' ')); const bn=b||out.length+1;
+      if(!hands){ out.bad=(out.bad||0)+1; continue; }
+      dfBoard(out,bn,hands,{vulnerable:v,dealer:m[1]}); b=0;
+    }
+  }
+  return out;
+}
+// ── any other text (CSV, a list from another program): every line holding a deal "N:AKQ.xx.xx.xx … … …" is a board;
+// its number is the first number on the line before the deal (else the next one) ──
+function dfLines(text){
+  const out=[], re=/([NESW])\s*:\s*((?:[AKQJT2-9]|10)*(?:\.(?:[AKQJT2-9]|10)*){3}(?:[\s,;|]+(?:-|(?:[AKQJT2-9]|10)*(?:\.(?:[AKQJT2-9]|10)*){3})){2,3})/i;
+  for(const l of text.split(/\r?\n/)){
+    const m=l.match(re); if(!m) continue;
+    const pre=l.slice(0,m.index), n=(pre.match(/\d+/)||[])[0], hands=dfFromPBNDeal(m[1]+':'+m[2].trim().split(/[\s,;|]+/).join(' '));
+    if(!hands){ out.bad=(out.bad||0)+1; continue; }
+    const vm=l.slice(m.index+m[0].length).match(/\b(None|Love|NS|EW|Both|All)\b/i);
+    dfBoard(out,n?+n:out.length+1,hands,{vulnerable:vm?vm[1]:null});
+  }
+  return out;
+}
+
 /* a file chosen by the director: name + bytes → { hands, format, bad } */
 function readDealFile(name,bytes){
   const ext=String(name||'').toLowerCase().split('.').pop();
@@ -174,6 +206,8 @@ function readDealFile(name,bytes){
   else if(ext==='dge'){hands=dfDGE(latin);format='DGE';}
   else if(/\[Board\s/i.test(text)){hands=dfPBN(text);format='PBN';}
   else if(/md\|/.test(text)){hands=dfLIN(text);format='LIN';}
+  else if(ext==='rbn'||ext==='rbx'||/^\s*\{?B \d/m.test(text)&&/^\s*\{?H [NESW]:|\{H [NESW]:/m.test(text)){hands=dfRBN(text);format=ext==='rbx'||/\{H /.test(text)?'RBX':'RBN';}
+  if(!hands.length&&!['dup','bri','dge'].includes(ext)){const h2=dfLines(text);if(h2.length){hands=h2;format=format||(ext==='csv'?'CSV':'TXT');}}
   return {hands,format,bad:hands.bad||0,crypt:!!hands.crypt};
 }
 window.readDealFile=readDealFile;

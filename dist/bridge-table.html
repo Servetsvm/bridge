@@ -22573,7 +22573,7 @@ function dealerDraw(msg) {
       <section class="dl2card">
         ${sets.length ? `<div class="dl2h"><span class="dl2ic">💾</span>${T('Saved hand files')}</div><div class="dlrsets">${sets.map(x => { const f = /^📂/.test(x.label);
         return `<div class="dlrset"><button class="btn" data-dlrset="${x.id}"><span class="dl2sic${f ? ' f' : ''}">${f ? '📂' : '🎲'}</span><span class="dl2st"><b>${esc(f ? x.label.replace(/^📂\s*/, '') : x.label)}</b><small>${T('{0} boards', x.boards.length)} · ${new Date(x.t).toLocaleString(SET.lang || 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><span class="dl2go">›</span></button><button class="btn dl2del" data-dlrdel="${x.id}" aria-label="${T('Delete')}">🗑</button></div>`; }).join('')}</div>` : ''}
-        <label class="btn dl2file" for="dlrFile" role="button"><b>📂 ${T('Open a hand file')}</b><small>PBN · LIN · DLM · DUP · BRI · DGE</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.txt,.dlm,.dup,.bri,.dge" hidden>
+        <label class="btn dl2file" for="dlrFile" role="button"><b>📂 ${T('Open a hand file')}</b><small>PBN · LIN · BRI · DUP · DLM · DGE · RBN · CSV</small></label><input type="file" id="dlrFile" accept=".pbn,.lin,.bri,.dup,.dlm,.dge,.rbn,.rbx,.csv,.txt" hidden>
       </section>
       <div class="row2 pfbar"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
     return;

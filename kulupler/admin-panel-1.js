@@ -863,7 +863,7 @@ function renderPlayersAdmin(){
       <p style="font-size:0.8rem;color:var(--text2);margin-bottom:8px;">Load the boards dealt for this session: the file of your dealing machine (Duplimate BRI / DUP, Dealer4 / Dealmaster DLM, DGE) or a PBN / LIN file, as it is — no converting.</p>
       <div class="import-drop" onclick="document.getElementById('handsFile0').click()" ondragover="event.preventDefault()" ondrop="event.preventDefault();const f=event.dataTransfer.files[0];if(f){const i=document.getElementById('handsFile0');const d=new DataTransfer();d.items.add(f);i.files=d.files;adminLoadHandsFile(i);}">
         <div style="font-size:2rem;">🃏</div><div style="font-weight:600;">Select or drop the hand file</div><div style="font-size:0.72rem;color:var(--text3);">BRI · DUP · DLM · DGE · PBN · LIN</div>
-        <input type="file" id="handsFile0" accept=".bri,.dup,.dlm,.dge,.pbn,.lin,.txt" onchange="adminLoadHandsFile(this)" style="display:none;">
+        <input type="file" id="handsFile0" accept=".pbn,.lin,.bri,.dup,.dlm,.dge,.rbn,.rbx,.csv,.txt" onchange="adminLoadHandsFile(this)" style="display:none;">
       </div>
       <div class="login-err" id="handsErr"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">

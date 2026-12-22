@@ -668,7 +668,7 @@
     'No players found':'Oyuncu bulunamadı',
     'New':'Yeni',
     "Bring in a tournament":"Dışarıdan turnuva yükle",
-    "A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club's results.":"Başka bir programla oynanmış turnuva: sonuç dosyası (.txt) ve el dosyası (PBN, LIN, DLM…). Kulübün sonuçlarına eklenir.",
+    "A tournament played with another program: its results file (PBN, USEBIO XML, TXT or CSV) and its hand file (PBN, LIN, BRI, DUP, DLM, DGE, RBN, CSV…). It is added to the club's results.":"Başka bir programla oynanmış turnuva: sonuç dosyası (PBN, USEBIO XML, TXT, CSV) ve el dosyası (PBN, LIN, BRI, DUP, DLM, DGE, RBN, CSV…). Kulübün sonuçlarına eklenir.",
     "Results file":"Sonuç dosyası",
     "Hand file":"El dosyası",
     "Tournament name":"Turnuvanın adı",

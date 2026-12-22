@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1055`, kulüpler `kulup-v367`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1056`, kulüpler `kulup-v368`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1055`, kul�
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-22
+- Dışarıdan turnuva yükle (TD → Eski turnuvalar → ⬆) uluslararası dosyalar (kullanıcı): sonuç dosyası artık PBN `[ScoreTable]`/`[TotalScoreTable]` (BridgeScore'un 📤 PBN'i dahil; içindeki eller de alınır), USEBIO XML (`TRAVELLER_LINE`) ve tab/;/, ayrılmış TXT/CSV (`extParse` → `extPbnRes`/`extUsebio`/`extTable`, sütun adları `EXT_ALIAS`); el dosyalarına RBN/RBX ve içinde `N:…` el yazılı her satır (CSV/TXT, `dfRBN`, `dfLines`, dealfiles.js; ana uygulamanın Dealer'ı da). LIN/BRI/DUP/DLM/DGE/PBN zaten vardı. Örnek dosyalarla denendi (scratchpad imp/t.cjs). v1056 / kulup-v368.
 
 ### 2026-12-21
 - 🎓 Öğretmen masası ve 💡 Teklif yardımcısı düğmeleri Kulüpler sayfasında artık yalnız yöneticiye ve yalnız açılınca (kullanıcı): 👑 Yönetici menüsünde `#admTools` "🎓 Öğretmen masası + 💡 Teklif yardımcısı: Görünür/Gizli" → `SET.teachTools` (bu cihazın ayarı); showClubs ikisini `SET.teachTools && Net.isAdmin()` ise çizer. Öğrenci bağlantıyla oturur, düğmeye gerek yok. "Shown"/"Hidden" 12 dil. v1055.

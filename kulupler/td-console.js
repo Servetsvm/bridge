@@ -567,18 +567,80 @@ function drawTab(){
 // Result Lead Score_NS Score_EW MP_NS MP_EW …") and its hand file (PBN, LIN, DLM…) → one archive in the club's results,
 // with the other program's own match points (`xmp`) ──
 const decodeTxt=bytes=>{ try{ return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }catch(e){} try{ return new TextDecoder('windows-1254').decode(bytes); }catch(e){} return Array.from(bytes,b=>String.fromCharCode(b)).join(''); };
-function extParse(text){
-  const rows=String(text||'').split(/\r?\n/).map(l=>l.split('\t').map(c=>c.trim().replace(/^"(.*)"$/,'$1').trim()));
-  let head=null, kind='', pairs={}, list=[];
-  for(const r of rows){
-    if(!r.length||!r.join('')) continue;
-    if(r.includes('PairId')&&r.includes('Names')){ head=r; kind='p'; continue; }
-    if(r[0]==='Board'&&r.includes('PairId_NS')){ head=r; kind='b'; continue; }
-    if(!head) continue;
-    const o={}; head.forEach((h,i)=>{ o[h]=r[i]==null?'':r[i]; });
-    if(kind==='p'&&o.PairId) pairs['p'+o.PairId]={id:'p'+o.PairId,name:String(o.Names||'').replace(/\s+/g,' ').trim()||('Pair '+o.PairId),dir:'',startTable:+o.Table||0,isPhantom:false};
-    if(kind==='b'&&+o.Board) list.push(o);
+// the results file in any of its usual forms (the user, 2026-12-22): PBN with [ScoreTable] / [TotalScoreTable] (the PBN 2.1
+// standard, also BridgeScore's own 📤 PBN), USEBIO XML (EBU / many club programs), or a table (tab, ; or , separated) with
+// the same PBN column names. Each gives the pairs and one row per result, built the same way below.
+const EXT_ALIAS={BOARD:'Board',BOARD_NUMBER:'Board',TABLE:'Table',TABLE_NUMBER:'Table',ROUND:'Round',ROUND_NUMBER:'Round',
+  NS:'PairId_NS',NS_PAIR:'PairId_NS',NS_PAIR_NUMBER:'PairId_NS',EW:'PairId_EW',EW_PAIR:'PairId_EW',EW_PAIR_NUMBER:'PairId_EW',
+  CONTRACT:'Contract',DECLARER:'Declarer',PLAYED_BY:'Declarer',RESULT:'Result',TRICKS:'Result',LEAD:'Lead',
+  SCORE_NS:'Score_NS',SCORE_EW:'Score_EW',SCORE:'Score_NS',NS_SCORE:'Score_NS',EW_SCORE:'Score_EW',MP_NS:'MP_NS',MP_EW:'MP_EW',
+  NS_MATCH_POINTS:'MP_NS',EW_MATCH_POINTS:'MP_EW',IMP_NS:'IMP_NS',IMP_EW:'IMP_EW',PAIRID:'PairId',PAIR:'PairId',PAIR_NUMBER:'PairId',NAMES:'Names',NAME:'Names'};
+const extKey=h=>{ const k=String(h||'').replace(/\\.*$/,'').trim(), u=k.toUpperCase().replace(/[\s.-]+/g,'_'); return EXT_ALIAS[u]||k; };
+function extPbnRes(text){
+  const pairs=[], list=[], tok=l=>(l.match(/"[^"]*"|\S+/g)||[]).map(v=>v.replace(/^"(.*)"$/,'$1').trim());
+  let board=0, head=null, kind='';
+  for(const raw of String(text).split(/\r?\n/)){
+    const l=raw.trim();
+    if(!l||l[0]==='%'||l[0]===';'){ head=null; continue; }
+    const tg=l.match(/^\[(\w+)\s+"([^"]*)"\]/);
+    if(tg){ head=null; const n=tg[1].toLowerCase();
+      if(n==='board') board=parseInt(tg[2])||0;
+      else if(n==='scoretable'){ head=tg[2].split(';').map(extKey); kind='b'; }
+      else if(n==='totalscoretable'){ head=tg[2].split(';').map(extKey); kind='p'; }
+      continue; }
+    if(l[0]==='['||!head) { head=null; continue; }
+    const v=tok(l), o={}; head.forEach((h,i)=>{ o[h]=v[i]==null?'':v[i]; });
+    // names may run over several tokens when not quoted: the rest of the line
+    if(kind==='p'){ const ni=head.indexOf('Names'); if(ni>=0&&v.length>head.length) o.Names=v.slice(ni,ni+1+v.length-head.length).join(' '); pairs.push(o); }
+    else { if(!o.Board) o.Board=board; list.push(o); }
   }
+  return {pairs,list};
+}
+function extUsebio(text){
+  let doc; try{ doc=new DOMParser().parseFromString(text,'application/xml'); }catch(e){ return {pairs:[],list:[]}; }
+  const kids=el=>Array.from(el.children||[]), val=(el,n)=>{ const c=kids(el).find(x=>x.tagName.toUpperCase()===n); return c?c.textContent.trim():''; };
+  const pairs=[], list=[];
+  for(const p of Array.from(doc.getElementsByTagName('PAIR'))){
+    const id=val(p,'PAIR_NUMBER'); if(!id) continue;
+    const names=Array.from(p.getElementsByTagName('PLAYER')).map(x=>val(x,'PLAYER_NAME')||[val(x,'FIRST_NAME'),val(x,'SURNAME')||val(x,'LAST_NAME')].join(' ').trim()).filter(Boolean);
+    pairs.push({PairId:id,Names:names.join(' & ')||val(p,'PAIR_NAME')});
+  }
+  for(const bd of Array.from(doc.getElementsByTagName('BOARD'))){
+    const bn=val(bd,'BOARD_NUMBER');
+    for(const t of Array.from(bd.getElementsByTagName('TRAVELLER_LINE'))){
+      const o={Board:bn}; kids(t).forEach(c=>{ const k=extKey(c.tagName); if(!(k in o)||k==='Board') o[k]=c.textContent.trim(); });
+      // USEBIO's SCORE is the NS score; a contract like "4S*" or "3NTxx"
+      o.Contract=String(o.Contract||'').replace(/\*\*|XX/i,'XX').replace(/\*/,'X');
+      list.push(o);
+    }
+  }
+  return {pairs,list};
+}
+function extTable(text){
+  const lines=String(text||'').split(/\r?\n/), cnt=c=>lines.slice(0,40).reduce((a,l)=>a+l.split(c).length-1,0);
+  const sep=cnt('\t')?'\t':cnt(';')>=cnt(',')?';':',';
+  const rows=lines.map(l=>l.split(sep).map(c=>c.trim().replace(/^"(.*)"$/,'$1').trim()));
+  const pairs=[], list=[]; let head=null, kind='';
+  for(const r0 of rows){
+    if(!r0.length||!r0.join('')) continue;
+    const r=r0.map(extKey);
+    if(r.includes('PairId')&&r.includes('Names')){ head=r; kind='p'; continue; }
+    if(r.includes('Board')&&r.includes('PairId_NS')){ head=r; kind='b'; continue; }
+    if(!head) continue;
+    const o={}; head.forEach((h,i)=>{ o[h]=r0[i]==null?'':r0[i]; });
+    (kind==='p'?pairs:list).push(o);
+  }
+  return {pairs,list};
+}
+function extParse(text){
+  text=String(text||'').replace(/^\uFEFF/,'');
+  const kind=/<USEBIO|<TRAVELLER_LINE/i.test(text)?'USEBIO':/\[(Total)?ScoreTable\s/i.test(text)?'PBN':'TXT';
+  const raw=kind==='USEBIO'?extUsebio(text):kind==='PBN'?extPbnRes(text):extTable(text);
+  const pairs={}, list=[];
+  for(const o of raw.pairs){ const id=String(o.PairId||'').replace(/^\D+/,''); if(id) pairs['p'+id]={id:'p'+id,name:String(o.Names||'').replace(/\s+/g,' ').replace(/\s*-\s*/,' & ').trim()||('Pair '+id),dir:'',startTable:+o.Table||0,isPhantom:false}; }
+  for(const o of raw.list){ o.PairId_NS=String(o.PairId_NS||'').replace(/^\D+/,''); o.PairId_EW=String(o.PairId_EW||'').replace(/^\D+/,''); if(+o.Board&&o.PairId_NS&&o.PairId_EW) list.push(o); }
+  // a result row with no table/round (USEBIO often): each pair meeting on a board counts as its own table of round 1
+  const tb={}; list.forEach(o=>{ if(!+o.Table){ const k=o.PairId_NS+'_'+o.PairId_EW; o.Table=tb[k]=tb[k]||Object.keys(tb).length+1; } });
   const SU={C:'♣',D:'♦',H:'♥',S:'♠',N:'NT'}, num=v=>{ const n=parseFloat(String(v||'').replace(',','.')); return isFinite(n)?n:null; };
   const boards={}, mv={};
   for(const o of list){
@@ -599,13 +661,13 @@ function extParse(text){
     if(xmp) d.xmp=xmp;
     boards[t+'_'+r+'_'+b]={...d,status:'done',ext:1};
   }
-  return {pairs,boards,movements:mv,n:list.length};
+  return {pairs,boards,movements:mv,n:list.length,kind};
 }
 window.tdcImportOpen=function(){
   TDC.imp={name:'',date:new Date().toISOString().slice(0,10)};
-  openModal('⬆ '+L('Bring in a tournament'),`<div class="bm3-note" style="margin-bottom:10px">${L('A tournament played with another program: its results file (.txt) and its hand file (PBN, LIN, DLM…). It is added to the club\'s results.')}</div>
-    <div class="field"><label>📄 ${L('Results file')}</label><input type="file" accept=".txt,.tsv,.csv,text/plain" onchange="tdcImpFile(this,'res')"><small id="impRes"></small></div>
-    <div class="field"><label>🃏 ${L('Hand file')}</label><input type="file" accept=".pbn,.lin,.dlm,.dup,.bri,.dge,.txt" onchange="tdcImpFile(this,'hands')"><small id="impHands"></small></div>
+  openModal('⬆ '+L('Bring in a tournament'),`<div class="bm3-note" style="margin-bottom:10px">${L('A tournament played with another program: its results file (PBN, USEBIO XML, TXT or CSV) and its hand file (PBN, LIN, BRI, DUP, DLM, DGE, RBN, CSV…). It is added to the club\'s results.')}</div>
+    <div class="field"><label>📄 ${L('Results file')}</label><input type="file" accept=".pbn,.xml,.txt,.tsv,.csv,text/plain" onchange="tdcImpFile(this,'res')"><small id="impRes"></small></div>
+    <div class="field"><label>🃏 ${L('Hand file')}</label><input type="file" accept=".pbn,.lin,.bri,.dup,.dlm,.dge,.rbn,.rbx,.csv,.txt" onchange="tdcImpFile(this,'hands')"><small id="impHands"></small></div>
     <div class="field"><label>${L('Tournament name')}</label><input id="impName" class="tdc-in" maxlength="60" oninput="TDC.imp.name=this.value;TDC.imp.nameAuto=0"></div>
     <div class="field"><label>${L('Date')}</label><input id="impDate" type="date" value="${TDC.imp.date}" oninput="TDC.imp.date=this.value"></div>
     <div id="impMsg" class="bm3-note"></div>`,
@@ -617,7 +679,10 @@ window.tdcImpFile=async function(inp,k){
   const base=f.name.replace(/\.[^.]+$/,'').replace(/^[0-9a-f]{8}-/i,'');
   if(k==='res'){
     const x=extParse(decodeTxt(bytes)); I.res=x;
-    el.textContent=x.n?'✅ '+Object.keys(x.pairs).length+' '+L('pairs')+' · '+x.n+' '+L('results'):'❌ '+L('No results found in this file');
+    el.textContent=x.n?'✅ '+Object.keys(x.pairs).length+' '+L('pairs')+' · '+x.n+' '+L('results')+' ('+x.kind+')':'❌ '+L('No results found in this file');
+    // a PBN results file usually carries the hands too: taken when no hand file is chosen
+    if(x.n&&!(I.hands&&I.hands.length)){ const r=readDealFile(f.name,bytes); if(r.hands&&r.hands.length){ I.hands=r.hands; I.ort=impOrt(decodeTxt(bytes)); const eh=document.getElementById('impHands'); if(eh) eh.textContent='✅ '+I.hands.length+' '+L('boards')+' ('+r.format+')'; } }
+    const ev=(decodeTxt(bytes).match(/\[Event\s+"([^"]+)"/)||[])[1]||(decodeTxt(bytes).match(/<EVENT_DESCRIPTION>([^<]+)</i)||[])[1]; if(ev&&(!I.name||I.nameAuto)){ I.name=ev.trim(); I.nameAuto=0; const ni=document.getElementById('impName'); if(ni) ni.value=I.name; }
     const dm=base.match(/(20\d\d)-(\d\d)-(\d\d)/); if(dm){ I.date=dm[0]; const di=document.getElementById('impDate'); if(di) di.value=I.date; }
   } else {
     const r=readDealFile(f.name,bytes); I.hands=r.hands||[]; I.ort=impOrt(decodeTxt(bytes));

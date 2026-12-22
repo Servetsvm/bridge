@@ -155,7 +155,7 @@ window.adminImportHandsOpen=function(){
     </div>
     <div class="import-drop" onclick="document.getElementById('handsFile').click()">
       <div style="font-size:2rem;">🃏</div><div style="font-weight:600;">Select a hand file</div>
-      <input type="file" id="handsFile" accept=".pbn,.lin,.txt,.csv,.dlm,.dup,.bri,.dge" onchange="adminLoadHandsFile(this)" style="display:none;">
+      <input type="file" id="handsFile" accept=".pbn,.lin,.bri,.dup,.dlm,.dge,.rbn,.rbx,.csv,.txt" onchange="adminLoadHandsFile(this)" style="display:none;">
     </div>
     <div class="login-err" id="handsErr"></div>
     <div class="field"><label>Or paste file contents (PBN or LIN):</label><textarea id="handsText" rows="5" placeholder='[Board "1"]&#10;[Deal "N:AKQ.23.456.789 ..."]'></textarea></div>`,
