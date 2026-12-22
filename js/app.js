@@ -1439,7 +1439,7 @@ function renderBar() {
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
-   ${talkOn() ? `<button class="box talkbox${TALK.rec ? ' rec' : ''}" id="bTalk"><b>🎤</b><small>${T(TALK.rec ? 'Speak… let go to send' : 'Hold and speak')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
+   ${talkOn() ? `<button class="box talkbox${TALK.on ? ' rec' : ''}" id="bTalk"><b>${TALK.on ? '🔴' : '🎤'}</b><small>${T(TALK.on ? 'Talking… tap to stop' : 'Tap to talk')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
    <button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button>
    <div class="spacer"></div>
    <div class="tools">
@@ -1652,39 +1652,54 @@ document.addEventListener('click', e => {
 });
 // a teacher's online table (the user, 2026-12-21): the host sees the partner's and the robots' hands; when the student is to act,
 // the robot's suggestion for them is shown to the teacher only
-// push to talk at a teacher's table (the user, 2026-12-22): hold 🎤, speak, let go → the clip goes to the other phone
+// talking at a teacher's table (the user, 2026-12-22): tap 🎤 to talk, tap again to stop; while it is on, the voice goes
+// to the other phone in 3-second pieces (each piece plays on its own, so it also works over the database relay)
 const talkOn = () => typeof Net !== 'undefined' && online() && (guest() ? !!Net.st.teachBy && !Net.st.watching : !!Net.st.teach);
-const TALK = { rec: null, stream: null, chunks: [], t0: 0, want: false, timer: null };
-async function talkStart() {
-  if (TALK.rec) return; TALK.want = true;
+const TALK = { on: false, rec: null, stream: null, mt: '', t0: 0, nobody: 0 };
+async function talkToggle() {
+  if (TALK.on) { talkStop(); return; }
   if (!window.MediaRecorder || !navigator.mediaDevices) { flash(T('Voice is not supported on this phone'), 2500); return; }
-  try { if (!TALK.stream || !TALK.stream.active) TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  try { if (!TALK.stream || !TALK.stream.active) TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
   catch (e) { flash(T('Allow the microphone to talk'), 3000); return; }
-  if (!TALK.want) return;   // let go before the microphone opened
-  const mt = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', ''].find(m => !m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)));
-  const rec = new MediaRecorder(TALK.stream, mt ? { mimeType: mt, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 });
-  TALK.rec = rec; TALK.chunks = []; TALK.t0 = Date.now();
-  rec.ondataavailable = e => { if (e.data && e.data.size) TALK.chunks.push(e.data); };
-  rec.onstop = () => {
-    const ms = Date.now() - TALK.t0, type = rec.mimeType || mt || 'audio/webm'; TALK.rec = null; clearTimeout(TALK.timer); talkBtn(false);
-    if (ms < 400) return;   // a tap, not speech
-    const r = new FileReader(); r.onload = () => { const a = String(r.result).split(',')[1] || ''; if (!Net.voice(a, type)) flash(T('Nobody to hear you yet'), 2000); else flash('🎤 ' + T('Sent'), 900); };
-    r.readAsDataURL(new Blob(TALK.chunks, { type }));
-  };
-  rec.start(); talkBtn(true);
-  TALK.timer = setTimeout(talkStop, 20000);   // at most 20 seconds a message
+  TALK.mt = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', ''].find(m => !m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)));
+  TALK.on = true; TALK.t0 = Date.now(); TALK.nobody = 0; talkBtn(); talkSeg();
 }
-function talkStop() { TALK.want = false; if (TALK.rec && TALK.rec.state !== 'inactive') TALK.rec.stop(); }
-function talkBtn(on) { const b = $('bTalk'); if (b) { b.classList.toggle('rec', on); const sm = b.querySelector('small'); if (sm) sm.textContent = on ? T('Speak… let go to send') : T('Hold and speak'); } }
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#bTalk')) { e.preventDefault(); talkStart(); } });
-['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { if (TALK.want || TALK.rec) talkStop(); }));
-document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#bTalk')) e.preventDefault(); });
+function talkSeg() {
+  if (!TALK.on) return;
+  if (!talkOn() || Date.now() - TALK.t0 > 20 * 60000) { talkStop(); return; }   // left the table, or on for 20 minutes
+  const mt = TALK.mt, rec = new MediaRecorder(TALK.stream, mt ? { mimeType: mt, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 }), parts = [];
+  TALK.rec = rec;
+  rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+  rec.onstop = () => {
+    const type = rec.mimeType || mt || 'audio/webm';
+    if (TALK.rec === rec) TALK.rec = null;
+    talkSeg();   // the next piece starts at once
+    const r = new FileReader(); r.onload = () => { const a = String(r.result).split(',')[1] || ''; if (a.length > 800 && !Net.voice(a, type) && Date.now() - TALK.nobody > 15000) { TALK.nobody = Date.now(); flash(T('Nobody to hear you yet'), 2000); } };
+    r.readAsDataURL(new Blob(parts, { type }));
+  };
+  rec.start(); setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 3000);
+}
+function talkStop() {
+  TALK.on = false; const r = TALK.rec; if (r && r.state !== 'inactive') r.stop();
+  if (TALK.stream) { TALK.stream.getTracks().forEach(t => t.stop()); TALK.stream = null; }   // the phone's microphone sign goes off
+  talkBtn();
+}
+function talkBtn() { const b = $('bTalk'); if (!b) return; b.classList.toggle('rec', TALK.on); const sm = b.querySelector('small'), bb = b.querySelector('b'); if (sm) sm.textContent = T(TALK.on ? 'Talking… tap to stop' : 'Tap to talk'); if (bb) bb.textContent = TALK.on ? '🔴' : '🎤'; }
+// the other phone's voice: pieces play one after another
+const VQ = { q: [], busy: false, who: '' };
 function playVoice(a, mt, who) {
   if (!/^[A-Za-z0-9+/=]+$/.test(a)) return;
   const type = /^audio\/[a-z0-9.+-]+(;codecs=[a-z0-9.,-]+)?$/i.test(mt || '') ? mt : 'audio/webm';
-  const au = new Audio('data:' + type + ';base64,' + a);
-  flash('🔊 ' + esc(String(who || '').slice(0, 30)), 2500);
-  au.play().catch(() => { ui.toast = `<button class="btn gold" id="bVoicePlay">🔊 ${esc(String(who || '').slice(0, 30))}: ${T('Tap to listen')}</button>`; ui.voiceA = au; render(); });
+  VQ.q.push('data:' + type + ';base64,' + a); if (VQ.q.length > 8) VQ.q.shift();   // never lag far behind
+  VQ.who = String(who || '').slice(0, 30); voiceNext();
+}
+function voiceNext() {
+  if (VQ.busy || !VQ.q.length) return;
+  const au = new Audio(VQ.q.shift()); VQ.busy = true;
+  const done = () => { VQ.busy = false; voiceNext(); };
+  au.onended = done; au.onerror = done;
+  au.play().then(() => { if (!ui.voiceShown || Date.now() - ui.voiceShown > 6000) { ui.voiceShown = Date.now(); flash('🔊 ' + esc(VQ.who), 2000); } })
+    .catch(() => { VQ.busy = false; VQ.q.unshift(au.src); ui.toast = `<button class="btn gold" id="bVoicePlay">🔊 ${esc(VQ.who)}: ${T('Tap to listen')}</button>`; render(); });
 }
 const teachOn = () => typeof Net !== 'undefined' && online() && !guest() && !!Net.st.teach;
 function teachTip() {
@@ -4495,7 +4510,8 @@ document.addEventListener('click', ev_ => {
       <button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (t.id === 'teachOpen' || t.id === 'teachOpen2') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.st.teachBid = t.dataset.tm === 'bid'; Net.openTable(false); return; }
-  if (t.id === 'bVoicePlay') { if (ui.voiceA) ui.voiceA.play().catch(() => {}); ui.voiceA = null; ui.toast = null; render(); return; }
+  if (t.id === 'bVoicePlay') { ui.toast = null; render(); voiceNext(); return; }
+  if (t.id === 'bTalk') { talkToggle(); return; }
   if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }

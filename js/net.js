@@ -2130,7 +2130,7 @@ const Net = (() => {
         <div class="teachst1">${stu != null ? '✅ ' + esc(T('{0} is at your table', st.names[stu] || SEAT[stu])) : '1. ' + T('Send the link to your student: they sit as your partner.')}</div>
         ${stu != null ? '' : `<div class="row2"><a class="btn gold" href="${wa}" target="_blank" rel="noopener">${T('Send on WhatsApp')}</a><button class="btn" id="nCopy">${T('Copy link')}</button></div>`}
         <div class="grp"><span>${T('What do you practise?')}</span><div class="seg2"><button data-tmode="bid" class="${st.teachBid ? 'on' : ''}">🗣 ${T('Bidding only')}</button><button data-tmode="play" class="${st.teachBid ? '' : 'on'}">🃏 ${T('Bidding and play')}</button></div></div>
-        <div class="muted">🎤 ${T('Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.')}</div>
+        <div class="muted">🎤 ${T('Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.')}</div>
         ${st.msg ? `<div class="err">${esc(T(st.msg))}</div>` : ''}
         <div class="row2"><button class="btn" id="nStop">${T('Close the table')}</button><button class="btn gold" id="oClose">${T('Done')}</button></div>`);
       return;

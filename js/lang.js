@@ -3,6 +3,9 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Tap to talk": "Dokun, konuş",
+    "Talking… tap to stop": "Konuşuyorsun… kapatmak için dokun",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Konuşmak için üstteki mikrofon düğmesine dokun, kapatmak için yine dokun. Öğrencin de aynı şekilde.",
     "{0} is at your table": "{0} masanda",
     "Send the link to your student: they sit as your partner.": "Bağlantıyı öğrencine gönder: ortağın olarak oturur.",
     "What do you practise?": "Ne çalışacaksınız?",
@@ -711,6 +714,9 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Tap to talk": "Trykk for å snakke",
+    "Talking… tap to stop": "Snakker… trykk for å stoppe",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Trykk på mikrofonknappen øverst for å snakke, trykk igjen for å stoppe. Eleven gjør det samme.",
     "{0} is at your table": "{0} sitter ved bordet ditt",
     "Send the link to your student: they sit as your partner.": "Send lenken til eleven: eleven sitter som makkeren din.",
     "What do you practise?": "Hva vil dere øve på?",
@@ -1447,6 +1453,9 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Tap to talk": "Toca para hablar",
+    "Talking… tap to stop": "Hablando… toca para parar",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Toca el botón del micrófono arriba para hablar y tócalo otra vez para parar. Tu alumno hace lo mismo.",
     "{0} is at your table": "{0} está en tu mesa",
     "Send the link to your student: they sit as your partner.": "Envía el enlace a tu alumno: se sienta como tu compañero.",
     "What do you practise?": "¿Qué vais a practicar?",
@@ -2278,6 +2287,9 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Tap to talk": "Touchez pour parler",
+    "Talking… tap to stop": "Vous parlez… touchez pour arrêter",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Touchez le bouton micro en haut pour parler, touchez-le encore pour arrêter. Votre élève fait de même.",
     "{0} is at your table": "{0} est à votre table",
     "Send the link to your student: they sit as your partner.": "Envoyez le lien à votre élève : il s'assoit comme votre partenaire.",
     "What do you practise?": "Que travaillez-vous ?",
@@ -3109,6 +3121,9 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Tap to talk": "Tocca per parlare",
+    "Talking… tap to stop": "Stai parlando… tocca per fermare",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Tocca il pulsante del microfono in alto per parlare, toccalo di nuovo per fermare. Il tuo allievo fa lo stesso.",
     "{0} is at your table": "{0} è al tuo tavolo",
     "Send the link to your student: they sit as your partner.": "Invia il link al tuo allievo: si siede come tuo compagno.",
     "What do you practise?": "Che cosa esercitate?",
@@ -3940,6 +3955,9 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Tap to talk": "Tippen zum Sprechen",
+    "Talking… tap to stop": "Du sprichst… tippen zum Beenden",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Tippe oben auf den Mikrofonknopf zum Sprechen, tippe erneut zum Beenden. Dein Schüler macht es genauso.",
     "{0} is at your table": "{0} ist an deinem Tisch",
     "Send the link to your student: they sit as your partner.": "Schicke den Link an deinen Schüler: er sitzt als dein Partner.",
     "What do you practise?": "Was übt ihr?",
@@ -4771,6 +4789,9 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Tap to talk": "Нажмите, чтобы говорить",
+    "Talking… tap to stop": "Вы говорите… нажмите, чтобы выключить",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Нажмите кнопку микрофона вверху, чтобы говорить, и ещё раз, чтобы выключить. Ученик делает так же.",
     "{0} is at your table": "{0} за вашим столом",
     "Send the link to your student: they sit as your partner.": "Отправьте ссылку ученику: он сядет вашим партнёром.",
     "What do you practise?": "Что будете отрабатывать?",
@@ -5602,6 +5623,9 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Tap to talk": "Dotknij, aby mówić",
+    "Talking… tap to stop": "Mówisz… dotknij, aby wyłączyć",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Dotknij przycisku mikrofonu u góry, aby mówić, i ponownie, aby wyłączyć. Uczeń robi tak samo.",
     "{0} is at your table": "{0} jest przy twoim stole",
     "Send the link to your student: they sit as your partner.": "Wyślij link uczniowi: usiądzie jako twój partner.",
     "What do you practise?": "Co ćwiczycie?",
@@ -6433,6 +6457,9 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Tap to talk": "点按说话",
+    "Talking… tap to stop": "正在说话…点按停止",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "点按上方的麦克风按钮开始说话，再点一次停止。学生也一样。",
     "{0} is at your table": "{0} 在你的牌桌",
     "Send the link to your student: they sit as your partner.": "把链接发给学生：他会坐在你的同伴位置。",
     "What do you practise?": "练习什么？",
@@ -7264,6 +7291,9 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "Tap to talk": "Tryck för att prata",
+    "Talking… tap to stop": "Du pratar… tryck för att sluta",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Tryck på mikrofonknappen överst för att prata, tryck igen för att sluta. Eleven gör likadant.",
     "{0} is at your table": "{0} sitter vid ditt bord",
     "Send the link to your student: they sit as your partner.": "Skicka länken till eleven: eleven sitter som din partner.",
     "What do you practise?": "Vad vill ni öva?",
@@ -8983,6 +9013,9 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "Tap to talk": "Napauta ja puhu",
+    "Talking… tap to stop": "Puhut… lopeta napauttamalla",
+    "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Napauta yläreunan mikrofonipainiketta puhuaksesi, napauta uudelleen lopettaaksesi. Oppilas tekee samoin.",
     "{0} is at your table": "{0} on pöydässäsi",
     "Send the link to your student: they sit as your partner.": "Lähetä linkki oppilaalle: hän istuu partneriksesi.",
     "What do you practise?": "Mitä harjoittelette?",
