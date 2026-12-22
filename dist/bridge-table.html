@@ -23566,7 +23566,7 @@ document.addEventListener('click', ev_ => {
     // an SMS with the text filled in (iPhone and Android both read "sms:?&body=")
     case 'shareSms': closeOv(); location.href = 'sms:?&body=' + encodeURIComponent(appInvite()); break;
     case 'bRes': ui.resTab = 'list'; ui.menu = false; showResults(); break;
-    case 'bHome': goHome(); break;
+    case 'bHome': { const lv = online() ? $(guest() ? 'nLeave' : 'nHostLeave') : null; if (lv) lv.click(); else goHome(); break; }   // at an online table Home also leaves the table (the user, 2026-12-22)
     case 'hWatch': Net.quickWatch(); break;
     case 'hOpen': showOpenChoice(); break;
     case 'lSend': { const i = $('lMsg'); if (i && i.value.trim()) { lobbySend(i.value); i.value = ""; } break; }
