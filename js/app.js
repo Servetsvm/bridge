@@ -880,6 +880,10 @@ function makeCall(seat, call, m, al) {
   if (auctionOver(G.auction)) {
     const c = contractOf(G.auction);
     if (!c) { finishBoard(); return; }
+    if (teachOn() && Net.st.teachBid) {   // a teacher's table, bidding only: all four hands open, then the next deal (not in the results)
+      G.result = { id: G.id, ts: Date.now(), board: G.board, seat: U(), c: { ...c }, bo: 1, ns: 0, us: 0, deal: G.deal, dealer: G.dealer };
+      G.phase = 'done'; Field.dd(G.id, 'you', G.deal, c); save(); render(); tick(); return;
+    }
     G.play = E.newPlayState(G.deal, c, G.auction, G.cards);
     G.play.rb = [0, 1, 2, 3].filter(s => actor(s) === 'robot');   // the seats whose calls the robots made (their hands are checked against them)
     G.phase = 'play';
@@ -1435,15 +1439,15 @@ function renderBar() {
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
-   ${tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
+   ${talkOn() ? `<button class="box talkbox${TALK.rec ? ' rec' : ''}" id="bTalk"><b>🎤</b><small>${T(TALK.rec ? 'Speak… let go to send' : 'Hold and speak')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
    <button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button>
    <div class="spacer"></div>
    <div class="tools">
-     ${G.phase === 'done' && G.result ? '' : `<button class="btn new${ui.confirmNew > Date.now() ? ' warn' : ''}" id="bNew">${ui.confirmNew > Date.now() ? T('Sure?') : T('New Deal')}</button>`}
-     <button class="btn" id="bUndo" ${(guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '↩ 🤖' : T('Undo')}</button>
-     <button class="btn gold" id="bHint">${T('Hint')}</button>
-     <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}>${T('Claim')}</button>
-     ${guest() ? `<button class="btn" id="nLeave" title="${T("Leave")}">🚪<span class="lbt"> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" title="${T("Close table")}">🚪<span class="lbt"> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" title="${T("Leave")}">🚶<span class="lbt"> ${T("Leave")}</span></button>` : ''}
+     ${G.phase === 'done' && G.result ? '' : `<button class="btn new${ui.confirmNew > Date.now() ? ' warn' : ''}" id="bNew"><i>🔄</i><span>${ui.confirmNew > Date.now() ? T('Sure?') : T('New Deal')}</span></button>`}
+     <button class="btn" id="bUndo" ${(guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '<i>↩</i><span>🤖</span>' : `<i>↩</i><span>${T('Undo')}</span>`}</button>
+     <button class="btn gold" id="bHint"><i>💡</i><span>${T('Hint')}</span></button>
+     <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}><i>✋</i><span>${T('Claim')}</span></button>
+     ${guest() ? `<button class="btn" id="nLeave" title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
      ${typeof Net !== "undefined" ? (n => `<button class="btn narrowonly${n ? " gold" : ""}" id="bChat" title="${T("Chat")}">💬${n ? `<span class="cbn">${n}</span>` : ""}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0)) : ""}
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
@@ -1552,7 +1556,7 @@ function renderTable() {
     const e = G.result;
     { const first = ui.doneSeen !== G.id; if (first) setTimeout(() => { ui.doneSeen = G.id; }, 0); var doneCls = first ? (e && e.us > 0 ? " good" : e && e.us < 0 ? " bad" : "") : ""; }
     const tab = (e && e.dd && e.dd.tab) || (G.field && G.field.dd && G.field.dd.tab);
-    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : (G.field && !G.field.done ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
+    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
   }
   if (ui.toast) C.insertAdjacentHTML('beforeend', `<div class="toast" id="toast">${ui.toast}</div>`);
   layoutFans(); fitTable(); updateRcpt();
@@ -1648,6 +1652,40 @@ document.addEventListener('click', e => {
 });
 // a teacher's online table (the user, 2026-12-21): the host sees the partner's and the robots' hands; when the student is to act,
 // the robot's suggestion for them is shown to the teacher only
+// push to talk at a teacher's table (the user, 2026-12-22): hold 🎤, speak, let go → the clip goes to the other phone
+const talkOn = () => typeof Net !== 'undefined' && online() && (guest() ? !!Net.st.teachBy && !Net.st.watching : !!Net.st.teach);
+const TALK = { rec: null, stream: null, chunks: [], t0: 0, want: false, timer: null };
+async function talkStart() {
+  if (TALK.rec) return; TALK.want = true;
+  if (!window.MediaRecorder || !navigator.mediaDevices) { flash(T('Voice is not supported on this phone'), 2500); return; }
+  try { if (!TALK.stream || !TALK.stream.active) TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { flash(T('Allow the microphone to talk'), 3000); return; }
+  if (!TALK.want) return;   // let go before the microphone opened
+  const mt = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', ''].find(m => !m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)));
+  const rec = new MediaRecorder(TALK.stream, mt ? { mimeType: mt, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 });
+  TALK.rec = rec; TALK.chunks = []; TALK.t0 = Date.now();
+  rec.ondataavailable = e => { if (e.data && e.data.size) TALK.chunks.push(e.data); };
+  rec.onstop = () => {
+    const ms = Date.now() - TALK.t0, type = rec.mimeType || mt || 'audio/webm'; TALK.rec = null; clearTimeout(TALK.timer); talkBtn(false);
+    if (ms < 400) return;   // a tap, not speech
+    const r = new FileReader(); r.onload = () => { const a = String(r.result).split(',')[1] || ''; if (!Net.voice(a, type)) flash(T('Nobody to hear you yet'), 2000); else flash('🎤 ' + T('Sent'), 900); };
+    r.readAsDataURL(new Blob(TALK.chunks, { type }));
+  };
+  rec.start(); talkBtn(true);
+  TALK.timer = setTimeout(talkStop, 20000);   // at most 20 seconds a message
+}
+function talkStop() { TALK.want = false; if (TALK.rec && TALK.rec.state !== 'inactive') TALK.rec.stop(); }
+function talkBtn(on) { const b = $('bTalk'); if (b) { b.classList.toggle('rec', on); const sm = b.querySelector('small'); if (sm) sm.textContent = on ? T('Speak… let go to send') : T('Hold and speak'); } }
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#bTalk')) { e.preventDefault(); talkStart(); } });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { if (TALK.want || TALK.rec) talkStop(); }));
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#bTalk')) e.preventDefault(); });
+function playVoice(a, mt, who) {
+  if (!/^[A-Za-z0-9+/=]+$/.test(a)) return;
+  const type = /^audio\/[a-z0-9.+-]+(;codecs=[a-z0-9.,-]+)?$/i.test(mt || '') ? mt : 'audio/webm';
+  const au = new Audio('data:' + type + ';base64,' + a);
+  flash('🔊 ' + esc(String(who || '').slice(0, 30)), 2500);
+  au.play().catch(() => { ui.toast = `<button class="btn gold" id="bVoicePlay">🔊 ${esc(String(who || '').slice(0, 30))}: ${T('Tap to listen')}</button>`; ui.voiceA = au; render(); });
+}
 const teachOn = () => typeof Net !== 'undefined' && online() && !guest() && !!Net.st.teach;
 function teachTip() {
   if (!teachOn() || !G) return '';
@@ -2542,6 +2580,7 @@ function dealHtml(deal, u) {
 }
 function resultLine(e) {
   if (e.passed) return T('Passed out');
+  if (e.bo) return `${conKey(e.c)} · 🗣 ${T('Bidding only')}`;
   const c = e.c, d = e.tricks - (c.level + 6);
   return `${conKey(c)} · ${T('{0} tricks', e.tricks)} (${d >= 0 ? (d ? '+' + d : '=') : d}) · <span class="${e.us >= 0 ? 'pos' : 'neg'}">${fmtSigned(e.us)}</span>`;
 }
@@ -4450,10 +4489,13 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'clubTeach') { openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
       <ol class="teachst"><li>${T('Choose your system and conventions on your convention card.')}</li><li>${T('Open the table and send the link to your student: they sit as your partner.')}</li><li>${T('You see your student\'s hand and the robots\' hands. Explain the bidding, then the play.')}</li></ol>
       <button class="btn h2conv teachbig" id="teachConv">📋 ${T('My convention card')}</button>
-      <button class="btn gold teachbig" id="teachOpen">🎓 ${T('Open the teacher table')}</button>
+      <div class="teachq">${T('What do you practise?')}</div>
+      <button class="btn gold teachbig" id="teachOpen" data-tm="bid">🗣 ${T('Bidding only')}<small>${T('The board ends after the auction: all four hands are shown')}</small></button>
+      <button class="btn gold teachbig" id="teachOpen2" data-tm="play">🃏 ${T('Bidding and play')}</button>
       <button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (t.id === 'teachOpen') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.openTable(false); return; }
+  if (t.id === 'teachOpen' || t.id === 'teachOpen2') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.st.teachBid = t.dataset.tm === 'bid'; Net.openTable(false); return; }
+  if (t.id === 'bVoicePlay') { if (ui.voiceA) ui.voiceA.play().catch(() => {}); ui.voiceA = null; ui.toast = null; render(); return; }
   if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }

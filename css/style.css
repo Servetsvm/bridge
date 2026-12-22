@@ -3238,3 +3238,20 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .btn.clubteach{margin-top:8px;background:linear-gradient(#e8f5e9,#b9dfbf)!important;border-color:#2e7d32!important;color:#123b17!important}
 .teachpg{display:flex;flex-direction:column;gap:12px;font-size:17px}.teachst{margin:0;padding-left:22px;line-height:1.5}.teachst li{margin:6px 0}
 .btn.teachbig{min-height:60px;font-size:19px;font-weight:700}
+/* the bar's tool buttons: an icon over a short word, so a narrow phone does not cut the words (the user, 2026-12-22) */
+#bar .tools>.btn>i{font-style:normal;margin-right:4px}
+@media (max-width:600px){
+  #bar .tools>#bNew,#bar .tools>#bUndo,#bar .tools>#bHint,#bar .tools>#bClaim,#bar .tools>#nStop,#bar .tools>#nHostLeave,#bar .tools>#nLeave{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 3px;line-height:1.05;font-size:11px;white-space:normal;text-overflow:clip;text-align:center;min-width:0}
+  #bar .tools>.btn>i{font-size:19px;margin:0}
+  #bar .tools>.btn>span{display:block;font-size:11px;font-weight:600;white-space:normal;word-break:break-word}
+  #bar .tools>#nStop,#bar .tools>#nLeave{flex:1 1 auto;font-size:11px;padding:3px 5px}
+  #bar .tools>#nStop .lbt,#bar .tools>#nLeave .lbt{display:block}
+}
+/* a teacher's table: push to talk */
+.box.talkbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(#e8f5e9,#b9dfbf);border:2px solid #2e7d32;color:#123b17;border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;min-width:92px}
+.box.talkbox b{font-size:26px;line-height:1}.box.talkbox small{font-size:12px;font-weight:700;text-align:center;line-height:1.1}
+.box.talkbox.rec{background:#c0392b;border-color:#8e2a20;color:#fff;animation:chatPulse 1s ease-in-out infinite}
+.teachq{font-weight:700;margin-top:4px}.btn.teachbig small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.teachst1{font-size:17px;font-weight:600}
+.box.talkbox{flex:none;width:116px;min-width:0;padding:4px 6px}.box.talkbox small{text-transform:none;letter-spacing:0;white-space:normal}
+@media (max-width:600px){.box.talkbox{width:96px}.box.talkbox b{font-size:22px}.box.talkbox small{font-size:11px}}

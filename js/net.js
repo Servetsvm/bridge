@@ -84,6 +84,7 @@ const Net = (() => {
     }
     v.ctl = [0, 1, 2, 3].map(owner); v.names = st.names; v.bots = st.botNames || {}; v.away = Object.keys(st.away || {}).map(Number); v.score = st.score; v.profs = st.profs || {};
     v.watchers = [...(st.watch || new Map()).values()].map(w => w.name); v.later = [0, 1, 2, 3].filter(laterSeat);
+    v.tbid = st.teach && st.teachBid ? 1 : 0;
     v.teach = st.teach ? (st.names[[0, 1, 2, 3].find(s => st.seats[s] === 'host')] || '?') : '';   // a teacher's table: the student is told the teacher sees the hand
     // where each player's own table opens: if the host disappears, the players left move to the first of them
     v.ks = Object.fromEntries([0, 1, 2, 3].map(s => [s, st.seats[s] === 'host' ? (st.slot ? st.slot.k : 0) : (st.ks || {})[(st.toks || {})[s]] || 0]));
@@ -1470,7 +1471,7 @@ const Net = (() => {
     try {
       for (let i = 0; i < 3 && !st.slot; i++) { await claimSlot(); if (!st.slot && i < 2) await new Promise(r => setTimeout(r, 1500)); }
       if (!st.slot) throw new Error('Could not reach the connection service. Try again in a moment.');
-      becomeHost(); st.autoGo = false;
+      becomeHost(); st.autoGo = !!st.teach;   // a teacher's table: the first deal starts as soon as the student sits
       // the table starts as an empty waiting room: no cards until everyone is seated and the host presses Start
       clearTimeout(timer); G = lobbyG(); save();
     } catch (e) { st.msg = e.message; if (silent) flash(T(e.message), 3500); }
@@ -1488,6 +1489,14 @@ const Net = (() => {
     broadcast(); panelRefresh(); render(); tick();
   }
   // a seated guest moves to another empty seat while the table waits for Start
+  // a voice message: the guest's goes to the host, the host's to every seated guest
+  function voice(a, mt) {
+    if (!st.on || typeof a !== 'string' || a.length >= 280000) return false;
+    if (st.guest) { send({ t: 'vo', a, mt }); return true; }
+    const n = myTableName(); let k = 0;
+    for (const [id, c] of st.conns) if (c.open && (!st.watch || !st.watch.has(id))) { try { c.send({ t: 'vo', a, mt, n }); k++; } catch (e) {} }
+    return k > 0;
+  }
   function sit(s) { if (st.guest) { send({ t: 'sit', s }); flash(T("Asked the host to move you to {0}", SEAT[s]), 2000); } }
   /* seat a player: back is the seat a returning player gets back, otherwise a free seat is chosen
      (the partner's or an opponent's seat as they asked, or any free one) */
@@ -1505,7 +1514,7 @@ const Net = (() => {
     const hs = SET.seat, away = st.away || (st.away = {}), toks = st.toks || (st.toks = {});
     if (back != null) { const old = st.conns.get(st.seats[back]); st.conns.delete(st.seats[back]); if (old && old !== conn) { try { old.close(); } catch (e) {} } }
     const free = [0, 1, 2, 3].filter(s => !st.seats[s]);
-    const pref = (d.want === 'partner' ? [(hs + 2) % 4] : d.want === 'opp' ? [(hs + 1) % 4, (hs + 3) % 4] : []).filter(s => free.includes(s));
+    const pref = (d.want === 'partner' || (st.teach && d.want !== 'watch') ? [(hs + 2) % 4] : d.want === 'opp' ? [(hs + 1) % 4, (hs + 3) % 4] : []).filter(s => free.includes(s));
     const assigned = st.invSeat && st.invSeat[nameKey(d.name)];   // a tournament table seats each player where the organiser put them
     const s = back != null ? back : assigned != null && free.includes(assigned) ? assigned : pref.length ? pref[0] : free[0];
     if (s == null) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); return; }
@@ -1687,6 +1696,7 @@ const Net = (() => {
     const who = st.names[seat] || SEAT[seat];
     if (d.t === 'leave') { delete st.seats[seat]; delete st.names[seat]; if (st.toks) delete st.toks[seat]; if (st.away && st.away[seat]) { clearTimeout(st.away[seat].t); delete st.away[seat]; } st.conns.delete(conn.peer); addChat(null, who + ' left the table — a robot plays ' + SEAT[seat]); broadcast(); panelRefresh(); render(); tick(); return; }
     if (d.t === "chat") { addChat(who, d.text); return; }
+    if (d.t === 'vo') { if (typeof d.a === 'string' && d.a.length < 280000 && typeof playVoice === 'function') playVoice(d.a, d.mt, who); return; }   // a voice message (a teacher's table)
     if (d.t === "undo") { requestUndo(conn.peer, who, seat); return; }   // the other side may say no
     if (d.t === "claim") {   // a guest's claim, for their side (the seat on lead if it is theirs, else their own seat: defenders claim too)
       const cs = owner(G.play.turn) === conn.peer ? G.play.turn : [0, 1, 2, 3].find(s => owner(s) === conn.peer);
@@ -1841,6 +1851,7 @@ const Net = (() => {
         } else if (d.t === 'state') applyState(d.v);
         else if (d.t === "full") fail("That table is full.");
         else if (d.t === "chat") gotChat(d.m);
+        else if (d.t === 'vo') { if (typeof d.a === 'string' && d.a.length < 280000 && typeof playVoice === 'function') playVoice(d.a, d.mt, d.n); }
         else if (d.t === "seat") { st.seat = d.seat; render(); }
         else if (d.t === "askno") flash(T('The host said no'), 2500);
         else if (d.t === "ask") { st.askId = d.id; askLocal(d.a || {}, ok => { send({ t: 'askreply', id: d.id, ok }); askClose(); }); }
@@ -1949,14 +1960,15 @@ const Net = (() => {
   function applyState(v) {
     clearTimeout(timer);
     if (v.phase !== "done") HIST = HIST.filter(h => !(h.id === v.id && h.online)); // a finished board was taken back
-    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.teachBy = typeof v.teach === 'string' ? v.teach.slice(0, 30) : ''; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
+    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.teachBy = typeof v.teach === 'string' ? v.teach.slice(0, 30) : ''; st.teachBid = !!v.tbid; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
     touchTable();
     G = v;
     if (G.phase === 'done' && G.result) {
       // keep the board in your own results and statistics
       let e = HIST.find(h => h.id === G.id);
       if (!e) {
-        const r = G.result; e = { ...r, seat: st.seat, us: sideOf(st.seat) === 0 ? r.ns : -r.ns, imp: null, mp: null, online: true, kind: G.tour ? 't' : 'o' };
+        const r = G.result; if (r.bo) { render(); return; }   // a teacher's bidding-only board: not in the results
+        e = { ...r, seat: st.seat, us: sideOf(st.seat) === 0 ? r.ns : -r.ns, imp: null, mp: null, online: true, kind: G.tour ? 't' : 'o' };
         if (G.tour && st.tours && st.tours[G.tour.id] && st.tours[G.tour.id].name) e.tn = String(st.tours[G.tour.id].name).slice(0, 40);
         HIST.push(e); SEEN.add(E.dealKey(G.deal)); saveSeen();
         noteBoard({ mode: G.tour ? 't' : 'o' });   // a board at a friend's table counts in your day's activity
@@ -2111,6 +2123,18 @@ const Net = (() => {
         <div class="row2"><button class="btn" id="nLeave">🚪 ${T('Leave the table')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
       return;
     }
+    if (st.host && st.teach) {
+      const L = link(), wa = 'https://wa.me/?text=' + encodeURIComponent(T('Bridge: open {0} and ask to join my table', L)), stu = [0, 1, 2, 3].find(s => st.seats[s] && st.seats[s] !== 'host');
+      openOv('net', `<h2>🎓 ${T('Teacher table')}</h2>
+        ${pendHtml()}
+        <div class="teachst1">${stu != null ? '✅ ' + esc(T('{0} is at your table', st.names[stu] || SEAT[stu])) : '1. ' + T('Send the link to your student: they sit as your partner.')}</div>
+        ${stu != null ? '' : `<div class="row2"><a class="btn gold" href="${wa}" target="_blank" rel="noopener">${T('Send on WhatsApp')}</a><button class="btn" id="nCopy">${T('Copy link')}</button></div>`}
+        <div class="grp"><span>${T('What do you practise?')}</span><div class="seg2"><button data-tmode="bid" class="${st.teachBid ? 'on' : ''}">🗣 ${T('Bidding only')}</button><button data-tmode="play" class="${st.teachBid ? '' : 'on'}">🃏 ${T('Bidding and play')}</button></div></div>
+        <div class="muted">🎤 ${T('Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.')}</div>
+        ${st.msg ? `<div class="err">${esc(T(st.msg))}</div>` : ''}
+        <div class="row2"><button class="btn" id="nStop">${T('Close the table')}</button><button class="btn gold" id="oClose">${T('Done')}</button></div>`);
+      return;
+    }
     if (st.host) {
       const L = link(), wa = 'https://wa.me/?text=' + encodeURIComponent(T('Bridge: open {0} and ask to join my table', L));
       openOv('net', `<h2>${T('Your online table')}</h2>
@@ -2149,6 +2173,7 @@ const Net = (() => {
   document.addEventListener('click', ev => {
     const t = ev.target.closest('button'); if (!t) return;
     if (t.dataset.q) { sendChat(t.dataset.q); return; }
+    if (t.dataset.tmode && st.host) { st.teachBid = t.dataset.tmode === 'bid'; broadcast(); panel(); render(); return; }
     if (t.dataset.kick != null) { kick(+t.dataset.kick); return; }
     if (t.dataset.aska) { askAnswer(t.dataset.aska, true); return; }
     if (t.dataset.askd) { askAnswer(t.dataset.askd, false); return; }
@@ -2284,5 +2309,5 @@ const Net = (() => {
   }
   // tell the lobby at once what is played here (e.g. a tournament board started)
   const shareInfo = () => { if (st.slot) meshSend(tableInfo()); };
-  return { statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, inviteOpp, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
+  return { voice, statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, inviteOpp, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
 })();

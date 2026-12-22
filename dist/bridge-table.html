@@ -3290,6 +3290,23 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .btn.clubteach{margin-top:8px;background:linear-gradient(#e8f5e9,#b9dfbf)!important;border-color:#2e7d32!important;color:#123b17!important}
 .teachpg{display:flex;flex-direction:column;gap:12px;font-size:17px}.teachst{margin:0;padding-left:22px;line-height:1.5}.teachst li{margin:6px 0}
 .btn.teachbig{min-height:60px;font-size:19px;font-weight:700}
+/* the bar's tool buttons: an icon over a short word, so a narrow phone does not cut the words (the user, 2026-12-22) */
+#bar .tools>.btn>i{font-style:normal;margin-right:4px}
+@media (max-width:600px){
+  #bar .tools>#bNew,#bar .tools>#bUndo,#bar .tools>#bHint,#bar .tools>#bClaim,#bar .tools>#nStop,#bar .tools>#nHostLeave,#bar .tools>#nLeave{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 3px;line-height:1.05;font-size:11px;white-space:normal;text-overflow:clip;text-align:center;min-width:0}
+  #bar .tools>.btn>i{font-size:19px;margin:0}
+  #bar .tools>.btn>span{display:block;font-size:11px;font-weight:600;white-space:normal;word-break:break-word}
+  #bar .tools>#nStop,#bar .tools>#nLeave{flex:1 1 auto;font-size:11px;padding:3px 5px}
+  #bar .tools>#nStop .lbt,#bar .tools>#nLeave .lbt{display:block}
+}
+/* a teacher's table: push to talk */
+.box.talkbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(#e8f5e9,#b9dfbf);border:2px solid #2e7d32;color:#123b17;border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;min-width:92px}
+.box.talkbox b{font-size:26px;line-height:1}.box.talkbox small{font-size:12px;font-weight:700;text-align:center;line-height:1.1}
+.box.talkbox.rec{background:#c0392b;border-color:#8e2a20;color:#fff;animation:chatPulse 1s ease-in-out infinite}
+.teachq{font-weight:700;margin-top:4px}.btn.teachbig small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.teachst1{font-size:17px;font-weight:600}
+.box.talkbox{flex:none;width:116px;min-width:0;padding:4px 6px}.box.talkbox small{text-transform:none;letter-spacing:0;white-space:normal}
+@media (max-width:600px){.box.talkbox{width:96px}.box.talkbox b{font-size:22px}.box.talkbox small{font-size:11px}}
 
 </style>
 
@@ -7255,6 +7272,20 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "{0} is at your table": "{0} masanda",
+    "Send the link to your student: they sit as your partner.": "Bağlantıyı öğrencine gönder: ortağın olarak oturur.",
+    "What do you practise?": "Ne çalışacaksınız?",
+    "Bidding only": "Yalnız deklarasyon",
+    "Bidding and play": "Deklarasyon ve oyun",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Üstteki mikrofon düğmesine basılı tutup konuş: öğrencin seni duyar. Öğrencin de aynı şekilde cevap verir.",
+    "The board ends after the auction: all four hands are shown": "Deklarasyon bitince el biter: dört el açılır",
+    "Hold and speak": "Basılı tut, konuş",
+    "Speak… let go to send": "Konuş… bırakınca gider",
+    "Voice is not supported on this phone": "Bu telefonda ses desteklenmiyor",
+    "Allow the microphone to talk": "Konuşmak için mikrofona izin ver",
+    "Nobody to hear you yet": "Henüz seni duyacak kimse yok",
+    "Sent": "Gönderildi",
+    "Tap to listen": "Dinlemek için dokun",
     "Teach a beginner: they are your partner, you see their hand": "Yeni başlayana öğret: ortağın olur, elini sen görürsün",
     "Choose your system and conventions on your convention card.": "Konvansiyon kartında sistemini ve konvansiyonlarını seç.",
     "Open the table and send the link to your student: they sit as your partner.": "Masayı aç ve bağlantıyı öğrencine gönder: ortağın olarak oturur.",
@@ -7949,6 +7980,20 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "{0} is at your table": "{0} sitter ved bordet ditt",
+    "Send the link to your student: they sit as your partner.": "Send lenken til eleven: eleven sitter som makkeren din.",
+    "What do you practise?": "Hva vil dere øve på?",
+    "Bidding only": "Bare meldinger",
+    "Bidding and play": "Meldinger og spill",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Hold inne mikrofonknappen øverst og snakk: eleven hører deg. Eleven kan svare på samme måte.",
+    "The board ends after the auction: all four hands are shown": "Spillet slutter etter meldingene: alle fire hender vises",
+    "Hold and speak": "Hold inne og snakk",
+    "Speak… let go to send": "Snakk… slipp for å sende",
+    "Voice is not supported on this phone": "Lyd støttes ikke på denne telefonen",
+    "Allow the microphone to talk": "Gi tilgang til mikrofonen for å snakke",
+    "Nobody to hear you yet": "Ingen kan høre deg ennå",
+    "Sent": "Sendt",
+    "Tap to listen": "Trykk for å lytte",
     "Teach a beginner: they are your partner, you see their hand": "Lær bort til en nybegynner: eleven er makkeren din, du ser hånden",
     "Choose your system and conventions on your convention card.": "Velg system og konvensjoner på konvensjonskortet ditt.",
     "Open the table and send the link to your student: they sit as your partner.": "Åpne bordet og send lenken til eleven: eleven sitter som makkeren din.",
@@ -8671,6 +8716,20 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "{0} is at your table": "{0} está en tu mesa",
+    "Send the link to your student: they sit as your partner.": "Envía el enlace a tu alumno: se sienta como tu compañero.",
+    "What do you practise?": "¿Qué vais a practicar?",
+    "Bidding only": "Solo subasta",
+    "Bidding and play": "Subasta y juego",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Mantén pulsado el botón del micrófono arriba y habla: tu alumno te oye. Tu alumno puede responder igual.",
+    "The board ends after the auction: all four hands are shown": "La mano termina tras la subasta: se muestran las cuatro manos",
+    "Hold and speak": "Mantén y habla",
+    "Speak… let go to send": "Habla… suelta para enviar",
+    "Voice is not supported on this phone": "Este teléfono no admite voz",
+    "Allow the microphone to talk": "Permite el micrófono para hablar",
+    "Nobody to hear you yet": "Aún no hay nadie para oírte",
+    "Sent": "Enviado",
+    "Tap to listen": "Toca para escuchar",
     "Teach a beginner: they are your partner, you see their hand": "Enseña a un principiante: es tu compañero y ves su mano",
     "Choose your system and conventions on your convention card.": "Elige tu sistema y convenciones en tu tarjeta de convenciones.",
     "Open the table and send the link to your student: they sit as your partner.": "Abre la mesa y envía el enlace a tu alumno: se sienta como tu compañero.",
@@ -9488,6 +9547,20 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "{0} is at your table": "{0} est à votre table",
+    "Send the link to your student: they sit as your partner.": "Envoyez le lien à votre élève : il s'assoit comme votre partenaire.",
+    "What do you practise?": "Que travaillez-vous ?",
+    "Bidding only": "Enchères seulement",
+    "Bidding and play": "Enchères et jeu",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Maintenez le bouton micro en haut et parlez : votre élève vous entend. Il peut répondre de la même façon.",
+    "The board ends after the auction: all four hands are shown": "La donne s'arrête après les enchères : les quatre mains sont montrées",
+    "Hold and speak": "Maintenir et parler",
+    "Speak… let go to send": "Parlez… relâchez pour envoyer",
+    "Voice is not supported on this phone": "La voix n'est pas prise en charge sur ce téléphone",
+    "Allow the microphone to talk": "Autorisez le micro pour parler",
+    "Nobody to hear you yet": "Personne ne peut encore vous entendre",
+    "Sent": "Envoyé",
+    "Tap to listen": "Touchez pour écouter",
     "Teach a beginner: they are your partner, you see their hand": "Enseignez à un débutant : il est votre partenaire, vous voyez sa main",
     "Choose your system and conventions on your convention card.": "Choisissez votre système et vos conventions sur votre carte de conventions.",
     "Open the table and send the link to your student: they sit as your partner.": "Ouvrez la table et envoyez le lien à votre élève : il s'assoit comme votre partenaire.",
@@ -10305,6 +10378,20 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "{0} is at your table": "{0} è al tuo tavolo",
+    "Send the link to your student: they sit as your partner.": "Invia il link al tuo allievo: si siede come tuo compagno.",
+    "What do you practise?": "Che cosa esercitate?",
+    "Bidding only": "Solo licita",
+    "Bidding and play": "Licita e gioco",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Tieni premuto il pulsante del microfono in alto e parla: il tuo allievo ti sente. Può rispondere allo stesso modo.",
+    "The board ends after the auction: all four hands are shown": "La mano finisce dopo la licita: si vedono le quattro mani",
+    "Hold and speak": "Tieni premuto e parla",
+    "Speak… let go to send": "Parla… rilascia per inviare",
+    "Voice is not supported on this phone": "La voce non è supportata su questo telefono",
+    "Allow the microphone to talk": "Consenti il microfono per parlare",
+    "Nobody to hear you yet": "Ancora nessuno può sentirti",
+    "Sent": "Inviato",
+    "Tap to listen": "Tocca per ascoltare",
     "Teach a beginner: they are your partner, you see their hand": "Insegna a un principiante: è il tuo compagno e vedi la sua mano",
     "Choose your system and conventions on your convention card.": "Scegli sistema e convenzioni sulla tua carta delle convenzioni.",
     "Open the table and send the link to your student: they sit as your partner.": "Apri il tavolo e invia il link al tuo allievo: si siede come tuo compagno.",
@@ -11122,6 +11209,20 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "{0} is at your table": "{0} ist an deinem Tisch",
+    "Send the link to your student: they sit as your partner.": "Schicke den Link an deinen Schüler: er sitzt als dein Partner.",
+    "What do you practise?": "Was übt ihr?",
+    "Bidding only": "Nur Reizung",
+    "Bidding and play": "Reizung und Spiel",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Halte den Mikrofonknopf oben gedrückt und sprich: dein Schüler hört dich. Er kann genauso antworten.",
+    "The board ends after the auction: all four hands are shown": "Das Board endet nach der Reizung: alle vier Hände werden gezeigt",
+    "Hold and speak": "Halten und sprechen",
+    "Speak… let go to send": "Sprich… loslassen zum Senden",
+    "Voice is not supported on this phone": "Sprache wird auf diesem Telefon nicht unterstützt",
+    "Allow the microphone to talk": "Erlaube das Mikrofon zum Sprechen",
+    "Nobody to hear you yet": "Noch hört dich niemand",
+    "Sent": "Gesendet",
+    "Tap to listen": "Zum Anhören tippen",
     "Teach a beginner: they are your partner, you see their hand": "Einem Anfänger beibringen: er ist dein Partner, du siehst seine Hand",
     "Choose your system and conventions on your convention card.": "Wähle System und Konventionen auf deiner Konventionskarte.",
     "Open the table and send the link to your student: they sit as your partner.": "Öffne den Tisch und schicke den Link an deinen Schüler: er sitzt als dein Partner.",
@@ -11939,6 +12040,20 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "{0} is at your table": "{0} за вашим столом",
+    "Send the link to your student: they sit as your partner.": "Отправьте ссылку ученику: он сядет вашим партнёром.",
+    "What do you practise?": "Что будете отрабатывать?",
+    "Bidding only": "Только торговля",
+    "Bidding and play": "Торговля и розыгрыш",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Удерживайте кнопку микрофона вверху и говорите: ученик вас слышит. Он может ответить так же.",
+    "The board ends after the auction: all four hands are shown": "Сдача заканчивается после торговли: показываются все четыре руки",
+    "Hold and speak": "Удерживайте и говорите",
+    "Speak… let go to send": "Говорите… отпустите, чтобы отправить",
+    "Voice is not supported on this phone": "Голос не поддерживается на этом телефоне",
+    "Allow the microphone to talk": "Разрешите микрофон, чтобы говорить",
+    "Nobody to hear you yet": "Пока вас никто не слышит",
+    "Sent": "Отправлено",
+    "Tap to listen": "Нажмите, чтобы прослушать",
     "Teach a beginner: they are your partner, you see their hand": "Учите новичка: он ваш партнёр, вы видите его руку",
     "Choose your system and conventions on your convention card.": "Выберите систему и конвенции в своей конвенционной карте.",
     "Open the table and send the link to your student: they sit as your partner.": "Откройте стол и отправьте ссылку ученику: он сядет вашим партнёром.",
@@ -12756,6 +12871,20 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "{0} is at your table": "{0} jest przy twoim stole",
+    "Send the link to your student: they sit as your partner.": "Wyślij link uczniowi: usiądzie jako twój partner.",
+    "What do you practise?": "Co ćwiczycie?",
+    "Bidding only": "Tylko licytacja",
+    "Bidding and play": "Licytacja i rozgrywka",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Przytrzymaj przycisk mikrofonu u góry i mów: uczeń cię słyszy. Może odpowiedzieć tak samo.",
+    "The board ends after the auction: all four hands are shown": "Rozdanie kończy się po licytacji: pokazane są wszystkie cztery ręce",
+    "Hold and speak": "Przytrzymaj i mów",
+    "Speak… let go to send": "Mów… puść, aby wysłać",
+    "Voice is not supported on this phone": "Ten telefon nie obsługuje głosu",
+    "Allow the microphone to talk": "Zezwól na mikrofon, aby mówić",
+    "Nobody to hear you yet": "Nikt cię jeszcze nie słyszy",
+    "Sent": "Wysłano",
+    "Tap to listen": "Dotknij, aby odsłuchać",
     "Teach a beginner: they are your partner, you see their hand": "Ucz początkującego: jest twoim partnerem, widzisz jego rękę",
     "Choose your system and conventions on your convention card.": "Wybierz system i konwencje na swojej karcie konwencyjnej.",
     "Open the table and send the link to your student: they sit as your partner.": "Otwórz stół i wyślij link uczniowi: usiądzie jako twój partner.",
@@ -13573,6 +13702,20 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "{0} is at your table": "{0} 在你的牌桌",
+    "Send the link to your student: they sit as your partner.": "把链接发给学生：他会坐在你的同伴位置。",
+    "What do you practise?": "练习什么？",
+    "Bidding only": "只练叫牌",
+    "Bidding and play": "叫牌和打牌",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "按住上方的麦克风按钮说话：学生能听到。学生也可以这样回答。",
+    "The board ends after the auction: all four hands are shown": "叫牌结束后本副牌结束：显示四手牌",
+    "Hold and speak": "按住说话",
+    "Speak… let go to send": "说话…松开发送",
+    "Voice is not supported on this phone": "此手机不支持语音",
+    "Allow the microphone to talk": "请允许使用麦克风",
+    "Nobody to hear you yet": "还没有人能听到你",
+    "Sent": "已发送",
+    "Tap to listen": "点按收听",
     "Teach a beginner: they are your partner, you see their hand": "教新手：他是你的同伴，你能看到他的牌",
     "Choose your system and conventions on your convention card.": "在你的约定卡上选择体系和约定。",
     "Open the table and send the link to your student: they sit as your partner.": "开桌并把链接发给学生：他会坐在你的同伴位置。",
@@ -14390,6 +14533,20 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "{0} is at your table": "{0} sitter vid ditt bord",
+    "Send the link to your student: they sit as your partner.": "Skicka länken till eleven: eleven sitter som din partner.",
+    "What do you practise?": "Vad vill ni öva?",
+    "Bidding only": "Bara budgivning",
+    "Bidding and play": "Budgivning och spel",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Håll in mikrofonknappen överst och prata: eleven hör dig. Eleven kan svara på samma sätt.",
+    "The board ends after the auction: all four hands are shown": "Given slutar efter budgivningen: alla fyra händer visas",
+    "Hold and speak": "Håll in och prata",
+    "Speak… let go to send": "Prata… släpp för att skicka",
+    "Voice is not supported on this phone": "Röst stöds inte på den här telefonen",
+    "Allow the microphone to talk": "Tillåt mikrofonen för att prata",
+    "Nobody to hear you yet": "Ingen kan höra dig ännu",
+    "Sent": "Skickat",
+    "Tap to listen": "Tryck för att lyssna",
     "Teach a beginner: they are your partner, you see their hand": "Lär en nybörjare: eleven är din partner, du ser handen",
     "Choose your system and conventions on your convention card.": "Välj system och konventioner på ditt konventionskort.",
     "Open the table and send the link to your student: they sit as your partner.": "Öppna bordet och skicka länken till eleven: eleven sitter som din partner.",
@@ -16095,6 +16252,20 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "{0} is at your table": "{0} on pöydässäsi",
+    "Send the link to your student: they sit as your partner.": "Lähetä linkki oppilaalle: hän istuu partneriksesi.",
+    "What do you practise?": "Mitä harjoittelette?",
+    "Bidding only": "Vain tarjoaminen",
+    "Bidding and play": "Tarjoaminen ja pelaaminen",
+    "Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.": "Pidä yläreunan mikrofonipainiketta painettuna ja puhu: oppilas kuulee sinut. Hän voi vastata samalla tavalla.",
+    "The board ends after the auction: all four hands are shown": "Jako päättyy tarjoamisen jälkeen: kaikki neljä kättä näytetään",
+    "Hold and speak": "Pidä ja puhu",
+    "Speak… let go to send": "Puhu… päästä irti lähettääksesi",
+    "Voice is not supported on this phone": "Ääntä ei tueta tässä puhelimessa",
+    "Allow the microphone to talk": "Salli mikrofoni puhuaksesi",
+    "Nobody to hear you yet": "Kukaan ei vielä kuule sinua",
+    "Sent": "Lähetetty",
+    "Tap to listen": "Kuuntele napauttamalla",
     "Teach a beginner: they are your partner, you see their hand": "Opeta aloittelijaa: hän on partnerisi ja näet hänen kätensä",
     "Choose your system and conventions on your convention card.": "Valitse järjestelmä ja konventiot konventiokortiltasi.",
     "Open the table and send the link to your student: they sit as your partner.": "Avaa pöytä ja lähetä linkki oppilaalle: hän istuu partneriksesi.",
@@ -19537,6 +19708,10 @@ function makeCall(seat, call, m, al) {
   if (auctionOver(G.auction)) {
     const c = contractOf(G.auction);
     if (!c) { finishBoard(); return; }
+    if (teachOn() && Net.st.teachBid) {   // a teacher's table, bidding only: all four hands open, then the next deal (not in the results)
+      G.result = { id: G.id, ts: Date.now(), board: G.board, seat: U(), c: { ...c }, bo: 1, ns: 0, us: 0, deal: G.deal, dealer: G.dealer };
+      G.phase = 'done'; Field.dd(G.id, 'you', G.deal, c); save(); render(); tick(); return;
+    }
     G.play = E.newPlayState(G.deal, c, G.auction, G.cards);
     G.play.rb = [0, 1, 2, 3].filter(s => actor(s) === 'robot');   // the seats whose calls the robots made (their hands are checked against them)
     G.phase = 'play';
@@ -20092,15 +20267,15 @@ function renderBar() {
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
-   ${tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
+   ${talkOn() ? `<button class="box talkbox${TALK.rec ? ' rec' : ''}" id="bTalk"><b>🎤</b><small>${T(TALK.rec ? 'Speak… let go to send' : 'Hold and speak')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
    <button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button>
    <div class="spacer"></div>
    <div class="tools">
-     ${G.phase === 'done' && G.result ? '' : `<button class="btn new${ui.confirmNew > Date.now() ? ' warn' : ''}" id="bNew">${ui.confirmNew > Date.now() ? T('Sure?') : T('New Deal')}</button>`}
-     <button class="btn" id="bUndo" ${(guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '↩ 🤖' : T('Undo')}</button>
-     <button class="btn gold" id="bHint">${T('Hint')}</button>
-     <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}>${T('Claim')}</button>
-     ${guest() ? `<button class="btn" id="nLeave" title="${T("Leave")}">🚪<span class="lbt"> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" title="${T("Close table")}">🚪<span class="lbt"> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" title="${T("Leave")}">🚶<span class="lbt"> ${T("Leave")}</span></button>` : ''}
+     ${G.phase === 'done' && G.result ? '' : `<button class="btn new${ui.confirmNew > Date.now() ? ' warn' : ''}" id="bNew"><i>🔄</i><span>${ui.confirmNew > Date.now() ? T('Sure?') : T('New Deal')}</span></button>`}
+     <button class="btn" id="bUndo" ${(guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '<i>↩</i><span>🤖</span>' : `<i>↩</i><span>${T('Undo')}</span>`}</button>
+     <button class="btn gold" id="bHint"><i>💡</i><span>${T('Hint')}</span></button>
+     <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}><i>✋</i><span>${T('Claim')}</span></button>
+     ${guest() ? `<button class="btn" id="nLeave" title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
      ${typeof Net !== "undefined" ? (n => `<button class="btn narrowonly${n ? " gold" : ""}" id="bChat" title="${T("Chat")}">💬${n ? `<span class="cbn">${n}</span>` : ""}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0)) : ""}
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
@@ -20209,7 +20384,7 @@ function renderTable() {
     const e = G.result;
     { const first = ui.doneSeen !== G.id; if (first) setTimeout(() => { ui.doneSeen = G.id; }, 0); var doneCls = first ? (e && e.us > 0 ? " good" : e && e.us < 0 ? " bad" : "") : ""; }
     const tab = (e && e.dd && e.dd.tab) || (G.field && G.field.dd && G.field.dd.tab);
-    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : (G.field && !G.field.done ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
+    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
   }
   if (ui.toast) C.insertAdjacentHTML('beforeend', `<div class="toast" id="toast">${ui.toast}</div>`);
   layoutFans(); fitTable(); updateRcpt();
@@ -20305,6 +20480,40 @@ document.addEventListener('click', e => {
 });
 // a teacher's online table (the user, 2026-12-21): the host sees the partner's and the robots' hands; when the student is to act,
 // the robot's suggestion for them is shown to the teacher only
+// push to talk at a teacher's table (the user, 2026-12-22): hold 🎤, speak, let go → the clip goes to the other phone
+const talkOn = () => typeof Net !== 'undefined' && online() && (guest() ? !!Net.st.teachBy && !Net.st.watching : !!Net.st.teach);
+const TALK = { rec: null, stream: null, chunks: [], t0: 0, want: false, timer: null };
+async function talkStart() {
+  if (TALK.rec) return; TALK.want = true;
+  if (!window.MediaRecorder || !navigator.mediaDevices) { flash(T('Voice is not supported on this phone'), 2500); return; }
+  try { if (!TALK.stream || !TALK.stream.active) TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { flash(T('Allow the microphone to talk'), 3000); return; }
+  if (!TALK.want) return;   // let go before the microphone opened
+  const mt = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', ''].find(m => !m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)));
+  const rec = new MediaRecorder(TALK.stream, mt ? { mimeType: mt, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 });
+  TALK.rec = rec; TALK.chunks = []; TALK.t0 = Date.now();
+  rec.ondataavailable = e => { if (e.data && e.data.size) TALK.chunks.push(e.data); };
+  rec.onstop = () => {
+    const ms = Date.now() - TALK.t0, type = rec.mimeType || mt || 'audio/webm'; TALK.rec = null; clearTimeout(TALK.timer); talkBtn(false);
+    if (ms < 400) return;   // a tap, not speech
+    const r = new FileReader(); r.onload = () => { const a = String(r.result).split(',')[1] || ''; if (!Net.voice(a, type)) flash(T('Nobody to hear you yet'), 2000); else flash('🎤 ' + T('Sent'), 900); };
+    r.readAsDataURL(new Blob(TALK.chunks, { type }));
+  };
+  rec.start(); talkBtn(true);
+  TALK.timer = setTimeout(talkStop, 20000);   // at most 20 seconds a message
+}
+function talkStop() { TALK.want = false; if (TALK.rec && TALK.rec.state !== 'inactive') TALK.rec.stop(); }
+function talkBtn(on) { const b = $('bTalk'); if (b) { b.classList.toggle('rec', on); const sm = b.querySelector('small'); if (sm) sm.textContent = on ? T('Speak… let go to send') : T('Hold and speak'); } }
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#bTalk')) { e.preventDefault(); talkStart(); } });
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { if (TALK.want || TALK.rec) talkStop(); }));
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#bTalk')) e.preventDefault(); });
+function playVoice(a, mt, who) {
+  if (!/^[A-Za-z0-9+/=]+$/.test(a)) return;
+  const type = /^audio\/[a-z0-9.+-]+(;codecs=[a-z0-9.,-]+)?$/i.test(mt || '') ? mt : 'audio/webm';
+  const au = new Audio('data:' + type + ';base64,' + a);
+  flash('🔊 ' + esc(String(who || '').slice(0, 30)), 2500);
+  au.play().catch(() => { ui.toast = `<button class="btn gold" id="bVoicePlay">🔊 ${esc(String(who || '').slice(0, 30))}: ${T('Tap to listen')}</button>`; ui.voiceA = au; render(); });
+}
 const teachOn = () => typeof Net !== 'undefined' && online() && !guest() && !!Net.st.teach;
 function teachTip() {
   if (!teachOn() || !G) return '';
@@ -21199,6 +21408,7 @@ function dealHtml(deal, u) {
 }
 function resultLine(e) {
   if (e.passed) return T('Passed out');
+  if (e.bo) return `${conKey(e.c)} · 🗣 ${T('Bidding only')}`;
   const c = e.c, d = e.tricks - (c.level + 6);
   return `${conKey(c)} · ${T('{0} tricks', e.tricks)} (${d >= 0 ? (d ? '+' + d : '=') : d}) · <span class="${e.us >= 0 ? 'pos' : 'neg'}">${fmtSigned(e.us)}</span>`;
 }
@@ -23107,10 +23317,13 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'clubTeach') { openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
       <ol class="teachst"><li>${T('Choose your system and conventions on your convention card.')}</li><li>${T('Open the table and send the link to your student: they sit as your partner.')}</li><li>${T('You see your student\'s hand and the robots\' hands. Explain the bidding, then the play.')}</li></ol>
       <button class="btn h2conv teachbig" id="teachConv">📋 ${T('My convention card')}</button>
-      <button class="btn gold teachbig" id="teachOpen">🎓 ${T('Open the teacher table')}</button>
+      <div class="teachq">${T('What do you practise?')}</div>
+      <button class="btn gold teachbig" id="teachOpen" data-tm="bid">🗣 ${T('Bidding only')}<small>${T('The board ends after the auction: all four hands are shown')}</small></button>
+      <button class="btn gold teachbig" id="teachOpen2" data-tm="play">🃏 ${T('Bidding and play')}</button>
       <button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
   if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (t.id === 'teachOpen') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.openTable(false); return; }
+  if (t.id === 'teachOpen' || t.id === 'teachOpen2') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.st.teachBid = t.dataset.tm === 'bid'; Net.openTable(false); return; }
+  if (t.id === 'bVoicePlay') { if (ui.voiceA) ui.voiceA.play().catch(() => {}); ui.voiceA = null; ui.toast = null; render(); return; }
   if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
@@ -24770,6 +24983,7 @@ const Net = (() => {
     }
     v.ctl = [0, 1, 2, 3].map(owner); v.names = st.names; v.bots = st.botNames || {}; v.away = Object.keys(st.away || {}).map(Number); v.score = st.score; v.profs = st.profs || {};
     v.watchers = [...(st.watch || new Map()).values()].map(w => w.name); v.later = [0, 1, 2, 3].filter(laterSeat);
+    v.tbid = st.teach && st.teachBid ? 1 : 0;
     v.teach = st.teach ? (st.names[[0, 1, 2, 3].find(s => st.seats[s] === 'host')] || '?') : '';   // a teacher's table: the student is told the teacher sees the hand
     // where each player's own table opens: if the host disappears, the players left move to the first of them
     v.ks = Object.fromEntries([0, 1, 2, 3].map(s => [s, st.seats[s] === 'host' ? (st.slot ? st.slot.k : 0) : (st.ks || {})[(st.toks || {})[s]] || 0]));
@@ -26156,7 +26370,7 @@ const Net = (() => {
     try {
       for (let i = 0; i < 3 && !st.slot; i++) { await claimSlot(); if (!st.slot && i < 2) await new Promise(r => setTimeout(r, 1500)); }
       if (!st.slot) throw new Error('Could not reach the connection service. Try again in a moment.');
-      becomeHost(); st.autoGo = false;
+      becomeHost(); st.autoGo = !!st.teach;   // a teacher's table: the first deal starts as soon as the student sits
       // the table starts as an empty waiting room: no cards until everyone is seated and the host presses Start
       clearTimeout(timer); G = lobbyG(); save();
     } catch (e) { st.msg = e.message; if (silent) flash(T(e.message), 3500); }
@@ -26174,6 +26388,14 @@ const Net = (() => {
     broadcast(); panelRefresh(); render(); tick();
   }
   // a seated guest moves to another empty seat while the table waits for Start
+  // a voice message: the guest's goes to the host, the host's to every seated guest
+  function voice(a, mt) {
+    if (!st.on || typeof a !== 'string' || a.length >= 280000) return false;
+    if (st.guest) { send({ t: 'vo', a, mt }); return true; }
+    const n = myTableName(); let k = 0;
+    for (const [id, c] of st.conns) if (c.open && (!st.watch || !st.watch.has(id))) { try { c.send({ t: 'vo', a, mt, n }); k++; } catch (e) {} }
+    return k > 0;
+  }
   function sit(s) { if (st.guest) { send({ t: 'sit', s }); flash(T("Asked the host to move you to {0}", SEAT[s]), 2000); } }
   /* seat a player: back is the seat a returning player gets back, otherwise a free seat is chosen
      (the partner's or an opponent's seat as they asked, or any free one) */
@@ -26191,7 +26413,7 @@ const Net = (() => {
     const hs = SET.seat, away = st.away || (st.away = {}), toks = st.toks || (st.toks = {});
     if (back != null) { const old = st.conns.get(st.seats[back]); st.conns.delete(st.seats[back]); if (old && old !== conn) { try { old.close(); } catch (e) {} } }
     const free = [0, 1, 2, 3].filter(s => !st.seats[s]);
-    const pref = (d.want === 'partner' ? [(hs + 2) % 4] : d.want === 'opp' ? [(hs + 1) % 4, (hs + 3) % 4] : []).filter(s => free.includes(s));
+    const pref = (d.want === 'partner' || (st.teach && d.want !== 'watch') ? [(hs + 2) % 4] : d.want === 'opp' ? [(hs + 1) % 4, (hs + 3) % 4] : []).filter(s => free.includes(s));
     const assigned = st.invSeat && st.invSeat[nameKey(d.name)];   // a tournament table seats each player where the organiser put them
     const s = back != null ? back : assigned != null && free.includes(assigned) ? assigned : pref.length ? pref[0] : free[0];
     if (s == null) { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); return; }
@@ -26373,6 +26595,7 @@ const Net = (() => {
     const who = st.names[seat] || SEAT[seat];
     if (d.t === 'leave') { delete st.seats[seat]; delete st.names[seat]; if (st.toks) delete st.toks[seat]; if (st.away && st.away[seat]) { clearTimeout(st.away[seat].t); delete st.away[seat]; } st.conns.delete(conn.peer); addChat(null, who + ' left the table — a robot plays ' + SEAT[seat]); broadcast(); panelRefresh(); render(); tick(); return; }
     if (d.t === "chat") { addChat(who, d.text); return; }
+    if (d.t === 'vo') { if (typeof d.a === 'string' && d.a.length < 280000 && typeof playVoice === 'function') playVoice(d.a, d.mt, who); return; }   // a voice message (a teacher's table)
     if (d.t === "undo") { requestUndo(conn.peer, who, seat); return; }   // the other side may say no
     if (d.t === "claim") {   // a guest's claim, for their side (the seat on lead if it is theirs, else their own seat: defenders claim too)
       const cs = owner(G.play.turn) === conn.peer ? G.play.turn : [0, 1, 2, 3].find(s => owner(s) === conn.peer);
@@ -26527,6 +26750,7 @@ const Net = (() => {
         } else if (d.t === 'state') applyState(d.v);
         else if (d.t === "full") fail("That table is full.");
         else if (d.t === "chat") gotChat(d.m);
+        else if (d.t === 'vo') { if (typeof d.a === 'string' && d.a.length < 280000 && typeof playVoice === 'function') playVoice(d.a, d.mt, d.n); }
         else if (d.t === "seat") { st.seat = d.seat; render(); }
         else if (d.t === "askno") flash(T('The host said no'), 2500);
         else if (d.t === "ask") { st.askId = d.id; askLocal(d.a || {}, ok => { send({ t: 'askreply', id: d.id, ok }); askClose(); }); }
@@ -26635,14 +26859,15 @@ const Net = (() => {
   function applyState(v) {
     clearTimeout(timer);
     if (v.phase !== "done") HIST = HIST.filter(h => !(h.id === v.id && h.online)); // a finished board was taken back
-    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.teachBy = typeof v.teach === 'string' ? v.teach.slice(0, 30) : ''; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
+    st.ctl = v.ctl; st.later = Array.isArray(v.later) ? v.later.map(Number) : []; st.teachBy = typeof v.teach === 'string' ? v.teach.slice(0, 30) : ''; st.teachBid = !!v.tbid; st.names = v.names || {}; st.botNames = v.bots || {}; st.away = Object.fromEntries((Array.isArray(v.away) ? v.away : []).map(s => [+s, {}])); st.score = v.score || null;
     touchTable();
     G = v;
     if (G.phase === 'done' && G.result) {
       // keep the board in your own results and statistics
       let e = HIST.find(h => h.id === G.id);
       if (!e) {
-        const r = G.result; e = { ...r, seat: st.seat, us: sideOf(st.seat) === 0 ? r.ns : -r.ns, imp: null, mp: null, online: true, kind: G.tour ? 't' : 'o' };
+        const r = G.result; if (r.bo) { render(); return; }   // a teacher's bidding-only board: not in the results
+        e = { ...r, seat: st.seat, us: sideOf(st.seat) === 0 ? r.ns : -r.ns, imp: null, mp: null, online: true, kind: G.tour ? 't' : 'o' };
         if (G.tour && st.tours && st.tours[G.tour.id] && st.tours[G.tour.id].name) e.tn = String(st.tours[G.tour.id].name).slice(0, 40);
         HIST.push(e); SEEN.add(E.dealKey(G.deal)); saveSeen();
         noteBoard({ mode: G.tour ? 't' : 'o' });   // a board at a friend's table counts in your day's activity
@@ -26797,6 +27022,18 @@ const Net = (() => {
         <div class="row2"><button class="btn" id="nLeave">🚪 ${T('Leave the table')}</button><button class="btn gold closeb" id="oClose">${T('Close')}</button></div>`);
       return;
     }
+    if (st.host && st.teach) {
+      const L = link(), wa = 'https://wa.me/?text=' + encodeURIComponent(T('Bridge: open {0} and ask to join my table', L)), stu = [0, 1, 2, 3].find(s => st.seats[s] && st.seats[s] !== 'host');
+      openOv('net', `<h2>🎓 ${T('Teacher table')}</h2>
+        ${pendHtml()}
+        <div class="teachst1">${stu != null ? '✅ ' + esc(T('{0} is at your table', st.names[stu] || SEAT[stu])) : '1. ' + T('Send the link to your student: they sit as your partner.')}</div>
+        ${stu != null ? '' : `<div class="row2"><a class="btn gold" href="${wa}" target="_blank" rel="noopener">${T('Send on WhatsApp')}</a><button class="btn" id="nCopy">${T('Copy link')}</button></div>`}
+        <div class="grp"><span>${T('What do you practise?')}</span><div class="seg2"><button data-tmode="bid" class="${st.teachBid ? 'on' : ''}">🗣 ${T('Bidding only')}</button><button data-tmode="play" class="${st.teachBid ? '' : 'on'}">🃏 ${T('Bidding and play')}</button></div></div>
+        <div class="muted">🎤 ${T('Hold the microphone button at the top and speak: your student hears you. Your student can answer the same way.')}</div>
+        ${st.msg ? `<div class="err">${esc(T(st.msg))}</div>` : ''}
+        <div class="row2"><button class="btn" id="nStop">${T('Close the table')}</button><button class="btn gold" id="oClose">${T('Done')}</button></div>`);
+      return;
+    }
     if (st.host) {
       const L = link(), wa = 'https://wa.me/?text=' + encodeURIComponent(T('Bridge: open {0} and ask to join my table', L));
       openOv('net', `<h2>${T('Your online table')}</h2>
@@ -26835,6 +27072,7 @@ const Net = (() => {
   document.addEventListener('click', ev => {
     const t = ev.target.closest('button'); if (!t) return;
     if (t.dataset.q) { sendChat(t.dataset.q); return; }
+    if (t.dataset.tmode && st.host) { st.teachBid = t.dataset.tmode === 'bid'; broadcast(); panel(); render(); return; }
     if (t.dataset.kick != null) { kick(+t.dataset.kick); return; }
     if (t.dataset.aska) { askAnswer(t.dataset.aska, true); return; }
     if (t.dataset.askd) { askAnswer(t.dataset.askd, false); return; }
@@ -26970,7 +27208,7 @@ const Net = (() => {
   }
   // tell the lobby at once what is played here (e.g. a tournament board started)
   const shareInfo = () => { if (st.slot) meshSend(tableInfo()); };
-  return { statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, inviteOpp, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
+  return { voice, statusOf, quiet, forceRobot, adminKick, lobbyBack, get out() { return !!st.out; }, st, owner, whereIs, shareInfo, kick, nudge, playWith, sitAgainst, inviteOpp, quickWatch, broadcast, send, panel, sit, askOwners, profOf, sysShort, sendChat, tchatHtml, QUICK, openTable: priv => { if (!st.on) host(priv); else panel(); }, peopleHtml, joinInvite, inviteToTable, tourTableResult, myTourSeat, openTourTable, joinTourTable, dmSend, tablesHtml, findTables, pendHtml, lsend, lbot, lobbyOthers, lchatHtml, lobbyCount, quickJoin, boardDone, askNewDeal, scoreHtml, newTour, tourResult, devId, prof, profTxt, tourInvite, tourStart, tourCancel, dailyId, tourBy, ensureDaily, playersHtml, AVATARS, checkName, register, login, suggestNames, cloudSync, cloudSyncSoon, isAdmin, loginsToday, loginStats, visitStats, noteBoard, onlineNow, supSend, supThread, supRead, supReply, supDelete, supInbox, supCheck, adminUsers, adminDelete, adminSetPin, adminWipe, goOffline, pruneKnown, get supNew() { return st.supNew || 0; }, get cvNew() { return st.cvNew || 0; }, get klReq() { return st.klReq || []; }, get cloudBad() { return (st.cloudFail || 0) >= 2; }, convAsk, clubAsk, clubAskDelete, convRequests, convDone, roboErr, roboNote, roboErrs, roboErrDone, roboErrFixed, roboBid, champGet, champPut, ipTag, fbKey, country, leaderHtml, Cloud, nameKey, ruleKey, adminCloseTour, tourAnswer, invitedTo, isMine, openTour, knownNames, lclear, note: t => addChat(null, t), get on() { return st.on; }, get host() { return st.host; }, get guest() { return st.guest; }, get me() { return st.me; } };
 })();
 
 </script>
