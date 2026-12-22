@@ -1879,7 +1879,8 @@ function turnAlert() {
   const mine = me >= 0 && ((G.phase === 'bid' && bidTurn() === me) || (G.phase === 'play' && g.trick.length < 4 && userControls(g.turn)));
   const key = mine ? G.id + ':' + G.auction.length + ':' + (g ? g.history.length * 4 + g.trick.length : 0) : '';
   const others = online() || !!(G && G.ct && !(typeof CT !== 'undefined' && CT.tbl && CT.tbl.watch));
-  if (mine && key !== ui.alertKey && mode !== 'off' && (mode === 'always' || others)) { beep(); if (others) notify(T('Your turn')); }
+  const teachT = typeof Net !== 'undefined' && (Net.st.teach || Net.st.teachBy);   // teacher's table: no 'your turn' alert (the user, 2026-12-22)
+  if (mine && !teachT && key !== ui.alertKey && mode !== 'off' && (mode === 'always' || others)) { beep(); if (others) notify(T('Your turn')); }
   ui.alertKey = key;
   turnMark();
 }

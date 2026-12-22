@@ -3256,3 +3256,4 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .box.talkbox{flex:none;width:116px;min-width:0;padding:4px 6px}.box.talkbox small{text-transform:none;letter-spacing:0;white-space:normal}
 @media (max-width:600px){.box.talkbox{width:96px}.box.talkbox b{font-size:22px}.box.talkbox small{font-size:11px}}
 #bar .tools>#nLeave[hidden],#bar .tools>#nHostLeave[hidden],#bar .tools>#nStop[hidden]{display:none!important}
+#bar .tools>.btn:disabled{opacity:.8;background:#5d6b62;color:#fff;border-color:#4a564e}

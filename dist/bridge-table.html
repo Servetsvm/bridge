@@ -3308,6 +3308,7 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .box.talkbox{flex:none;width:116px;min-width:0;padding:4px 6px}.box.talkbox small{text-transform:none;letter-spacing:0;white-space:normal}
 @media (max-width:600px){.box.talkbox{width:96px}.box.talkbox b{font-size:22px}.box.talkbox small{font-size:11px}}
 #bar .tools>#nLeave[hidden],#bar .tools>#nHostLeave[hidden],#bar .tools>#nStop[hidden]{display:none!important}
+#bar .tools>.btn:disabled{opacity:.8;background:#5d6b62;color:#fff;border-color:#4a564e}
 
 </style>
 
@@ -20741,7 +20742,8 @@ function turnAlert() {
   const mine = me >= 0 && ((G.phase === 'bid' && bidTurn() === me) || (G.phase === 'play' && g.trick.length < 4 && userControls(g.turn)));
   const key = mine ? G.id + ':' + G.auction.length + ':' + (g ? g.history.length * 4 + g.trick.length : 0) : '';
   const others = online() || !!(G && G.ct && !(typeof CT !== 'undefined' && CT.tbl && CT.tbl.watch));
-  if (mine && key !== ui.alertKey && mode !== 'off' && (mode === 'always' || others)) { beep(); if (others) notify(T('Your turn')); }
+  const teachT = typeof Net !== 'undefined' && (Net.st.teach || Net.st.teachBy);   // teacher's table: no 'your turn' alert (the user, 2026-12-22)
+  if (mine && !teachT && key !== ui.alertKey && mode !== 'off' && (mode === 'always' || others)) { beep(); if (others) notify(T('Your turn')); }
   ui.alertKey = key;
   turnMark();
 }
