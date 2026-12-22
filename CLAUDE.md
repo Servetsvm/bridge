@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1054`, kulüpler `kulup-v367`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1055`, kulüpler `kulup-v367`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1054`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-21
+- 🎓 Öğretmen masası ve 💡 Teklif yardımcısı düğmeleri Kulüpler sayfasında artık yalnız yöneticiye ve yalnız açılınca (kullanıcı): 👑 Yönetici menüsünde `#admTools` "🎓 Öğretmen masası + 💡 Teklif yardımcısı: Görünür/Gizli" → `SET.teachTools` (bu cihazın ayarı); showClubs ikisini `SET.teachTools && Net.isAdmin()` ise çizer. Öğrenci bağlantıyla oturur, düğmeye gerek yok. "Shown"/"Hidden" 12 dil. v1055.
 - 💡 Teklif yardımcısı düğmesi Kulüpler sayfasından kalktı (kullanıcı: ileride lazım olursa koyarız); kod (`showBidHelp`, `BH`, tıklama `clubBidHelp`) duruyor: geri koymak için showClubs'ta Öğretmen masası düğmesinin önüne `<button class="btn clubbh" id="clubBidHelp">…` eklemek yeter. v1054.
 - Konvansiyon kartında (ve her sistem seçiminde) temel sistem değişince o sistemin standart konvansiyonları gelir (kullanıcının ekranı: Svensk seçilince 2/1'in konvansiyonları kalıyordu): `setSys` sistem gerçekten değişirse `SET.conv = convFix({...ALL_ON, ...sistem.conv})`; oyuncu sonra kartta istediğini açıp kapatır (aynı sisteme yeniden basmak değişiklikleri silmez). v1053.
 - Öğretmen masası sayfası (kullanıcının ekranı): adımlar ve 📋 Konvansiyon kartım yerine ana sayfadaki seçim listesi (`pracItems`, `teachPage`: 1. Temel sistem, 2. Konvansiyon çalış, işaretleyince sayfa yeniden çizilir), altta 🗣 Yalnız deklarasyon / 🃏 Deklarasyon ve oyun yan yana; işaretlenen konvansiyonlar için eller dağıtılır (`freshDeal`: öğretmen masasında öğrencinin, yani ortağın kullanması da sayılır; Stayman 8 elde 8). v1052.

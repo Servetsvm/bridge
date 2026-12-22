@@ -3,6 +3,8 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "Shown": "Görünür",
+    "Hidden": "Gizli",
     "Tap to talk": "Dokun, konuş",
     "Talking… tap to stop": "Konuşuyorsun… kapatmak için dokun",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Konuşmak için üstteki mikrofon düğmesine dokun, kapatmak için yine dokun. Öğrencin de aynı şekilde.",
@@ -714,6 +716,8 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "Shown": "Vises",
+    "Hidden": "Skjult",
     "Tap to talk": "Trykk for å snakke",
     "Talking… tap to stop": "Snakker… trykk for å stoppe",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Trykk på mikrofonknappen øverst for å snakke, trykk igjen for å stoppe. Eleven gjør det samme.",
@@ -1453,6 +1457,8 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "Shown": "Visible",
+    "Hidden": "Oculto",
     "Tap to talk": "Toca para hablar",
     "Talking… tap to stop": "Hablando… toca para parar",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Toca el botón del micrófono arriba para hablar y tócalo otra vez para parar. Tu alumno hace lo mismo.",
@@ -2287,6 +2293,8 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "Shown": "Visible",
+    "Hidden": "Masqué",
     "Tap to talk": "Touchez pour parler",
     "Talking… tap to stop": "Vous parlez… touchez pour arrêter",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Touchez le bouton micro en haut pour parler, touchez-le encore pour arrêter. Votre élève fait de même.",
@@ -3121,6 +3129,8 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "Shown": "Visibile",
+    "Hidden": "Nascosto",
     "Tap to talk": "Tocca per parlare",
     "Talking… tap to stop": "Stai parlando… tocca per fermare",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Tocca il pulsante del microfono in alto per parlare, toccalo di nuovo per fermare. Il tuo allievo fa lo stesso.",
@@ -3955,6 +3965,8 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "Shown": "Sichtbar",
+    "Hidden": "Ausgeblendet",
     "Tap to talk": "Tippen zum Sprechen",
     "Talking… tap to stop": "Du sprichst… tippen zum Beenden",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Tippe oben auf den Mikrofonknopf zum Sprechen, tippe erneut zum Beenden. Dein Schüler macht es genauso.",
@@ -4789,6 +4801,8 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "Shown": "Показано",
+    "Hidden": "Скрыто",
     "Tap to talk": "Нажмите, чтобы говорить",
     "Talking… tap to stop": "Вы говорите… нажмите, чтобы выключить",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Нажмите кнопку микрофона вверху, чтобы говорить, и ещё раз, чтобы выключить. Ученик делает так же.",
@@ -5623,6 +5637,8 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "Shown": "Widoczne",
+    "Hidden": "Ukryte",
     "Tap to talk": "Dotknij, aby mówić",
     "Talking… tap to stop": "Mówisz… dotknij, aby wyłączyć",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Dotknij przycisku mikrofonu u góry, aby mówić, i ponownie, aby wyłączyć. Uczeń robi tak samo.",
@@ -6457,6 +6473,8 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "Shown": "显示",
+    "Hidden": "隐藏",
     "Tap to talk": "点按说话",
     "Talking… tap to stop": "正在说话…点按停止",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "点按上方的麦克风按钮开始说话，再点一次停止。学生也一样。",
@@ -7291,6 +7309,8 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "Shown": "Visas",
+    "Hidden": "Dold",
     "Tap to talk": "Tryck för att prata",
     "Talking… tap to stop": "Du pratar… tryck för att sluta",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Tryck på mikrofonknappen överst för att prata, tryck igen för att sluta. Eleven gör likadant.",
@@ -9013,6 +9033,8 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "Shown": "Näkyvissä",
+    "Hidden": "Piilotettu",
     "Tap to talk": "Napauta ja puhu",
     "Talking… tap to stop": "Puhut… lopeta napauttamalla",
     "Tap the microphone button at the top to talk, tap it again to stop. Your student does the same.": "Napauta yläreunan mikrofonipainiketta puhuaksesi, napauta uudelleen lopettaaksesi. Oppilas tekee samoin.",
