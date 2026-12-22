@@ -774,6 +774,17 @@ function declTarget() {
   for (const e of HIST.filter(h => h.c && !h.online && !h.tour && !h.passed).slice(-12)) { if (sideOf(e.c.decl) === sideOf(e.seat)) us++; else them++; }
   return us - them >= 2 ? 'them' : them - us >= 2 ? 'us' : null;
 }
+// a teacher's table (the user, 2026-12-21/22): first the system and the conventions to practise (the deals are dealt for them), then the table
+function teachPage() {
+  const sc = document.querySelector('.teachlist'), top = sc ? sc.scrollTop : 0;
+  openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
+      <div class="prac teachlist">${pracItems()}</div>
+      <div class="teachq">${T('What do you practise?')}</div>
+      <div class="teachgo"><button class="btn gold teachbig" id="teachOpen" data-tm="bid">🗣 ${T('Bidding only')}</button>
+      <button class="btn gold teachbig" id="teachOpen2" data-tm="play">🃏 ${T('Bidding and play')}</button></div>
+      <button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+  const nl = document.querySelector('.teachlist'); if (nl && top) nl.scrollTop = top;
+}
 /* a never-seen deal; in practice mode, one where our side gets to use one of the chosen conventions */
 function freshDeal(dealer) {
   const want = pracList(), cards = sideCards(), t0 = performance.now(), tgt = declTarget();
@@ -792,7 +803,7 @@ function freshDeal(dealer) {
     const c = contractOf(auc), side = c ? (sideOf(c.decl) === sideOf(U()) ? 'us' : 'them') : null, okSide = !tgt || side === tgt;
     // normal deals: only the balance matters (a few hundred tries at most)
     if (!want.length) { if (okSide || i > 300) return take({ deal, key }); continue; }
-    let mine = auc.some(e => e.seat === U() && e.m && want.includes(e.m.cv));
+    let mine = auc.some(e => (e.seat === U() || (teachOn() && e.seat === (U() + 2) % 4)) && e.m && want.includes(e.m.cv));   // a teacher's table: the student (partner) too
     // practising discards: we defend and will likely have to discard
     if (!mine && want.some(k => CARD_KEYS.includes(k))) { if (c && side === 'them' && discardLikely(deal, c)) mine = true; }
     const ours = auc.some(e => sideOf(e.seat) === sideOf(U()) && e.m && want.includes(e.m.cv));
@@ -1955,6 +1966,19 @@ const PRAC_GROUPS = [
   ['When they bid', ['capp', 'dont', 'landy', 'michaels', 'ghestem', 'supx', 'respx']],
   ['Responses and more', ['twoOverOne', 'invMin', 'walsh', 'wjs', 'sjs', 'nmf', 'xyz', 'chk', 'precAsk', 'fsf', 'ogust', 'gamb', 'kokish']],
 ];
+// the base system (one) and the conventions to practise (any number): the list in the home drop-down and on the teacher's page
+function pracItems() {
+  const sel = pracList();
+  const sysName = k => ({ twoone: '2/1 Game Force', sayc: 'SAYC', acol: 'Acol', svensk: 'Svensk', sef: 'French Standard', precision: 'Precision Club', polish: 'Polish Club' })[k] || (E.SYSTEMS.find(s => s.k === k) || {}).n || k;
+  const bid = c => pracKnown(c.k) && !CARD_KEYS.includes(c.k), on = E.CONVS.filter(c => SET.conv[c.k] && bid(c)), off = E.CONVS.filter(c => !SET.conv[c.k] && bid(c));
+  const item = (attr, k, label, checked) => `<label class="pdi${checked ? ' on' : ''}"><input type="checkbox" ${attr}="${k}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
+  return `<div class="pdh">1. ${T('Base system')}</div>${E.SYSTEMS.map(s => item('data-pdsys', s.k, esc(sysName(s.k)), sysIs(s.k))).join('')}
+      <div class="pdh">2. ${T('Practice a convention')}</div>${item('data-pdoff', '1', T('Off — normal random deals'), !sel.length)}
+      <div class="pdh">${T('Basics (every system)')}</div>${PRAC_BASICS.map(k => item('data-pdconv', k, esc(pracName(k)), sel.includes(k))).join('')}
+      ${on.length ? `<div class="pdh">${T('In your system')}</div>${on.map(c => item('data-pdconv', c.k, esc(c.n), sel.includes(c.k))).join('')}` : ''}
+      ${off.length ? `<div class="pdh">${T('Not in your system')}</div>${off.map(c => item('data-pdconv', c.k, esc(c.n), sel.includes(c.k))).join('')}` : ''}
+      <div class="pdh">${T('On defence: discards')}</div>${CARD_KEYS.map(k => item('data-pdconv', k, esc(pracName(k)), sel.includes(k))).join('')}`;
+}
 // the same choice as in Settings, on the home page: the convention the next deals are dealt for
 function pracHtml() {
   // the title with its explanation; under it two drop-downs: the base system (one) and the conventions to practise
@@ -1964,12 +1988,7 @@ function pracHtml() {
   const bid = c => pracKnown(c.k) && !CARD_KEYS.includes(c.k), on = E.CONVS.filter(c => SET.conv[c.k] && bid(c)), off = E.CONVS.filter(c => !SET.conv[c.k] && bid(c));
   const item = (attr, k, label, checked) => `<label class="pdi${checked ? ' on' : ''}"><input type="checkbox" ${attr}="${k}" ${checked ? 'checked' : ''}><span>${label}</span></label>`;
   const sysPanel = ui.pracDrop === 'sys' ? `<div class="pdpanel"><div class="pdh">${T('Base system')}</div>${E.SYSTEMS.map(s => item('data-pdsys', s.k, esc(sysName(s.k)), sysIs(s.k))).join('')}<button class="btn gold pddone" id="pdDone">${T('Done')}</button></div>` : '';
-  const convPanel = ui.pracDrop === 'conv' ? `<div class="pdpanel wide"><div class="pdh">1. ${T('Base system')}</div>${E.SYSTEMS.map(s => item('data-pdsys', s.k, esc(sysName(s.k)), sysIs(s.k))).join('')}
-      <div class="pdh">2. ${T('Practice a convention')}</div>${item('data-pdoff', '1', T('Off — normal random deals'), !sel.length)}
-      <div class="pdh">${T('Basics (every system)')}</div>${PRAC_BASICS.map(k => item('data-pdconv', k, esc(pracName(k)), sel.includes(k))).join('')}
-      ${on.length ? `<div class="pdh">${T('In your system')}</div>${on.map(c => item('data-pdconv', c.k, esc(c.n), sel.includes(c.k))).join('')}` : ''}
-      ${off.length ? `<div class="pdh">${T('Not in your system')}</div>${off.map(c => item('data-pdconv', c.k, esc(c.n), sel.includes(c.k))).join('')}` : ''}
-      <div class="pdh">${T('On defence: discards')}</div>${CARD_KEYS.map(k => item('data-pdconv', k, esc(pracName(k)), sel.includes(k))).join('')}
+  const convPanel = ui.pracDrop === 'conv' ? `<div class="pdpanel wide">${pracItems()}
       <button class="btn gold pddone" id="pdDone">${T('Done')}</button></div>` : '';
   return `<div class="prtop"><div class="prhd"><h2 class="prtitle">📚 ${T('Practise conventions')}</h2><button class="btn prplay" id="pdPlay">▶ ${T('Start')}</button><button class="btn mini-btn prx closeb" id="pdClose">${T('Close')}</button></div></div>
     <div class="prrow2">
@@ -4354,9 +4373,9 @@ document.addEventListener('change', e => {
   if (t.id === "pdHint") { SET.pracHint = t.checked; Store.saveSettings(SET); save(); return; }
   if (t.dataset && t.dataset.wipek) { const s = ui.wipeSel || (ui.wipeSel = new Set()); if (t.checked) s.add(t.dataset.wipek); else s.delete(t.dataset.wipek); showWipe(); return; }
   // the two drop-downs on the home page: a base system (one), conventions to practise (any number)
-  if (t.dataset.pdsys) { setSys(t.dataset.pdsys); Store.saveSettings(SET); save(); if (ui.pracDrop !== 'conv') ui.pracDrop = null; render(); flash(E.sysOf(SET.sys).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
-  if (t.dataset.pdconv) { togglePractice(t.dataset.pdconv, t.checked); render(); return; }
-  if (t.dataset.pdoff) { SET.practice = ''; Store.saveSettings(SET); save(); render(); return; }
+  if (t.dataset.pdsys) { setSys(t.dataset.pdsys); Store.saveSettings(SET); save(); if (ui.pracDrop !== 'conv') ui.pracDrop = null; render(); if (ui.overlay === 'teach') teachPage(); flash(E.sysOf(SET.sys).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
+  if (t.dataset.pdconv) { togglePractice(t.dataset.pdconv, t.checked); render(); if (ui.overlay === 'teach') teachPage(); return; }
+  if (t.dataset.pdoff) { SET.practice = ''; Store.saveSettings(SET); save(); render(); if (ui.overlay === 'teach') teachPage(); return; }
   if (t.id === "sPractice") { SET.practice = t.value; if (t.value) { SET.conv[t.value] = true; const c = E.CONVS.find(y => y.k === t.value); if (c) E.convOff(c.k).forEach(o => { SET.conv[o] = false; }); } Store.saveSettings(SET); save(); showSettings(); }
 });
 document.addEventListener('click', ev_ => {
@@ -4503,13 +4522,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
   // a teacher's table (the user, 2026-12-21): the steps, then an online table with the teacher's view on
-  if (t.id === 'clubTeach') { openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
-      <ol class="teachst"><li>${T('Choose your system and conventions on your convention card.')}</li><li>${T('Open the table and send the link to your student: they sit as your partner.')}</li><li>${T('You see your student\'s hand and the robots\' hands. Explain the bidding, then the play.')}</li></ol>
-      <button class="btn h2conv teachbig" id="teachConv">📋 ${T('My convention card')}</button>
-      <div class="teachq">${T('What do you practise?')}</div>
-      <button class="btn gold teachbig" id="teachOpen" data-tm="bid">🗣 ${T('Bidding only')}<small>${T('The board ends after the auction: all four hands are shown')}</small></button>
-      <button class="btn gold teachbig" id="teachOpen2" data-tm="play">🃏 ${T('Bidding and play')}</button>
-      <button class="btn closeb" id="oClose">${T('Close')}</button></div>`); return; }
+  if (t.id === 'clubTeach') { teachPage(); return; }
   if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (t.id === 'teachOpen' || t.id === 'teachOpen2') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.st.teachBid = t.dataset.tm === 'bid'; Net.openTable(false); return; }
   if (t.id === 'bVoicePlay') { ui.toast = null; render(); voiceNext(); return; }

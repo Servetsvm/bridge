@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1051`, kulüpler `kulup-v367`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1052`, kulüpler `kulup-v367`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1051`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-21
+- Öğretmen masası sayfası (kullanıcının ekranı): adımlar ve 📋 Konvansiyon kartım yerine ana sayfadaki seçim listesi (`pracItems`, `teachPage`: 1. Temel sistem, 2. Konvansiyon çalış, işaretleyince sayfa yeniden çizilir), altta 🗣 Yalnız deklarasyon / 🃏 Deklarasyon ve oyun yan yana; işaretlenen konvansiyonlar için eller dağıtılır (`freshDeal`: öğretmen masasında öğrencinin, yani ortağın kullanması da sayılır; Stayman 8 elde 8). v1052.
 - Üst sırada kapalı düğmeler (ör. Claim) okunur: gri zemin beyaz yazı (`#bar .tools>.btn:disabled`); öğretmen masasında "Sıra sende" zili/bildirimi yok (`turnAlert` `teachT`; kullanıcı). v1051.
 - Online masada üst sırada Masayı kapat da gizli (kullanıcı: her şey 🏠 Ana sayfa'dan; `nStop` `hidden`, ☰ menüde duruyor); öğretmen masasında bekleme saati ve "🤖 Bu sırayı robot oynasın" yok (`waitTxt`, `st.teach`/`st.teachBy`). v1050.
 - Online masada Kalk düğmesi gizli (kullanıcı: 🏠 Ana sayfa zaten kalkıyor): `nHostLeave` / misafirin `nLeave` `hidden` (bHome onları tıklıyor, DOM'da kalmalı); masa sahibinde yalnız 🚪 Masayı kapat. v1049.

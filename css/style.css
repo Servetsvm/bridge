@@ -3257,3 +3257,8 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 @media (max-width:600px){.box.talkbox{width:96px}.box.talkbox b{font-size:22px}.box.talkbox small{font-size:11px}}
 #bar .tools>#nLeave[hidden],#bar .tools>#nHostLeave[hidden],#bar .tools>#nStop[hidden]{display:none!important}
 #bar .tools>.btn:disabled{opacity:.8;background:#5d6b62;color:#fff;border-color:#4a564e}
+/* teacher's page: the system + conventions list (the user, 2026-12-22) */
+.teachpg .teachlist{flex:1 1 auto;min-height:180px;max-height:calc(100dvh - 300px);color-scheme:light;overflow-y:auto;background:#fffdf6;color:#1f2a22;border:2px solid #f2c94c;border-radius:12px;padding:6px}
+.teachpg .teachlist .pdi{font-size:17px;padding:11px 10px}.teachpg .teachlist .pdi input{width:22px;height:22px;accent-color:#2a7de1}
+.teachpg .teachgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root[data-theme="dark"] .teachpg .teachlist{background:#1d2a23;color:#e8efe9;color-scheme:dark}
