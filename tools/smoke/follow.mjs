@@ -66,6 +66,9 @@ async function phone(name) {
   return P;
 }
 const myLock = (R, t, P) => { const l = (BM().tableLocks || {})[R + '_' + t]; return l && l.n === P.name ? l : null; };
+// FOLLOW_SHOTS=<folder>: pictures of the screens a phone shows (rounds 1–2)
+const SHOTS = process.env.FOLLOW_SHOTS; let shotN = 0;
+const shot = async (P, label) => { if (!SHOTS) return; try { fs.mkdirSync(SHOTS, { recursive: true }); await P.page.screenshot({ path: path.join(SHOTS, String(++shotN).padStart(2, '0') + '-' + label + '.png') }); } catch (e) {} };
 const lockOf = P => Object.entries(BM().tableLocks || {}).filter(([, l]) => l && l.n === P.name).map(([k]) => k);
 
 
@@ -79,19 +82,22 @@ try {
   const r0 = await A0.f.evaluate((T, bpr, tot, half) => { const r = generateHowell(T, bpr, tot, half, false); return { mv: r.movements, pairs: r.pairs, rounds: r.rounds, tc: r.tableCount || T }; }, T0, bpr, tot, half);
   await A0.page.browserContext().close();
   const NM = ['Ahmet Yılmaz', 'Ayşe Demir', 'Mehmet Kaya', 'Fatma Şahin', 'Mustafa Çelik', 'Emine Aydın', 'Ali Öztürk', 'Hatice Arslan', 'Hüseyin Doğan', 'Zeynep Koç', 'İbrahim Kurt', 'Elif Özdemir', 'Hasan Polat', 'Meryem Yıldız', 'Osman Aksoy', 'Sultan Erdem', 'Yusuf Güneş', 'Hacer Bulut', 'Murat Tekin', 'Selin Uçar', 'Kemal Aslan', 'Derya Kılıç'];
+  // FOLLOW_NAMES=names.json (a JSON list of names, e.g. a club's members): the pairs get these names, the club's member list too
+  if (process.env.FOLLOW_NAMES) { const L2 = JSON.parse(fs.readFileSync(process.env.FOLLOW_NAMES, 'utf8')); NM.splice(0, NM.length, ...L2); }
   let ni = 0; for (const id in r0.pairs) if (!r0.pairs[id].isPhantom) { r0.pairs[id].name = NM[ni] + ' & ' + NM[ni + 1]; ni += 2; }
   const ph = id => !id || r0.pairs[id].isPhantom;
   const at = (R, id) => { for (const k in r0.mv) { const m = r0.mv[k]; if (+k.split('_')[0] === R && (m.ns === id || m.ew === id)) return (ph(m.ns) || ph(m.ew)) ? 0 : +k.split('_')[1]; } return 0; };
   const real = (R, t) => { const m = r0.mv[R + '_' + t]; return m && !ph(m.ns) && !ph(m.ew) ? m : null; };
   const started = new Date(Date.now() - 600e3).toISOString();
   tree.gate.clubs.tst.bm = { state: { status: 'running', currentRound: 1, tableCount: r0.tc, roundCount: r0.rounds, boardsPerRound: bpr, totalBoards: tot, movement: 'howell', phantom: half, scoring: 'BOTH', _startedAt: started, name: 'Test ' + spec }, movements: r0.mv, pairs: r0.pairs, boards: {}, opt: { fed: 'none' } };
+  if (process.env.FOLLOW_NAMES) tree.gate.clubs.tst.bm.playerdb = NM.slice();
   log(`${spec}: ${r0.rounds} rounds, ${r0.tc} tables`);
   const C = [[4, 'S', 'N', 0], [3, 'NT', 'S', 1], [2, 'H', 'E', 0], [4, 'H', 'W', -1], [3, 'NT', 'N', -2], [1, 'NT', 'S', 1], [5, 'D', 'E', 0], [2, 'S', 'N', 2], [4, 'S', 'E', -1], [3, 'C', 'W', 1], [6, 'H', 'S', 0], [2, 'D', 'S', 0]];
   const phones = [];   // {P, pid, dev}
   let pn = 0;
   const newPhone = async () => { const P = await phone('Telefon ' + (++pn)); const o = { P, pid: null, dev: await P.f.evaluate(() => BM_DEV) }; phones.push(o); return o; };
   const lockAt = (R, t) => (BM().tableLocks || {})[R + '_' + t];
-  const score = async (o, t, R) => { const m = real(R, t); for (let b = m.boardStart; b <= m.boardEnd; b++) { const key = t + '_' + R + '_' + b, c = C[(t * 5 + R * 3 + b) % C.length];
+  const score = async (o, t, R) => { const m = real(R, t); if (R <= 2 && t === 1) { await shot(o.P, 'masa-r' + R); await o.P.f.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(b=>/Skoru gir|Board/.test(b.textContent)); b&&b.click(); }).catch(()=>{}); await wait(1200); await shot(o.P, 'skor-r' + R); } for (let b = m.boardStart; b <= m.boardEnd; b++) { const key = t + '_' + R + '_' + b, c = C[(t * 5 + R * 3 + b) % C.length];
       await o.P.f.evaluate(async (key, c, t, b) => { await DB.get('approvals'); const v = getVuln(b); const ns = calcScore(c[0], c[1], c[2], c[3], v, '');
         const A = getApprovals(); A[key] = { contract: c[0] + c[1] + ' ' + c[2] + (c[3] > 0 ? ' +' + c[3] : c[3] === 0 ? ' =' : ' ' + c[3]), level: c[0], suit: c[1], declarer: c[2], result: c[3], doubled: '', lead: '', vuln: v, nsScore: ns, ewScore: -ns, adjusted: false, status: 'pending', side: 'ns', sentTime: new Date().toISOString() };
         setApprovals(A); bmTableNo = t; bmSelfApprove(key, t); }, key, c, t, b); await wait(350); }
@@ -114,7 +120,7 @@ try {
     // tables nobody's phone came to: a new person chooses the number (an idle phone, else a new one); it goes with that table's North–South
     for (let t = 1; t <= r0.tc; t++) { const m = real(R, t); if (!m || lockAt(R, t)) continue;
       let o = phones.find(x => !x.pid); if (!o) o = await newPhone();
-      await o.P.f.evaluate(() => DB.get('state')); await o.P.f.evaluate(t => bgPlayerNames('00', t), t); await wait(2000);
+      await o.P.f.evaluate(() => DB.get('state')); await o.P.f.evaluate(t => bgPlayerNames('00', t), t); await wait(2000); if (R <= 1) await shot(o.P, 'isimler-masa' + t);
       await o.P.f.evaluate(async () => { if (window._bgEntry) await bgPlayerSit(); }); await wait(1800);
       const l = lockAt(R, t); if (!(l && l.by === o.dev)) fail(`round ${R}: ${o.P.name} could not take free table ${t}: ` + (await o.P.text()).replace(/\s+/g, ' ').slice(0, 200));
       o.pid = m.ns; o.t = t; o.hold = 1; }
@@ -139,7 +145,7 @@ try {
     const hold = phones.filter(o => o.pid && o.hold && at(R, o.pid) === o.t);
     for (const o of hold) await score(o, o.t, R);
     if (R === r0.rounds) break;
-    for (const o of hold) { await o.P.f.evaluate((t, R) => bmShowRoundOver(t, R), o.t, R); await wait(1200);
+    for (const o of hold) { await o.P.f.evaluate((t, R) => bmShowRoundOver(t, R), o.t, R); await wait(1200); if (R <= 2) await shot(o.P, 'tursonu-r' + R + '-m' + o.t);
       const b = await o.P.f.evaluateHandle(() => [...document.querySelectorAll('button')].find(b => /^OK/.test(b.textContent.trim())));
       const bt = await b.evaluate(b => b ? b.textContent.trim() : ''); if (!bt) fail(`${o.P.name}: no OK at the end of round ${R}`);
       const nt = at(R + 1, o.pid);
