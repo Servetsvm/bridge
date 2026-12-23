@@ -704,6 +704,7 @@ function renderTableDetail(tableNo){
       ${allDone?`<div class="bm3-step">All Boards Complete ✓</div>`:''}
       <div class="sbgrid">${tiles}</div>
       ${nextBoard&&!approvalPending&&!allDone&&!isPhantom&&!busyAt(nextBoard.boardNo)?`<button class="btn btn-gold btn-full" style="margin:16px 0 4px;min-height:72px;font-size:1.35rem;font-weight:800" onclick="bmEnterBoard(${nextBoard.boardNo})">▶ ${(window.i18nText?i18nText('Board'):'Board')} ${bName(nextBoard.boardNo)} · ${(window.i18nText?i18nText('Enter the score'):'Enter the score')}</button>`:''}
+      ${!isPhantom?`<div class="bm3t-cmp">${[['N',pN],['W',pW],['E',pE],['S',pS]].map(([d,n])=>`<div class="c${d}"><i>${(window.i18nText?i18nText({N:'North',S:'South',E:'East',W:'West'}[d]):{N:'North',S:'South',E:'East',W:'West'}[d])}</i><b>${cleanData(n?bgFirst(n):'—')}</b></div>`).join('')}<div class="cT">${(window.i18nText?i18nText('Table'):'Table')} ${tableNo}</div></div>`:''}
       ${approvalPending?`<div class="bm3t-pendrow">${boardsHTML}</div>`:''}
       <div id="boardsSection">${actionHTML}</div>
     </div>`;

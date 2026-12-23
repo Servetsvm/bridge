@@ -695,6 +695,12 @@ html.embed body.bg-device .login-logo{display:block!important}
 [data-bs] .topbar .topbar-logo{color:#fff}
 
 /* the BridgeScore, tidied: the pairs at the table, the last step, the board tiles */
+.bm3t-cmp{display:grid;grid-template-columns:1fr 1.1fr 1fr;grid-template-areas:". n ." "w t e" ". s .";gap:8px;margin-top:18px;align-items:center}
+.bm3t-cmp>div{background:#fff;border:1px solid #c5d8ca;border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0}
+.bm3t-cmp i{font-style:normal;font-size:.72rem;font-weight:800;color:#1f5d36;letter-spacing:.5px;text-transform:uppercase}
+.bm3t-cmp b{font-size:1.05rem;color:#14301f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm3t-cmp .cN{grid-area:n}.bm3t-cmp .cS{grid-area:s}.bm3t-cmp .cE{grid-area:e}.bm3t-cmp .cW{grid-area:w}
+.bm3t-cmp .cT{grid-area:t;background:#1f5d36;color:#fff;font-weight:800;font-size:1.1rem;min-height:64px;justify-content:center;border:3px solid #2d7a4a}
 .bm3t-pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bm3t-pairs div{background:#fff;border:1px solid #c5d8ca;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .bm3t-pairs i{font-style:normal;font-size:.7rem;font-weight:800;color:#1f5d36;letter-spacing:.5px}

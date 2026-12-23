@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1059`, kulüpler `kulup-v371`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1060`, kulüpler `kulup-v372`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1059`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-23
+- BridgeScore masa ekranı (kullanıcı; Alanya üye isimleriyle 4½ masa Howell testi `follow.mjs` FOLLOW_NAMES/FOLLOW_SHOTS, geçti): board karelerinin altında dört oyuncu pusulada (`.bm3t-cmp`, ortada Masa n), üst çubukta hareket adı (· Howell) artık yalnız turnuvanın adı yoksa. NS/EW yazıları kullanıcının isteğiyle İngilizce kalır. v1060 / kulup-v372.
 - Alanya 23.12 Howell (4 masa, 6 tur, 96 skor hepsi girildi) kendiliğinden bitti ama sonuç arşive yazılmadı ve `gate/live` silinmedi (kullanıcı: masa numaraları görünüyor, Sonuçlar'da yok): `bgQuickFinish` önce state'i finished yazıyordu, sonra arşivi; arada sayfa değişince arşiv/live silme hiç yazılmadı (DB yalnız okundu). Artık önce arşiv sonra state (core.js); `close.js` her 15 dk'da o gün bitmiş ama arşivi olmayan turnuvayı arşivler ve kalan live kaydını siler (elle çalıştırılıp Alanya onarıldı); `liveTournaments` (club-auth) bitmiş turnuvanın masa numaralarını göstermez. v1059 / kulup-v371.
 - BridgeScore telefonun sahibini artık BridgePlay adından değil, bu turnuvada telefonda ilk açılışta Güney'de seçilen addan bilir (kullanıcı: BridgePlay adıyla çok sorun oluyordu): `bgOwnName` (`bg_me:<kulüp>`, `bgOwnSet`) → `bgOwnFind` (altta kim), `bmMeIn` (tur sonu telefon hangi çiftle gider), `bgMineByName` (masa no ekranında çiftin masası), isim ekranının Devam'ı (`bmSide`). BridgePlay adı yalnız masa kilidinin etiketinde ve aynı adla başka telefondan masayı geri almada (`bgTakenTap`) kaldı. Skor girmeyen telefon artık BridgePlay adıyla yeni masayı göstermez (kılavuzdan o cümle 10 dilde silindi). club Howell 3½, follow 4½, smoke geçti. v1058 / kulup-v370.
 - TD → Yeni turnuva → Mitchell'de daha çok board (kullanıcı): az masada tur az (4 masa = 3 tur) olduğu için Toplam board düğmeleri artık tam Mitchell'i 1–8 board/turla da sunar (`mitOpts`, `tdcSetTot` hem toplamı hem tur başına eli ayarlar; ör. 4 masa: 8, 9, 12, 15, 18, 21, 24), üst sınır 32 → 36 (`LIM.tot`). Howell değişmedi. club.mjs Mitchell 4 masa geçti. v1057 / kulup-v369.
