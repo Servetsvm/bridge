@@ -856,10 +856,13 @@ async function bgQuickFinish(){
     if(!total||done<total) return;
     s.status='finished'; s._finishedAt=new Date().toISOString();
     let P0=await DB.get('pairs')||{}, B0=B, M0=mv; const tr=socialTrim(s,B,P0,mv); if(tr){ Object.assign(s,tr.state); B0=tr.boards; P0=tr.pairs; M0=tr.movements; await DB.set('boards',B0); await setPairs(P0); await setMovements(M0); }
-    await setState(s);
+    // the archive first, then "finished" (Alanya, 2026-12-23: the state turned finished, the page moved on, and neither the
+    // archive nor the delete of the live listing was ever written; .github/stale/close.js mends such a tournament too)
+    if(!s._quickTeam) s._autoFinished=1;
     const rec={state:{...s},boards:B0,pairs:P0,movements:M0,hands:_cache['hands']||[],dd:_cache['dd']||{},finished:s._finishedAt};
     if(s._quickTeam){ try{ await fetch(await fbUrl('/teamArch/'+quickArcId(s)+'.json'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)}); }catch(e){} }
-    else { s._autoFinished=1; const arc=await archivesFresh(); if(!arc.some(a=>a&&a.state&&a.state._startedAt===s._startedAt)){ arc.unshift(rec); await setArchives(arc); } }   // a club tournament: its archive, as the TD's Finish
+    else { const arc=await archivesFresh(); if(!arc.some(a=>a&&a.state&&a.state._startedAt===s._startedAt)){ arc.unshift(rec); await setArchives(arc); } }   // a club tournament: its archive, as the TD's Finish
+    await setState(s);
     try{ await fetch(await fbRootUrl('/live/'+CLUB_ID+'.json'),{method:'DELETE'}); }catch(e){}
     try{ await DB.set('tableLocks',{}); }catch(e){}
     addLog('ok',s._quickTeam?'Team match finished':'Tournament finished by itself (every board played)','');

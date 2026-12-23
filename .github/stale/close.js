@@ -26,6 +26,27 @@ const warnText = club => `⏰ ${club}: 30 dakikadır skor girilmedi. Turnuva bit
   for (const id of Object.keys(list)) {
     const base = 'gate/clubs/' + id + '/bm';
     let s; try { s = await get(base + '/state'); } catch (e) { console.log(id, e.message); continue; }
+    // finished on a phone but not written through (Alanya, 2026-12-23: state finished, no archive, still in the live list):
+    // its archive and the live listing are mended here, the day it finished
+    if (s && s.status === 'finished' && !s.online && !s._imported && Date.now() - t(s._finishedAt) < 24 * 3600e3) {
+      try {
+        const lv = await get('gate/live/' + id).catch(() => null);
+        const B = await get(base + '/boards').catch(() => null) || {}, any = Object.values(B).some(d => d && d.status === 'done');
+        if (any && !s._quickTeam) {
+          const a = await get(base + '/archives').catch(() => null), arr = Array.isArray(a) ? a.filter(Boolean) : a ? Object.values(a) : [];
+          if (!arr.some(x => x && x.state && x.state._startedAt === s._startedAt)) {
+            const [pairs, movements, hands, dd] = await Promise.all(['pairs', 'movements', 'hands', 'dd'].map(k => get(base + '/' + k).catch(() => null)));
+            arr.unshift({ state: { ...s }, boards: B, pairs: pairs || {}, movements: movements || {}, hands: hands || [], dd: dd || {}, finished: s._finishedAt });
+            await put(base + '/archives', arr); console.log(id, '|', s.name, '| finished, not archived →', DRY ? '(dry) would archive' : 'archived');
+          }
+        }
+        if (s._quickTeam && any) { const q = 'q' + (t(s._startedAt) || 0), have = await get(base + '/teamArch/' + q).catch(() => null);
+          if (!have) { const [pairs, movements] = await Promise.all(['pairs', 'movements'].map(k => get(base + '/' + k).catch(() => null)));
+            await put(base + '/teamArch/' + q, { state: { ...s }, boards: B, pairs: pairs || {}, movements: movements || {}, finished: s._finishedAt }); console.log(id, '| team match archived'); } }
+        if (lv && (lv.ts || 0) < t(s._finishedAt)) { await del('gate/live/' + id); console.log(id, '| finished, still listed →', DRY ? '(dry) would unlist' : 'unlisted'); }
+      } catch (e) { console.log(id, 'mend', e.message); }
+      continue;
+    }
     if (!s || s.status !== 'running' || s.online) continue;
     const B = await get(base + '/boards').catch(() => null) || {};
     let last = Math.max(t(s._roundStartedAt), t(s._startedAt)), any = 0;

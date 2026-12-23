@@ -265,7 +265,10 @@ async function renderEntry(live){
 // the club's admin turned the Team match button on (Club info): members may start a quick team match
 async function liveTournaments(){
   try{ const r=await fetch(await fbRootUrl('/live.json')); const v=r.ok?await r.json():null;
-    return Object.entries(v||{}).map(([club,t])=>({club,...t})).filter(t=>t&&/^\d{2}$/.test(t.p||'')&&Date.now()-t.ts<(t.q?5:24)*3600e3).sort((a,b)=>b.ts-a.ts);
+    const L=Object.entries(v||{}).map(([club,t])=>({club,...t})).filter(t=>t&&/^\d{2}$/.test(t.p||'')&&Date.now()-t.ts<(t.q?5:24)*3600e3).sort((a,b)=>b.ts-a.ts);
+    // a tournament already finished is not offered, even if its listing was left behind (Alanya, 2026-12-23)
+    const run=await Promise.all(L.map(async t=>{ try{ const r=await fetch(await fbRootUrl('/clubs/'+t.club+'/bm/state/status.json'),{cache:'no-store'}); if(!r.ok) return true; const st=await r.json(); return st==null||st==='running'; }catch(e){ return true; } }));
+    return L.filter((t,i)=>run[i]);
   }catch(e){ return []; }
 }
 async function renderClubGate(live){
