@@ -193,25 +193,24 @@ function bgMine(s,mv){
   }
   return bgPairAt(s,mv,pid);
 }
-/* the phone's own player always at the bottom of the compass (the user, 2026-12-18): the BridgePlay name when it sits at
-   the table, else the first name chosen on this phone in this tournament (who opened the BridgeScore); wherever they sit */
+/* the phone's own player (the user, 2026-12-23: not the BridgePlay name, it gave too many problems): the name chosen at South
+   when this phone first opened the BridgeScore in this tournament; that player is at the bottom and the phone goes with their pair */
 const bgOwnKey=()=>'bg_me:'+CLUB_ID;
 function bgOwnSet(n){ try{ const sid=getState()._startedAt||'', o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); if(o&&o.sid===sid&&o.n) return; localStorage.setItem(bgOwnKey(),JSON.stringify({sid,n})); }catch(e){} }
 const bgOwnSeat=seats=>bgOwnFind(seats)||'S';
+function bgOwnName(){ try{ const o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'), sid=getState()._startedAt||''; return o&&o.sid===sid&&o.n?String(o.n):''; }catch(e){ return ''; } }
 function bgOwnFind(seats){
-  let o=null; try{ o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); }catch(e){}
-  const u=(typeof me==='function'&&me())||{}, sid=getState()._startedAt||'';
-  for(const c of [u.name, o&&o.sid===sid?o.n:''].filter(Boolean)){ const f=foldName(c).trim(); if(!f) continue;
+  for(const c of [bgOwnName()].filter(Boolean)){ const f=foldName(c).trim(); if(!f) continue;
     for(const k of ['S','W','N','E']){ const a=foldName((seats||{})[k]||'').trim(); if(a&&(nameKey(a)===nameKey(f)||a.startsWith(f+' ')||f.startsWith(a+' '))) return k; } }
   return '';
 }
 // [top, left, right, bottom] with that seat at the bottom (clockwise: bottom, left, top, right)
 const BG_ROT={S:['N','W','E','S'],W:['E','N','S','W'],N:['S','E','W','N'],E:['W','S','N','E']};
 const bgOwnArea=seats=>{ const [t,l,r,b]=BG_ROT[bgOwnSeat(seats)]; return {[t]:'n',[l]:'w',[r]:'e',[b]:'s'}; };
-/* whose phone is this: 'ns' or 'ew' when its signed-in player sits at this table (the name, or "Umut" for "Umut Kaya"),
+/* whose phone is this: 'ns' or 'ew' when its owner (bgOwnName) sits at this table (the name, or "Umut" for "Umut Kaya"),
    '' when not (a TD's or a test phone; the user, 2026-12-12: two such phones went with the same pair to one table) */
 function bmMeIn(m){
-  const u=(typeof me==='function'&&me())||{}, f=foldName(u.name||'').trim(); if(!f||!m) return '';
+  const f=foldName(bgOwnName()).trim(); if(!f||!m) return '';
   const P=getPairs()||{}, hit=id=>{ const p=P[id]; if(!p||p.isPhantom) return false;
     return splitPairName(p.name||'').some(x=>{ const a=foldName(x).trim(); return a&&(nameKey(a)===nameKey(f)||a.startsWith(f+' ')||f.startsWith(a+' ')); }); };
   const ns=hit(m.ns), ew=hit(m.ew); return ns&&!ew?'ns':ew&&!ns?'ew':'';
@@ -224,9 +223,9 @@ function bgPairAt(s,mv,pid){
   return c||{t:0};   // the pair sits out this round
 }
 /* a phone that never entered scores (the table's BridgeScore was on another phone; the user, 2026-12-05): its player's pair
-   found by the signed-in name among the pairs' names; once its table has played all its boards, the next round's table */
+   found by its owner's name (bgOwnName) among the pairs' names; once its table has played all its boards, the next round's table */
 function bgMineByName(s,mv){
-  const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(); if(!nm||!s||!mv) return null;
+  const nm=bgOwnName().trim().toLowerCase(); if(!nm||!s||!mv) return null;
   // the same name, or (one pair only) a name that begins with it: "Umut" signed in, "Umut Kaya" at the table
   const P=getPairs()||{}, ids=Object.keys(P).filter(id=>P[id]&&!P[id].isPhantom), hs=id=>splitPairName(P[id].name||'').map(x=>String(x).trim().toLowerCase()).filter(Boolean);
   let pid=ids.find(id=>hs(id).includes(nm));
@@ -556,10 +555,8 @@ window.bgPlayerSit=async function(){
   // once more with the names as they are now: two tables typing the same name at the same time
   await bgFreshPairs();
   for(const k of ['N','S','E','W']){ const v=e.seats[k]; if(v&&bgDupName(e,k,v)){ bgPlayerNames(e.prefix,e.n); return; } }
-  { const u=(typeof me==='function'&&me())||{}, nm=String(u.name||'').trim().toLowerCase(), has=k=>nm&&String(e.seats[k]||'').trim().toLowerCase()===nm;
-    const ow=bgOwnFind(e.seats);
-    if(has('E')||has('W')) bmSide='ew'; else if(has('N')||has('S')) bmSide='ns';   // which pair this phone goes with
-    else if(ow) bmSide=ow==='E'||ow==='W'?'ew':'ns';   // the player who opened it on this phone
+  { const ow=bgOwnFind(e.seats);
+    if(ow) bmSide=ow==='E'||ow==='W'?'ew':'ns';   // which pair this phone goes with: its owner's (chosen at South first)   // the player who opened it on this phone
     // not a player here: the pair it came with (its seat says this table), else the opener's pair, North–South (the user, 2026-12-17)
     // its pair must be at this table this round (an old seat — a viewer whose pair sat out — does not count)
     else { const sv=bmSeatOf(CLUB_ID), m=(getMovements()||{})[bmRndOf(e.n)+'_'+e.n]||{}, ok=sv&&sv.sid===getState()._startedAt&&+sv.t===+e.n;
