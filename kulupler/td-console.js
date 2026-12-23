@@ -115,7 +115,7 @@ window.tdcStart=async function(){ await adminStart(); TDC.v='run'; tdcDraw(); };
 
 // ── the setup on one screen: the movement, the players, the boards (and the Swiss rounds), then Create ──
 window.tdcInitW=function(){ const s=getState(), teamLink=new URLSearchParams(location.search).get('setup')==='team'&&s.status!=='running';   // from BridgePlay's Team match button
-  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(32,+s._setupMaxBoards||24)}; Object.assign(TDC.w,{om:'now',mn:'',md:'',mt:'14:00',mr:true,msys:''}); TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
+  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(36,+s._setupMaxBoards||24)}; Object.assign(TDC.w,{om:'now',mn:'',md:'',mt:'14:00',mr:true,msys:''}); TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
 window.tdcSetupStart=function(){ tdcInitW(); TDC.v='setup'; tdcDraw(); };
 function calc(w){
   if(w.mov==='team'){ const n=+w.tpp||2; return {tables:n,ph:false,pc:n*2,rounds:n,total:n*(+w.bpr||0)}; }   // two teams of n pairs: n tables (two a match), n rounds
@@ -128,12 +128,19 @@ function calc(w){
   const total=w.mov==='social'?(+w.soc||0):r*w.bpr*(w.mov==='swiss'&&w.sh&&w.where!=='online'?Math.max(1,Math.floor(t0/2)):1);   // Swiss with one set: two tables a set
   return {tables,ph,pc,rounds:r,total};
 }
-const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,32]};
+const LIM={players:[4,120],tables:[2,30],soc:[1,99],swr:[3,20],tot:[4,36]};
 const tdcTot=w=>!['social','team','swiss'].includes(w.mov);
 // the total boards to choose from (the user, 2026-12-05: buttons, no − +): whole rounds of the boards per round, at most 32 and the full movement
 const tdcMem=w=>w.where==='online'&&w.om==='mem';
 const memTot=w=>{ const b=+w.bpr||1, o=[]; for(let r=1;r*b<=32;r++) if(r*b>=8) o.push([r*b,r]); return o.length?o:[[b,1]]; };
-const totOpts=w=>{ if(tdcMem(w)) return memTot(w); const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, o=[]; for(let r=1;r<=full&&r*bpr<=32;r++) if(r*bpr>=8||r===full) o.push([r*bpr,r]); return o.length?o:[[bpr,1]]; };
+// Mitchell (the user, 2026-12-23: more boards): few tables give few rounds, so the boards per round rise too: every whole Mitchell
+// (all its rounds) with 1–8 boards a round, and the rounds of the chosen boards per round; up to 36. A button sets both.
+const mitOpts=w=>{ const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, m=new Map();
+  for(let r=1;r<=full&&r*bpr<=36;r++) if(r*bpr>=8||r===full) m.set(r*bpr,[r*bpr,r,bpr]);
+  for(let b=1;b<=8;b++){ const n=full*b; if(n>=8&&n<=36&&!m.has(n)) m.set(n,[n,full,b]); }
+  return [...m.values()].sort((a,b)=>a[0]-b[0]); };
+window.tdcSetTot=(n,b)=>{ TDC.w.bpr=b; TDC.w.tot=n; drawSetup(); };
+const totOpts=w=>{ if(tdcMem(w)) return memTot(w); if(w.mov==='mitchell'&&w.where!=='online') return mitOpts(w); const bpr=+w.bpr||1, full=calc(Object.assign({},w,{tot:999})).rounds, o=[]; for(let r=1;r<=full&&r*bpr<=32;r++) if(r*bpr>=8||r===full) o.push([r*bpr,r]); return o.length?o:[[bpr,1]]; };
 // online (from home): whole tables (robots fill the empty seats), so the number of tables is chosen; the players are four a table
 const tdcMemAt=w=>{ if(!/^\d{4}-\d\d-\d\d$/.test(w.md||'')||!/^\d\d:\d\d$/.test(w.mt||'')) return 0; const t=new Date(w.md+'T'+w.mt).getTime(); return isNaN(t)?0:t; };
 const tdcMemB=w=>{ const o=memTot(w); return (o.find(x=>x[0]===+w.tot)||o.find(x=>x[0]>=24)||o[o.length-1])[0]; };
@@ -194,7 +201,7 @@ function drawSetup(fin){
       :`<div class="bm3-step">${L('Boards per round')}</div><div class="bm3-keys k4">${[1,2,3,4,5,6,7,8].map(n=>`<button class="bm3-key${w.bpr===n?' active':''}" onclick="tdcSet1('bpr',${n})">${n}</button>`).join('')}</div>`}
     ${w.mov==='swiss'?`<div class="bm3-step">${L('Number of rounds')}</div>${stepper('swr',null)}`:''}
     ${w.mov==='swiss'&&w.where!=='online'?`<label style="display:flex;gap:10px;align-items:center;margin:10px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.sh?'':'checked'} onchange="tdcSet1('sh',!this.checked)" style="width:22px;height:22px"> 🃏 ${L('A dealing machine: a copy of the boards for every table')}</label>${w.sh?`<div class="bm3-note" style="padding:4px 2px 0">${L(SWS_NOTE)}</div>`:''}`:''}
-    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r])=>`<button class="bm3-key${(tdcMem(w)?tdcMemB(w):calc(w).total)===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="tdcSet1('tot',${n})">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
+    ${tdcTot(w)?`<div class="bm3-step">${L('Total boards')}</div><div class="bm3-keys k4">${totOpts(w).map(([n,r,b])=>`<button class="bm3-key${(tdcMem(w)?tdcMemB(w):calc(w).total)===n?' active':''}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05" onclick="${b?`tdcSetTot(${n},${b})`:`tdcSet1('tot',${n})`}">${n}<small style="font-size:.7rem;font-weight:500;opacity:.8">${r} ${L('rounds')}</small></button>`).join('')}</div>`:''}
     ${sumHtml()}
     ${again?'':menuHtml()}`;
   frame(again?'✏️ '+L('Correct the number of tables / players'):L('New tournament'),body,(again?`<button class="bm3-cancel" onclick="TDC.fix=0;TDC.v='home';TDC.w=null;tdcDraw()">‹ ${L('Back')}</button>`:'<span></span>')+`<button class="bm3-ok" id="tdcCreateBtn" onclick="tdcCreate()"${setupErr()?' disabled':''}>${again?'✓ '+L('Correct'):'🚀 '+L('Create the tournament')}</button>`);

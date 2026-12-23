@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1056`, kulüpler `kulup-v368`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1057`, kulüpler `kulup-v369`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1056`, kul�
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-23
+- TD → Yeni turnuva → Mitchell'de daha çok board (kullanıcı): az masada tur az (4 masa = 3 tur) olduğu için Toplam board düğmeleri artık tam Mitchell'i 1–8 board/turla da sunar (`mitOpts`, `tdcSetTot` hem toplamı hem tur başına eli ayarlar; ör. 4 masa: 8, 9, 12, 15, 18, 21, 24), üst sınır 32 → 36 (`LIM.tot`). Howell değişmedi. club.mjs Mitchell 4 masa geçti. v1057 / kulup-v369.
 
 ### 2026-12-22
 - Dışarıdan turnuva yükle (TD → Eski turnuvalar → ⬆) uluslararası dosyalar (kullanıcı): sonuç dosyası artık PBN `[ScoreTable]`/`[TotalScoreTable]` (BridgeScore'un 📤 PBN'i dahil; içindeki eller de alınır), USEBIO XML (`TRAVELLER_LINE`) ve tab/;/, ayrılmış TXT/CSV (`extParse` → `extPbnRes`/`extUsebio`/`extTable`, sütun adları `EXT_ALIAS`); el dosyalarına RBN/RBX ve içinde `N:…` el yazılı her satır (CSV/TXT, `dfRBN`, `dfLines`, dealfiles.js; ana uygulamanın Dealer'ı da). LIN/BRI/DUP/DLM/DGE/PBN zaten vardı. Örnek dosyalarla denendi (scratchpad imp/t.cjs). v1056 / kulup-v368.
