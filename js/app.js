@@ -4829,6 +4829,9 @@ const ICON_SMS = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path 
 // a link tapped while BridgePlay is already open only changes the address's # part (no reload): read it then too
 window.addEventListener('hashchange', () => { if (/[#&](bg|sb|d)=/.test(location.hash)) checkSharedDeal(); });
 function checkSharedDeal() {
+  // a club table's link from the TD's WhatsApp message (?c=<club>&t=<table>, 2026-12-24): the player at South opens that table's BridgeScore
+  const ctb = location.search.match(/[?&]c=([\w-]{2,60})&t=(\d{1,2})(?:&|$)/);
+  if (ctb) { try { history.replaceState(null, '', location.pathname); } catch (e) {} openClubs('?club=' + encodeURIComponent(ctb[1]) + '&role=table&p=00&tn=' + ctb[2]); return; }
   // an organiser's link from before (a club tournament #bg=club.prefix, or a Social bridge game #sb=CODE)
   const g = location.hash.match(/[#&]bg=([\w%-]+)\.(\d{2})/), sg = location.hash.match(/[#&]sb=([A-Z0-9]{4,12})(?:&t=(\d{1,2}))?/);
   if (g) {   // an older club link with a code: Table No finds the game anyway

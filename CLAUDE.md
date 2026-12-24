@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1060`, kulüpler `kulup-v372`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1061`, kulüpler `kulup-v373`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -59,6 +59,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1060`, kul�
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-24
+- TD turnuvayı başlatınca (Turnuvayı oluştur, BridgePlay içinden) pencere (kullanıcı): 📲 WhatsApp grubuna gönder (`tdcWaAsk`/`tdcWaText`/`tdcWaSend`, td-console.js: wa.me, mesajda kulüp, turnuva, her masanın bağlantısı `?c=<kulüp>&t=<masa>`, "yalnız Güney'deki oyuncu dokunsun") ya da "WhatsApp grubu yok: devam et" (eskisi gibi kulüp kartı). Bağlantı: app.js `checkSharedDeal` → `openClubs('?club=..&role=table&p=00&tn=<masa>')` → o masanın "Güney: adını seç" ekranı (masa başka telefondaysa eski kural). 6 yazı 12 dil, kılavuz TR/EN/NO. Sahte DB'de bağlantı Masa 2'yi açtı; club 3½, smoke geçti. v1061 / kulup-v373.
 
 ### 2026-12-23
 - BridgeScore masa ekranı (kullanıcı; Alanya üye isimleriyle 4½ masa Howell testi `follow.mjs` FOLLOW_NAMES/FOLLOW_SHOTS, geçti): board karelerinin altında dört oyuncu pusulada (`.bm3t-cmp`, ortada Masa n), üst çubukta hareket adı (· Howell) artık yalnız turnuvanın adı yoksa. NS/EW yazıları kullanıcının isteğiyle İngilizce kalır. v1060 / kulup-v372.
