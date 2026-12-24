@@ -242,7 +242,7 @@ function tdcWaText(){
   const root=location.origin+location.pathname.replace(/kulupler\/.*$/,'');
   const MV={mitchell:'Mitchell',howell:'Howell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match'};
   const tc=(s.tableCount||0)+(s.phantom?'½':'');
-  return `🃏 *${CLUB_NAME||''}* · ${L('Tournament started')}\n${[s.name,MV[s.movement]?L(MV[s.movement]):'',tc?tc+' '+L('tables').toLowerCase():''].filter(Boolean).join(' · ')}\n\n▶ ${root}?c=${encodeURIComponent(CLUB_ID)}\n\n${L('👉 Only the player sitting South taps the link, chooses the table number, then their name from the club list. The other players do nothing.')}`;
+  return `*${CLUB_NAME||''}* · ${L('Tournament started')}\n${[s.name,MV[s.movement]?L(MV[s.movement]):'',tc?tc+' '+L('tables').toLowerCase():''].filter(Boolean).join(' · ')}\n\n▶ ${root}?c=${encodeURIComponent(CLUB_ID)}`;
 }
 window.tdcWaText=tdcWaText; window.tdcWaAsk=tdcWaAsk;
 window.tdcWaSend=function(){ window.open('https://wa.me/?text='+encodeURIComponent(tdcWaText()),'_blank','noopener'); };

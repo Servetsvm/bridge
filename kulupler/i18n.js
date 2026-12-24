@@ -608,7 +608,6 @@
     "No WhatsApp group: continue":"WhatsApp grubu yok: devam et",
     "Send the link to the club's WhatsApp group: the player sitting South taps it, chooses the table number and the names.":"Bağlantıyı kulübün WhatsApp grubuna gönderin: Güney'de oturan oyuncu dokunur, masa numarasını ve isimleri seçer.",
     "Tournament started":"Turnuva başladı",
-    "👉 Only the player sitting South taps the link, chooses the table number, then their name from the club list. The other players do nothing.":"👉 Yalnız Güney'de oturan oyuncu bağlantıya dokunsun, masa numarasını, sonra kulüp listesinden adını seçsin. Diğer oyuncular bir şey yapmaz.",
     "Delete the old score and enter it again?":"Eski skor silinsin ve yeniden girilsin mi?",
     "Players' link":"Oyuncu bağlantısı",
     "The club's admins sign in with it. Give the new password to the other admins.":"Kulübün yöneticileri bununla giriş yapar. Yeni şifreyi diğer yöneticilere ver.",
