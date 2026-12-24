@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1064`, kulüpler `kulup-v376`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1065`, kulüpler `kulup-v377`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1064`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-24
+- Masa No ekranında (`renderEntry`) Güney kutusunun altında kırmızı "🔴 Alınmış masalar" listesi (masa no + 📱 BridgeScore'u açanın adı; kullanıcı), ekran 6 sn'de bir kendini yeniler (`_entryT`; başka telefonun aldığı masa kırmızıya döner). 12 dil. v1065 / kulup-v377.
 - WhatsApp mesajı yalnız üç satır (kullanıcı): `*Kulüp* · Turnuva başladı`, ad · hareket · masa, `▶ bağlantı` (🃏 ve Güney açıklaması kalktı; açıklama Masa No ekranında). v1064 / kulup-v376.
 - WhatsApp mesajı sadeleşti (kullanıcının ekranı: masa masa bağlantı çok karışıktı): tek bağlantı `?c=<kulüp>` → kulübün Masa No ekranı (`renderEntry`); eski `&t=` bağlantısı yine o masayı açar. Masa No ekranında numaraların altında sarı kutu "👉 Yalnız Güney'de oturan oyuncu masa numarasına dokunsun" (`.bg-entry-south`, 12 dil). club 3½, follow, smoke geçti. v1063 / kulup-v375.
 - TD turnuvayı başlatınca (Turnuvayı oluştur, BridgePlay içinden) pencere (kullanıcı): 📲 WhatsApp grubuna gönder (`tdcWaAsk`/`tdcWaText`/`tdcWaSend`, td-console.js: wa.me, mesajda kulüp, turnuva, her masanın bağlantısı `?c=<kulüp>&t=<masa>`, "yalnız Güney'deki oyuncu dokunsun") ya da "WhatsApp grubu yok: devam et" (eskisi gibi kulüp kartı). Bağlantı: app.js `checkSharedDeal` → `openClubs('?club=..&role=table&p=00&tn=<masa>')` → o masanın "Güney: adını seç" ekranı (masa başka telefondaysa eski kural). 6 yazı 12 dil, kılavuz TR/EN/NO. Sahte DB'de bağlantı Masa 2'yi açtı; club 3½, smoke geçti. v1061 / kulup-v373.

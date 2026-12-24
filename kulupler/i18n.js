@@ -603,6 +603,7 @@
     "The picture is too large":"Resim çok büyük",
     "Not a picture":"Bu bir resim değil",
     "Club settings":"Kulüp ayarları",
+    "🔴 Tables taken":"🔴 Alınmış masalar",
     "👉 Only the player sitting South taps their table number.":"👉 Yalnız Güney'de oturan oyuncu masa numarasına dokunsun.",
     "📲 Send to the WhatsApp group":"📲 WhatsApp grubuna gönder",
     "No WhatsApp group: continue":"WhatsApp grubu yok: devam et",
