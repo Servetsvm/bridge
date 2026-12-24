@@ -235,24 +235,21 @@ window.tdcCreate=async function(){
       if(P&&P!==window&&typeof P.openClubCard==='function'){ tdcWaAsk(()=>bgToClubs()); return; } } }
   tdcDraw();
 };
-// the tournament started: each table's link for the club's WhatsApp group (the user, 2026-12-24): the player at South taps it,
+// the tournament started: the club's link (one link, 2026-12-24) for the club's WhatsApp group (the user, 2026-12-24): the player at South taps it,
 // BridgeScore opens at that table's names (BridgePlay ?c=<club>&t=<table>). No group: on as before
 function tdcWaText(){
-  const s=getState(), mv=getMovements()||{}, P=getPairs()||{}, L=v=>window.i18nText?i18nText(v):v;
+  const s=getState(), L=v=>window.i18nText?i18nText(v):v;
   const root=location.origin+location.pathname.replace(/kulupler\/.*$/,'');
-  const tabs=[]; for(let t=1;t<=(s.tableCount||0);t++){ const m=mv['1_'+t]; if(m&&((P[m.ns]||{}).isPhantom||(P[m.ew]||{}).isPhantom)) continue; tabs.push(t); }
   const MV={mitchell:'Mitchell',howell:'Howell',barometer:'Barometer',swiss:'Swiss',social:'Social Bridge',team:'Team match'};
   const tc=(s.tableCount||0)+(s.phantom?'½':'');
-  return `🃏 *${CLUB_NAME||''}* · ${L('Tournament started')}\n${[s.name,MV[s.movement]?L(MV[s.movement]):'',tc?tc+' '+L('tables').toLowerCase():''].filter(Boolean).join(' · ')}\n\n*${L('👉 Only the player sitting South taps their table:')}*\n`
-    +tabs.map(t=>`${L('Table')} ${t} ▶ ${root}?c=${encodeURIComponent(CLUB_ID)}&t=${t}`).join('\n')
-    +`\n\n${L('BridgeScore opens: choose your name from the club list and go on. The other players do nothing.')}`;
+  return `🃏 *${CLUB_NAME||''}* · ${L('Tournament started')}\n${[s.name,MV[s.movement]?L(MV[s.movement]):'',tc?tc+' '+L('tables').toLowerCase():''].filter(Boolean).join(' · ')}\n\n▶ ${root}?c=${encodeURIComponent(CLUB_ID)}\n\n${L('👉 Only the player sitting South taps the link, chooses the table number, then their name from the club list. The other players do nothing.')}`;
 }
 window.tdcWaText=tdcWaText; window.tdcWaAsk=tdcWaAsk;
 window.tdcWaSend=function(){ window.open('https://wa.me/?text='+encodeURIComponent(tdcWaText()),'_blank','noopener'); };
 function tdcWaAsk(after){
   const L=v=>window.i18nText?i18nText(v):v;
   window._tdcWaAfter=()=>{ closeModal(); const f=after; window._tdcWaAfter=null; if(f) f(); };
-  openModal('✅ '+L('Tournament started'),`<div style="font-size:1.05rem;line-height:1.5;margin-bottom:14px">${L("Send each table's link to the club's WhatsApp group: the player sitting South taps their table and chooses the names.")}</div>
+  openModal('✅ '+L('Tournament started'),`<div style="font-size:1.05rem;line-height:1.5;margin-bottom:14px">${L("Send the link to the club's WhatsApp group: the player sitting South taps it, chooses the table number and the names.")}</div>
     <button class="btn btn-full" style="background:#25d366;color:#fff;min-height:64px;font-size:1.2rem;font-weight:800" onclick="tdcWaSend();setTimeout(()=>window._tdcWaAfter&&_tdcWaAfter(),600)">${L('📲 Send to the WhatsApp group')}</button>`,
     `<button class="btn btn-ghost btn-full" style="min-height:52px" onclick="_tdcWaAfter()">${L('No WhatsApp group: continue')}</button>`);
 }
