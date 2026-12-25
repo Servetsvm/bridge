@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1066`, kulüpler `kulup-v378`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1067`, kulüpler `kulup-v378`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1066`, kul�
 
 ### 2026-12-25
 - Cihazlardaki hatalar (kullanıcının ekranı): (1) telefon sayfaya hafıza (localStorage) vermeyince kulüp programı core.js:22'de duruyordu (Ekran sayfası tema okuması) → ardından `toggleTheme`/`CLUB_ID` hataları; artık bridge-auth.js başında hafıza açılmazsa bellekte geçici yerine konur (Playwright'ta engelli hafızayla eski hata üretildi, yenisinde yok). (2) `ccMovementPage is not defined`: club-auth results-page.js yüklenmeden çağırıyordu → yüklenmesini bekler. `WebViewJavascriptBridge` ve `__firefox__` uygulama içi/Firefox tarayıcısının kendi kodu, bizim değil. club 3½, smoke geçti. v1066 / kulup-v378.
+- Listenin alt kısmı (kullanıcının ikinci ekranı): `Peer is not defined` (v988): çevrimiçi modül (PeerJS, cdn) boş gelince `loadLib` yine başarılı sayıyordu → artık `window.Peer` yoksa hata (masa açılmaz, uygulama durmaz). `ccResultsIndex is not defined` (v339) v1066'daki beklemeyle düzeldi. `forEach` of null (v1003) ayrıntısız, eski sürüm. v1067.
 
 ### 2026-12-24
 - Masa No ekranında (`renderEntry`) Güney kutusunun altında kırmızı "🔴 Alınmış masalar" listesi (masa no + 📱 BridgeScore'u açanın adı; kullanıcı), ekran 6 sn'de bir kendini yeniler (`_entryT`; başka telefonun aldığı masa kırmızıya döner). 12 dil. v1065 / kulup-v377.

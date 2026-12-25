@@ -32,7 +32,7 @@ const Net = (() => {
     return new Promise((res, rej) => {
       if (window.Peer) return res();
       const s = document.createElement('script'); s.src = LIB;
-      s.onload = () => res(); s.onerror = () => rej(new Error('Could not load the online module. Check the internet connection.'));
+      s.onload = () => window.Peer ? res() : (s.remove(), rej(new Error('Could not load the online module. Check the internet connection.'))); s.onerror = () => rej(new Error('Could not load the online module. Check the internet connection.'));
       document.head.appendChild(s);
     });
   }
