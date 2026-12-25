@@ -144,7 +144,7 @@ async function initClubGate(){
   // the super admin's button in BridgePlay's Clubs: straight to his sign-in
   if(params.get('sa')==='1'){ if(me()) await window.bridgeSession(); if(isSuper()){ document.getElementById('clubGate').style.display='none'; enterSuperAdminLogin(); setTimeout(()=>document.getElementById('pwInput')?.focus(),100); return; } }
   if(id&&(params.get('results')==='1'||params.get('movement')==='1')&&me()){
-    await window.bridgeSession(); const info=await checkClubExists(id); if(info){ CLUB_INFO=info; setClub(id); CLUB_NAME=info.name||CLUB_NAME; window._ccResultsOnly=true; document.getElementById('loginScreen').style.display='none'; if(params.get('movement')==='1') await ccMovementPage(); else await ccResultsIndex(); return; }
+    await window.bridgeSession(); const info=await checkClubExists(id); if(info){ CLUB_INFO=info; setClub(id); CLUB_NAME=info.name||CLUB_NAME; window._ccResultsOnly=true; document.getElementById('loginScreen').style.display='none'; for(let i=0;i<100&&typeof window.ccMovementPage!=='function';i++) await new Promise(r=>setTimeout(r,100));   /* results-page.js still loading (a fast cache, 2026-12-23) */ if(params.get('movement')==='1') await ccMovementPage(); else await ccResultsIndex(); return; }
   }
   // ⚙️ next to the club's name in BridgePlay (the user, 2026-12-18): the club password, then straight to the Club settings
   if(id&&params.get('set')==='1'&&me()){

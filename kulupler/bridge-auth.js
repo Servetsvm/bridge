@@ -1,3 +1,9 @@
+// a phone that refuses this page its storage (an app's built-in browser, a blocked site setting): reading localStorage throws,
+// and the whole clubs program stopped (core.js line 22 → toggleTheme / CLUB_ID errors, 2026-12-19). Then a memory store
+// stands in for it, so the page still works (nothing is kept after it closes)
+(function(){ ['localStorage','sessionStorage'].forEach(k=>{ let ok=false; try{ const s=window[k]; s.setItem('__t','1'); s.removeItem('__t'); ok=true; }catch(e){}
+  if(ok) return; const m=new Map(), st={ getItem:x=>m.has(String(x))?m.get(String(x)):null, setItem:(x,v)=>{ m.set(String(x),String(v)); }, removeItem:x=>{ m.delete(String(x)); }, clear:()=>m.clear(), key:i=>[...m.keys()][i]??null, get length(){ return m.size; } };
+  try{ Object.defineProperty(window,k,{value:st,configurable:true}); }catch(e){} }); })();
 /* Club tournaments (BridgeGate inside BridgePlay): the sign-in is BridgePlay's own. The same hidden database
    account as the app on this device (its refresh token is shared through this address's storage), and the player's
    Bridge name and PIN: the database session sess/<account> = { k: name, pin } is what the rules check.
