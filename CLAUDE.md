@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1091`, kulüpler `kulup-v391`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1092`, kulüpler `kulup-v391`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1091`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- 🧪 Deneme: veritabanı masası düğmesi ana sayfadan ve Açık masalar'dan kalktı, 👑 Yönetici menüsünün en üstünde (kullanıcı). v1092.
 - 🧪 Deneme masasında 🚪 Masayı kapat çalışmıyordu (kullanıcı; masayı silmek TD/süper yönetici oturumu ister, telefonda yoktu) ve Nora'da da görünüyordu: artık yalnız masayı açan (`info.byk`) ya da yönetici görür (`boOwn`), kapatınca `run/<d>/kick/_all` (kural: üye yazar) → masadaki her telefon `ctBeat`'te çıkar ("Masa kapatıldı."), masa listede/geri dönüşte yok (`boShut`), close.js 2 dk sonra siler. `ONLINE_BO=1 BO_BOARDS=1 ONLINE_DROP=0` testi denetler. v1091.
 - **Online turnuvada mesajlaşma** (kullanıcı: "turnuvanın sağlığı için", 4 öneri onaylandı; Firebase kuralı değişmedi, `rl/room-98/<hat>` aktarma hatları, hat adı `ctChId` ile turnuvadan/masadan): (1) 💬 Masa sohbeti (telefonda üst çubuktaki 💬, ☰ menüde de; `ctChatOpen`, canlı dinleme `ctChListen`): el oynanırken yalnız 4 hazır söz (`CT_PH`: Merhaba, İyi oyun, Teşekkürler, Bir dakika), el bitince (sonuç ekranı) serbest yazı; özel mesaj/lobi üye turnuvasında yine kapalı (`ctNoTalk`). (2) 🧑‍⚖️ TD çağır (☰ ve sohbet penceresi; `ctTdCall`, neden `CT_WHY`, dakikada bir): turnuvanın hattına + yöneticinin ✉️ Mesajlar'ına (bildirimle); TD'nin (yönetici, kulüp sahibi, kulüp şifresini girmiş telefon) BridgePlay'i açıkken 15 sn'de bir dinler (`ctTdWatch`: ses, titreşim, uyarı). (3) 📣 TD duyurusu: TD paneli (`ctTdPanel`: üye turnuvası ekranının üstünde ve masada ☰'de, başlamadan 3 saat önceden) → `run/<d>/ann` (yalnız TD yazar; şifre gerekirse sorulur) → masadaki her telefon `ctBeat`'te okur, ekranın üstünde sarı şerit (`#ctAnn`, ✕, 10 dk). `online.mjs` üçünü de denetler. v1090.
 - Üye online turnuvasında (TD → Yeni turnuva → Online → Üyeler ve ✏️ Turnuvayı değiştir) hareket artık dört şekil (kullanıcının ekranı: yalnız Howell/Mitchell vardı): Howell, Mitchell, Barometre (her masa aynı el, board seti yok), İsviçre (`otMemCreate`, `otMemEditOk`, td-console hareket listesi; clubtour kartında adı). kulup-v391.

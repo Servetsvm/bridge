@@ -1353,7 +1353,7 @@ function boTablesHtml() {
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
     rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && boOwn(id) ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
   }
-  const add = typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn new botry" data-bonew="1">🧪 ${T('Trial: a table on the database')}</button><div class="muted">${T('The table goes on when any phone closes.')}</div>` : '';
+  const add = '';   // the trial table is opened from 👑 Admin (the user, 2026-12-26: not on the home page)
   return rows.length || add ? `<div class="otours tlist">${rows.join('')}</div>${add}` : '';
 }
 // closing a trial table (the user, 2026-12-26: there was no button): the administrator deletes it; anyone else leaves
