@@ -110,6 +110,7 @@ try {
   await A.f.evaluate(() => DB.get('state'));
   await A.f.evaluate(T => bgPlayerNames('00', T), T); await wait(2500);
   if (!(await A.f.evaluate(T => !!(window._bgEntry && window._bgEntry.n === T), T))) fail(`${nameA}: table ${T}'s names screen did not open: ` + (await A.text()).slice(0, 200));
+  await A.f.evaluate(n => bgOwnSet(n), nameA);   // the phone's owner: the name chosen on its first opening (BridgeScore knows its phone by it, not by the BridgePlay name)
   await A.f.evaluate(async () => { await bgPlayerSit(); }); await wait(2000);
   if (!myLock(r, T, A)) fail(`${nameA}: table ${T}'s BridgeScore was not taken in round ${r} (locks ${JSON.stringify(BM().tableLocks)})`);
   log(`round ${r}: ${nameA}'s phone holds table ${T}'s BridgeScore`);
@@ -132,6 +133,7 @@ try {
   if (lockOf(A).some(k => +k.split('_')[0] === r + 1)) fail(`${nameA}: holds a table in its bye round: ${lockOf(A)}`);
   // round r+1: phone B takes table T
   await B.f.evaluate(T => bgPlayerNames('00', T), T); await wait(2500);
+  await B.f.evaluate(n => bgOwnSet(n), nameB);
   const bTxt = await B.text();
   if (/başka bir telefonda/i.test(bTxt)) fail(`${nameB}: table ${T} is still on another phone in round ${r + 1}:\n` + bTxt.slice(0, 300));
   await B.f.evaluate(async () => { if (window._bgEntry) await bgPlayerSit(); }); await wait(2000);
