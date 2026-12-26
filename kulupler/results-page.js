@@ -154,11 +154,11 @@ window.scePickTable=function(){
   const keys=[]; for(let t=1;t<=n;t++) keys.push(`<button class="k" onclick="scePickBoard(${t})">${t}<small>${Object.keys(B).filter(k=>+k.split('_')[0]===t).length} ${L('boards')}</small></button>`);
   el.innerHTML=scePickCss+`<div class="scp"><h1>✏️ ${L('Correct the score')}</h1><div class="sub">${L('Choose the table number')}</div><div class="g">${keys.join('')}</div><button class="bk" onclick="ccNamesCancel()">${L('Close')}</button></div>`; el.scrollTop=0;
 };
-window.scePickBoard=function(t){
+window.scePickBoard=function(t,r){ window._sceR=r||null;
   const L=v=>window.i18nText?i18nText(v):v, el=layerEl(), B=getBoards();
-  const ks=Object.keys(B).filter(k=>+k.split('_')[0]===+t).sort((a,b)=>(+a.split('_')[1]-+b.split('_')[1])||(+a.split('_')[2]-+b.split('_')[2]));
+  const ks=Object.keys(B).filter(k=>+k.split('_')[0]===+t&&(!r||+k.split('_')[1]===+r)).sort((a,b)=>(+a.split('_')[1]-+b.split('_')[1])||(+a.split('_')[2]-+b.split('_')[2]));
   const keys=ks.map(k=>`<button class="k" onclick="ccScoreEdit('${esc(k)}',1)">${esc(k.split('_')[2])}<small>${L('Round')} ${esc(k.split('_')[1])}</small></button>`).join('');
-  el.innerHTML=scePickCss+`<div class="scp"><h1>✏️ ${L('Table')} ${t}</h1><div class="sub">${ks.length?L('Choose the board number'):L('No scores entered at this table yet')}</div><div class="g">${keys}</div><button class="bk" style="background:#555" onclick="scePickTable()">‹ ${L('Back')}</button></div>`; el.scrollTop=0;
+  el.innerHTML=scePickCss+`<div class="scp"><h1>✏️ ${L('Table')} ${t}${r?' · '+L('Round')+' '+r:''}</h1><div class="sub">${ks.length?L('Choose the board number'):L('No scores entered at this table yet')}</div><div class="g">${keys}</div><button class="bk" style="background:#555" onclick="${MOVFIX?'ccMoveBack()':'scePickTable()'}">‹ ${L('Back')}</button></div>`; el.scrollTop=0;
 };
 function nedCan(){ if(SRC==null) return getState().status==='finished'||RUN_OK; return SRC<getArchives().length; }
 // names and scores apart (the user, 2026-12-16): the one tapped asks the club password, every time, from every account
@@ -223,7 +223,7 @@ window.sceSave=async function(adj){
   const old=sceBoards()[X.key]||((window._sceOld||{}).key===X.key?{...window._sceOld.b}:{}), nb={...old,...d,vuln:f.vuln,adjusted:!!d.adjusted,status:'done',tdFix:Date.now()};
   Object.keys(nb).forEach(k=>{ if(nb[k]===null&&(k==='nsScore'||k==='ewScore')) delete nb[k]; });
   try{ await sceStore(X.key,nb); window._sceOld=null; }catch(err){ toast('❌ '+L('Not saved — please log in again')); return; }
-  sceClose(); toast('✅ '+L('Saved')); if(RUN_OK==='s'&&SRC==null){ scePickBoard(X.t); return; } const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
+  sceClose(); toast('✅ '+L('Saved')); if(RUN_OK==='s'&&SRC==null){ scePickBoard(X.t,window._sceR); return; } const y=(document.getElementById('ccLayer')||{}).scrollTop; ccResultsDraw(); const el=document.getElementById('ccLayer'); if(el&&y) el.scrollTop=y;
 };
 function pageHtml(withBar){
   const L=v=>window.i18nText?i18nText(v):v;
@@ -334,7 +334,7 @@ window.ccResultsShare=async function(){
   // no picture sharing here (a computer): the ranking as text
   window.open('https://wa.me/?text='+encodeURIComponent((window._ccShareTxt||'')+'\n\n'+link),'_blank','noopener');
 };
-window.ccResultsClose=function(){ if(window._ccResultsOnly){ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ P.closeClubs(); return; } }catch(e){} history.back(); return; } ccClose&&ccClose(); };
+window.ccResultsClose=function(){ MOVFIX=false; if(window._ccResultsOnly){ try{ const P=window.parent; if(P&&P!==window&&typeof P.closeClubs==='function'){ P.closeClubs(); return; } }catch(e){} history.back(); return; } ccClose&&ccClose(); };
 // ── the federation's file (the user, 2026-12-16): a tournament's results to send to the bridge federation,
 // a PBN 2.1 file (the user: "PBN olabilir"): the hands, each board's results with their match points or IMPs, the ranking
 const PBN_S={'♣':'C','♦':'D','♥':'H','♠':'S','NT':'NT','N':'NT'};
@@ -498,8 +498,8 @@ function movementHtml(){
   const pick=tpick+`<div class="mpick"><span>${L('Choose your pair')}:</span><a class="${MOVP==null&&MOVT==null?'on':''}" onclick="ccMovePair(null)">${L('All')}</a>${ids.map(id=>`<a class="${MOVP===id?'on':''}" title="${esc(P[id].name||'')}" onclick="ccMovePair('${id}')">${esc(pairNo(id))}</a>`).join('')}</div>`;
   let body='';
   if(MOVT!=null){
-    const rows=rounds.map(r=>{ const m=mv[r+'_'+MOVT]; if(!m) return ''; return `<tr class="${r===s.currentRound?'now':''}"><td>${r}</td><td class="nmc">${nm(m.ns)}</td><td class="nmc">${nm(m.ew)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td></tr>`; }).join('');
-    body=`<h2 class="tt">${L('Table')} ${MOVT}</h2><div class="resw"><table class="res mv"><tr><th>${L('Round')}</th><th>${L('Pair N/S')}</th><th>${L('Pair E/W')}</th><th>${L('Boards')}</th></tr>${rows}</table></div>`;
+    const rows=rounds.map(r=>{ const m=mv[r+'_'+MOVT]; if(!m) return ''; return `<tr class="${r===s.currentRound?'now':''}"><td>${r}</td><td class="nmc">${nm(m.ns)}</td><td class="nmc">${nm(m.ew)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td><td class="fx"><button onclick="ccMoveFix(${MOVT},${r})" title="${esc(L('Correct the score'))}">✏️</button></td></tr>`; }).join('');
+    body=`<h2 class="tt">${L('Table')} ${MOVT}</h2><div class="resw"><table class="res mv"><tr><th>${L('Round')}</th><th>${L('Pair N/S')}</th><th>${L('Pair E/W')}</th><th>${L('Boards')}</th><th>✏️</th></tr>${rows}</table></div>`;
   } else if(MOVP){
     const rows=rounds.map(r=>{ const t=Object.keys(mv).find(k=>+k.split('_')[0]===r&&(mv[k].ns===MOVP||mv[k].ew===MOVP)); if(!t) return `<tr class="${r===s.currentRound?'now':''}"><td>${r}</td><td colspan="4">${byePairs(r).includes(MOVP)?'☕ '+L('Sits out (bye)'):'—'}</td></tr>`; const m=mv[t], ns=m.ns===MOVP; return `<tr class="${r===s.currentRound?'now':''}"><td>${r}</td><td><b>${t.split('_')[1]}</b></td><td>${ns?L('North–South'):L('East–West')}</td><td class="nmc">${nm(ns?m.ew:m.ns)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td></tr>`; }).join('');
     body=`<h2 class="tt">${esc(pairNo(MOVP))} · ${esc(P[MOVP]&&P[MOVP].name||'')}</h2><div class="resw"><table class="res mv"><tr><th>${L('Round')}</th><th>${L('Table')}</th><th>${L('Seat')}</th><th>${L('Opponents')}</th><th>${L('Boards')}</th></tr>${rows}</table></div>`;
@@ -512,7 +512,7 @@ function movementHtml(){
     const anyBye=rounds.some(r=>byePairs(r).length), byeCell=r=>{ const b=byePairs(r); return b.length?b.map(id=>`<b>${esc(pairNo(id))}</b>${fn(id)?`<i>${fn(id)}</i>`:''}`).join(''):'—'; };
     const sch=`<h2 class="tt">${L('Schema')}</h2><div class="resw"><table class="res msch"><tr><th>${L('Round')}</th>${tables.map(t=>`<th>${L('Table')} ${t}</th>`).join('')}${anyBye?`<th>☕ ${L('Sits out (bye)')}</th>`:''}</tr>${rounds.map(r=>`<tr class="${r===s.currentRound?'now':''}"><td><b>${r}</b></td>${tables.map(t=>`<td>${cell(mv[r+'_'+t])}</td>`).join('')}${anyBye?`<td class="bye">${byeCell(r)}</td>`:''}</tr>`).join('')}</table></div><div class="mschn">${L('Pairs: North–South – East–West')} · 🂠 ${L('Boards')}</div>`;
     body=sch+rounds.map(r=>{ const ts=Object.keys(mv).filter(k=>+k.split('_')[0]===r).map(k=>+k.split('_')[1]).sort((a,b)=>a-b);
-      return `<h2 class="tt${r===s.currentRound?' now':''}">${L('Round')} ${r}</h2><div class="resw"><table class="res mv"><tr><th>${L('Table')}</th><th>${L('Pair N/S')}</th><th>${L('Pair E/W')}</th><th>${L('Boards')}</th></tr>${ts.map(t=>{ const m=mv[r+'_'+t]; return `<tr><td><b>${t}</b></td><td class="nmc">${nm(m.ns)}</td><td class="nmc">${nm(m.ew)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td></tr>`; }).join('')}${byePairs(r).map(id=>`<tr class="byer"><td>☕</td><td class="nmc" colspan="3">${nm(id)} · ${L('Sits out (bye)')}</td></tr>`).join('')}</table></div>`; }).join('');
+      return `<h2 class="tt${r===s.currentRound?' now':''}">${L('Round')} ${r}</h2><div class="resw"><table class="res mv"><tr><th>${L('Table')}</th><th>${L('Pair N/S')}</th><th>${L('Pair E/W')}</th><th>✏️</th></tr>${ts.map(t=>{ const m=mv[r+'_'+t]; return `<tr><td><b>${t}</b></td><td class="nmc">${nm(m.ns)}</td><td class="nmc">${nm(m.ew)}</td><td>${m.boardStart}${m.boardEnd!==m.boardStart?' – '+m.boardEnd:''}</td><td class="fx"><button onclick="ccMoveFix(${t},${r})" title="${esc(L('Correct the score'))}">✏️</button></td></tr>`; }).join('')}${byePairs(r).map(id=>`<tr class="byer"><td>☕</td><td class="nmc" colspan="4">${nm(id)} · ${L('Sits out (bye)')}</td></tr>`).join('')}</table></div>`; }).join('');
   }
   return `<div class="ccr">${head}<h2 class="tt">${esc(s.name||L('Tournament'))}</h2>${pick}${body}</div>`;
 }
@@ -524,9 +524,17 @@ const MOV_CSS=`.ccr .mpick{display:flex;flex-wrap:wrap;align-items:center;gap:6p
 .ccr .msch td.bye{background:#fdf0e6}.ccr .mv tr.byer td{background:#fdf0e6;color:#7a4a1d;font-weight:600}
 .ccr .msch th,.ccr .msch td{text-align:center;border-left:1px solid #d6e2da;padding:6px 4px;white-space:nowrap}.ccr .msch th:first-child,.ccr .msch td:first-child{border-left:0}.ccr .msch td b{display:block;font-size:1.15rem;color:#1d5534}.ccr .msch td small{display:block;color:#5b6b61;font-size:.8rem}.ccr .msch td i{display:block;font-style:normal;color:#24382c;font-size:.78rem;line-height:1.25;white-space:nowrap;margin:2px auto}.ccr .msch td i+i{border-top:1px dashed #cfdcd3;padding-top:2px}
 .ccr .msch tr.now td{padding:12px 8px;border-top:3px solid #d4a017;border-bottom:3px solid #d4a017}.ccr .msch tr.now td b{font-size:1.7rem}.ccr .msch tr.now td i{font-size:1rem;font-weight:600}.ccr .msch tr.now td small{font-size:1rem;font-weight:700;color:#1d5534}.ccr .msch tr.now td:first-child b{font-size:1.9rem;color:#b8860b}
+.ccr .mv td.fx{padding:4px}.ccr .mv td.fx button{min-width:44px;min-height:40px;border-radius:10px;border:2px solid #d4a017;background:#fff8e1;font-size:1.15rem;cursor:pointer}.ccr .mv th:last-child{width:52px}
 .ccr .mschn{color:#5b6b61;font-size:.85rem;margin:6px 0 14px}.ccr .tt.now{color:#b8860b}.ccr .inone{color:#777;padding:20px 0}`;
 window.ccMoveTable=function(t){ MOVT=MOVT===t?null:t; MOVP=null; const el=layerEl(); el.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; };
 window.ccMovePair=function(id){ MOVP=id; MOVT=null; const el=layerEl(); el.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; };
+let MOVFIX=false;
+window.ccMoveFix=async function(t,r){
+  if(!MOVFIX){ try{ _tdOk=0; }catch(e){} const ok=typeof bmTdAuth==='function'&&await bmTdAuth(); try{ _tdOk=0; }catch(e){} if(!ok) return; MOVFIX=true; }
+  try{ await Promise.all(['hands','dd','boards','pairs','movements','state'].map(k=>DB.get(k))); }catch(e){}
+  SRC=null; RUN_OK='s'; NED='s'; layerEl(); scePickBoard(t,r);
+};
+window.ccMoveBack=function(){ RUN_OK=false; NED=false; window._sceR=null; ccMovementPage(); };
 window.ccMovementPage=async function(){
   try{ await Promise.all(['state','movements','pairs'].map(k=>DB.get(k))); }catch(e){}
   const el=layerEl(); el.innerHTML=`<style>${CSS}${MOV_CSS}</style>${movementHtml()}`; el.scrollTop=0;

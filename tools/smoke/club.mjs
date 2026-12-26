@@ -159,6 +159,15 @@ try {
       ccScoreEdit(k, 1); await new Promise(r => setTimeout(r, 300)); const box = document.getElementById('sceBox'); const empty = box && boardForm.level == null && !boardForm.isPass; sceClose(); _cache['boards'] = keep; ccResultsClose && ccResultsClose();
       return empty ? '' : 'the score correction did not open an empty BridgeScore screen'; });
     if (run) fail(spec + ': ' + run);
+    // the movement page: every table row has ✏️ → the club password → that table's boards of that round (the user, 2026-12-26)
+    const mvf = await f.evaluate(async () => { startSession = async () => true; await ccMovementPage(); const bt = document.querySelector('#ccLayer button[onclick^="ccMoveFix(1,1)"]'); if (!bt) return 'the movement page has no ✏️ score correction';
+      const keep = _cache['boards']; const p = ccMoveFix(1, 1); for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); if (!document.getElementById('tdPw')) return 'the movement ✏️ did not ask the club password'; _tdPwRes('pw'); await p;
+      _cache['boards'] = { ...(_cache['boards'] || {}), '1_1_1': { contract: '3NT S =', level: 3, suit: 'NT', declarer: 'S', result: 0, nsScore: 400, ewScore: -400, status: 'done' }, '1_2_9': { contract: '1NT N =', status: 'done', nsScore: 90, ewScore: -90 } }; scePickBoard(1, 1);
+      const bs = [...document.querySelectorAll('#ccLayer .scp button[onclick^="ccScoreEdit"]')].map(b => b.getAttribute('onclick'));
+      const back = document.querySelector('#ccLayer .scp .bk'); const ok = bs.length && bs.every(x => x.includes("'1_1_")) && back && /ccMoveBack/.test(back.getAttribute('onclick'));
+      ccMoveBack(); await new Promise(r => setTimeout(r, 300)); const again = !!document.querySelector('#ccLayer button[onclick^="ccMoveFix"]'); _cache['boards'] = keep; ccResultsClose && ccResultsClose();
+      return !ok ? 'the movement ✏️ did not list only that round\'s boards of the table' : again ? '' : 'Back did not return to the movement page'; });
+    if (mvf) fail(spec + ': ' + mvf);
     // ⏱ the round timer (default 7 minutes a board): table 1's phone shows the time left and writes the round's start once
     let tmr = ''; for (let i = 0; i < 20 && !/⏱ \d+:\d\d/.test(tmr); i++) { await wait(300); tmr = await f.evaluate(() => { const e = document.querySelector('.bm3-tm') || document.getElementById('bmTimer'); return e && e.style.display !== 'none' ? e.textContent : ''; }); }
     if (!/⏱ \d+:\d\d/.test(tmr)) fail(spec + ', table 1: the round timer is not shown');
