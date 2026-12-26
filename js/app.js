@@ -1400,6 +1400,8 @@ function botBoardEnd(e) {
   else if (ours) botSay(p, e.c.decl === p ? T('Sorry partner, my fault.') : T('Unlucky.'), 1500);
   else if (!made) botSay(p, T('Nice defence, partner! 👍'), 1500);
 }
+// your points and shape beside "Your call" (the user, 2026-12-26)
+function myHandTxt() { try { const h = G.deal[U()] || []; if (!h.length) return ''; const hcp = h.reduce((a, c) => a + Math.max(0, (c % 13) - 8), 0), L = [3, 2, 1, 0].map(s => h.filter(c => Math.floor(c / 13) === s).length); return ' · ' + T('{0} points', hcp) + ' · ' + L.join('-'); } catch (e) { return ''; } }
 function seatLabel(seat) {
   const g = G.play, tags = [];
   if (seat === G.dealer && G.phase === 'bid') tags.push('<span class="tag">D</span>');
@@ -1550,7 +1552,7 @@ function renderTable() {
     else if (G.phase === 'bid' && G.deal && G.deal[seat]) inner = backs(G.deal[seat].length);   // wider screens show the players beside you while bidding
     el.innerHTML = seatLabel(seat) + inner;
   }
-  $('table').classList.toggle('bidding', G.phase === 'bid');
+  $('table').classList.toggle('bidding', G.phase === 'bid'); document.body.classList.toggle('bidph', G.phase === 'bid');
   const C = $('center');
   $("table").classList.toggle("lobby", G.phase === "lobby" || G.phase === "idle"); document.body.classList.toggle("inlobby", G.phase === "lobby" || G.phase === "idle");
   if (G.phase === "lobby" || G.phase === "idle") { C.innerHTML = G.phase === "idle" ? idleHtml() : lobbyHtml(); return; }
@@ -1621,7 +1623,10 @@ function renderBidbox() {
   const lv =[1, 2, 3, 4, 5, 6, 7].map(l => `<button data-lvl="${l}" class="${ui.selLvl === l ? 'sel' : ''}" ${L.some(c => isNum(c) && LV(c) === l) ? '' : 'disabled'}>${l}</button>`).join('');
   const sts = [0, 1, 2, 3, 4].map(s => { const c = ui.selLvl ? B(ui.selLvl, s) : -1; return `<button data-call="${c}" class="st s${s}${red(s) ? " r" : ""}${s === 4 ? ' nt' : ''}" ${ui.selLvl && L.includes(c) ? '' : 'disabled'}>${STR[s]}</button>`; }).join('');
   // two rows, as on the big bridge sites: Pass, X, XX and the levels; then the suits of the chosen level
-  let html = pracHintHtml() + `<div class="row r1"><button data-call="P" class="pass">${T("Pass")}</button><button data-call="X" class="dbl" title="${T("Double")}" ${L.includes("X") ? "" : "disabled"}>X</button><button data-call="XX" class="rdbl" title="${T("Redouble")}" ${L.includes("XX") ? "" : "disabled"}>XX</button>${lv}</div><div class="row r2">${sts}</div>`;
+  // three rows (the user, 2026-12-26; the familiar bridge layout, our own look): the levels, the suits of the chosen level, then Pass / X / XX (and ! Explain at an online table)
+  const alB = online() ? `<button id="bAlert" class="alb${ui.alertOn ? ' sel' : ''}">! ${T('Explain')}</button>` : '';
+  let html = pracHintHtml() + `<div class="row r1 lvr">${lv}</div><div class="row r2">${sts}</div><div class="row r3"><button data-call="P" class="pass">${T("Pass")}</button><button data-call="X" class="dbl" title="${T("Double")}" ${L.includes("X") ? "" : "disabled"}>X</button><button data-call="XX" class="rdbl" title="${T("Redouble")}" ${L.includes("XX") ? "" : "disabled"}>XX</button>${alB}</div>`
+    + (online() && ui.alertOn ? `<div class="row alrow"><input id="alTxt" maxlength="80" placeholder="${T('What your next call means (the opponents see it)')}"></div>` : '');
   // what the calls of the chosen level mean, before one is made (the call under the mouse shows in #bidHover)
   const mean = c => { const m = E.explainCall(G.auction, U(), c, G.cards) || {}; return `<div class="bpk"><b>${callHtml(c)}</b> ${symText(bidTxt(m.t || ''))}</div>`; };
   html += `<div class="bpeek" id="bidHover" hidden></div>` + (ui.selLvl && SET.expl ? `<div class="bpeek">${[0, 1, 2, 3, 4].map(st => B(ui.selLvl, st)).filter(c => L.includes(c)).map(mean).join('')}</div>` : '');
@@ -1732,7 +1737,7 @@ function renderStatus() {
   const nameOf = seat => { if (!online()) return SEAT[seat]; const o = Net.owner(seat), at = Object.keys(Net.st.names).find(k => (Net.guest ? Net.st.ctl[k] : (Net.st.seats[k] || "robot")) === o); return o !== "robot" && at != null ? Net.st.names[at] : SEAT[seat]; };
   if (G.rtv) { const b = G.rtv.b; s = '🔴 ' + rtSysName(b.sys) + ' · ' + rtConv(b) + ' · ' + T('Board {0} of {1}', b.k, b.of); }   // the end of a board: in the middle of the table (rtDoneHtml)
   else if (G.watch && (G.phase === 'bid' || G.phase === 'play')) s = '🤖 ' + T('The robots are playing this deal — watch');
-  else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') : waitTxt(bidTurn(), nameOf) || T('{0} is thinking…', nameOf(bidTurn()));
+  else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') + myHandTxt() : waitTxt(bidTurn(), nameOf) || T('{0} is thinking…', nameOf(bidTurn()));
   else if (G.phase === "play" && ui.ask) s = T("Do you agree?");
   else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
   else if (G.phase === "idle") s = T("Press Start to deal");
