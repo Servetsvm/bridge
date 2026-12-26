@@ -1,0 +1,31 @@
+// A test copy of a club's members' online tournament (the user, 2026-12-26: "open me a test tournament for tomorrow").
+// create: ot/<club>/<id> = the source's settings, name "Test", starts in N minutes, info.test (only Servet sees it);
+//         the club's current tournament data is saved first (bm/otBak/<id>), because the evening is copied to the club.
+// delete: the test is removed (and never copied again), its archive entry removed, the saved club data put back.
+const DB = process.env.DB, S = process.env.SECRET, C = process.env.C, MODE = process.env.MODE;
+const u = p => `${DB}/${p}.json?auth=${S}`;
+const get = async p => (await fetch(u(p))).json();
+const put = async (p, v) => { const r = await fetch(u(p), { method: 'PUT', body: JSON.stringify(v) }); console.log('put', p.split('/').slice(-2).join('/'), r.status); };
+const del = async p => { const r = await fetch(u(p), { method: 'DELETE' }); console.log('del', p.split('/').slice(-2).join('/'), r.status); };
+if (!/^[a-z0-9-]+$/.test(C || '')) throw new Error('bad club id');
+const bm = `gate/clubs/${C}/bm`, KEYS = ['state', 'pairs', 'movements', 'boards', 'hands'];
+if (MODE === 'create') {
+  const src = process.env.SRC, min = Math.max(3, Math.min(120, +process.env.MIN || 10));
+  const info = await get(`ot/${C}/${src}/info`); if (!info || !info.n) throw new Error('no source tournament');
+  const id = 'test' + Date.now().toString(36);
+  const bak = {}; for (const k of KEYS) bak[k] = await get(`${bm}/${k}`);
+  await put(`${bm}/otBak/${id}`, { at: Date.now(), d: JSON.stringify(bak) });
+  const ni = { ...info, n: 'Test · ' + info.n, at: Date.now() + min * 60e3, test: 1 }; delete ni.rep; delete ni.page;
+  await put(`ot/${C}/${id}/info`, ni);
+  console.log('TEST', id, 'starts', new Date(ni.at).toISOString(), 'mov', ni.mov, 'sys', ni.sys);
+} else if (MODE === 'delete') {
+  const L = await get(`ot/${C}`) || {};
+  for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && L[k].info && L[k].info.test)) {
+    await put(`${bm}/otGone/${id}`, true); await del(`ot/${C}/${id}`);
+    const arc = await get(`${bm}/archives`);
+    if (Array.isArray(arc)) { const n = arc.filter(a => !(a && a.state && a.state.online && a.state.online.tid === id)); if (n.length !== arc.length) await put(`${bm}/archives`, n); }
+    const st = await get(`${bm}/state`), b = await get(`${bm}/otBak/${id}`);
+    if (b && b.d && (!st || !st.online || st.online.tid === id)) { const bak = JSON.parse(b.d); for (const k of KEYS) bak[k] == null ? await del(`${bm}/${k}`) : await put(`${bm}/${k}`, bak[k]); }
+    await del(`${bm}/otBak/${id}`); console.log('removed', id);
+  }
+} else throw new Error('mode create|delete');

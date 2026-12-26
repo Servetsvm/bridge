@@ -1,0 +1,36 @@
+# A test copy of a members' online tournament for Servet (only he sees it), and its removal afterwards.
+# Run: Actions → "Online: test tournament" → mode create (club, source tournament id, minutes) / delete (club).
+name: "Online: test tournament"
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: create or delete
+        required: true
+        default: create
+      club:
+        description: club id
+        required: true
+        default: alanya-bric-w6n4
+      src:
+        description: source tournament id (create)
+        required: false
+        default: my4gwrin
+      min:
+        description: starts in minutes (create)
+        required: false
+        default: "10"
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/ottest/ottest.mjs
+        env:
+          SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
+          DB: https://bridgetable-89b1a-default-rtdb.europe-west1.firebasedatabase.app
+          MODE: ${{ github.event.inputs.mode }}
+          C: ${{ github.event.inputs.club }}
+          SRC: ${{ github.event.inputs.src }}
+          MIN: ${{ github.event.inputs.min }}
