@@ -242,6 +242,9 @@ async function quickEntry(){
   const s=getState(), live=[{club:CLUB_ID,n:String(s.name||''),c:CLUB_NAME||'',tb:s.tableCount||2,p:'00',ts:Date.now(),q:1}];
   await renderEntry(live);
 }
+// the South player's club name at a table this round (its NS pair's second name; a table taken before 2026-12-26 has no name in its lock)
+function southOf(mv,pr,k){ try{ const m=(mv||{})[k], p=m&&(pr||{})[m.ns]; const x=String((p&&p.name)||'').split(' & '); const v=(x[1]||'').trim(); return v&&!/^(NS|EW|Pair|Par|Çift)\s*\d+$/i.test(v)?v:''; }catch(e){ return ''; } }
+window.southOf=southOf;
 async function renderEntry(live){
   document.body.classList.add('bg-device');   // the BridgeScore look from the entry screen on
   const g=document.getElementById('clubGate'); g.style.display='block';
@@ -252,7 +255,7 @@ async function renderEntry(live){
   // the tables someone took this round are not offered
   // the tables someone took this round: shown grey with the phone's name (the user, 2026-12-08: no table numbers at all, only TD);
   // the number of tables from the tournament itself when the live record has none
-  const taken=await Promise.all(live.map(async t=>{ try{ const [st,lk]=await Promise.all(['state','tableLocks'].map(async k=>{ const r=await fetch(await fbRootUrl('/clubs/'+t.club+'/bm/'+k+'.json'),{cache:'no-store'}); return r.ok?await r.json():null; })); const r=st&&st.currentRound; const t0=Date.parse((st&&st._startedAt)||0)||0; const m=new Map(); Object.keys(lk||{}).filter(k=>r&&k.startsWith(r+'_')&&((lk[k]&&lk[k].lockedAt)||0)>=t0).forEach(k=>m.set(+k.split('_')[1],(lk[k]&&lk[k].s)?String(lk[k].s):String((lk[k]&&lk[k].n)||'').split(' ')[0]||'🔒')); m.tc=(st&&st.tableCount)||0; return m; }catch(e){ const m=new Map(); m.tc=0; return m; } }));
+  const taken=await Promise.all(live.map(async t=>{ try{ const [st,lk,mv,pr]=await Promise.all(['state','tableLocks','movements','pairs'].map(async k=>{ const r=await fetch(await fbRootUrl('/clubs/'+t.club+'/bm/'+k+'.json'),{cache:'no-store'}); return r.ok?await r.json():null; })); const r=st&&st.currentRound; const t0=Date.parse((st&&st._startedAt)||0)||0; const m=new Map(); Object.keys(lk||{}).filter(k=>r&&k.startsWith(r+'_')&&((lk[k]&&lk[k].lockedAt)||0)>=t0).forEach(k=>m.set(+k.split('_')[1],(lk[k]&&lk[k].s)?String(lk[k].s):southOf(mv,pr,k)||String((lk[k]&&lk[k].n)||'').split(' ')[0]||'🔒')); m.tc=(st&&st.tableCount)||0; return m; }catch(e){ const m=new Map(); m.tc=0; return m; } }));
   // each club by its name; its table numbers (and Admin) open when it is tapped
   box.innerHTML=live.map((t,k)=>`<div class="bg-entry${live.length===1?' open':''}"><button type="button" class="bg-entry-name" onclick="this.parentNode.classList.toggle('open')">🏛 ${cleanData(t.c||'')}${t.n?' <small>'+cleanData(t.n)+'</small>':''}</button>
     <div class="bg-entry-body"><div class="bg-entry-lbl">Table No</div>

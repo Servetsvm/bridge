@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1070`, kulüpler `kulup-v381`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1071`, kulüpler `kulup-v382`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1070`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Süren turnuvada da (kilidinde `s` olmayan masa) Masa No ekranı Güney'in kulüp adını gösterir: `southOf(mv,pr,k)` (club-auth.js) masanın bu turdaki KG çiftinin ikinci adı ("Kuzey & Güney"); yoksa BridgePlay adı. Alanya 26.12 verisiyle (yalnız okuma) masa 1 M Pehlivan, masa 4 F Yolcu. v1071 / kulup-v382.
 - Masa No ekranında (kırmızı masa düğmeleri ve 🔴 Alınmış masalar) BridgePlay adı yerine Güney'de kulüp listesinden seçilen ad (kullanıcının ekranı, Alanya: Metin, samihoca…): masa kilidinde yeni alan `s` (`lockTable` → `bgOwnName`, `bgOwnSet` bu telefonun kilidine de yazar); bütün ekranlar `l.s||l.n` (TD masalar, Ekran, "başka telefonda"). `n` (BridgePlay adı) masayı aynı adla geri almak için kaldı. club.mjs denetler; club 3½, follow, smoke geçti. v1070 / kulup-v381.
 - **📅 Aylık sıralama** (kullanıcı): kulüp Sonuçlar ve Kulüp raytingi sekmelerinin yanında üçüncü sekme (`ccMonthPage`, `monthHtml`, results-page.js): ‹ ay › seçimi (turnuvası olan aylar), o ayın çift turnuvalarında kazanılan rayting yer puanları (`clubRating` `h` kayıtlarından, yıllık azalma yok), eşitlikte ortalama % yüksek olan, sonra çok turnuva; ilk üç 🥇🥈🥉 sarı satır, ada basınca oyuncu sayfası. 2 yazı 12 dil. club.mjs denetler (`CLUB_SHOT` ekran görüntüsü). v1068 / kulup-v379.
 - Aylık sıralamada 📲 WhatsApp düğmesi (kullanıcı): ay başlığının altında; sonuç sayfasındaki gibi resim (`ccShareImg`: başlık "Aylık sıralama · Ay Yıl", sütunlar #, Oyuncu, %, Puan kalın) `ccResultsShare` ile paylaşılır, PC'de yazı + link. club.mjs düğmeyi ve resmi denetler (`CLUB_SHOT` → `-wa.png`). v1069 / kulup-v380.
