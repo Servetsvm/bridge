@@ -588,7 +588,7 @@ function otMemListHtml() {
         ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemAt('${id}')">⏰ ${otL('Change the day and time')}</button>`}
         ${pl && !ended ? `<button class="btn" style="min-height:44px;font-size:.95rem;background:#c0392b;color:#fff;font-weight:700" onclick="otEndNow('${id}',${d})">⏹ ${otL('End now')}</button>` : ''}
         ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem;background:#fff8e1;border:2px solid #d4a017;font-weight:700" onclick="otMemEdit('${id}')">✏️ ${otL('Change the tournament')}</button>`}
-        ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem;background:#e8f5e9;border:2px solid #2e7d4f;font-weight:700" onclick="otMemBoards('${id}')">🃏 ${otL('Boards')}: ${t.info.deals && t.info.deals.length ? (t.info.dk === 'conv' ? '🎯 ' + otL('conventions') : '📂 ' + otL('hand file')) : '🎲 ' + otL('Random')}</button>`}
+        ${pl || ended ? '' : otMemBoardsRow(id, t.info)}
         <button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemDel('${id}')">🗑 ${otL('Delete')}</button></div></div>`;
   }).join('');
 }
@@ -626,6 +626,25 @@ window.otMemEditOk = async function (id) {
    conventions chosen for its system, each convention on at least one board (kulupler/dealgen.js, one board at a time aimed at it);
    info.deals = 'N:…' strings, info.conv = the conventions (the robots play them too), info.dk = 'file' | 'conv'.
    The double dummy needs nothing: it is worked out when a board is opened in the results. */
+// on the card (the user, 2026-12-26: "no way to delete or change the conventions"): what the boards are, the conventions by name,
+// ✏️ change and 🗑 remove (back to random boards)
+function otMemBoardsRow(id, i) {
+  const has = i.deals && i.deals.length, cv = i.dk === 'conv', nm = k => (((OT.meta || {}).convs || []).find(c => c.k === k) || {}).n || k;
+  if (!OT.meta && cv) otMeta().then(otTdRedraw);
+  const box = 'border:2px solid #2e7d4f;background:#e8f5e9;border-radius:12px;padding:8px 10px;margin-top:6px;width:100%';
+  const bt = 'min-height:44px;font-size:.95rem;font-weight:700';
+  const what = has ? (cv ? '🎯 ' + otL('Conventions') + ' (' + (i.conv || []).length + ')' : '📂 ' + otL('Hand file') + ' (' + i.deals.length + ')') : '🎲 ' + otL('Random boards');
+  return `<div style="${box}"><div style="font-weight:700;font-size:1rem">🃏 ${otL('Boards')}: ${what}</div>
+    ${cv ? `<div style="margin:4px 0;font-size:.92rem">${(i.conv || []).map(k => cleanData(nm(k))).join(' · ')}</div>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" style="${bt};background:#fff8e1;border:2px solid #d4a017" onclick="otMemBoards('${id}')">✏️ ${otL(has ? 'Change' : 'Choose the boards')}</button>
+    ${has ? `<button class="btn" style="${bt};background:#fdecea;border:2px solid #c0392b;color:#a93226" onclick="otMemBoardsDel('${id}')">🗑 ${otL(cv ? 'Remove the conventions' : 'Remove the hand file')}</button>` : ''}</div></div>`;
+}
+window.otMemBoardsDel = async function (id) {
+  const t = (OT.list || {})[id]; if (!t) return;
+  if (!await otAsk(otL(t.info.dk === 'conv' ? 'Remove the conventions' : 'Remove the hand file') + '?<br>' + otL('Random boards'))) return;
+  try { await otPut('/' + id + '/info', { deals: null, dk: null, conv: null }, 'PATCH'); toast('✅ ' + otL('Saved')); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); }
+  catch (e) { toast('❌ ' + otL('Could not save')); }
+};
 window.otMemBoards = async function (id) {
   const t = (OT.list || {})[id]; if (!t) return; const i = t.info || {};
   OT.bId = id; OT.deals = null; OT.bMode = i.deals && i.deals.length ? (i.dk === 'conv' ? 'conv' : 'file') : 'rnd';
