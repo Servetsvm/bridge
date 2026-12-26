@@ -602,7 +602,7 @@
     "or choose a card:":"ya da bir kart seç:",
     "The picture is too large":"Resim çok büyük",
     "Not a picture":"Bu bir resim değil",
-    "Club settings":"Kulüp ayarları",
+    "Club settings":"Kulüp ayarları","Monthly ranking":"Aylık sıralama","Monthly ranking: the club rating points earned in this month's tournaments; equal points: the higher average %.":"Aylık sıralama: bu ayın turnuvalarında kazanılan kulüp raytingi puanları; puan eşitse ortalama yüzdesi yüksek olan önde.",
     "🔴 Tables taken":"🔴 Alınmış masalar",
     "👉 Only the player sitting South taps their table number.":"👉 Yalnız Güney'de oturan oyuncu masa numarasına dokunsun.",
     "📲 Send to the WhatsApp group":"📲 WhatsApp grubuna gönder",

@@ -246,6 +246,11 @@ try {
       if (ax) fail(spec + ', results page Average: ' + ax);
       const ab2 = (BM().archives.find(a => a && a.state && a.state._startedAt === started) || { boards: {} }).boards[k1], cb2 = BM().boards[k1];
       if (!ab2 || !cb2 || cb2.contract !== 'ADJ(A+/A-)' || ab2.nsScore !== 'A+' || !cb2.adjusted) fail(`${spec}, results page Average was not saved (${JSON.stringify(cb2)}, archive ${ab2 && ab2.nsScore})`); }
+    // 📅 Monthly ranking (the user, 2026-12-26): this tournament's month, a row per player
+    { const mx = await f.evaluate(async () => { await ccMonthPage(); const t = document.querySelector('#ccLayer .rtabs a.on'); const n = document.querySelectorAll('#ccLayer table.rtg tbody tr').length;
+        return (!t || !/📅/.test(t.textContent)) ? 'no monthly tab' : n ? '' : 'no players in the monthly ranking'; }).catch(e => e.message);
+      if (mx) fail(spec + ', monthly ranking: ' + mx);
+      if (process.env.CLUB_SHOT) await page.screenshot({ path: process.env.CLUB_SHOT }); }
     // Neuberg: board 1 at three tables, board 2 at two → board 2's top 2 scaled to 4: (2+1)·3/2 − 1 = 3.5
     const nbx = await f.evaluate(() => { const M = { '1_1': { ns: 'a', ew: 'x' }, '1_2': { ns: 'b', ew: 'y' }, '1_3': { ns: 'c', ew: 'z' } };
       const B = { '1_1_1': { status: 'done', nsScore: 100 }, '2_1_1': { status: 'done', nsScore: 50 }, '3_1_1': { status: 'done', nsScore: 0 }, '1_1_2': { status: 'done', nsScore: 10 }, '2_1_2': { status: 'done', nsScore: 0 } };

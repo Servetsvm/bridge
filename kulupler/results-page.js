@@ -453,7 +453,7 @@ function indexHtml(){
   const dd=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="ihead"><span></span><h1>${L('Results')}</h1><span></span></div><div class="iclub">${esc(CLUB_NAME||'')}</div>
-    <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasOnl?`<a class="${IDXT==='onl'?'on':''}" onclick="ccResultsTab('onl')">🌐 ${L('Online tournament')}</a>`:''}${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a></div>
+    <div class="rtabs"><a class="${IDXT==='res'?'on':''}" onclick="ccResultsTab('res')">📄 ${L('Results')}</a>${hasOnl?`<a class="${IDXT==='onl'?'on':''}" onclick="ccResultsTab('onl')">🌐 ${L('Online tournament')}</a>`:''}${hasTeam?`<a class="${IDXT==='team'?'on':''}" onclick="ccResultsTab('team')">🏆 ${L('Team match')}</a>`:''}${hasOne?`<a class="${IDXT==='one'?'on':''}" onclick="ccResultsTab('one')">🪑 ${L('Single table')}</a>`:''}<a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a><a onclick="ccMonthPage()">📅 ${L('Monthly ranking')}</a></div>
     ${IDXT==='res'&&getState().status==='running'?`<div style="background:#fff7e0;border:2px solid #d4a017;border-radius:12px;margin:8px 0;padding:10px 12px"><div style="font-weight:800;color:#1d5534;margin-bottom:8px">🟢 ${esc(getState().name||L('Tournament'))} · 🔑 TD</div><div class="nedbar" style="justify-content:flex-start;margin:0"><button class="nedgo" onclick="ccRunOpen('n')">✏️ ${L('Correct the names')}</button><button class="nedgo" onclick="ccRunOpen('s')">✏️ ${L('Correct the score')}</button></div></div>`:''}
     ${years.length?`<div class="ytabs">${years.map(y=>`<a class="${y===IDXY?'on':''}" onclick="ccResultsYear(${y})">${y}</a>`).join('')}</div>
     ${months.map(m=>`<div class="imon">${esc(m.t)}</div><div>${m.rows.map(x=>`<div class="ir" onclick="ccResultsPage(${x.i})"><span>${dd(x.d)}</span><a href="#" onclick="return false">${esc(x.name)}</a></div>`).join('')}</div>`).join('')}`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
@@ -586,7 +586,7 @@ function ratingHtml(){
   const L=v=>window.i18nText?i18nText(v):v, R=Object.values(clubRating()).sort(rtSort), mx=R.length?R[0].r:0;
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="iclub">${esc(CLUB_NAME||'')}</div>
-    <div class="rtabs"><a onclick="ccResultsIndex()">📄 ${L('Results')}</a><a class="on">🏅 ${L('Club rating')}</a></div>
+    <div class="rtabs"><a onclick="ccResultsIndex()">📄 ${L('Results')}</a><a class="on">🏅 ${L('Club rating')}</a><a onclick="ccMonthPage()">📅 ${L('Monthly ranking')}</a></div>
     ${R.length?`<table class="rank rtg"><thead><tr><th>#</th><th>${L('Player')}</th><th>${L('Rating')}</th><th>${L('Total')}</th><th>${L('Tournaments')}</th></tr></thead><tbody>${R.map((e,k)=>`<tr><td>${k+1}</td><td class="nm" onclick="ccPlayerPage('${esc(rtKey(e.n)).replace(/'/g,"\\'")}')">${rtCard(e,mx)}${esc(e.n)}</td><td class="n"><b>${rtN(e.r)}</b></td><td class="n">${rtN(e.t)}</td><td class="n">${e.g}</td></tr>`).join('')}</tbody></table><div class="rtnote">${L('Rating points: in each tournament the first half of the field earns points (as WBF / EBL master points). Every new year older points lose 15%; the total never falls.')}</div>`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
 function playerHtml(key){
@@ -602,4 +602,29 @@ function playerHtml(key){
 }
 window.ccRatingPage=async function(){ try{ await Promise.all([DB.get('archives'),DB.get('playerdb')]); }catch(e){} const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${ratingHtml()}`; el.scrollTop=0; };
 window.ccPlayerPage=function(key){ const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}</style>${playerHtml(key)}`; el.scrollTop=0; };
+// the monthly ranking (the user, 2026-12-26): the club rating's place points, only one month's pair tournaments (no yearly loss);
+// equal points → the higher average %, then more tournaments
+let MONV=null;
+function monthHtml(){
+  const L=v=>window.i18nText?i18nText(v):v, R=Object.values(clubRating());
+  const loc={tr:'tr-TR',no:'nb-NO',es:'es-ES',fr:'fr-FR',it:'it-IT',de:'de-DE',ru:'ru-RU',pl:'pl-PL',zh:'zh-CN',sv:'sv-SE',fi:'fi-FI'}[(()=>{ try{ return localStorage.getItem('bricskor_language'); }catch(e){ return ''; } })()]||'en-GB';
+  const mk=d=>{ const x=new Date(d); return x.getFullYear()*12+x.getMonth(); };
+  const ms=[...new Set(R.flatMap(e=>e.h.map(h=>mk(h.d))))].sort((a,b)=>b-a);
+  if(!ms.includes(MONV)) MONV=ms[0];
+  const rows=R.map(e=>{ const h=e.h.filter(x=>mk(x.d)===MONV); return h.length?{e,p:h.reduce((a,x)=>a+x.pts,0),g:h.length,pct:h.reduce((a,x)=>a+x.pct,0)/h.length}:null; })
+    .filter(Boolean).sort((a,b)=>b.p-a.p||b.pct-a.pct||b.g-a.g);
+  const tn=new Set(R.flatMap(e=>e.h.filter(x=>mk(x.d)===MONV).map(x=>x.i))).size;
+  const mt=m=>new Date(Math.floor(m/12),m%12,1).toLocaleDateString(loc,{month:'long',year:'numeric'});
+  const k=ms.indexOf(MONV), mx=Math.max(0,...R.map(e=>e.r));
+  return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
+    <div class="iclub">${esc(CLUB_NAME||'')}</div>
+    <div class="rtabs"><a onclick="ccResultsIndex()">📄 ${L('Results')}</a><a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a><a class="on">📅 ${L('Monthly ranking')}</a></div>
+    ${ms.length?`<div class="mnav"><button class="btn btn-ghost" ${k<ms.length-1?`onclick="ccMonthGo(${ms[k+1]})"`:'disabled'}>‹</button><b>${esc(mt(MONV))}</b><button class="btn btn-ghost" ${k>0?`onclick="ccMonthGo(${ms[k-1]})"`:'disabled'}>›</button></div>
+    <div class="mtn">${L("Tournaments")}: ${tn}</div>
+    <table class="rank rtg"><thead><tr><th>#</th><th>${L('Player')}</th><th>${L('Points')}</th><th>%</th><th>${L('Tournaments')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${i<3?` class="mtop"`:''}><td>${['🥇','🥈','🥉'][i]||i+1}</td><td class="nm" onclick="ccPlayerPage('${esc(rtKey(r.e.n)).replace(/'/g,"\\'")}')">${rtCard(r.e,mx)}${esc(r.e.n)}</td><td class="n"><b>${rtN(r.p)}</b></td><td class="n">${r.pct.toFixed(1)}</td><td class="n">${r.g}</td></tr>`).join('')}</tbody></table>
+    <div class="rtnote">${L('Monthly ranking: the club rating points earned in this month\'s tournaments; equal points: the higher average %.')}</div>`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
+}
+const MON_CSS=`.ccr .mnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px}.ccr .mnav b{font-size:1.25rem;color:#1d5534;text-transform:capitalize;min-width:170px;text-align:center}.ccr .mnav .btn{font-size:1.4rem;min-width:52px}.ccr .mtn{text-align:center;color:#555;margin-bottom:8px}.ccr tr.mtop td{background:#fff7e0!important}`;
+window.ccMonthPage=async function(){ try{ await Promise.all([DB.get('archives'),DB.get('playerdb')]); }catch(e){} const el=layerEl(); el.innerHTML=`<style>${CSS}${IDX_CSS}${RT_CSS}${MON_CSS}</style>${monthHtml()}`; el.scrollTop=0; };
+window.ccMonthGo=function(m){ MONV=m; window.ccMonthPage(); };
 })();
