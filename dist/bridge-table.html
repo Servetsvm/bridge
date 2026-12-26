@@ -28810,10 +28810,13 @@ async function boLoad(force) {
 // the trial tables someone is at now, for Open tables
 function boTablesHtml() {
   const L = (CT.all || {})[BO] || {}, me = ctMe(), rows = [];
-  for (const [id, t] of Object.entries(L)) {
+  // of my own tables only the newest (the others are left, deleted half an hour later); another's only while someone is there
+  const mineIds = Object.entries(L).filter(([, t]) => t && t.info && Object.values(((t.run || {})[t.info.at] || {}).seats || {}).some(s => s && s.k === me)).sort((a, b) => b[1].info.at - a[1].info.at).map(([id]) => id);
+  for (const [id, t] of Object.entries(L).sort((a, b) => ((b[1] || {}).info || {}).at - ((a[1] || {}).info || {}).at)) {
+    if (mineIds.includes(id) && id !== mineIds[0]) continue;
     const i = t && t.info; if (!i || Date.now() - (+i.at || 0) > 6 * 3600e3) continue;
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
-    const here = seats.filter(s => s.k === me || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
+    const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
     rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button></div></div>`);
   }
