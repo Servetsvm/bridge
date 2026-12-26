@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1096`, kulüpler `kulup-v391`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1097`, kulüpler `kulup-v391`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1096`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Üye online turnuvasında kart artık ilk adım (kullanıcının ekranı: kart sormadan ortak seçimine geçti): üye adını seçince önce yalnız 📋 Çiftinizin konvansiyon kartı (`ctCardBox(x,null,key)`) + ✓ Bu kartla oynayacağız (`ct-card-ok:<turnuva>` localStorage) / ✏️ Kartımı değiştir; sonra ortak seçimi (üstte 📋 bağlantısı kartı yeniden açar, `data-ctmcardre`). v1097.
 - **Üye online turnuvasında çiftin konvansiyon kartı** (kullanıcı: "kayıt olanlara konvansiyon kartını sorsun, rakip/ortak deklarasyona basınca ne demek istediğini görsün"): kayıt ekranında (ortak seçilince ve Kayıtlısın'da) 📋 Çiftinizin konvansiyon kartı kutusu (`ctCardBox`: sistem + konvansiyonlar, ✏️ Kartımı değiştir → ana sayfadaki kart, 📋 Benim kartımı kullan); kayıt `pairs/<pid>` ve ortak arayan `seek` kaydına `cs` (sistem) + `cc` (açık konvansiyonlar) yazar (`ctMyCard`), kayıt olanın kartı değişince başlamaya dek 30 sn'de bir izler (`ctCardSync`). Plan her çifte kartını verir (`sys, conv, cx:1` tam liste; `ctCardOf(..., ex)` clubtour + runner): robotları o kartla oynar, masadaki her teklif o çiftin kartıyla okunur (dokununca anlamı). Kartı olmayan çift turnuvanın sistemiyle. Firebase kuralı değişmedi (fazla alan serbest). Test: `ONLINE_REAL` iki çifte farklı kart (SAYC+Texas / Acol+bwk), masada ikisi de doğru, 3 board geçti. v1096.
 - Pazar Online (`ot/alanya-bric-w6n4/my4gwrin`, yarın 14:00) test edildi, gerçek turnuvaya yazılmadı: `ONLINE_REAL=<ot/<kulüp>.json> node tools/smoke/online.mjs` gerçek turnuvanın kopyasını (İsviçre, 27 board el dosyasından, 3 el/tur, 25 konvansiyon) sahte DB'de oynatır, kayıt üyeler gibi (Ayse–Bora çift, Cem ortak arıyor), planı uygulama kendisi yazar. 2 tur 6 board, robotları oynatan telefon kapandı, geçti (en uzun bekleme 18 sn). `ONLINE_TO=1` (3 dk/board): oyuncular 2. boardda bekledi, 172 sn'de board bitti, üç telefonda KG A− / DB A+, sonra 3. board oynandı. Kayıtta şu an 0 çift, 1 ortak arayan.
 - Pazar Online kartının içinde de hareket adı (kullanıcının ekranı: kartta İsviçre yazmıyordu): `ctMemCard` kulüp adının yanında "· İsviçre" (ayrı satır değil, kullanıcı). v1095.

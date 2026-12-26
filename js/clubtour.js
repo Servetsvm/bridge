@@ -304,13 +304,15 @@ async function ctShowMem(key, x, err) {
     body = `<div class="ctmok"><b>✓ ${T('You are registered')}</b><div class="ctmokp">${esc(mine.a)} – ${esc(mine.b)}</div><div class="muted">${T('At the start time tap this card: you sit at your table.')}</div></div>${ctCardBox(x, mine)}${head}${pairsH}${seekH}${errH}
       <div class="row2">${canCancel ? `<button class="btn red" data-ctcancel="${esc(key)}">✖ ${T('Cancel the registration')}</button>` : ''}<button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button>${close}</div>`;
     void other;
+  } else if (!closed && !ctCardOk(key)) {   // first the card (the user: "it went on without asking for my convention card")
+    body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button></div>${ctCardBox(x, null, key)}${pairsH}${seekH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button>${close}</div>`;
   } else {   // choose a partner
     const sel = CT.pick[key] || '';
     const rows = L.filter(n => ctNK(n) !== ctNK(x.myM)).map(n => { const inP = ctInPair(x, n), sk = x.seek.some(s => ctNK(x.links[s.k] || s.n) === ctNK(n)), bp = ctBpName(x, n);
       return `<button class="ctmit${sel === n ? ' sel' : ''}${inP ? ' off' : ''}" data-ctmpick="${esc(key + '|' + n)}" data-n="${esc(ctNK(n) + ' ' + ctNK(bp))}"${inP || closed ? ' disabled' : ''}>${av(n)}<span>${esc(n)}${bp ? `<small class="ctmbp">📱 ${esc(bp)}</small>` : ''}</span>${inP ? `<em class="t2">${T('registered')}</em>` : sk ? `<em class="t1">🔎 ${T('looking for a partner')}</em>` : ''}</button>`; }).sort((a, b) => (b.includes('class="t1"') - a.includes('class="t1"'))).join('');
-    body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button></div>
+    body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button> · <button class="linkb" data-ctmcardre="${esc(key)}">📋 ${T('Your pair\'s convention card')}</button></div>
       ${closed ? `<div class="err">${T('Registration is closed')}</div>` : `<div class="ctmsec">🤝 ${T('Choose your partner')}</div><input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows}</div>
-      ${sel ? `${ctCardBox(x, null)}<div class="row2"><button class="btn new" data-ctmreg="${esc(key)}">✍️ ${T('Register with {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key)}">✖ ${T('Wrong name')}</button></div>` : ''}
+      ${sel ? `<div class="row2"><button class="btn new" data-ctmreg="${esc(key)}">✍️ ${T('Register with {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key)}">✖ ${T('Wrong name')}</button></div>` : ''}
       <div class="row2"><button class="btn ctmseekb${seeking ? ' on' : ''}" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
 `}
       ${pairsH}${seekH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button><button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button>${close}</div>`;
@@ -1660,13 +1662,14 @@ function ctCcTxt(c, x) {
   const L = cc.map(k => E.convInfo(k)).filter(Boolean).map(v => v.n);
   return `<b>${esc(y.n.replace(/ \(.*\)/, ''))}</b>${L.length ? ' · ' + esc(L.join(', ')) : ''}`;
 }
-function ctCardBox(x, mine) {
+const ctCardOk = key => { try { return !!localStorage.getItem('ct-card-ok:' + key); } catch (e) { return !!(CT.cardOkM || {})[key]; } };
+function ctCardBox(x, mine, ask) {
   const my = ctMyCard(), cur = mine ? (mine.cs ? { cs: mine.cs, cc: mine.cc } : null) : (my.cs ? my : null);
   const diff = mine && my.cs && ctCardKey(my) !== ctCardKey(cur);
   return `<div class="ctmcard"><div class="ctmsec">📋 ${T('Your pair\'s convention card')}</div><div class="ctmcardt">${ctCcTxt(cur, x)}</div>
     <div class="muted">${T('Your partner and your opponents see what your calls mean on this card when they tap them: nobody has to ask.')}</div>
     ${!my.cs ? `<div class="err">${T('You have no convention card yet: choose your base system and conventions.')}</div>` : ''}
-    <div class="row2">${diff ? `<button class="btn new" data-ctmcard="${esc(ui.ctKey || '')}">📋 ${T('Use my card')}</button>` : ''}<button class="btn" data-ctmcardedit="1">✏️ ${T('Change my card')}</button></div></div>`;
+    <div class="row2">${diff ? `<button class="btn new" data-ctmcard="${esc(ui.ctKey || '')}">📋 ${T('Use my card')}</button>` : ''}${ask && my.cs ? `<button class="btn new ctmcardok" data-ctmcardok="${esc(ask)}">✓ ${T('We play with this card')}</button>` : ''}<button class="btn" data-ctmcardedit="1">✏️ ${T('Change my card')}</button></div></div>`;
 }
 async function ctCardSet(x, mine, card) {
   try { await ctSession(); await Net.Cloud.patch(ctPath(x, '/pairs/' + mine.pid), { cs: card.cs, cc: card.cc.length ? card.cc : null }); return true; } catch (e) { return false; }
@@ -1687,7 +1690,8 @@ async function ctCardSync() {
 }
 setInterval(() => { if (typeof SET !== 'undefined' && CT.all) ctCardSync(); }, 30e3);
 document.addEventListener('click', async ev => {
-  const b = ev.target.closest && ev.target.closest('[data-ctmcard],[data-ctmcardedit]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-ctmcard],[data-ctmcardedit],[data-ctmcardok],[data-ctmcardre]'); if (!b) return;
+  if (b.dataset.ctmcardok || b.dataset.ctmcardre) { const k = b.dataset.ctmcardok || b.dataset.ctmcardre, on = !!b.dataset.ctmcardok; try { if (on) localStorage.setItem('ct-card-ok:' + k, '1'); else localStorage.removeItem('ct-card-ok:' + k); } catch (e) { (CT.cardOkM = CT.cardOkM || {})[k] = on; } if (on) ctCardSync(); ctShow(k); return; }
   if (b.dataset.ctmcardedit) { CT.cardBack = ui.ctKey; closeOv(); ui.hsec = 'conv'; render(); const h = $('hSec'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const key = b.dataset.ctmcard, x = ctFind(key), mine = x && ctMine(x), my = ctMyCard(); if (!mine || !my.cs) return;
   if (await ctCardSet(x, mine, my)) { await ctLoad(true); flash('✅ ' + T('Your pair\'s convention card'), 2000); } ctShow(key);
