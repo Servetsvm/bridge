@@ -1286,7 +1286,15 @@ async function ctNotListed(tn) { await showSup(); const t = $('supTxt'); if (t &
 const BO = '_bo';
 async function boOpen() {
   if ((typeof Net !== 'undefined' && Net.st.on) || (CT.tbl && !CT.tbl.watch)) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; }
+  if (CT.boBusy) return; CT.boBusy = true;   // a second tap while it opens: not a second table
+  try { await boOpen0(); } finally { CT.boBusy = false; }
+}
+async function boOpen0() {
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
+  // a trial table of mine still being played: back to it, not a new one (the user, 2026-12-26: "too many trial tables")
+  await boLoad(true);
+  { const old = ctList().filter(x => x.club === BO && x.plan && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0).sort((a, b) => b.d - a.d)[0];
+    if (old) { ctSit(BO + '|' + old.id); return; } }
   const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20);
   const info = { n: T("{0}'s table", me).slice(0, 60), at, b: 32, bpr: 32, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
   try {

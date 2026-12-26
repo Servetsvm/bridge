@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1085`, kulüpler `kulup-v390`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1086`, kulüpler `kulup-v390`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1085`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Deneme masaları çoğaldı (kullanıcı; DB'de 5 Servet masası, ikisi 1 sn arayla): `boOpen` ikinci dokunuşu yok sayar (`CT.boBusy`) ve oyuncunun hâlâ süren deneme masası varsa ona döner (`ctSit`); close.js yarım saattir kimsenin `hb`'si olmayan deneme masasını da siler (6 saat sınırı duruyor). v1086.
 - İkinci denemede de deneme masası kullanılmadı (DB: yeni `ot/_bo` masası yok; Nora'nın kendi P2P masası "Nora, Servet", Servet çıkınca Nora oynayamadı = eski sorun). Yöneticinin ana sayfasında Bridge Online'ın altında büyük turuncu 🧪 Deneme: veritabanı masası düğmesi (`.h2botry`, `data-bonew`). v1085.
 - Deneme masasında Nora'nın eli görünmüyordu (kullanıcı): Nora 🧪 satırı yerine Servet'in eski "🪑 Otur"una basmış, P2P ile Servet'in telefonuna bağlanmıştı (DB: `online/nora` at table room-2, `ot/_bo` koltuğu yok). Artık veritabanı masasındaki (`G.ct`) oyuncu online listede `at:'ct'` ("bir masada"), tableInfo `dbt:1` → Açık masalar'da eski satırı yok, gelen P2P `hello`'ya `declined`. v1084.
 - **🧪 Bridge Online deneme masası veritabanında** (kullanıcı onayladı; masa sahibinin telefonu uyuyunca masa donuyordu): Açık masalar'da yalnız yöneticiye "🧪 Deneme: veritabanı masası" (`boOpen`, clubtour.js sonu) → `ot/_bo/<id>` açık akşam gibi (1 masa, 32 el, açan Güney); her hamle bir kez yazılır, masadaki her telefon oynatır/robotları sürer, açan telefon kapansa da masa sürer. Masa, içinde biri olduğu sürece herkesin Açık masalar listesinde (`boTablesHtml`, `boLoad` 30 sn'de bir yalnız `ot/_bo`) → 🪑 Otur (boş koltuk seçimi `ctShowOpen`). 6 saat sonra close.js siler; runner.js `_bo`'yu oynamaz/kopyalamaz. Kural değişmedi. P2P masa aynen duruyor. Test `ONLINE_BO=1 node tools/smoke/online.mjs`: açan telefon 1. elde kapandı, 2 telefon 4 eli bitirdi (en uzun bekleme 27,8 sn). Gerçek telefonlarla denenmedi. Herkese açmak: `boTablesHtml`'deki `Net.isAdmin()` koşulu. v1083.
