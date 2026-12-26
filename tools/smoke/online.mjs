@@ -1,0 +1,143 @@
+// The online tournament test (clubtour.js, as the club's members' tournament: Pazar Online): a real Chrome opens the app
+// from this folder in several phones (pages) with one fake database in memory. A members' evening is ready to play:
+// ONLINE_PAIRS pairs (default 2, one table), each human seat a phone, the empty seats robots. Every phone sits down
+// (ctSit) and bids/plays its own seat with the robot's choice; the robots are played by whichever phone is at the table.
+// Checks: every board is finished on every phone with the same result, the table never stands still longer than
+// ONLINE_STALL seconds, and when the phone that plays the robots closes in the middle of a board (ONLINE_DROP=1, default)
+// the others go on. Exit code 0 = fine. Run: node tools/smoke/online.mjs   (Chrome from CHROME, as smoke.mjs)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const BPR = +process.env.ONLINE_BPR || 2, ROUNDS = +process.env.ONLINE_ROUNDS || 2, STALL = +process.env.ONLINE_STALL || 40, DROP = process.env.ONLINE_DROP !== '0';
+const LOSS = +process.env.ONLINE_LOSS || 0;   // a share of the writes that never arrive (a bad mobile network)
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const chrome = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p => fs.existsSync(p) && !fs.statSync(p).isDirectory());
+if (!chrome) { console.error('online test: no Chrome found (set CHROME)'); process.exit(1); }
+
+// the players: a pair of two phones and a pair of one phone with a robot partner
+const HUM = [['ayse', 'Ayse'], ['bora', 'Bora'], ['cem', 'Cem']];
+const CLUB = 'tstclub', TID = 'pazar', AT = Date.now() - 60e3;
+const tree = {
+  users: Object.fromEntries(HUM.map(([k, n]) => [k, { name: n, pin: 'p1', ts: 1 }])),
+  ot: { [CLUB]: { [TID]: { info: { n: 'Test Online', cn: 'Test', mem: 1, at: AT, b: BPR * ROUNDS, bpr: BPR, mov: 'howell', sys: 'twoone', sc: 'mp' }, run: {} } } },
+};
+const P = [{ a: 'Ayse', b: 'Bora', ka: 'ayse', kb: 'bora' }, { a: 'Cem', b: 'Rasim', ka: 'cem', kb: '' }];
+const rounds = [...Array(ROUNDS)].map(() => [[0, 1]]);
+tree.ot[CLUB][TID].run[AT] = { plan: { pairs: P, rounds, mov: 'howell', bpr: BPR, sys: 'twoone', conv: [], sc: 'mp', seed: 12345, at: AT } };
+const segs = u => decodeURIComponent(new URL(u).pathname).replace(/\.json$/, '').split('/').filter(Boolean).filter((x, i) => !(i < 2 && (x === 'test' || x === 'dev')));
+const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, tree);
+const setP = (s, v) => { let o = tree; for (let i = 0; i < s.length - 1; i++) { if (!o[s[i]] || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } if (v === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = v; };
+let writes = 0, lost = 0, refused = 0;
+
+const problems = [], wait = ms => new Promise(r => setTimeout(r, ms));
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--disable-gpu'] });
+let ok = false;
+async function phone(k, n) {
+  const ctx = await browser.createBrowserContext(), page = await ctx.newPage();   // each phone its own storage
+  await page.setViewport({ width: 412, height: 860 });
+  await page.evaluateOnNewDocument((k, n) => {
+    window.EventSource = undefined;
+    try { localStorage.setItem('bridge-table-name', n); localStorage.setItem('bric-masasi-v2', JSON.stringify({ pinH: 'p1', lang: 'tr', speed: 2, seen: 1, welcome: 1 })); localStorage.setItem('bridge-auth-rt', 'rt-' + k); } catch (e) {}
+  }, k, n);
+  await page.setRequestInterception(true);
+  page.on('request', r => {
+    const u = r.url(), cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,PUT,PATCH,DELETE,POST,OPTIONS', 'Access-Control-Allow-Headers': '*' };
+    if (u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+    if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: cors });
+    if (/securetoken|identitytoolkit/.test(u)) return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ id_token: 't-' + k, refresh_token: 'rt-' + k, user_id: 'u-' + k, expires_in: '3600', idToken: 't-' + k, refreshToken: 'rt-' + k, localId: 'u-' + k, expiresIn: '3600' }) });
+    if (/firebasedatabase\.app/.test(u)) {
+      const s = segs(u), m = r.method(), v = r.postData() ? JSON.parse(r.postData()) : null;
+      if (m !== 'GET') {
+        writes++;
+        // a table's action is written once (the rule !data.exists()): a second copy is refused
+        if (m === 'PUT' && s[0] === 'ot' && s[s.length - 2] === 'a' && getP(s) != null) { refused++; return r.respond({ status: 401, headers: cors, contentType: 'application/json', body: '{"error":"Permission denied"}' }); }
+        if (LOSS && s[0] === 'ot' && s[s.length - 2] === 'a' && Math.random() < LOSS) { lost++; return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(v) }); }   // said fine, never stored
+      }
+      if (m === 'PUT') setP(s, v); else if (m === 'DELETE') setP(s, null);
+      else if (m === 'PATCH') { const o = getP(s) || {}; for (const x in v) { if (v[x] === null) delete o[x]; else o[x] = v[x]; } setP(s, o); }
+      return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(m === 'GET' ? getP(s) ?? null : v) });
+    }
+    r.abort();
+  });
+  page.on('pageerror', e => problems.push(n + ' page error: ' + (e.message || e)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/i.test(m.text())) problems.push(n + ' console: ' + m.text()); });
+  await page.goto(base + '?lang=tr', { waitUntil: 'load', timeout: 60000 });
+  await page.waitForFunction(() => typeof G !== 'undefined' && typeof ctSit === 'function' && typeof Net !== 'undefined', { timeout: 30000 });
+  await page.evaluate(async () => {
+    try { closeOv(); } catch (e) {} SET.speed = 2; SET.pinH = 'p1';
+    if (typeof BOT_OPT !== 'undefined') Object.assign(BOT_OPT, { budget: 80, maxSamples: 10, minSamples: 4, cap: 400 });
+    await ctLoad(true);
+  });
+  return { page, k, n };
+}
+// each phone plays its own seat (the robot's choice, as a player would) and reports where its table is
+const step = p => p.page.evaluate(() => {
+  try { if (ui.overlay && ui.overlay !== 'ctbm') closeOv(); } catch (e) {}
+  const t = CT.tbl; if (!t || !G || !G.ct) return { none: 1 };
+  if (G.phase === 'bid') { const s = bidTurn(); if (ctControls(s)) { const r = E.aiBid(G.auction, s, G.deal[s], G.cards); makeCall(s, r.call, r.m); } }
+  else if (G.phase === 'play') { const g = G.play; if (g.trick.length < 4 && ctControls(g.turn) && g.hands[g.turn].length) playCard(g.turn, E.aiPlay(g, g.turn, { budget: 60, maxSamples: 10, cap: 400 })); }
+  return { i: G.ct.i, r: t.r, step: ctStep(), phase: G.phase, res: G.result ? (G.result.passed ? 'P' : G.result.ns) : null, n: t.n, runner: ctRunner() };
+});
+try {
+  const phones = [];
+  for (const [k, n] of HUM) phones.push(await phone(k, n));
+  for (const p of phones) { const d = await p.page.evaluate(async k => { const x = ctFind(k); let se = 'ok'; try { await ctSession(); } catch (e) { se = String(e); } await ctSit(k); return { found: !!x, plan: !!(x && x.plan), pair: x && x.plan ? ctMyPair(x.plan) : null, me: ctMe(), se, all: Object.keys(CT.all || {}), tbl: !!CT.tbl }; }, CLUB + '|' + TID); if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d)); }
+  let alive = phones.slice(), last = Date.now(), lastStep = -1, maxGap = 0, dropped = false;
+  const results = {};   // board → { phone: result }
+  const t0 = Date.now();
+  for (;;) {
+    if (Date.now() - t0 > 900e3) throw new Error('not over in 15 minutes');
+    await wait(400);
+    const S = await Promise.all(alive.map(p => step(p).catch(e => ({ err: String(e) }))));
+    let top = -1, roundDone = true;
+    S.forEach((s, j) => {
+      if (s.err) problems.push(alive[j].n + ': ' + s.err);
+      if (s.none) return;
+      const g = s.r * 100000 + s.step; if (g > top) top = g;
+      if (s.phase === 'done') { const key = s.r + '/' + s.i; (results[key] = results[key] || {})[alive[j].n] = s.res; }
+    });
+    if (process.env.ONLINE_LOG && Date.now() - (globalThis._lg || 0) > 15e3) { globalThis._lg = Date.now(); console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s:`, S.map(s => s.none ? '-' : `r${s.r} b${s.i} ${s.phase} ${s.step} n${s.n}`).join(' | '), `lost ${lost} refused ${refused}`); }
+    if (top > lastStep) { maxGap = Math.max(maxGap, (Date.now() - last) / 1000); last = Date.now(); lastStep = top; }
+    if ((Date.now() - last) / 1000 > STALL) {
+      const info = await Promise.all(alive.map(p => p.page.evaluate(() => ({ phase: G && G.phase, st: G && G.ct ? ctStep() : null, turn: G && (G.phase === 'bid' ? bidTurn() : G.play && G.play.turn), who: G && G.ct ? ctWho(G.phase === 'bid' ? bidTurn() : G.play && G.play.turn) : null, runner: ctRunner(), stuck: ctStuck(), status: (document.getElementById('status') || {}).textContent }))));
+      throw new Error(`the table stood still ${STALL} s: ` + JSON.stringify(info));
+    }
+    // the phone that plays the robots closes in the middle of the first board's play
+    if (DROP && !dropped && S.some(s => s.phase === 'play' && s.i === 0 && s.r === 0)) {
+      const rk = S.find(s => s.runner).runner, j = alive.findIndex(p => p.k === rk);
+      if (j >= 0 && alive.length > 2) { dropped = true; console.log(`online: ${alive[j].n} (plays the robots) closes the app`); await alive[j].page.close(); alive.splice(j, 1); last = Date.now(); continue; }
+    }
+    const fin = await alive[0].page.evaluate(() => !!(CT.tbl && G && G.ct && G.phase === 'done' && G.ct.i + 1 >= CT.tbl.boards.length));
+    if (fin && S.every(s => s.phase === 'done' && s.i === S[0].i && s.r === S[0].r)) {
+      const r = S[0].r;
+      if (r + 1 >= ROUNDS) break;
+      for (const p of alive) await p.page.evaluate((k, r) => { ctSit(k, r); }, CLUB + '|' + TID, r + 1).catch(() => {});
+      await wait(3000); last = Date.now();
+    }
+  }
+  // every board: the same result on every phone that saw it end
+  const bad = Object.entries(results).filter(([, v]) => new Set(Object.values(v).map(String)).size > 1);
+  if (bad.length) throw new Error('different results: ' + JSON.stringify(bad));
+  const nb = Object.keys(results).length;
+  if (nb < ROUNDS * BPR) throw new Error(`only ${nb} boards ended (${ROUNDS * BPR} expected)`);
+  console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}`);
+  if (problems.length) throw new Error(problems.slice(0, 5).join(' | '));
+  ok = true;
+} catch (e) { console.error('online: FAILED — ' + (e.message || e)); if (problems.length) console.error(problems.slice(0, 8).join('\n')); }
+await browser.close(); server.close();
+console.log(ok ? 'online: OK' : 'online: BROKEN');
+process.exit(ok ? 0 : 1);

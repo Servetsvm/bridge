@@ -22,7 +22,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 | `.github/robots/` | sistem masaları (live-*.json, errors-*.json) — 2 saatte bir Actions |
 | `.github/botchat/` | robot sohbeti: Cloudflare Worker, Gemini Flash Lite + Workers AI |
 | `.github/daily/`, `daily/` | günün eli (her gün Actions commit'ler) |
-| `tools/smoke/` | headless Chrome ile bir el oynatan smoke test (`smoke.mjs`) + kulüp testi (`club.mjs`) + bye testi (`bye.mjs`) |
+| `tools/smoke/` | headless Chrome ile bir el oynatan smoke test (`smoke.mjs`) + kulüp testi (`club.mjs`) + bye testi (`bye.mjs`) + online turnuva testi (`online.mjs`) |
 | `tools/og/og.mjs` | paylaşım görselleri (icons/og-*.png) |
 | `firebase-rules.json` | veritabanı kuralları |
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1082`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Online turnuva testi `tools/smoke/online.mjs` (kullanıcı: yarın Alanya Pazar Online; Bridge Online masası donuyordu): ayrı tarayıcı profilleriyle 3 telefon + 1 robot, sahte Firebase, üye turnuvası planı (2 tur × 2 el); her telefon kendi koltuğunu robotun seçimiyle oynar. Robotları oynatan telefon 1. elde kapanınca diğerleri sürdü (4 el, en uzun bekleme 27,6 sn, 417 sn); yazmaların %15'i kaybolunca da (`ONLINE_LOSS=0.15`) 4 el, telefonlar aynı sonuç (446 sn). Seçenekler `ONLINE_BPR/ROUNDS/STALL/DROP/LOSS/LOG`. Turnuva Bridge Online gibi P2P değil (Firebase), kod değişmedi. Sıradaki (kullanıcı onayladı): Bridge Online masasını da Firebase hamle listesine taşıyan deneme sürümü.
 - Online masada misafir kart/teklif veremiyordu (kullanıcı, Nora Goofy'nin masasında: "Nora oynuyor" yazıyor, kart verilmiyor): doğrudan hat açılmayıp veritabanı hattına (`fbLine`) geçen misafiri masa sahibi `fb-<hat>` kimliğiyle tanıyor, misafir kendini PeerJS kimliğiyle (`peer.id`) sanıyordu → `owner(s) === Net.me` hiç tutmuyordu. Artık misafir welcome'daki `id`'yi kullanır. Gerçek iki telefonla denenmedi; smoke geçti. v1082.
 - Board 266 (kullanıcı): 2♣–2♦–3SA'da 3 puan + ♣K987643 pas geçiyordu → cands başında: 2♣–2♦–3SA'dan sonra cevapçı 6+ minör (top5 ≥ 1), 4'lü majör yok → 6m. Hedefli test (scratchpad h/t266.js, 25-27 dengeli + 6/7'li minör, 452 el): 6m 3SA'dan +2652 IMP; cmp 7 × 40000: 3 kontrat +19. Board 1005 (sağlam 7'li maça, 3♣–3♠–3SA–4♠) denendi: 'sağlam 7'li renk uyum sayılsın' −123, daraltılmış hali −26 → atıldı, değişiklik yok. ROBOT_LEARNED v1081, ROBOT_FIX_AT 21:00 UTC. v1081.
 - Öğrenme raporundan robot (kullanıcı raporu yapıştırdı; 8 örnek scratchpad h/rep.json, rep.js/why.js ile yeniden oynatıldı): 2♣–(3♦)–4SA (4 puanla, uyumsuz kendi renginde RKCB) → `generic` (bidding.js): uyum yok + <10 HCP → önce kendi rengi doğal (3♠), sonra ikinci 5'li renk (4♥), ortak uyumu seçer (B71: 6♥ = en iyi). Kalan 7 örnek DD şansı (27-30 puanla büyük şlem). cmp.js (HEAD'e karşı, seed 11) 7 sistem × 20000: 23 kontrat, +90 IMP, hiçbiri eksi. ROBOT_LEARNED v1079, ROBOT_FIX_AT 26.12 18:00 UTC. v1079.
