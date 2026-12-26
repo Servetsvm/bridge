@@ -611,13 +611,14 @@ window.otMemEdit = function (id) {
     ${lb(otL('Movement'))}<select id="otmM" class="tdc-sel" style="${st}">${opt([['howell', 'Howell'], ['mitchell', 'Mitchell'], ['barometer', otL('Barometer')], ['swiss', otL('Swiss')]], i.mov || 'howell')}</select>
     ${lb(otL('Boards per round'))}<select id="otmP" class="tdc-sel" style="${st}">${opt([1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), i.bpr || 3)}</select>
     ${lb(otL('Total boards'))}<select id="otmB" class="tdc-sel" style="${st}">${opt(Array.from({ length: 29 }, (_, k) => [k + 8, k + 8]), i.b || 24)}</select>
+    ${lb('⏱ ' + otL('Time a board'))}<select id="otmT" class="tdc-sel" style="${st}">${opt([3, 4, 5, 6, 7, 8, 10].map(n => [n, n + ' ' + otL('min')]), +i.bt || 5)}</select>
     <label style="display:flex;gap:10px;align-items:center;font-size:1rem"><input type="checkbox" id="otmR" ${i.rep ? 'checked' : ''} style="width:22px;height:22px"> 🔁 ${otL('Every week')}</label>`,
     `<button class="btn btn-ghost" onclick="closeModal()">${otL('Cancel')}</button><button class="btn btn-gold" onclick="otMemEditOk('${id}')">💾 ${otL('Save')}</button>`);
 };
 window.otMemEditOk = async function (id) {
   const t = (OT.list || {})[id], g = k => document.getElementById(k); if (!t) return;
   const n = String(g('otmN').value || '').trim().slice(0, 40); if (!n) { toast('❌ ' + otL('Name')); return; }
-  const ch = { n, sys: g('otmS').value, mov: OT_MOV[g('otmM').value] ? g('otmM').value : 'howell', bpr: +g('otmP').value, b: +g('otmB').value, rep: g('otmR').checked ? true : 0 };
+  const ch = { n, sys: g('otmS').value, mov: OT_MOV[g('otmM').value] ? g('otmM').value : 'howell', bpr: +g('otmP').value, b: +g('otmB').value, bt: +g('otmT').value || 5, rep: g('otmR').checked ? true : 0 };
   closeModal();
   try { await otPut('/' + id + '/info', ch, 'PATCH'); toast('✅ ' + otL('Saved')); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); }
   catch (e) { toast('❌ ' + otL('Could not save')); }

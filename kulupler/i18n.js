@@ -932,6 +932,7 @@
     'Saved':'Kaydedildi',
     "System":"Sistem",
     "Every week":"Her hafta",
+    "Time a board":"Board başına süre",
     "Registration open":"Kayıt açık",
     "End the tournament now? The boards already played count; the tables still playing stop.":"Turnuva şimdi bitirilsin mi? Oynanmış boardlar sayılır; hâlâ oynayan masalar durur.",
     "Members' tournaments":"Üye turnuvaları",

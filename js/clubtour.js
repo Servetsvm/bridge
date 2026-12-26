@@ -1189,7 +1189,7 @@ const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice
    time. Then the board ends: the side that used more of its time (the time from one action to the next is its mover's)
    gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
 const CT_HOPT = { budget: 250, maxSamples: 12, ddTricks: 6 };
-const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 6)) * 60e3 - 15e3);
+const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 5)) * 60e3 - 15e3);
 function ctLine(L, plan, r, ti) {
   const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
   for (const bn of ctBoards(plan, r, ti)) {
@@ -1540,7 +1540,7 @@ function ctTdPanel(key, err) {
   const own = CT.own && CT.own[x.club] && ctOwnMe(CT.own[x.club]);
   openOv('cttd', `<h2>🧑‍⚖️ ${T('TD panel')} <small>${esc(x.i.n || '')}</small></h2>
     <div class="ctmsec">🧑‍⚖️ ${T('Calls')}</div><div class="ctchl">${calls}</div>
-    <div class="ctmsec">⏱ ${T('Time a board')}</div><div class="ctbtrow">${[4, 5, 6, 7, 8, 10].map(m => `<button class="btn${(+x.i.bt || 6) === m ? ' new' : ''}" data-ctbt="${esc(key)}#${m}">${m} ${T('min')}</button>`).join('')}</div>
+    <div class="ctmsec">⏱ ${T('Time a board')}</div><div class="ctbtrow">${[3, 4, 5, 6, 7, 8, 10].map(m => `<button class="btn${(+x.i.bt || 5) === m ? ' new' : ''}" data-ctbt="${esc(key)}#${m}">${m} ${T('min')}</button>`).join('')}</div>
     <div class="ctmsec">📣 ${T('Announcement to every table')}</div>${ann}
     <textarea id="ctAnnIn" class="tok wide" maxlength="200" rows="2" placeholder="${T('e.g. Round 3 starts in 5 minutes')}"></textarea>
     ${pw || own ? '' : `<input id="ctAnnPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}
@@ -1590,7 +1590,7 @@ document.addEventListener('click', ev => {
 
 /* ---- the board clock at the table (ctLine): shown on top, and the time-out written when it is up ---- */
 const ctClockOn = t => !!(t && !t.watch && !String(t.key).startsWith(BO + '|') && !ctBmOn());   // not the trial table, not the BridgeScore test
-const ctLim = t => { const x = t && ctFind(t.key), m = x && +x.i.bt; return m >= 3 && m <= 30 ? m : 6; };   // minutes a board (TD: info/bt)
+const ctLim = t => { const x = t && ctFind(t.key), m = x && +x.i.bt; return m >= 3 && m <= 30 ? m : 5; };   // minutes a board (TD: info/bt)
 function ctSkew(t, ts) { const d = Date.now() - ts; t.skew = t.skew == null ? d : Math.min(t.skew, d); }   // this phone's clock against the server's
 function ctNowS(t) { return Date.now() - (t.skew || 0); }
 function ctTl(t) { if (t.tlK !== t.tlv) { t.tlK = t.tlv; try { t.tl = ctLine(t.acts || [], t.plan, t.r, t.ti); } catch (e) { t.tl = []; } } return t.tl || []; }

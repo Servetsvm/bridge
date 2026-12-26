@@ -69,7 +69,7 @@ const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice
    time-out (to: 1, lim: the minutes) into the list; it counts if the server's time shows the board really was over its
    time. Then the board ends: the side that used more of its time (the time from one action to the next is its mover's)
    gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
-const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 6)) * 60e3 - 15e3);
+const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 5)) * 60e3 - 15e3);
 function ctLine(L, plan, r, ti) {
   const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
   for (const bn of ctBoards(plan, r, ti)) {
