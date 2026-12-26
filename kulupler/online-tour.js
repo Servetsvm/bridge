@@ -588,6 +588,7 @@ function otMemListHtml() {
         ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemAt('${id}')">⏰ ${otL('Change the day and time')}</button>`}
         ${pl && !ended ? `<button class="btn" style="min-height:44px;font-size:.95rem;background:#c0392b;color:#fff;font-weight:700" onclick="otEndNow('${id}',${d})">⏹ ${otL('End now')}</button>` : ''}
         ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem;background:#fff8e1;border:2px solid #d4a017;font-weight:700" onclick="otMemEdit('${id}')">✏️ ${otL('Change the tournament')}</button>`}
+        ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem;background:#e8f5e9;border:2px solid #2e7d4f;font-weight:700" onclick="otMemBoards('${id}')">🃏 ${otL('Boards')}: ${t.info.deals && t.info.deals.length ? (t.info.dk === 'conv' ? '🎯 ' + otL('conventions') : '📂 ' + otL('hand file')) : '🎲 ' + otL('Random')}</button>`}
         <button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemDel('${id}')">🗑 ${otL('Delete')}</button></div></div>`;
   }).join('');
 }
@@ -619,6 +620,71 @@ window.otMemEditOk = async function (id) {
   const ch = { n, sys: g('otmS').value, mov: g('otmM').value === 'mitchell' ? 'mitchell' : 'howell', bpr: +g('otmP').value, b: +g('otmB').value, rep: g('otmR').checked ? true : 0 };
   closeModal();
   try { await otPut('/' + id + '/info', ch, 'PATCH'); toast('✅ ' + otL('Saved')); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); }
+  catch (e) { toast('❌ ' + otL('Could not save')); }
+};
+/* the boards of a members' tournament (the user, 2026-12-26): 🎲 random (from the evening's seed), 📂 a hand file, or 🎯 made with the
+   conventions chosen for its system, each convention on at least one board (kulupler/dealgen.js, one board at a time aimed at it);
+   info.deals = 'N:…' strings, info.conv = the conventions (the robots play them too), info.dk = 'file' | 'conv'.
+   The double dummy needs nothing: it is worked out when a board is opened in the results. */
+window.otMemBoards = async function (id) {
+  const t = (OT.list || {})[id]; if (!t) return; const i = t.info || {};
+  OT.bId = id; OT.deals = null; OT.bMode = i.deals && i.deals.length ? (i.dk === 'conv' ? 'conv' : 'file') : 'rnd';
+  openModal('🃏 ' + otL('Boards'), '⏳', ''); await otMeta(); otMemBoardsDraw();
+};
+function otMemBoardsDraw() {
+  const t = (OT.list || {})[OT.bId]; if (!t) return; const i = t.info || {}, M = OT.meta || { systems: [], convs: [] }, md = OT.bMode;
+  const sy = M.systems.find(x => x.k === i.sys) || { n: i.sys || '', on: [] }, on = new Set(sy.on || []), mine = new Set(i.dk === 'conv' ? i.conv || [] : []);
+  const cv = M.convs.filter(c => !c.basic).sort((a, b) => (on.has(b.k) - on.has(a.k)) || a.n.localeCompare(b.n));
+  const tab = (k, n) => `<button class="bm3-key${md === k ? ' active' : ''}" onclick="OT.bMode='${k}';otMemBoardsDraw()">${n}</button>`;
+  const body = `<div class="bm3-keys k3" style="margin-bottom:10px">${tab('rnd', '🎲 ' + otL('Random'))}${tab('file', '📂 ' + otL('Hand file'))}${tab('conv', '🎯 ' + otL('Conventions'))}</div>
+    ${md === 'rnd' ? `<div class="bm3-note">${otL('Random boards')}: ${+i.b || 0} · ${otL('the double dummy is worked out when a board is opened in the results')}</div>` : ''}
+    ${md === 'file' ? `<input type="file" accept=".pbn,.lin,.bri,.dup,.dlm,.dge,.rbn,.rbx,.csv,.txt" onchange="otDealsFile(this)" style="width:100%;font-size:1rem"><div id="otDealsInfo" class="bm3-note" style="margin-top:6px">${i.dk !== 'conv' && i.deals && i.deals.length ? '✅ ' + i.deals.length + ' ' + otL('boards from the hand file') : 'PBN, LIN, BRI, DUP, DLM, DGE'}</div>` : ''}
+    ${md === 'conv' ? `<div class="bm3-note">${cleanData(sy.n)} · ${+i.b || 0} ${otL('boards')}: ${otL('each convention chosen comes up on at least one board')}</div>
+      <div style="max-height:46vh;overflow-y:auto;border:1px solid #ccc;border-radius:10px;padding:4px 8px;margin-top:6px">${cv.map(c => `<label style="display:flex;gap:10px;align-items:center;padding:7px 0;font-size:1rem;border-bottom:1px solid #eee"><input type="checkbox" data-otbc="${c.k}" ${mine.has(c.k) ? 'checked' : ''} style="width:22px;height:22px;flex:none">${cleanData(c.n)}${on.has(c.k) ? ' <small style="color:#2e7d4f">· ' + cleanData(sy.n) + '</small>' : ''}</label>`).join('')}</div>
+      <div id="otbMsg" class="bm3-note" style="margin-top:6px;font-weight:700"></div>` : ''}`;
+  openModal('🃏 ' + otL('Boards') + ' · ' + cleanData(i.n || ''), body, `<button class="btn btn-ghost" onclick="OT.bStop=1;closeModal()">${otL('Cancel')}</button><button class="btn btn-gold" id="otbOk" onclick="otMemBoardsOk()">💾 ${otL(md === 'conv' ? 'Make the boards' : 'Save')}</button>`);
+}
+// one board for one convention (none: any board)
+function otGenOne(sys, convs, board, ms) {
+  return new Promise(res => { let w; try { w = new Worker('dealgen.js'); } catch (e) { res(null); return; }
+    const tm = setTimeout(() => { w.terminate(); res(null); }, ms + 15000);
+    w.onmessage = e => { if (e.data && e.data.done) { clearTimeout(tm); w.terminate(); res(e.data.done[0] || null); } };
+    w.onerror = () => { clearTimeout(tm); w.terminate(); res(null); };
+    w.postMessage({ n: 1, from: board, sys, convs, ms }); });
+}
+const otPbnOf = cards => { const RK = 'AKQJT98765432'; return 'N:' + cards.map(h => [3, 2, 1, 0].map(su => h.filter(c => ((c / 13) | 0) === su).map(c => c % 13).sort((a, b) => b - a).map(r => RK[12 - r]).join('')).join('.')).join(' '); };
+window.otMemBoardsOk = async function () {
+  const id = OT.bId, t = (OT.list || {})[id]; if (!t || OT.busy) return; const i = t.info || {}, md = OT.bMode, nb = +i.b || 24;
+  let ch;
+  if (md === 'rnd') ch = { deals: null, dk: null, conv: [] };
+  else if (md === 'file') {
+    if (!OT.deals) { toast('❌ ' + otL('Choose a hand file')); return; }
+    if (OT.deals.length < nb) { toast('❌ ' + otL('The hand file has fewer boards than the tournament')); return; }
+    ch = { deals: OT.deals.slice(0, nb), dk: 'file', conv: [] };
+  } else {
+    const ks = [...document.querySelectorAll('[data-otbc]:checked')].map(x => x.getAttribute('data-otbc')), msg = document.getElementById('otbMsg'), say = v => { if (msg) msg.textContent = v; };
+    if (!ks.length) { toast('❌ ' + otL('Choose at least one convention')); return; }
+    if (ks.length > nb) { toast('❌ ' + otL('More conventions than boards') + ' (' + ks.length + ' > ' + nb + ')'); return; }
+    OT.busy = true; OT.bStop = 0; const ok = document.getElementById('otbOk'); if (ok) ok.disabled = true;
+    document.querySelectorAll('[data-otbc]').forEach(x => { x.disabled = true; });
+    const deals = [], miss = [];
+    try {
+      for (let b = 1; b <= nb && !OT.bStop; b++) {
+        say('⏳ ' + otL('Making the boards…') + ' ' + b + '/' + nb);
+        const aim = ks[(b - 1) % ks.length];
+        let got = await otGenOne(i.sys, [aim], b, 3000);
+        if (b <= ks.length && !(got && got.used && got.used.includes(aim))) { const g2 = await otGenOne(i.sys, [aim], b, 6000); if (g2 && g2.used && g2.used.includes(aim)) got = g2; else miss.push(aim); }
+        if (!got) got = await otGenOne(i.sys, [], b, 500);
+        if (!got) { say('❌'); return; }
+        deals.push(otPbnOf(got.cards));
+      }
+    } finally { OT.busy = false; }
+    if (OT.bStop) return;
+    if (miss.length) { const nm = k => ((OT.meta.convs.find(c => c.k === k) || {}).n || k); toast('⚠️ ' + otL('Did not come up') + ': ' + miss.map(nm).join(', '), 6000); }
+    ch = { deals, dk: 'conv', conv: ks };
+  }
+  closeModal();
+  try { await otPut('/' + id + '/info', ch, 'PATCH'); toast('✅ ' + otL('Saved')); OT.deals = null; await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); }
   catch (e) { toast('❌ ' + otL('Could not save')); }
 };
 window.otMemAtOk = async function (id) {
