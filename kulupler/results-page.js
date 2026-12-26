@@ -616,11 +616,15 @@ function monthHtml(){
   const tn=new Set(R.flatMap(e=>e.h.filter(x=>mk(x.d)===MONV).map(x=>x.i))).size;
   const mt=m=>new Date(Math.floor(m/12),m%12,1).toLocaleDateString(loc,{month:'long',year:'numeric'});
   const k=ms.indexOf(MONV), mx=Math.max(0,...R.map(e=>e.r));
+  // 📲 WhatsApp (the user, 2026-12-26): the month's ranking as a picture, like a tournament's (ccShareImg / ccResultsShare)
+  window._ccShare={club:CLUB_NAME||'',title:L('Monthly ranking')+' · '+mt(MONV),imp:false,h:['#','',L('Player'),'%',L('Points')],
+    rows:rows.map((r,i)=>[String(i+1),'',String(r.e.n||''),r.pct.toFixed(1),rtN(r.p)])};
+  window._ccShareTxt='📅 '+(CLUB_NAME?CLUB_NAME+' — ':'')+window._ccShare.title+'\n\n'+rows.map((r,i)=>`${i+1}. ${r.e.n}  ${rtN(r.p)} · ${r.pct.toFixed(1)} %`).join('\n');
   return `<div class="ccr"><div class="bar"><button class="btn btn-ghost" onclick="ccResultsClose()">✕ ${L('Close')}</button></div>
     <div class="iclub">${esc(CLUB_NAME||'')}</div>
     <div class="rtabs"><a onclick="ccResultsIndex()">📄 ${L('Results')}</a><a onclick="ccRatingPage()">🏅 ${L('Club rating')}</a><a class="on">📅 ${L('Monthly ranking')}</a></div>
     ${ms.length?`<div class="mnav"><button class="btn btn-ghost" ${k<ms.length-1?`onclick="ccMonthGo(${ms[k+1]})"`:'disabled'}>‹</button><b>${esc(mt(MONV))}</b><button class="btn btn-ghost" ${k>0?`onclick="ccMonthGo(${ms[k-1]})"`:'disabled'}>›</button></div>
-    <div class="mtn">${L("Tournaments")}: ${tn}</div>
+    <div class="mtn">${L("Tournaments")}: ${tn}</div>${rows.length?`<div style="text-align:center;margin:0 0 10px"><button class="wab" title="WhatsApp" onclick="ccResultsShare()">${typeof ICON_WA!=='undefined'?ICON_WA:''} WhatsApp</button></div>`:''}
     <table class="rank rtg"><thead><tr><th>#</th><th>${L('Player')}</th><th>${L('Points')}</th><th>%</th><th>${L('Tournaments')}</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${i<3?` class="mtop"`:''}><td>${['🥇','🥈','🥉'][i]||i+1}</td><td class="nm" onclick="ccPlayerPage('${esc(rtKey(r.e.n)).replace(/'/g,"\\'")}')">${rtCard(r.e,mx)}${esc(r.e.n)}</td><td class="n"><b>${rtN(r.p)}</b></td><td class="n">${r.pct.toFixed(1)}</td><td class="n">${r.g}</td></tr>`).join('')}</tbody></table>
     <div class="rtnote">${L('Monthly ranking: the club rating points earned in this month\'s tournaments; equal points: the higher average %.')}</div>`:`<div class="inone">${L('No results yet.')}</div>`}</div>`;
 }
