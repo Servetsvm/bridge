@@ -464,7 +464,7 @@ function ctMemCard(x) {
     const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), key = x.club + '|' + x.id, go = x.plan && x.d <= Date.now();
     const st = go ? (mine || sk ? '🟢 ' + T('Started') + ' · 🪑 ' + T('Sit down') : '🟢 ' + T('Started')) : mine ? '✓ ' + T('You are registered') + ': ' + mine.a + ' – ' + mine.b : sk ? '🔎 ' + T('I am looking for a partner') : '✍️ ' + T('Choose your partner');
     const n = x.pairs.length, left = x.d > Date.now() ? ctLeft(x.d) : '';
-    return `<button class="ctmhome${go ? ' live' : ''}${mine ? ' mine' : ''}" data-ct="${esc(key)}"><span class="ctmhi">🌐</span><span class="ctmht"><b>${esc(x.i.n)}</b><small>🏛 ${esc(x.i.cn || '')}</small><span class="ctmhw">🔀 ${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')}</span><span class="ctmhw">📅 ${esc(ctWhen(x.d))}${left ? ` · ⏳ ${esc(left)}` : ''}</span><span class="ctmhn">👥 ${T('Pairs registered')}: ${n}${x.seek.length ? ` · 🔎 ${x.seek.length}` : ''}</span></span><span class="ctmhb">${esc(st)}</span></button>`;
+    return `<button class="ctmhome${go ? ' live' : ''}${mine ? ' mine' : ''}" data-ct="${esc(key)}"><span class="ctmhi">🌐</span><span class="ctmht"><b>${esc(x.i.n)}</b><small>🏛 ${esc(x.i.cn || '')} · ${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')}</small><span class="ctmhw">📅 ${esc(ctWhen(x.d))}${left ? ` · ⏳ ${esc(left)}` : ''}</span><span class="ctmhn">👥 ${T('Pairs registered')}: ${n}${x.seek.length ? ` · 🔎 ${x.seek.length}` : ''}</span></span><span class="ctmhb">${esc(st)}</span></button>`;
   }
 }
 function ctPlanHtml(x) {

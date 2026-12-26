@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1094`, kulüpler `kulup-v391`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1095`, kulüpler `kulup-v391`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,7 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1094`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
-- Pazar Online kartının içinde de hareket adı (kullanıcının ekranı: kartta İsviçre yazmıyordu): `ctMemCard` 🔀 satırı. v1094.
+- Pazar Online kartının içinde de hareket adı (kullanıcının ekranı: kartta İsviçre yazmıyordu): `ctMemCard` kulüp adının yanında "· İsviçre" (ayrı satır değil, kullanıcı). v1095.
 - **⏱ Online turnuvada board saati** (kullanıcı: "her board 6 dk, TD değiştirebilir, sayaç yukarıda, oyunu durduran çifte eksi ortalama"): her hamle sunucu saatiyle yazılır (`ts: {'.sv':'timestamp'}`, ctAct/ctHeadStep/runner). `ctLine` (clubtour.js ve runner.js'te aynı): listeyi her uygulama gibi okur, board saati önceki boardun son hamlesiyle başlar (ilk board: ilk hamle); süre dolunca masadaki bir telefon listeye `{s:9,to:1,lim}` yazar (`ctClockCheck`), sunucu saatine göre gerçekten dolmuşsa (`CT_TO`, 15 sn pay) board biter: hamleler arası süre hamle yapan tarafa yazılır, çok kullanan taraf A− (%40, −3 IMP), diğeri A+ (`res.to`; `ctScore`, `clubmirror` ADJ A−/A+, `resultLine`). Sayaç yeşil masanın sol üst köşesinde (`#ctClock`, son dakika turuncu + uyarı, bitince kırmızı); deneme masası ve BridgeScore testi hariç. TD paneli: ⏱ Board başına süre 4–10 dk (`info/bt`, varsayılan 6). **İsviçre** sonraki turu da `ctLine` ile okur (`CTSW.fill(..., line)`, `playedL`: eskiden boşluklu listede ya da yeni kayıtta takılırdı; süresi dolan board A±). Robotlarla 5/6/7 çift İsviçre 4 tur denendi (sw.cjs, scratchpad). Kulüp kartında online turnuva satırında hareket adı (kullanıcı: Pazar Online İsviçre yapılmıştı, kartta yalnız kulübün Çarşamba Howell'i görünüyordu). v1093.
 - 🧪 Deneme: veritabanı masası düğmesi ana sayfadan ve Açık masalar'dan kalktı, 👑 Yönetici menüsünün en üstünde (kullanıcı). v1092.
 - 🧪 Deneme masasında 🚪 Masayı kapat çalışmıyordu (kullanıcı; masayı silmek TD/süper yönetici oturumu ister, telefonda yoktu) ve Nora'da da görünüyordu: artık yalnız masayı açan (`info.byk`) ya da yönetici görür (`boOwn`), kapatınca `run/<d>/kick/_all` (kural: üye yazar) → masadaki her telefon `ctBeat`'te çıkar ("Masa kapatıldı."), masa listede/geri dönüşte yok (`boShut`), close.js 2 dk sonra siler. `ONLINE_BO=1 BO_BOARDS=1 ONLINE_DROP=0` testi denetler. v1091.
