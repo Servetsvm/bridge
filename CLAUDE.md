@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1077`, kulüpler `kulup-v386`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1078`, kulüpler `kulup-v386`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1077`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- ✉️ Yöneticiye yaz penceresi (kullanıcının ekranı): başlık büyük yeşil-altın şerit (`h2.suphd`), Gönder/Kapat yazı kutusunun hemen altında ve büyük (60px). v1078.
 - Pazar Online "Kulüp listesinde sen hangisisin?" ekranında "Listede yok musun? Kulübün TD'sine yaz" artık düğme (kullanıcının ekranı: yalnız yazıydı): `ctNotListed` (clubtour.js) ✉️ Yöneticiye yaz penceresini açar, kutuda "<turnuva>: Kulüp listesinde yokum. Adım: " hazır (12 dil). v1077.
 - Giriş ekranında (Hoş geldin) Giriş yap / Devam düğmesi artık PIN kutusunun hemen altında, ekranın en altında değil (kullanıcının ekranı; css `.sheet[data-ov="gate"]`). v1076.
 - Ana sayfadaki "Bugün briç: saat … – kulüp / Kulübe git" kartı turnuva başlayınca kalkar (kullanıcı): başlama saati geçince ya da kulübün `gate/live` kaydı varsa (`clubDayCheck`, `clubDayHtml`; bildirim değişmedi). Hareket sayfasında çift görünümünde de her turun satırında ✏️ (`ccMoveFix(masa,tur)`). v1075 / kulup-v386.

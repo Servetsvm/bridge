@@ -80,6 +80,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 /* MODAL */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:100010;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px);}
+/* typing (the TD password…): the window at the top, the phone keyboard does not cover its buttons (the user, 2026-12-26) */
+.modal-bg:has(#tdPw),.modal-bg:has(input:focus),.modal-bg:has(textarea:focus){align-items:flex-start;padding-top:16px;overflow-y:auto}
 .modal-bg.open{display:flex;}
 .modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:20px 16px;max-width:440px;width:100%;box-shadow:var(--shadow);max-height:90vh;overflow-y:auto;}
 .modal h3{color:var(--gold);margin-bottom:14px;font-size:0.95rem;}

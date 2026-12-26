@@ -3264,3 +3264,7 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 .teachpg .teachlist .pdi{font-size:17px;padding:11px 10px}.teachpg .teachlist .pdi input{width:22px;height:22px;accent-color:#2a7de1}
 .teachpg .teachgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 :root[data-theme="dark"] .teachpg .teachlist{background:#1d2a23;color:#e8efe9;color-scheme:dark}
+/* ✉️ Write to the administrator (the user, 2026-12-26): a coloured title band, the buttons right under the message box */
+#ov .sheet[data-ov="sup"] h2.suphd{background:linear-gradient(135deg,#1d5534,#2e7d4f);color:#ffe9a8;border:2px solid #d4a017;border-radius:16px;padding:16px 18px;font-size:26px;margin:0 0 12px;text-align:center}
+#ov:not(.float)>.sheet[data-ov="sup"]>.row2:last-child{margin-top:14px}
+#ov .sheet[data-ov="sup"]>.row2:last-child .btn{min-height:60px;font-size:20px}

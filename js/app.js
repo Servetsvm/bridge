@@ -5257,7 +5257,7 @@ async function showSup() {
   let th = null, err = '';
   try { th = await Net.supThread(); } catch (e) { err = e.message === 'offline' ? T('No internet connection — try again later.') : T('Could not send — sign in with your name and PIN first.'); }
   if (ui.overlay !== 'sup') return;
-  openOv('sup', `<h2>✉️ ${T('Write to the administrator')}</h2>
+  openOv('sup', `<h2 class="suphd">✉️ ${T('Write to the administrator')}</h2>
     <div class="muted">${T('A question, a wish or a problem? Only the administrator reads this. The answer appears here and on the home page.')}</div>
     ${err ? `<div class="err">${err}</div>` : supMsgsHtml(th.m, true)}
     ${err ? '' : supBox('supTxt', T('Write your message…'))}
