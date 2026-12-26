@@ -298,7 +298,7 @@ async function ctShowMem(key, x, err) {
       return `<button class="ctmit${sel === n ? ' sel' : ''}${taken ? ' off' : ''}" data-ctmme="${esc(n)}" data-n="${esc(ctNK(n))}"${taken ? ' disabled' : ''}>${av(n)}<span>${esc(n)}${ctBpName(x, n) ? `<small class="ctmbp">📱 ${esc(ctBpName(x, n))}</small>` : ''}</span>${taken ? `<em>🔗 ${T('another account')}</em>` : sel === n ? '<em>✓</em>' : ''}</button>`; }).join('');
     body = `<h3 class="ctmq">${T('Which one are you in the club\'s list?')}</h3><div class="muted">${T('Your BridgePlay name: {0}. You choose once; it is remembered.', '<b>' + esc(myNm() || '') + '</b>')}</div>
       <input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows || `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>${errH}
-      <div class="row2">${sel ? `<button class="btn new" data-ctmlink="${esc(key)}">✓ ${T('Yes, I am {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key + ':me')}">✖ ${T('Wrong name')}</button>` : ''}${close}</div><div class="muted">${T('Not in the list? Write to the club\'s director.')}</div>`;
+      <button class="btn ctmask" onclick="ctNotListed(${esc(JSON.stringify(String(x.i.n||'')))})">✉️ ${T('Not in the list? Write to the club\'s director.')}</button><div class="row2">${sel ? `<button class="btn new" data-ctmlink="${esc(key)}">✓ ${T('Yes, I am {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key + ':me')}">✖ ${T('Wrong name')}</button>` : ''}${close}</div>`;
   } else if (mine) {   // registered
     const other = ctNK(mine.a) === ctNK(x.myM) || mine.ka === me ? mine.b : mine.a, canCancel = (mine.ka === me || mine.kb === me) && !closed;
     body = `<div class="ctmok"><b>✓ ${T('You are registered')}</b><div class="ctmokp">${esc(mine.a)} – ${esc(mine.b)}</div><div class="muted">${T('At the start time tap this card: you sit at your table.')}</div></div>${head}${pairsH}${seekH}${errH}
@@ -1274,3 +1274,6 @@ document.addEventListener('click', ev => {
   const [k, v] = b.dataset.ctq.split('|'); if (k === 'go') { ctQuickStart(); return; }
   ctQuickPick(ui.ctq.club, k === 'np' ? +v : ui.ctq.np, k === 'nb' ? +v : ui.ctq.nb);
 });
+
+/* not in the members' list (the user, 2026-12-26): a button, not only a sentence — the message goes to the administrator (✉️ Messages) */
+async function ctNotListed(tn) { await showSup(); const t = $('supTxt'); if (t && !t.value) { t.value = (tn ? tn + ': ' : '') + T('I am not in the club list. My name:') + ' '; t.focus(); } }

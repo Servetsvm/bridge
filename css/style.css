@@ -3057,6 +3057,7 @@ body.homev2 .h2orow .h2tile.h2rifki b{font-size:19px;white-space:nowrap}
 .ctmem h2 small{font-size:14px;color:#6b7c72;font-weight:600;margin-left:6px}
 .ctmem .ctmq{font-size:20px;margin:6px 0 4px}
 .ctmhead{background:linear-gradient(135deg,#1d5534,#2e7d4f);color:#fff;border-radius:14px;padding:12px 14px;margin:6px 0 10px;font-size:15px}
+.btn.ctmask{width:100%;margin:8px 0 0;background:#fff8e1;border:2px solid #d4a017;color:#5a3d00;font-weight:700;min-height:48px}
 .ctmhead b{font-size:18px;display:block;text-transform:capitalize}
 .ctmcd{margin-top:6px;color:#ffd866;font-weight:700}
 .ctmme{font-size:16px;margin:4px 0 8px}
