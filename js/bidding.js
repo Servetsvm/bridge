@@ -1193,6 +1193,12 @@ function cands(x) {
         if (aS === 1 && lv === 1) for (const M of [3, 2]) A(B(2, M), h => h.len[M] >= 5 && h.len[otherMajor(M)] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [M]: 5, [otherMajor(M)]: 4 }, cv: 'stayman', t: 'Five ' + SUIT[M] + ' and four ' + SUIT[otherMajor(M)] + ', invitational' });
         if (aS === 2 && lv === 1) A(B(2, 3), h => h.len[3] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { 3: 4 }, t: 'Four spades, invitational' });
         if (lv === 1) A(B(2, 4), h => h.hcp <= 9, { min: 8, max: 9, t: 'Invitational: 8-9 HCP' });
+        // opposite 1NT, no major fit: a good six-card minor makes 13-15 HCP worth a slam (B100: ♦AJT942 and 13 HCP)
+        if (lv === 1 && aS !== 2 && aS !== 3) {
+          const gm = h => [0, 1].some(s => h.len[s] >= 6 && h.top5(s) >= 3);
+          A(B(6, 4), h => gm(h) && h.hcp >= 15 && h.hcp <= 17, { min: 15, max: 17, t: 'Small slam: a long running minor' });
+          A(B(4, 4), h => gm(h) && h.hcp >= 13 && h.hcp <= 14, { min: 17, max: 18, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, a long minor' });
+        }
         if (lv === 2) {   // opposite a 2NT (or 2♣–2♦–2NT) opener: slam values still count after Stayman
           A(B(4, 4), h => h.hcp >= 11 && h.hcp <= 12, { min: 11, max: 12, tag: 'q', cv: 'q', t: 'Quantitative 4NT: slam invitation, 11-12 HCP' });
           A(B(6, 4), h => h.hcp >= 13 && h.hcp <= 15, { min: 13, max: 15, t: 'Small slam' });
