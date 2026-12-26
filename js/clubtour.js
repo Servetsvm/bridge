@@ -286,7 +286,7 @@ async function ctShowMem(key, x, err) {
   const col = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ['#8e44ad', '#2980b9', '#16a085', '#d35400', '#27ae60', '#c0392b', '#2c3e50', '#7d6608'][h % 8]; };
   const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
   const av = n => `<span class="ctmav" style="background:${col(n)}">${esc(ini(n))}</span>`;
-  const head = `<div class="ctmhead"><b>${esc(ctWhen(x.d))}</b><div>${esc(x.i.mov === 'mitchell' ? 'Mitchell' : 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 60e3)) : ''}</div></div>`;
+  const head = `<div class="ctmhead"><b>${esc(ctWhen(x.d))}</b><div>${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 60e3)) : ''}</div></div>`;
   const pairsH = `<div class="ctmsec">👥 ${T('Pairs registered')} (${x.pairs.length})</div><div class="ctmlist">${x.pairs.length ? x.pairs.map((p, k) => { const bp = [ctBpName(x, p.a), ctBpName(x, p.b)].filter(Boolean); return `<div class="ctmpair${p === mine ? ' me' : ''}">${k + 1}. ${esc(p.a)} – ${esc(p.b)}${p === mine ? ' ⭐' : ''}${bp.length ? `<small class="ctmbp">📱 ${esc(bp.join(', '))}</small>` : ''}</div>`; }).join('') : `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>`;
   const seekH = x.seek.length ? `<div class="ctmsec">🔎 ${T('Looking for a partner')}</div><div class="ctmlist">${x.seek.map(s => `<div class="ctmpair">${esc(x.links[s.k] || s.n)}</div>`).join('')}</div>` : '';
   const errH = err ? `<div class="err">${esc(err)}</div>` : '';
@@ -623,25 +623,47 @@ async function ctRebuild() {
   const t = CT.tbl; if (!t || t.busy) return; t.busy = true;
   try {
     const L = ctActs(await Net.Cloud.get(t.p + '/t/' + t.tid + '/a')), st0 = G && G.ct ? ctStep() : -2;
-    ctStartBoard(0); t.n = L.length; t.got = 0;
-    for (const a of L) { if (!a) continue; t.got++; ctApply(a); }
+    ctStartBoard(0); t.n = L.length; t.got = 0; t.holes = [];
+    for (let i = 0; i < L.length; i++) { const a = L[i]; if (!a) { t.holes.push(i); continue; } t.got++; ctApply(a); }
+    t.readAt = Date.now();
     if (G && G.play && G.play.trick.length === 4) collectTrick();
     save(); if (ctStep() !== st0 || !t.shown) { t.shown = 1; render(); } tick();
   } catch (e) {} finally { t.busy = false; }
 }
+// leaving the table: the polls stop and the live stream closes
+function ctStop() { clearInterval(CT.pollT); clearInterval(CT.beatT); if (CT.es) { CT.es.close(); CT.es = null; } }
+// the table's list heard live: a change is read at once (it waited up to 1.5 s for the next poll)
+function ctStream() {
+  const t = CT.tbl; if (CT.es) CT.es.close(); CT.es = null; if (!t || !Net.Cloud.listen) return;
+  let q = 0;
+  CT.es = Net.Cloud.listen(t.p + '/t/' + t.tid + '/a', () => {
+    if (CT.tbl !== t || q) return; q = 1;
+    setTimeout(async () => { q = 0; if (CT.tbl !== t) return; if (t.busy) { setTimeout(() => ctPoll(true), 300); return; } await ctPoll(true); }, 60);
+  });
+}
 // what the others did since: applied in order
-async function ctPoll() {
+async function ctPoll(live) {
   const t = CT.tbl; if (!t || t.busy || !G || !G.ct) return;
   // a board over: its result is shown 10 s, then the next board starts by itself (a phone left on the result screen held the whole table)
   if (G.phase === 'done' && !t.watch && !ctBmOn() && G.ct.i + 1 < t.boards.length) { if (!t.doneAt || t.doneI !== G.ct.i) { t.doneAt = Date.now(); t.doneI = G.ct.i; } else if (Date.now() - t.doneAt > 10e3) { t.doneAt = 0; if (ui.overlay) closeOv(); ctGoNext(); return; } }
   try {
-    const L = ctActs(await Net.Cloud.get(t.p + '/t/' + t.tid + '/a'));
-    if (L.length < t.n) { if (!t.wait) ctRebuild(); return; }   // our own last action may still be on its way
-    let below = 0; for (let i = 0; i < t.n; i++) if (L[i]) below++;
-    if (below !== (t.got || 0) && !t.wait) { ctRebuild(); return; }   // an empty number filled late: read again from the start
-    let moved = false;
-    while (t.n < L.length) { const a = L[t.n++]; if (a) { t.got = (t.got || 0) + 1; if (ctApply(a)) moved = true; } }
-    if (moved) { save(); render(); tick(); }
+    // only the actions not read yet (from the first empty number): the whole list was read every 1.5 s, and a long
+    // table's list grew to tens of kB. The live stream (ctStream) calls this at once on a change; with it open, the
+    // list is read here only every 5 s as well.
+    if (live || !(CT.es && CT.es.live()) || Date.now() - (t.readAt || 0) > 5000) {
+      const holes = t.holes || [], from = Math.min(t.n, ...holes);
+      let raw;
+      if (t.noQ) raw = await Net.Cloud.get(t.p + '/t/' + t.tid + '/a');
+      else try { raw = await Net.Cloud.get(t.p + '/t/' + t.tid + '/a?orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"' + from + '"')); } catch (e) { if (/db 4/.test(e.message)) t.noQ = 1; throw e; }
+      if (CT.tbl !== t) return;
+      t.readAt = Date.now();
+      const L = ctActs(raw);
+      if (t.noQ && L.length < t.n) { if (!t.wait) ctRebuild(); return; }   // our own last action may still be on its way
+      if (holes.some(i => L[i]) && !t.wait) { ctRebuild(); return; }   // an empty number filled late: read again from the start
+      let moved = false;
+      while (t.n < L.length) { const i = t.n++, a = L[i]; if (a) { t.got = (t.got || 0) + 1; if (ctApply(a)) moved = true; } else (t.holes = t.holes || []).push(i); }
+      if (moved) { save(); render(); tick(); }
+    }
     ctBackCheck();
     // nothing moved for a while although a robot (here) is to play or a full trick waits: the table is nudged on
     const st = ctStep(); if (st !== t.st) { t.st = st; t.stAt = Date.now(); t.bk = 0; }
@@ -680,8 +702,11 @@ async function ctBeat() {
   try { await Net.Cloud.put(t.p + '/hb/' + Net.fbKey(myNm()), Date.now()); t.hb = await Net.Cloud.get(t.p + '/hb') || {}; } catch (e) {}
   try { t.kick = await Net.Cloud.get(t.p + '/kick') || {}; } catch (e) {}
   if (t.kick && t.kick[ctMe()] > (t.sitAt || 0) && !t.watch) { /* taken off after sitting down (an older removal does not count) */ flash('🚪 ' + T('You were taken off the table: a robot plays your seat. Sit down again to come back.'), 5000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; }
-  if (t.plan0) try { t.plan = ctFill(ctSeatsApply(t.plan0, await Net.Cloud.get(t.p + '/seats')), await Net.Cloud.get(t.p + '/t')); t.seats = ctSeatsOf(t.plan, t.r, t.ti); } catch (e) {}   // an open evening: who sits where now
-  try { if (+await Net.Cloud.get(t.p + '/seats/_end') && CT.tbl === t && !t.watch) { flash('🏁 ' + T('The TD ended the tournament. The boards played count.'), 6000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; } } catch (e) {}
+  let end = null;
+  if (t.plan0) try { const se = await Net.Cloud.get(t.p + '/seats');
+    if (!se && t.key.startsWith(BO + '|') && !t.watch && CT.tbl === t && !(await Net.Cloud.get(t.p.replace(/\/run\/.*$/, '') + '/info'))) { flash('🚪 ' + T('The table was closed.'), 5000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; }   // a trial table closed by the administrator
+    end = se ? +se._end || 0 : 0; t.plan = ctFill(ctSeatsApply(t.plan0, se), t.plan0.mov === 'swiss' ? await Net.Cloud.get(t.p + '/t') : null); t.seats = ctSeatsOf(t.plan, t.r, t.ti); } catch (e) {}   // an open evening: who sits where now (every table's list only for a Swiss, whose next round comes from the results)
+  try { if ((end != null ? end : +await Net.Cloud.get(t.p + '/seats/_end')) && CT.tbl === t && !t.watch) { flash('🏁 ' + T('The TD ended the tournament. The boards played count.'), 6000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; } } catch (e) {}
   if (ctBack()) flash('⏳ ' + T('Wait: the robot is finishing this board for you. You take your seat when it is over.'), 4000);
   ctMyScore();
   if (G && G.ct) tick();   // a player gone (or back): the robots take the seat (or give it back)
@@ -699,7 +724,7 @@ async function ctSit(key, r0) {
   if (!s) return;
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 2500); return; }
   const seats = ctSeatsOf(x.plan, s.r, s.ti), seat = seats.findIndex(q => q.k === ctMe());
-  clearInterval(CT.pollT); clearInterval(CT.beatT);
+  ctStop();
   CT.tbl = { key, id: x.id, d: x.d, p: ctRunP(x), plan: x.plan, plan0: x.i.open ? x.plan0 : null, r: s.r, ti: s.ti, tid: s.r + '_' + s.ti, seats, seat, boards: ctBoards(x.plan, s.r, s.ti), n: 0, hb: {}, name: x.i.n, rounds: x.plan.nr || x.plan.rounds.length };
   CT.tbl.sitAt = Date.now(); if (x.i.open) Net.Cloud.put(ctRunP(x) + '/kick/' + ctMe(), null).catch(() => {});   // sitting down again: an earlier removal is over
   try { localStorage.setItem('ct-r-' + x.id + x.d, String(s.r)); } catch (e) {}
@@ -709,9 +734,9 @@ async function ctSit(key, r0) {
   await ctBeat(); await ctRebuild();
   const t = CT.tbl;
   if (t && away && G && G.ct && G.phase !== 'done' && t.n > 0 && (G.auction.length || G.play)) {
-    t.waitI = G.ct.i; flash('⏳ ' + T('Wait: the robot is finishing this board for you. You take your seat when it is over.'), 5000); tick(); return CT.pollT = setInterval(ctPoll, 1500), CT.beatT = setInterval(ctBeat, 12e3);
+    t.waitI = G.ct.i; flash('⏳ ' + T('Wait: the robot is finishing this board for you. You take your seat when it is over.'), 5000); tick(); return ctStream(), CT.pollT = setInterval(ctPoll, 1500), CT.beatT = setInterval(ctBeat, 12e3);
   }
-  CT.pollT = setInterval(ctPoll, 1500); CT.beatT = setInterval(ctBeat, 12e3);
+  ctStream(); CT.pollT = setInterval(ctPoll, 1500); CT.beatT = setInterval(ctBeat, 12e3);
   flash('🪑 ' + T('Round {0} · table {1}', s.r + 1, s.ti + 1), 2500);
 }
 /* Servet's online test with the BridgeScore (the test tournament's "I use the BridgeScore"): after each board at his table
@@ -841,7 +866,7 @@ function ctGoNext() {
   if (G.ct.i + 1 < t.boards.length) { ctStartBoard(G.ct.i + 1); ctPoll(); return; }
   if (t.r + 1 < t.rounds) { ctWaitRound(t, t.r + 1); return; }
   const bmEnd = ctBmOn() ? { key: t.key, id: t.id, d: t.d } : null;
-  clearInterval(CT.pollT); clearInterval(CT.beatT); CT.tbl = null;
+  ctStop(); CT.tbl = null;
   flash('🏁 ' + T('The tournament is over for you — thank you!'), 4000); G = null; goHome();
   if (bmEnd) setTimeout(() => ctBmEnd(bmEnd), 400);
 }
@@ -916,7 +941,7 @@ async function ctSlowCheck() {
 }
 // back to the home page from a club table: the table goes on (the robots take the seat after 90 seconds); the card
 // offers to sit down again
-function ctLeave() { const t = CT.tbl; if (t && t.p && !t.watch && typeof myNm === 'function' && myNm()) Net.Cloud.put(t.p + '/hb/' + Net.fbKey(myNm()), 0).catch(() => {}); /* gone now: another device plays the robots at once */ clearInterval(CT.pollT); clearInterval(CT.beatT); CT.tbl = null; }
+function ctLeave() { const t = CT.tbl; if (t && t.p && !t.watch && typeof myNm === 'function' && myNm()) Net.Cloud.put(t.p + '/hb/' + Net.fbKey(myNm()), 0).catch(() => {}); /* gone now: another device plays the robots at once */ ctStop(); CT.tbl = null; }
 // a game kept from before a reload: the table is read again from the database (not the copy on this device)
 setTimeout(() => { if (typeof ui !== 'undefined' && ui.saved && ui.saved.ct) ui.saved = null; if (typeof G !== 'undefined' && G && G.ct && !CT.tbl) { CT.resume = { key: G.ct.key, r: G.ct.r, id: G.id }; G = null; if (typeof render === 'function') render(); } }, 500);
 
@@ -1050,9 +1075,9 @@ const ctCanWatch = x => x.i.mem ? (typeof Net !== 'undefined' && Net.isAdmin()) 
 async function ctWatch(tid) {
   const r = CT.res, x = r && ctRuns(r.club).find(y => y.id === r.id && y.d === r.d); if (!x || !ctCanWatch(x)) return;
   const [rr, ti] = tid.split('_').map(Number);
-  clearInterval(CT.pollT); clearInterval(CT.beatT);
+  ctStop();
   CT.tbl = { key: r.club + '|' + r.id, id: r.id, d: r.d, p: 'ot/' + encodeURIComponent(r.club) + '/' + encodeURIComponent(r.id) + '/run/' + r.d, plan: x.plan, r: rr, ti, tid, seats: ctSeatsOf(x.plan, rr, ti), seat: 2, boards: ctBoards(x.plan, rr, ti), n: 0, hb: {}, name: x.i.n, rounds: x.plan.rounds.length, watch: true };
-  closeOv(); await ctRebuild(); CT.pollT = setInterval(ctPoll, 2000);
+  closeOv(); await ctRebuild(); ctStream(); CT.pollT = setInterval(ctPoll, 2000);
   flash('👁 ' + T('Round {0} · table {1}', rr + 1, ti + 1), 2000);
 }
 document.addEventListener('click', e => {
@@ -1322,14 +1347,30 @@ function boTablesHtml() {
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
-    rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button></div></div>`);
+    rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
   }
   const add = typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn new botry" data-bonew="1">🧪 ${T('Trial: a table on the database')}</button><div class="muted">${T('The table goes on when any phone closes.')}</div>` : '';
   return rows.length || add ? `<div class="otours tlist">${rows.join('')}</div>${add}` : '';
 }
+// closing a trial table (the user, 2026-12-26: there was no button): the administrator deletes it; anyone else leaves
+// their seat to the robots (the table is deleted half an hour after the last player)
+async function boClose(id) {
+  const at = CT.tbl && CT.tbl.key === BO + '|' + id;
+  if (at) { ctLeave(); G = typeof idleG === 'function' ? idleG() : null; save(); }
+  try {
+    await ctSession();
+    if (Net.isAdmin()) await Net.Cloud.put('ot/' + BO + '/' + encodeURIComponent(id), null);
+    else { const x = ctFind(BO + '|' + id), p = x && ctRunP(x); if (p) { const se = await Net.Cloud.get(p + '/seats') || {}; for (const [k, v] of Object.entries(se)) if (v && v.k === ctMe()) await Net.Cloud.put(p + '/seats/' + k, null); } }
+    if (CT.all && CT.all[BO]) delete CT.all[BO][id];
+    flash('🚪 ' + T('Close the table') + ' ✓', 2500);
+  } catch (e) { flash(T('The online database could not be reached.'), 3000); }
+  CT.boAt = 0; await boLoad(true).catch(() => {});
+  if (at && typeof goHome === 'function') goHome(); else if (typeof render === 'function') render();
+}
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew],[data-boclose]'); if (!b) return;
   if (b.dataset.bonew) { boOpen(); return; }
+  if (b.dataset.boclose) { ui.menu = false; askYes(T('Close the table') + '?', () => boClose(b.dataset.boclose)); return; }
   const key = BO + '|' + b.dataset.boopen;
   boLoad(true).then(() => { if (ctFind(key)) ctShow(key); else flash(T('The online database could not be reached.'), 3000); });
 });

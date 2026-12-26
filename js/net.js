@@ -733,6 +733,26 @@ const Net = (() => {
     // this device's database sign-in (the robots' Worker checks the administrator with it)
     async idToken() { try { await Auth.token(); } catch (e) {} return Auth.tok || ''; },
     uidNow: () => Auth.uid,
+    /* live changes under a path (Firebase streaming): cb() after each change, so the app reads at once instead of waiting
+       for its next poll. Reconnects by itself (a new sign-in when the old one ran out); live() says whether it is open. */
+    listen(path, cb) {
+      let es = null, closed = false, ok = 0;
+      const go = async force => {
+        if (closed) return; let tok = ''; try { tok = await Auth.token(force); } catch (e) {}
+        if (closed || typeof EventSource === 'undefined') return;
+        try { es && es.close(); } catch (e) {}
+        es = new EventSource(DB_URL + '/' + path + '.json' + (tok ? '?auth=' + tok : ''));
+        const again = f => { ok = 0; try { es.close(); } catch (e) {} if (!closed) setTimeout(() => go(f), 3000); };
+        const hit = () => { ok = Date.now(); try { cb(); } catch (e) {} };
+        es.addEventListener('put', hit); es.addEventListener('patch', hit);
+        es.addEventListener('keep-alive', () => { ok = Date.now(); });
+        es.addEventListener('auth_revoked', () => again(true)); es.addEventListener('cancel', () => again(true));
+        es.onopen = () => { ok = Date.now(); };
+        es.onerror = () => { ok = 0; if (es.readyState === 2) again(false); };
+      };
+      go(false);
+      return { close() { closed = true; ok = 0; try { es && es.close(); } catch (e) {} }, live: () => !!ok && Date.now() - ok < 75e3 };
+    },
     // is the name registered? (only the name can be read, never the PIN)
     async exists(name) { return (await Cloud.get('users/' + fbKey(name) + '/name')) != null; },
     claim: (name, pin) => Cloud.put('users/' + fbKey(name), { name: String(name).slice(0, 20), pin, ts: Date.now() }),

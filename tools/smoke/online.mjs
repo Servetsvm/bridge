@@ -13,7 +13,8 @@ import puppeteer from 'puppeteer-core';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-const BPR = +process.env.ONLINE_BPR || 2, ROUNDS = +process.env.ONLINE_ROUNDS || 2, STALL = +process.env.ONLINE_STALL || 40, DROP = process.env.ONLINE_DROP !== '0';
+// STALL: a closed phone keeps its seat 45 s (CT_AWAY) when its last move reached the database late, so 60 s
+const BPR = +process.env.ONLINE_BPR || 2, ROUNDS = +process.env.ONLINE_ROUNDS || 2, STALL = +process.env.ONLINE_STALL || 60, DROP = process.env.ONLINE_DROP !== '0';
 const LOSS = +process.env.ONLINE_LOSS || 0;   // a share of the writes that never arrive (a bad mobile network)
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -44,7 +45,7 @@ tree.ot[CLUB][TID].run[AT] = { plan: { pairs: P, rounds, mov: 'howell', bpr: BPR
 const segs = u => decodeURIComponent(new URL(u).pathname).replace(/\.json$/, '').split('/').filter(Boolean).filter((x, i) => !(i < 2 && (x === 'test' || x === 'dev')));
 const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, tree);
 const setP = (s, v) => { let o = tree; for (let i = 0; i < s.length - 1; i++) { if (!o[s[i]] || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } if (v === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = v; };
-let writes = 0, lost = 0, refused = 0;
+let writes = 0, lost = 0, refused = 0; const gets = { q: 0, full: 0, bytes: 0 };
 
 const problems = [], wait = ms => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--disable-gpu'] });
@@ -52,8 +53,12 @@ let ok = false;
 async function phone(k, n) {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage();   // each phone its own storage
   await page.setViewport({ width: 412, height: 860 });
+  if (process.env.ONLINE_ES === '0') await page.evaluateOnNewDocument(() => { window.__noES = 1; });
   await page.evaluateOnNewDocument((k, n) => {
-    window.EventSource = undefined;
+    // the live stream (Net.Cloud.listen): a stand-in that reads the path every 250 ms and says 'put' when it changed
+    // (ONLINE_ES=0: no stream, polling only)
+    if (window.__noES) window.EventSource = undefined;
+    else window.EventSource = class { constructor(u) { this.u = u; this.h = {}; this.readyState = 1; let last = null; const go = async () => { if (this.readyState === 2) return; try { const t = await (await fetch(this.u + (this.u.includes('?') ? '&' : '?') + 'es=1')).text(); if (t !== last) { last = t; (this.h.put || []).forEach(f => f({ data: JSON.stringify({ path: '/', data: JSON.parse(t) }) })); } } catch (e) {} this.tm = setTimeout(go, 250); }; setTimeout(() => { this.onopen && this.onopen(); go(); }, 50); } addEventListener(e, f) { (this.h[e] = this.h[e] || []).push(f); } close() { this.readyState = 2; clearTimeout(this.tm); } };
     try { localStorage.setItem('bridge-table-name', n); localStorage.setItem('bric-masasi-v2', JSON.stringify({ pinH: 'p1', lang: 'tr', speed: 2, seen: 1, welcome: 1 })); localStorage.setItem('bridge-auth-rt', 'rt-' + k); } catch (e) {}
   }, k, n);
   await page.setRequestInterception(true);
@@ -72,7 +77,13 @@ async function phone(k, n) {
       }
       if (m === 'PUT') setP(s, v); else if (m === 'DELETE') setP(s, null);
       else if (m === 'PATCH') { const o = getP(s) || {}; for (const x in v) { if (v[x] === null) delete o[x]; else o[x] = v[x]; } setP(s, o); }
-      return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(m === 'GET' ? getP(s) ?? null : v) });
+      // a query as Firebase answers it: orderBy "$key" + startAt "n" → only the numbers from n, as an object
+      let out = m === 'GET' ? getP(s) ?? null : v; const q = new URL(u).searchParams;
+      if (q.get('es')) return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(out) });   // the stand-in stream
+      if (m === 'GET' && q.get('orderBy') === '"$key"' && q.get('startAt') && out && typeof out === 'object') { gets.q++; const from = +JSON.parse(q.get('startAt')); const o = {}; for (const [kk, vv] of Object.entries(out)) if (vv != null && +kk >= from) o[kk] = vv; out = Object.keys(o).length ? o : null; }
+      else if (m === 'GET' && s[0] === 'ot' && s[s.length - 1] === 'a') gets.full++;
+      if (m === 'GET') gets.bytes += JSON.stringify(out).length;
+      return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(out) });
     }
     r.abort();
   });
@@ -127,7 +138,10 @@ try {
     if (process.env.ONLINE_LOG && Date.now() - (globalThis._lg || 0) > 15e3) { globalThis._lg = Date.now(); console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s:`, S.map(s => s.none ? '-' : `r${s.r} b${s.i} ${s.phase} ${s.step} n${s.n}`).join(' | '), `lost ${lost} refused ${refused}`); }
     if (top > lastStep) { maxGap = Math.max(maxGap, (Date.now() - last) / 1000); last = Date.now(); lastStep = top; }
     if ((Date.now() - last) / 1000 > STALL) {
-      const info = await Promise.all(alive.map(p => p.page.evaluate(() => ({ phase: G && G.phase, st: G && G.ct ? ctStep() : null, turn: G && (G.phase === 'bid' ? bidTurn() : G.play && G.play.turn), who: G && G.ct ? ctWho(G.phase === 'bid' ? bidTurn() : G.play && G.play.turn) : null, runner: ctRunner(), stuck: ctStuck(), status: (document.getElementById('status') || {}).textContent }))));
+      const info = await Promise.all(alive.map(p => p.page.evaluate(() => ({ phase: G && G.phase, st: G && G.ct ? ctStep() : null, turn: G && (G.phase === 'bid' ? bidTurn() : G.play && G.play.turn), who: G && G.ct ? ctWho(G.phase === 'bid' ? bidTurn() : G.play && G.play.turn) : null, runner: ctRunner(), stuck: ctStuck(), status: (document.getElementById('status') || {}).textContent, n: CT.tbl && CT.tbl.n, holes: CT.tbl && CT.tbl.holes, wait: CT.tbl && CT.tbl.wait, busy: CT.tbl && CT.tbl.busy, bk: CT.tbl && CT.tbl.bk, bot: [Bot.key, Bot.pend, Bot.at && Date.now() - Bot.at, !!Bot.w], es: !!(CT.es && CT.es.live()), trick: G && G.play && G.play.trick.map(x => x.s + ':' + x.c), hb: CT.tbl && CT.tbl.hb, ctl: G && G.play ? ctControls(G.play.turn) : null, uc: G && G.play ? userControls(G.play.turn) : null }))));
+      const dg = await alive[alive.length - 1].page.evaluate(async () => { const g = G.play, t = g ? g.turn : bidTurn(); if (!g) return 'bid'; const pre = JSON.stringify({ hl: g.hands.map(h => h.length), h2: g.hands[t], trick: g.trick, hist: g.history.length, decl: g.contract && g.contract.decl, deal2: G.deal[t], key: Bot.key, cached: await Promise.race([Bot.p, new Promise(r => setTimeout(() => r('pending'), 500))]).catch(e => 'rej') }); const a = await Promise.race([robotCardAsync(g, t).then(c => 'card ' + c, e => 'err ' + (e && e.stack || e)), new Promise(r => setTimeout(() => r('timeout'), 15000))]); let b; try { b = 'rc ' + robotCard(g, t); } catch (e) { b = 'rc err ' + (e && e.stack || e); } let c; try { c = 'ai ' + E.aiPlay(g, t, { budget: 40, maxSamples: 6, cap: 200 }); } catch (e) { c = 'ai err ' + (e && e.stack || e); } return [pre, a, b, c, 'legal ' + E.legalFor(g, t).join(','), G.play === g].join(' | '); }).catch(e => 'eval ' + e.message);
+      console.log('diag:', dg);
+      const srv = getP(['ot', '_bo']); try { const id = Object.keys(srv)[0], r = srv[id].run, d = Object.keys(r)[0]; console.log('server actions:', Object.keys(r[d].t['0_0'].a || {}).length, JSON.stringify(Object.entries(r[d].t['0_0'].a || {}).slice(-3)), 'hb', JSON.stringify(r[d].hb)); } catch (e) {}
       throw new Error(`the table stood still ${STALL} s: ` + JSON.stringify(info));
     }
     // the phone that plays the robots closes in the middle of the first board's play
@@ -149,7 +163,7 @@ try {
   if (bad.length) throw new Error('different results: ' + JSON.stringify(bad));
   const nb = Object.keys(results).length;
   if (nb < (BO ? BO_N : ROUNDS * BPR)) throw new Error(`only ${nb} boards ended (${BO ? BO_N : ROUNDS * BPR} expected)`);
-  console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}`);
+  console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}; reads: new-only ${gets.q}, whole list ${gets.full}, ${(gets.bytes / 1024).toFixed(0)} kB`);
   if (problems.length) throw new Error(problems.slice(0, 5).join(' | '));
   ok = true;
 } catch (e) { console.error('online: FAILED — ' + (e.message || e)); if (problems.length) console.error(problems.slice(0, 8).join('\n')); }

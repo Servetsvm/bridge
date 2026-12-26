@@ -1464,6 +1464,7 @@ function renderBar() {
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
        <button class="btn" id="bBell" title="${T("Sound when it is your turn")}">${(SET.alert || "online") === "off" ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on")}</button>
        ${online() && !guest() ? `<button class="btn${Net.st.teach ? ' gold' : ''}" id="nTeach">🎓 ${T('Teacher table')}: ${T(Net.st.teach ? 'On' : 'Off')}</button>` : ''}
+       ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.key && CT.tbl.key.startsWith('_bo|') && !CT.tbl.watch ? `<button class="btn closeb" data-boclose="${esc(CT.tbl.id)}">🚪 ${T('Close the table')}</button>` : ''}
        <button class="btn" id="bHist">📜 ${T('History')}</button>
        <button class="btn" id="bRes">📊 ${T('Results')}</button>
        <button class="btn" id="bSet">⚙ ${T('Settings')}</button>
@@ -3179,7 +3180,18 @@ function robotCardAsync(g, t) {
   // one answer per position (the robot's turn can be looked at more than once while it thinks)
   const key = G.id + ':' + g.history.length + ':' + g.trick.length + ':' + t;
   if (Bot.key === key) return Bot.p;
-  Bot.key = key; return Bot.p = robotCardFor(g, t);
+  Bot.key = key;
+  let p = Promise.resolve().then(() => robotCardFor(g, t));
+  /* at a tournament table every phone waits for this card: an answer that never comes (the thinker stuck on a board's
+     opening lead, 2026-12-26 test) stood the table still for good — the table's 6-second nudge kept restarting the
+     30-second watchdog. There the robot thinks 12 s at most, then plays by its plain rules. */
+  if (G && G.ct) p = Promise.race([p, new Promise(r => setTimeout(() => r(null), 12e3))]).then(c => {
+    if (c != null) return c;
+    if (Bot.w && Bot.wait) { Bot.w.terminate(); Bot.w = null; Bot.wait = null; }
+    return robotCard(g, t);
+  });
+  p.catch(() => { if (Bot.p === p) Bot.key = null; });   // failed: worked out again next time
+  return Bot.p = p;
 }
 async function robotCardFor(g, t) {
   const lv = SET.robotLvl || 'expert';

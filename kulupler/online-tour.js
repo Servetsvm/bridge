@@ -564,7 +564,7 @@ window.otMemCreate = async function (o) {
   if (OT.busy) return false;
   if (!await otAsk(otL('Create this members\' tournament?') + '<br><b>' + cleanData(o.n) + '</b><br>' + cleanData(otWhen(o.at)) + (o.rep ? ' · 🔁' : ''))) return false;
   const id = Date.now().toString(36);
-  const info = { n: o.n, at: o.at, rep: o.rep ? true : 0, mov: o.mov === 'mitchell' ? 'mitchell' : 'howell', b: o.b, bpr: o.bpr, np: 0, sys: o.sys, conv: [], sc: 'mp', mem: 1, watch: 0,
+  const info = { n: o.n, at: o.at, rep: o.rep ? true : 0, mov: OT_MOV[o.mov] ? o.mov : 'howell', b: o.b, bpr: o.bpr, np: 0, sys: o.sys, conv: [], sc: 'mp', mem: 1, watch: 0,
     st: 'reg', cn: String(CLUB_NAME || '').slice(0, 40), by: String((me() || {}).name || '').slice(0, 20), ts: Date.now() };
   OT.busy = true;
   try { await otPut('/' + id + '/info', info); toast('✅ ' + otL('Saved')); await otLoad(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); return true; }
@@ -608,7 +608,7 @@ window.otMemEdit = function (id) {
   const st = 'width:100%;margin:4px 0 10px', lb = t => `<div style="font-weight:700;margin-top:4px">${t}</div>`;
   openModal('✏️ ' + otL('Change the tournament'), `${lb(otL('Name'))}<input id="otmN" class="tdc-in" maxlength="40" value="${cleanData(i.n || '')}" style="${st}">
     ${lb(otL('System'))}<select id="otmS" class="tdc-sel" style="${st}">${opt(SY, i.sys)}</select>
-    ${lb(otL('Movement'))}<select id="otmM" class="tdc-sel" style="${st}">${opt([['howell', 'Howell'], ['mitchell', 'Mitchell']], i.mov || 'howell')}</select>
+    ${lb(otL('Movement'))}<select id="otmM" class="tdc-sel" style="${st}">${opt([['howell', 'Howell'], ['mitchell', 'Mitchell'], ['barometer', otL('Barometer')], ['swiss', otL('Swiss')]], i.mov || 'howell')}</select>
     ${lb(otL('Boards per round'))}<select id="otmP" class="tdc-sel" style="${st}">${opt([1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), i.bpr || 3)}</select>
     ${lb(otL('Total boards'))}<select id="otmB" class="tdc-sel" style="${st}">${opt(Array.from({ length: 29 }, (_, k) => [k + 8, k + 8]), i.b || 24)}</select>
     <label style="display:flex;gap:10px;align-items:center;font-size:1rem"><input type="checkbox" id="otmR" ${i.rep ? 'checked' : ''} style="width:22px;height:22px"> 🔁 ${otL('Every week')}</label>`,
@@ -617,7 +617,7 @@ window.otMemEdit = function (id) {
 window.otMemEditOk = async function (id) {
   const t = (OT.list || {})[id], g = k => document.getElementById(k); if (!t) return;
   const n = String(g('otmN').value || '').trim().slice(0, 40); if (!n) { toast('❌ ' + otL('Name')); return; }
-  const ch = { n, sys: g('otmS').value, mov: g('otmM').value === 'mitchell' ? 'mitchell' : 'howell', bpr: +g('otmP').value, b: +g('otmB').value, rep: g('otmR').checked ? true : 0 };
+  const ch = { n, sys: g('otmS').value, mov: OT_MOV[g('otmM').value] ? g('otmM').value : 'howell', bpr: +g('otmP').value, b: +g('otmB').value, rep: g('otmR').checked ? true : 0 };
   closeModal();
   try { await otPut('/' + id + '/info', ch, 'PATCH'); toast('✅ ' + otL('Saved')); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); }
   catch (e) { toast('❌ ' + otL('Could not save')); }
