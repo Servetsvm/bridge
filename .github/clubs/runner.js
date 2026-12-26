@@ -28,7 +28,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // as js/clubtour.js has them
 function ctCardOf(sys, conv, ex) { const k = E.sysOf(sys).k, c = ex ? {} : { ...E.sysOf(k).conv }; for (const x of conv || []) c[x] = true; return { conv: c, agg: 0, sys: k }; }
-function ctCardsOf(plan, r, ti) { const t = r != null && plan.rounds[r] && plan.rounds[r][ti], P = t ? [plan.pairs[t[0]], plan.pairs[t[1]]] : []; return [0, 1].map(k => P[k] && P[k].sys ? ctCardOf(P[k].sys, P[k].conv || [], P[k].cx) : ctCardOf(plan.sys, plan.conv)); }
+function ctCardsOf(plan, r, ti) {
+  const t = r != null && plan.rounds[r] && plan.rounds[r][ti], P = t ? [plan.pairs[t[0]], plan.pairs[t[1]]] : [];
+  const side = k => P[k] && P[k].sys ? ctCardOf(P[k].sys, P[k].conv || [], P[k].cx) : ctCardOf(plan.sys, plan.conv), two = [0, 1].map(side);
+  if (!P.some(p => p && p.sys2)) return two;
+  // each player's own card (the user: "my partner's card may be different"): South/East = the pair's first player (a), North/West = the partner (b)
+  const b = k => P[k] && P[k].sys2 ? ctCardOf(P[k].sys2, P[k].conv2 || [], 1) : two[k];
+  return [b(0), two[1], two[0], b(1)];
+}
 const ctSetOf = (plan, r, ti) => ti != null && plan.bs && plan.bs[r] && plan.bs[r][ti] != null && plan.bs[r][ti] >= 0 ? plan.bs[r][ti] : r;
 const ctBoards = (plan, r, ti) => { const s = ctSetOf(plan, r, ti); return [...Array(plan.bpr).keys()].map(i => s * plan.bpr + i + 1); };
 function ctPbnDeal(str) { const m = /^([NESW]):\s*(.+)$/.exec(String(str || '').trim()); if (!m) return null; const first = 'NESW'.indexOf(m[1]), hs = m[2].trim().split(/\s+/); if (hs.length !== 4) return null; const out = [[], [], [], []], RK = '23456789TJQKA'; hs.forEach((h, k) => { const ss = h.split('.'); if (ss.length !== 4) return; ss.forEach((cs, j) => { for (const ch of cs.toUpperCase().replace('10', 'T')) { const r = RK.indexOf(ch); if (r >= 0) out[(first + k) % 4].push((3 - j) * 13 + r); } }); }); return out.every(h => h.length === 13) ? out.map(h => h.sort((a, b) => b - a)) : null; }

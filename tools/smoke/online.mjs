@@ -46,7 +46,7 @@ const P = [{ a: 'Ayse', b: 'Bora', ka: 'ayse', kb: 'bora' }, { a: 'Cem', b: 'Ras
 const rounds = [...Array(ROUNDS)].map(() => [[0, 1]]);
 if (REAL) {
   const i = { ...REAL[TID].info, at: AT }; delete i.ts; if (process.env.ONLINE_TO) i.bt = 3;   // ONLINE_TO=1: 3 minutes a board, the players hold board 2 until its time runs out
-  tree.ot = { [CLUB]: { [TID]: { info: i, run: {}, pairs: { pA: { a: 'Ayse', b: 'Bora', ka: 'ayse', kb: 'bora', d: AT, ts: 1, cs: 'sayc', cc: ['stayman', 'texas', 'gerber'] } }, seek: { cem: { n: 'Cem', m: 'Cem', d: AT, ts: 2, cs: 'acol', cc: ['stayman', 'bwk'] } } } } };
+  tree.ot = { [CLUB]: { [TID]: { info: i, run: {}, pairs: { pA: { a: 'Ayse', b: 'Bora', ka: 'ayse', kb: 'bora', d: AT, ts: 1, cs: 'sayc', cc: ['stayman', 'texas', 'gerber'], ds: 'twoone', dc: ['stayman', 'j2nt'] } }, seek: { cem: { n: 'Cem', m: 'Cem', d: AT, ts: 2, cs: 'acol', cc: ['stayman', 'bwk'] } } } } };
   tree.gate = { clubs: { [CLUB]: { bm: { playerdb: ['Ayse', 'Bora', 'Cem', 'Deniz'] } } } };
   console.log(`online: copy of ${CLUB}/${TID}: ${i.n}, ${i.mov}, ${i.b} boards, ${i.bpr} a round, ${(i.deals || []).length} deals from the file, ${(i.conv || []).length} conventions`);
 } else
@@ -134,10 +134,10 @@ try {
   } else
   for (const p of phones) { const d = await p.page.evaluate(async k => { const x = ctFind(k); let se = 'ok'; try { await ctSession(); } catch (e) { se = String(e); } await ctSit(k); return { found: !!x, plan: !!(x && x.plan), pair: x && x.plan ? ctMyPair(x.plan) : null, me: ctMe(), se, all: Object.keys(CT.all || {}), tbl: !!CT.tbl }; }, CLUB + '|' + TID); if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d)); }
   if (REAL) {   // each pair's own convention card at the table (registration cs/cc)
-    const c = await phones[0].page.evaluate(() => { const t = CT.tbl, P = t.plan.rounds[t.r][t.ti].map(i => t.plan.pairs[i]); return { names: P.map(p => p.a + '-' + p.b), sys: G.cards.map(x => x.sys), st: G.cards.map(x => !!x.conv.stayman), tx: G.cards.map(x => !!x.conv.texas), bwk: G.cards.map(x => !!x.conv.bwk), j2: G.cards.map(x => !!x.conv.j2nt) }; });
-    console.log('online: cards at the table: ' + JSON.stringify(c));
-    const iA = c.names.findIndex(n => n.startsWith('Ayse')), iC = 1 - iA;
-    if (iA < 0 || c.sys[iA] !== 'sayc' || c.sys[iC] !== 'acol' || !c.tx[iA] || c.tx[iC] || !c.bwk[iC] || c.j2[iA] || c.j2[iC]) problems.push('cards: ' + JSON.stringify(c));
+    const c = await phones[0].page.evaluate(() => { const t = CT.tbl, P = t.plan.rounds[t.r][t.ti].map(i => t.plan.pairs[i]); return { names: P.map(p => p.a + '-' + p.b), sys: G.cards.map(x => x.sys), tx: G.cards.map(x => !!x.conv.texas), bwk: G.cards.map(x => !!x.conv.bwk), j2: G.cards.map(x => !!x.conv.j2nt) }; });
+    console.log('online: cards at the table (N E S W): ' + JSON.stringify(c));
+    const A = c.names.findIndex(n => n.startsWith('Ayse')), sa = A === 0 ? 2 : 1, sb = A === 0 ? 0 : 3, sc = A === 0 ? 1 : 2, sd = A === 0 ? 3 : 0;   // Ayse (a): South/East, Bora (b): North/West
+    if (c.sys.length !== 4 || c.sys[sa] !== 'sayc' || !c.tx[sa] || c.sys[sb] !== 'twoone' || !c.j2[sb] || c.sys[sc] !== 'acol' || c.sys[sd] !== 'acol' || !c.bwk[sc]) problems.push('cards: ' + JSON.stringify(c));
   }
   if (!BO) {   // talking: the table's chat (a set phrase), calling the TD, the TD's announcement on every table
     await phones[2].page.evaluate(k => { localStorage.setItem('bp-cpw:' + k.split('|')[0], 'x'); }, CLUB + '|' + TID);

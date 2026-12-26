@@ -1,5 +1,5 @@
 /* BridgePlay — bidding system.
-   Each side bids with its own convention card (cards[0] = North-South, cards[1] = East-West).
+   Each side bids with its own convention card (cards[0] = North-South, cards[1] = East-West), or each player with his own (4 cards, by seat).
    cands() lists candidate calls for the situation in priority order; the robot picks the first one its hand fits.
    The same list explains a human's calls and tells the robots what partner holds.
    To add a convention: add add(call, test, meaning) lines in the matching section and give the meaning cv:'key'. */
@@ -9,7 +9,7 @@ const { SUIT, pd, sideOf, B, LV, ST, isNum, aState, isLegal, ev } = E;
 
 function ctxOf(auc, seat, cards) {
   const p = pd(seat);
-  const cfg = (cards && cards[sideOf(seat)]) || { conv: E.ALL_ON, agg: 0 };
+  const cfg = (cards && (cards.length === 4 ? cards[seat] : cards[sideOf(seat)])) || { conv: E.ALL_ON, agg: 0 };   // 4 cards: one for each player
   const bids = auc.filter(e => isNum(e.call));
   const act = s => auc.filter(e => e.seat === s && e.call !== 'P');
   const oppBids = bids.filter(e => sideOf(e.seat) !== sideOf(seat));

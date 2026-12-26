@@ -837,7 +837,7 @@ function newBoard(replay, boardNo, tour, extra) {
   if (extra) Object.assign(G, extra);   // a club tournament's board (js/clubtour.js): its id, seats and the tournament's card
   if (ui.champNext) { G.champ = ui.champNext; ui.champNext = null; }   // a championship board (from South, a closed table)
   Object.assign(ui, { selLvl: 0, hintBid: null, hintCard: null, lastExpl: null, toast: null, overlay: null, photoMsg: null, photoHands: null, signal: null, fixSeat: null, fixCard: null });
-  $('ov').hidden = true;
+  $('ov').hidden = true; if (typeof OVS !== 'undefined' && OVS) OVS.length = 0;
   Field.start(G);
   save(); render(); tick();
 }
@@ -2159,7 +2159,7 @@ function renderHome() {
     set('hPmTo', pm); set('pPmTo', pm);
     friendsCheck();
   }
-  set('hConv', convCardHtml());
+  set('hConv', (typeof CT !== 'undefined' && CT.cardBack && ui.hsec === 'conv' ? `<button class="btn new ctcardback" data-ctcardback="1">‹ ${T('Back to the tournament')}</button>` : '') + convCardHtml());
 }
 /* ---- tournaments: the deals come from the tournament's number, so every player and table gets the same boards ---- */
 function tourDeal(t, b) {
@@ -2647,7 +2647,8 @@ function openOv(name, html) {
   const fl = ["player", "dm", "net", "lead"].includes(name) && G && G.phase !== "idle" && innerWidth >= 700, ov = $("ov");
   const keep = ui.overlay === name && ov.firstChild ? [ov.firstChild.scrollTop, ov.scrollTop] : null;   // the same window again: it stays where it was
   const typed = keep ? [...ov.querySelectorAll('textarea[id],input[id]:not([type=checkbox]):not([type=radio]):not([type=file])')].map(x => [x.id, x.value, document.activeElement === x ? [x.selectionStart, x.selectionEnd] : null]) : [];
-  ui.overlay = name; ov.classList.toggle("float", fl);
+  ovPush(name, html);
+  ui.overlay = name; ui.ovHtml = html; ov.classList.toggle("float", fl);
   const bar = fl || (name !== "gate" && innerWidth >= 900 && matchMedia("(pointer:fine)").matches);   // on a computer every window can be dragged by its top bar
   ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv"].includes(name) ? " ovsmall" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
   ov.hidden = false;
@@ -2656,7 +2657,34 @@ function openOv(name, html) {
   if (fl && typeof SIZES !== "undefined" && SIZES.fw2) { const s = ov.firstChild; s.style.width = SIZES.fw2 + "px"; s.style.height = SIZES.fh2 + "px"; }
   if (fl && ui.fpos) { const s = ov.firstChild; s.style.left = ui.fpos.x + "px"; s.style.top = ui.fpos.y + "px"; s.style.right = "auto"; }
 }
+/* Back (the user, 2026-12-26: "there is no back: it always goes to the start and I open the menu again"): a window opened
+   from another window remembers it; Close and the phone's back button return to it (ovBack), the first window closes.
+   A window closed by the program (closeOv: a game starts, a page opens) forgets the chain. */
+var OVS = [], OV_SMALL = ["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv"];
+function ovPush(name, html) {
+  if (!OVS) return;
+  if (ui.ovPop) { ui.ovPop = false; return; }
+  const cur = ui.overlay;
+  if (!cur || cur === name || cur === 'gate' || OV_SMALL.includes(cur)) { if (!cur && name !== 'gate') ovHist(); return; }
+  const i = OVS.findIndex(o => o.n === name); if (i >= 0) { OVS.length = i; return; }   // back to a window of the chain by its own button
+  OVS.push({ n: cur, h: ui.ovHtml }); if (OVS.length > 8) OVS.shift();
+}
+function ovHist() { try { if (!(history.state && history.state.ov)) history.pushState({ ...(history.state || {}), ov: 1 }, ''); } catch (e) {} }
+function ovBack() {
+  if (ui.overlay === "gate" && needGate()) return;
+  if (typeof SB !== "undefined" && SB.locked()) return;
+  const p = OVS && OVS.pop();
+  if (!p || !p.h) { closeOv(); return; }
+  if (ui.overlay === 'deal') { ui.photoHands = null; ui.photoMsg = null; } if (ui.overlay === 'rev' || ui.overlay === 'frev') stopRev(); if (ui.overlay === 'dealer' && typeof dcamStop === 'function') dcamStop();
+  ui.ovPop = true; openOv(p.n, p.h);
+}
+window.addEventListener('popstate', () => {
+  if (!ui.overlay || (history.state && history.state.ov)) return;
+  if (ui.overlay === 'gate' && needGate()) { ovHist(); return; }
+  ovBack(); if (ui.overlay) ovHist();
+});
 function closeOv() { if (ui.overlay === "gate" && needGate()) return;   // no way past the name and PIN
+  if (OVS) OVS.length = 0; try { if (history.state && history.state.ov) history.replaceState({ ...history.state, ov: 0 }, ''); } catch (e) {}
   if (typeof SB !== "undefined" && SB.locked()) return;   // social bridge: a score waits for the other pair's confirmation
   if (ui.overlay === 'deal') { ui.photoHands = null; ui.photoMsg = null; } if (ui.overlay === 'rev' || ui.overlay === 'frev') stopRev(); if (ui.overlay === 'dealer' && typeof dcamStop === 'function') dcamStop(); ui.overlay = null; $('ov').hidden = true; $('ov').classList.remove('float'); }
 /* ---- the problem of the day: the same deal and question for everyone each day (from the date), in turn
@@ -4752,7 +4780,7 @@ document.addEventListener('click', ev_ => {
     case 'lClear': Net.lclear(); break;
     case 'dmSend': { const i = $('dmMsg'); if (i && i.value.trim() && ui.dmWith && !adminTalk(ui.dmWith) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); break; } if (i && i.value.trim() && ui.dmWith) { Net.dmSend(ui.dmWith, i.value); i.value = ''; showDm(ui.dmWith); } break; }
     case 'lFab': showLChat(); break;
-    case 'oClose': if (ui.overlay === 'player' && ui.plBack) { ui.plBack = false; closeOv(); showPlayers(); break; } ui.plBack = false; closeOv(); break;
+    case 'oClose': if (ui.overlay === 'player' && ui.plBack) { ui.plBack = false; closeOv(); showPlayers(); break; } ui.plBack = false; ovBack(); break;
     case 'sReset': if (typeof Net !== 'undefined' && Net.isAdmin()) showWipe(); break;   // the administrator only: whose history
     case "oNext": if (guest()) { Net.send({ t: "next" }); closeOv(); } else if (G && G.tour) { closeOv(); nextTourBoard(); } else newBoard(); break;
     case 'tNew': { const t = Net.newTour(8); ui.tsel = null; render(); showTourSetup(t.id); break; }

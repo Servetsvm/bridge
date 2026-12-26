@@ -6,9 +6,10 @@ const { S, R, pd, sideOf, isNum, ST, rnd, shuffle, popc } = E;
 /* ---- play state ---- */
 function newPlayState(hands, contract, auction, cards) {
   return {
-    lav: cards ? [0, 1].map(i => !(cards[i] && cards[i].conv && cards[i].conv.lav === false)) : [true, true],
-    roman: cards ? [0, 1].map(i => !!(cards[i] && cards[i].conv && cards[i].conv.roman)) : [false, false],
-    udca: cards ? [0, 1].map(i => !!(cards[i] && cards[i].conv && cards[i].conv.udca)) : [false, false],
+    // 4 cards (one for each player): a side's signals are its South / West player's card
+    lav: cards ? [0, 1].map(i => i + (cards.length === 4 ? 2 : 0)).map(i => !(cards[i] && cards[i].conv && cards[i].conv.lav === false)) : [true, true],
+    roman: cards ? [0, 1].map(i => i + (cards.length === 4 ? 2 : 0)).map(i => !!(cards[i] && cards[i].conv && cards[i].conv.roman)) : [false, false],
+    udca: cards ? [0, 1].map(i => i + (cards.length === 4 ? 2 : 0)).map(i => !!(cards[i] && cards[i].conv && cards[i].conv.udca)) : [false, false],
     hands: hands.map(h => h.slice()), auction: auction || [], contract, trump: contract.strain < 4 ? contract.strain : -1,
     dummy: pd(contract.decl), dummyShown: false, leader: (contract.decl + 1) % 4, turn: (contract.decl + 1) % 4,
     trick: [], history: [], tricks: [0, 0], voids: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],

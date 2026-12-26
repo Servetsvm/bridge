@@ -127,7 +127,7 @@ function ctBoardSets(rounds, n, seed) {
 // a table's boards: its own set (Howell, Mitchell), else the round's
 const ctSetOf = (plan, r, ti) => ti != null && plan.bs && plan.bs[r] && plan.bs[r][ti] != null && plan.bs[r][ti] >= 0 ? plan.bs[r][ti] : r;
 function ctMakePlan(x) {
-  const P = x.pairs.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.pid).localeCompare(String(b.pid))).map(p => ({ a: p.a, b: p.b, ka: p.ka, kb: p.kb, ...(p.cs ? { sys: p.cs, conv: p.cc || [], cx: 1 } : p.sys ? { sys: p.sys } : {}) }));
+  const P = x.pairs.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.pid).localeCompare(String(b.pid))).map(p => ({ a: p.a, b: p.b, ka: p.ka, kb: p.kb, ...(p.cs ? { sys: p.cs, conv: p.cc || [], cx: 1 } : p.sys ? { sys: p.sys } : {}), ...(p.ds ? { sys2: p.ds, conv2: p.dc || [] } : {}) }));
   // an open evening: as many empty pairs as the players asked for (an even number), the players sit down later
   if (x.i && x.i.open) { P.length = 0; const n0 = Math.max(2, Math.ceil((+x.i.np || 8) / 2)); for (let k = 0; k < n0 + (n0 % 2); k++) P.push({ a: '', b: '', ka: '', kb: '', open: 1 }); }
   if (x.i && x.i.mem) ctMemPlan(x, P);
@@ -299,6 +299,8 @@ async function ctShowMem(key, x, err) {
     body = `<h3 class="ctmq">${T('Which one are you in the club\'s list?')}</h3><div class="muted">${T('Your BridgePlay name: {0}. You choose once; it is remembered.', '<b>' + esc(myNm() || '') + '</b>')}</div>
       <input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows || `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>${errH}
       <button class="btn ctmask" onclick="ctNotListed(${esc(JSON.stringify(String(x.i.n||'')))})">✉️ ${T('Not in the list? Write to the club\'s director.')}</button><div class="row2">${sel ? `<button class="btn new" data-ctmlink="${esc(key)}">✓ ${T('Yes, I am {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key + ':me')}">✖ ${T('Wrong name')}</button>` : ''}${close}</div>`;
+  } else if (mine && mine.kb === me && mine.ka !== me && !closed && !ctCardOk(key)) {   // registered by the partner: first his own card
+    body = `<div class="ctmok"><b>✓ ${T('You are registered')}</b><div class="ctmokp">${esc(mine.a)} – ${esc(mine.b)}</div></div>${ctCardBox(x, mine, key)}${head}${pairsH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button>${close}</div>`;
   } else if (mine) {   // registered
     const other = ctNK(mine.a) === ctNK(x.myM) || mine.ka === me ? mine.b : mine.a, canCancel = (mine.ka === me || mine.kb === me) && !closed;
     body = `<div class="ctmok"><b>✓ ${T('You are registered')}</b><div class="ctmokp">${esc(mine.a)} – ${esc(mine.b)}</div><div class="muted">${T('At the start time tap this card: you sit at your table.')}</div></div>${ctCardBox(x, mine)}${head}${pairsH}${seekH}${errH}
@@ -551,7 +553,14 @@ const CT_AWAY = 45e3;   // no heartbeat for this long: gone, a robot plays the s
 CT.tbl = null;
 const ctRunP = x => ctPath(x, '/run/' + x.d);
 function ctCardOf(sys, conv, ex) { const k = E.sysOf(sys).k, c = ex ? {} : { ...E.sysOf(k).conv }; for (const x of conv || []) c[x] = true; return { conv: c, agg: 0, sys: k }; }
-function ctCardsOf(plan, r, ti) { const t = r != null && plan.rounds[r] && plan.rounds[r][ti], P = t ? [plan.pairs[t[0]], plan.pairs[t[1]]] : []; return [0, 1].map(k => P[k] && P[k].sys ? ctCardOf(P[k].sys, P[k].conv || [], P[k].cx) : ctCardOf(plan.sys, plan.conv)); }
+function ctCardsOf(plan, r, ti) {
+  const t = r != null && plan.rounds[r] && plan.rounds[r][ti], P = t ? [plan.pairs[t[0]], plan.pairs[t[1]]] : [];
+  const side = k => P[k] && P[k].sys ? ctCardOf(P[k].sys, P[k].conv || [], P[k].cx) : ctCardOf(plan.sys, plan.conv), two = [0, 1].map(side);
+  if (!P.some(p => p && p.sys2)) return two;
+  // each player's own card (the user: "my partner's card may be different"): South/East = the pair's first player (a), North/West = the partner (b)
+  const b = k => P[k] && P[k].sys2 ? ctCardOf(P[k].sys2, P[k].conv2 || [], 1) : two[k];
+  return [b(0), two[1], two[0], b(1)];
+}
 // the four seats of a table: the North-South pair's first player South, the partner North; East-West: first East
 // a robot's name at an open evening's empty seat: a first name, the same all evening
 function ctBotNm(plan, pi, w) { const L = (typeof BOT_NAMES !== 'undefined' && (BOT_NAMES[SET.lang] || BOT_NAMES.en)) || ['Robot']; return L[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0) * 7) % L.length]; }
@@ -1664,15 +1673,21 @@ function ctCcTxt(c, x) {
 }
 const ctCardOk = key => { try { return !!localStorage.getItem('ct-card-ok:' + key); } catch (e) { return !!(CT.cardOkM || {})[key]; } };
 function ctCardBox(x, mine, ask) {
-  const my = ctMyCard(), cur = mine ? (mine.cs ? { cs: mine.cs, cc: mine.cc } : null) : (my.cs ? my : null);
-  const diff = mine && my.cs && ctCardKey(my) !== ctCardKey(cur);
-  return `<div class="ctmcard"><div class="ctmsec">📋 ${T('Your pair\'s convention card')}</div><div class="ctmcardt">${ctCcTxt(cur, x)}</div>
-    <div class="muted">${T('Your partner and your opponents see what your calls mean on this card when they tap them: nobody has to ask.')}</div>
+  // each player his own card (the user: "I choose my card, my partner's may be different"): the one who registered cs/cc, the partner ds/dc
+  const my = ctMyCard(), me = ctMe(), iB = mine && mine.kb === me && mine.ka !== me;
+  const mc = mine ? (iB ? (mine.ds ? { cs: mine.ds, cc: mine.dc } : null) : (mine.cs ? { cs: mine.cs, cc: mine.cc } : null)) : (my.cs ? my : null);
+  const pc = mine ? (iB ? (mine.cs ? { cs: mine.cs, cc: mine.cc } : null) : (mine.ds ? { cs: mine.ds, cc: mine.dc } : null)) : null;
+  const pn = mine ? (iB ? mine.a : mine.b) : '';
+  const diff = mine && my.cs && ctCardKey(my) !== ctCardKey(mc);
+  return `<div class="ctmcard"><div class="ctmsec">📋 ${T('Your convention card')}</div><div class="ctmcardt">${ctCcTxt(mc, x)}</div>
+    ${mine ? `<div class="ctmcardp">🤝 ${esc(pn)}: ${pc ? ctCcTxt(pc, x) : `<span class="muted">${T('chooses his own card when he opens BridgePlay (until then he plays yours)')}</span>`}</div>` : ''}
+    <div class="muted">${T('Your partner and your opponents see what your calls mean on your card when they tap them: nobody has to ask. Your partner chooses his own card.')}</div>
     ${!my.cs ? `<div class="err">${T('You have no convention card yet: choose your base system and conventions.')}</div>` : ''}
-    <div class="row2">${diff ? `<button class="btn new" data-ctmcard="${esc(ui.ctKey || '')}">📋 ${T('Use my card')}</button>` : ''}${ask && my.cs ? `<button class="btn new ctmcardok" data-ctmcardok="${esc(ask)}">✓ ${T('We play with this card')}</button>` : ''}<button class="btn" data-ctmcardedit="1">✏️ ${T('Change my card')}</button></div></div>`;
+    <div class="row2">${diff ? `<button class="btn new" data-ctmcard="${esc(ui.ctKey || '')}">📋 ${T('Use my card')}</button>` : ''}${ask && my.cs ? `<button class="btn new ctmcardok" data-ctmcardok="${esc(ask)}">✓ ${T('I play with this card')}</button>` : ''}<button class="btn" data-ctmcardedit="1">✏️ ${T('Change my card')}</button></div></div>`;
 }
 async function ctCardSet(x, mine, card) {
-  try { await ctSession(); await Net.Cloud.patch(ctPath(x, '/pairs/' + mine.pid), { cs: card.cs, cc: card.cc.length ? card.cc : null }); return true; } catch (e) { return false; }
+  const iB = mine.kb === ctMe() && mine.ka !== ctMe(), v = iB ? { ds: card.cs, dc: card.cc.length ? card.cc : null } : { cs: card.cs, cc: card.cc.length ? card.cc : null };
+  try { await ctSession(); await Net.Cloud.patch(ctPath(x, '/pairs/' + mine.pid), v); if (iB) { mine.ds = card.cs; mine.dc = card.cc; } else { mine.cs = card.cs; mine.cc = card.cc; } return true; } catch (e) { return false; }
 }
 // the one who registered changes his card: it follows to the pair's entry (and to the looking-for-a-partner entry) until the start
 async function ctCardSync() {
@@ -1682,7 +1697,7 @@ async function ctCardSync() {
     for (const x of ctList()) {
       if (!x.i.mem || x.plan || x.d < Date.now()) continue;
       const mine = ctMine(x);
-      if (mine && mine.ka === ctMe() && ctCardKey(my) !== ctCardKey(mine.cs ? mine : null)) { if (await ctCardSet(x, mine, my)) { mine.cs = my.cs; mine.cc = my.cc; } }
+      if (mine) { const iB = mine.kb === ctMe() && mine.ka !== ctMe(), cur = iB ? (mine.ds ? { cs: mine.ds, cc: mine.dc } : null) : (mine.cs ? mine : null); if ((iB ? ctCardOk(x.club + '|' + x.id) : true) && ctCardKey(my) !== ctCardKey(cur)) await ctCardSet(x, mine, my); }
       const sk = x.seek.find(q => q.k === ctMe());
       if (sk && !mine && ctCardKey(my) !== ctCardKey(sk.cs ? sk : null)) { try { await ctSession(); await Net.Cloud.patch(ctPath(x, '/seek/' + Net.fbKey(myNm())), { cs: my.cs, cc: my.cc.length ? my.cc : null }); sk.cs = my.cs; sk.cc = my.cc; } catch (e) {} }
     }
@@ -1690,7 +1705,8 @@ async function ctCardSync() {
 }
 setInterval(() => { if (typeof SET !== 'undefined' && CT.all) ctCardSync(); }, 30e3);
 document.addEventListener('click', async ev => {
-  const b = ev.target.closest && ev.target.closest('[data-ctmcard],[data-ctmcardedit],[data-ctmcardok],[data-ctmcardre]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-ctmcard],[data-ctmcardedit],[data-ctmcardok],[data-ctmcardre],[data-ctcardback]'); if (!b) return;
+  if (b.dataset.ctcardback) { const k = CT.cardBack; CT.cardBack = null; ui.hsec = null; render(); if (k && ctFind(k)) { ctCardSync(); ctShow(k); } return; }
   if (b.dataset.ctmcardok || b.dataset.ctmcardre) { const k = b.dataset.ctmcardok || b.dataset.ctmcardre, on = !!b.dataset.ctmcardok; try { if (on) localStorage.setItem('ct-card-ok:' + k, '1'); else localStorage.removeItem('ct-card-ok:' + k); } catch (e) { (CT.cardOkM = CT.cardOkM || {})[k] = on; } if (on) ctCardSync(); ctShow(k); return; }
   if (b.dataset.ctmcardedit) { CT.cardBack = ui.ctKey; closeOv(); ui.hsec = 'conv'; render(); const h = $('hSec'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const key = b.dataset.ctmcard, x = ctFind(key), mine = x && ctMine(x), my = ctMyCard(); if (!mine || !my.cs) return;

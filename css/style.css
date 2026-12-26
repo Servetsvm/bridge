@@ -3291,3 +3291,5 @@ body.homev2 .h2tile.h2botry b{color:#fff;font-size:19px}body.homev2 .h2tile.h2bo
 .ctmcard{background:#fffbea;border:2px solid #d4af37;border-radius:12px;padding:8px 10px;margin:8px 0}.ctmcard .ctmsec{margin:0 0 4px}.ctmcardt{font-size:15px;line-height:1.35;margin-bottom:4px}
 body.dark .ctmcard{background:#2c2a1e}
 .ctmcard .ctmcardok{font-size:18px;min-height:56px}
+.ctmcardp{font-size:14px;margin:2px 0 4px;padding-top:4px;border-top:1px dashed #d4af37}
+.ctcardback{width:100%;min-height:56px;font-size:18px;margin-bottom:8px}
