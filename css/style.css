@@ -3332,3 +3332,21 @@ body.bidph #pos0{order:1}body.bidph #status{order:2}body.bidph #bidbox{order:3}
 #app #bidbox .alrow input{flex:1;border-radius:9px;border:2px solid #f3d77a;padding:8px;font-size:16px}
 @media (max-height:700px){#app #bidbox button{padding:6px 0;font-size:18px}#app #bidbox button.st{font-size:22px;padding:4px 0}}
 :root[data-theme="dark"] #center .auction{background:#1f2a24}:root[data-theme="dark"] #center .auction td{color:#eee;border-color:#334}
+/* ---- the play (the user, 2026-12-26): your hand, the line, then big buttons: the auction, claim, chat ---- */
+body.playph #pos0{order:1}body.playph #status{order:2}body.playph #bidbox{order:3}
+#app #bidbox.pb{background:transparent;box-shadow:none;padding:0;border:0!important;outline:0}
+#app #bidbox.pb .pbar button{flex:1;background:#f7f3e6;color:#1b1b1b;font-size:18px;font-weight:800;padding:12px 0;border-radius:10px}
+#app #bidbox.pb .pbar button:disabled{opacity:.45}
+@media (max-width:760px){body.playph #bar #bClaim,body.playph #bar #bChat{display:none!important}}
+#center .lastbtn.on{background:#d4af37;color:#1b1b1b}
+#center .lastbtn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.4);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;z-index:3}
+#status .sym.s1{color:#e67e22}#status .sym.s2{color:#c62828}#status .sym.s0{color:#1e7d3a}#status .sym.s3{color:#1a237e}
+/* PC and tablet: the table always fits the window, the page never scrolls (the user, 2026-12-26) */
+@media (min-width:900px){
+  html,body{overflow:hidden}
+  #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  #app>#table{flex:1 1 0;min-height:120px}
+  #app>#bidbox,#app>#pos0,#app>#status,#app>#bar{flex:0 0 auto}
+  #app #bidbox .bpeek:not(#bidHover){display:none}   /* the mouse shows each call's meaning (#bidHover) */
+  #app #bidbox #bidHover{max-height:12vh;overflow:auto}
+}

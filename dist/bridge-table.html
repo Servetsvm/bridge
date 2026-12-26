@@ -3384,6 +3384,24 @@ body.bidph #pos0{order:1}body.bidph #status{order:2}body.bidph #bidbox{order:3}
 #app #bidbox .alrow input{flex:1;border-radius:9px;border:2px solid #f3d77a;padding:8px;font-size:16px}
 @media (max-height:700px){#app #bidbox button{padding:6px 0;font-size:18px}#app #bidbox button.st{font-size:22px;padding:4px 0}}
 :root[data-theme="dark"] #center .auction{background:#1f2a24}:root[data-theme="dark"] #center .auction td{color:#eee;border-color:#334}
+/* ---- the play (the user, 2026-12-26): your hand, the line, then big buttons: the auction, claim, chat ---- */
+body.playph #pos0{order:1}body.playph #status{order:2}body.playph #bidbox{order:3}
+#app #bidbox.pb{background:transparent;box-shadow:none;padding:0;border:0!important;outline:0}
+#app #bidbox.pb .pbar button{flex:1;background:#f7f3e6;color:#1b1b1b;font-size:18px;font-weight:800;padding:12px 0;border-radius:10px}
+#app #bidbox.pb .pbar button:disabled{opacity:.45}
+@media (max-width:760px){body.playph #bar #bClaim,body.playph #bar #bChat{display:none!important}}
+#center .lastbtn.on{background:#d4af37;color:#1b1b1b}
+#center .lastbtn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.4);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;z-index:3}
+#status .sym.s1{color:#e67e22}#status .sym.s2{color:#c62828}#status .sym.s0{color:#1e7d3a}#status .sym.s3{color:#1a237e}
+/* PC and tablet: the table always fits the window, the page never scrolls (the user, 2026-12-26) */
+@media (min-width:900px){
+  html,body{overflow:hidden}
+  #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  #app>#table{flex:1 1 0;min-height:120px}
+  #app>#bidbox,#app>#pos0,#app>#status,#app>#bar{flex:0 0 auto}
+  #app #bidbox .bpeek:not(#bidHover){display:none}   /* the mouse shows each call's meaning (#bidHover) */
+  #app #bidbox #bidHover{max-height:12vh;overflow:auto}
+}
 
 </style>
 
@@ -8027,6 +8045,9 @@ const I18N = {
     "Back to the tournament": "Turnuvaya dön",
     "My boards": "Boardlarım", "Place": "Sıra", "Shown when every table has finished the board.": "Board bütün masalarda bitince gösterilir.",
     "{0} points": "{0} puan", "Explain": "Açıkla", "What your next call means (the opponents see it)": "Bu teklifin anlamı (rakipler görür)",
+    "Your turn: play {0}": "Sıra sende: {0} oyna",
+    "Last trick": "Son löve",
+    "Last trick ({0}): {1} won": "Son löve ({0}): {1} aldı", "The bidding": "Deklarasyon",
     "Close the online table before changing your seat": "Yerini değiştirmeden önce online masayı kapat", "Close the table": "Masayı kapat", "The table was closed.": "Masa kapatıldı.", "Connect": "Bağlan", "Connected.": "Bağlı.", "Connecting to table {0}…": "{0} masasına bağlanılıyor…",
     "Connection lost — reconnecting…": "Bağlantı koptu — yeniden bağlanılıyor…", "Copy link": "Linki kopyala", "Could not get back to the table. Open the invite link again to rejoin.": "Masaya dönülemedi. Yeniden katılmak için davet linkini tekrar aç.",
     "Could not read \"{0}\"": "\"{0}\" okunamadı", "Could not read the PBN code. It should look like N:AKQ2.K73.J5.T942 … with four hands.": "PBN kodu okunamadı. Dört elle N:AKQ2.K73.J5.T942 … şeklinde olmalı.",
@@ -8777,6 +8798,9 @@ const I18N = {
     "Back to the tournament": "Tilbake til turneringen",
     "My boards": "Mine spill", "Place": "Plass", "Shown when every table has finished the board.": "Vises når alle bord har spilt spillet.",
     "{0} points": "{0} poeng", "Explain": "Forklar", "What your next call means (the opponents see it)": "Hva meldingen betyr (motstanderne ser det)",
+    "Your turn: play {0}": "Din tur: spill {0}",
+    "Last trick": "Siste stikk",
+    "Last trick ({0}): {1} won": "Siste stikk ({0}): {1} vant", "The bidding": "Meldingene",
     "Close the online table before changing your seat": "Lukk nettbordet før du bytter plass", "Close the table": "Lukk bordet", "The table was closed.": "Bordet ble lukket.", "Connect": "Koble til", "Connected.": "Tilkoblet.", "Connecting to table {0}…": "Kobler til bord {0}…",
     "Connection lost — reconnecting…": "Forbindelsen brøt — kobler til igjen…", "Copy link": "Kopier lenke", "Could not get back to the table. Open the invite link again to rejoin.": "Kom ikke tilbake til bordet. Åpne invitasjonslenken igjen.",
     "Could not read \"{0}\"": "Kunne ikke lese \"{0}\"", "Could not read the PBN code. It should look like N:AKQ2.K73.J5.T942 … with four hands.": "Kunne ikke lese PBN-koden. Den skal se ut som N:AKQ2.K73.J5.T942 … med fire hender.",
@@ -20563,7 +20587,7 @@ function renderTable() {
     else if (G.phase === 'bid' && G.deal && G.deal[seat]) inner = backs(G.deal[seat].length);   // wider screens show the players beside you while bidding
     el.innerHTML = seatLabel(seat) + inner;
   }
-  $('table').classList.toggle('bidding', G.phase === 'bid'); document.body.classList.toggle('bidph', G.phase === 'bid');
+  $('table').classList.toggle('bidding', G.phase === 'bid'); document.body.classList.toggle('bidph', G.phase === 'bid'); document.body.classList.toggle('playph', G.phase === 'play' && !G.rtv);
   const C = $('center');
   $("table").classList.toggle("lobby", G.phase === "lobby" || G.phase === "idle"); document.body.classList.toggle("inlobby", G.phase === "lobby" || G.phase === "idle");
   if (G.phase === "lobby" || G.phase === "idle") { C.innerHTML = G.phase === "idle" ? idleHtml() : lobbyHtml(); return; }
@@ -20576,7 +20600,7 @@ function renderTable() {
     const tr = last ? last.cards : G.play.trick, w = last ? last.w : (tr.length === 4 ? E.trickWinner(tr, G.play.trump) : -1);
     // the card just played slides in from its player; a full trick then slides to the side that won it
     const akey = G.id + ':' + H.length + ':' + G.play.trick.length, fresh = ui.animKey !== akey; ui.animKey = akey;
-    C.innerHTML = `<div class="trick${last ? " lasttrick" : ""}" id="trickArea">` + tr.map((x, i) => cardHtml(x.c, "tc p" + rel(x.s) + (x.s === w ? " win" : "") + (!last && i === tr.length - 1 && fresh ? " fly" : "") + (!last && tr.length === 4 ? " gather g" + rel(w) : ""))).join("") + (last ? `<div class="lastlbl">Last trick (${H.length}) — won by ${SEAT[last.w]}</div>` : (H.length && !tr.length ? `<div class="lasthint">${T("Tap here to see the last trick")}</div>` : "")) + "</div>";
+    C.innerHTML = `<div class="trick${last ? " lasttrick" : ""}" id="trickArea">` + tr.map((x, i) => cardHtml(x.c, "tc p" + rel(x.s) + (x.s === w ? " win" : "") + (!last && i === tr.length - 1 && fresh ? " fly" : "") + (!last && tr.length === 4 ? " gather g" + rel(w) : ""))).join("") + (last ? `<div class="lastlbl">${T('Last trick ({0}): {1} won', H.length, SEAT[last.w])}</div>` : '') + "</div>" + (H.length ? `<span class="lastbtn${last ? ' on' : ''}" role="button">↶ ${T('Last trick')}</span>` : '');
   } else {
     // end of board: all four hands stay open on the table, the result sits in a banner in the middle
     const e = G.result;
@@ -20605,7 +20629,7 @@ function layoutFans() {
     const big = SET.big ? 1.3 : 1;
     if (SET.style !== "modern") {
       // short cards (as on the big bridge sites): the name plate covers their lower part, the rank and suit stay in view
-      const hmax = innerHeight * (innerHeight < 450 ? 0.14 : innerHeight < 600 ? 0.155 : 0.2) * big / 1.25, side = (W - (n - 1)) / n;
+      const hmax = innerHeight * (innerHeight < 450 ? 0.14 : innerHeight < 600 ? 0.155 : innerWidth >= 900 ? 0.13 : 0.2) * big / 1.25, side = (W - (n - 1)) / n;
       let cw = Math.max(20, Math.min(64 * big, side, hmax)), ov = 1;
       // a narrow screen: the cards overlap a little (the rank stays in view at the left) so they can be bigger
       if (side < 44 && n > 1) { cw = Math.max(20, Math.min(64 * big, hmax, W / (1 + (n - 1) * 0.68))); ov = Math.min(1, (W - cw) / (n - 1) - cw); }
@@ -20613,7 +20637,7 @@ function layoutFans() {
       el.style.setProperty("--cw", cw + "px"); el.style.setProperty("--ov", ov + "px"); if (el.parentElement) el.parentElement.style.setProperty("--fcw", cw + "px"); return;
     }
     // low enough for the hands to stay in view: two fans (your hand and the dummy or partner opposite, a system table) share the height
-    const fans = document.querySelectorAll('#pos0 .fan, #pos2 .fan').length, hmax = innerHeight * (fans > 1 ? 0.16 : 0.27) / 1.42;
+    const fans = document.querySelectorAll('#pos0 .fan, #pos2 .fan').length, hmax = innerHeight * (fans > 1 ? 0.16 : innerWidth >= 900 ? 0.19 : 0.27) / 1.42;
     const cw = Math.max(28, Math.min(max * big, W / (1 + (n - 1) * 0.44), hmax));
     const step = n > 1 ? Math.min(cw * 1.04, (W - cw) / (n - 1)) : 0;
     el.style.setProperty('--cw', cw + 'px'); el.style.setProperty('--ov', (step - cw) + 'px');
@@ -20627,8 +20651,15 @@ function pracHintHtml() {
   if (!ui.pracOpp || ui.pracOpp.key !== key) { const r = E.aiBid(G.auction, U(), G.deal[U()], G.cards); ui.pracOpp = { key, on: !!(r.m && pracList().includes(r.m.cv)) }; }
   return ui.pracOpp.on ? `<div class="prhint">📚 ${T('A convention you are practising can be used here')}</div>` : '';
 }
+// while the cards are played: big buttons under your hand (the user, 2026-12-26): the auction, claim, chat
+function playbarHtml() {
+  const cl = $('bClaim'), chat = typeof Net !== 'undefined';
+  return `<div class="row pbar"><button id="pbAuc">📋 ${T('The bidding')}</button><button id="pbClaim" ${cl && !cl.disabled ? '' : 'disabled'}>✋ ${T('Claim')}</button>${chat ? `<button id="pbChat">💬 ${T('Chat')}</button>` : ''}</div>`;
+}
 function renderBidbox() {
   const bb = $('bidbox');
+  if (G && G.phase === 'play' && !G.rtv) { const h = playbarHtml(); bb.hidden = false; bb.classList.add('pb'); if (bb.dataset.k !== h) { bb.dataset.k = h; bb.innerHTML = h; } return; }
+  bb.classList.remove('pb');
   if (G.phase !== 'bid' || bidTurn() !== meSeat()) { bb.innerHTML = ''; bb.dataset.k = ''; bb.hidden = true; return; }
   bb.hidden = false; const L = legalCalls(G.auction, U());
   const lv =[1, 2, 3, 4, 5, 6, 7].map(l => `<button data-lvl="${l}" class="${ui.selLvl === l ? 'sel' : ''}" ${L.some(c => isNum(c) && LV(c) === l) ? '' : 'disabled'}>${l}</button>`).join('');
@@ -20750,7 +20781,7 @@ function renderStatus() {
   else if (G.watch && (G.phase === 'bid' || G.phase === 'play')) s = '🤖 ' + T('The robots are playing this deal — watch');
   else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') + myHandTxt() : waitTxt(bidTurn(), nameOf) || T('{0} is thinking…', nameOf(bidTurn()));
   else if (G.phase === "play" && ui.ask) s = T("Do you agree?");
-  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
+  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? (g.trick.length && g.hands[U()].some(c => Math.floor(c / 13) === Math.floor(g.trick[0].c / 13)) ? T('Your turn: play {0}', '<span class="sym s' + Math.floor(g.trick[0].c / 13) + '">' + SUIT[Math.floor(g.trick[0].c / 13)] + '</span>') : T('Your turn: play a card')) : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
   else if (G.phase === "idle") s = T("Press Start to deal");
   else if (G.phase === "lobby") s = guest() ? T("Waiting for the host to start") : T("Waiting for players — press Start when everyone is seated");
   else s = T('Board finished');
@@ -23753,7 +23784,9 @@ document.addEventListener('click', ev_ => {
       if (t.id === "oNext2" || G.phase === "done" || ui.confirmNew > Date.now()) { ui.confirmNew = 0; newBoard(); }
       else { ui.confirmNew = Date.now() + 3000; renderBar(); setTimeout(renderBar, 3100); }
       break;
-    case 'bAuc': showAuction(); break;
+    case 'bAuc': case 'pbAuc': showAuction(); break;
+    case 'pbClaim': { const b = $('bClaim'); if (b && !b.disabled) b.click(); break; }
+    case 'pbChat': if (G && G.ct && typeof ctChatOpen === 'function') ctChatOpen(); else { const b = $('bChat'); if (b) b.click(); else toggleDock(); } break;
     case 'oShow': showEnd(); break;
     case 'bHint':
       if (G.pz && G.pz.first) { flash('🧩 ' + T('No hints in the puzzle'), 1800); break; }

@@ -1552,7 +1552,7 @@ function renderTable() {
     else if (G.phase === 'bid' && G.deal && G.deal[seat]) inner = backs(G.deal[seat].length);   // wider screens show the players beside you while bidding
     el.innerHTML = seatLabel(seat) + inner;
   }
-  $('table').classList.toggle('bidding', G.phase === 'bid'); document.body.classList.toggle('bidph', G.phase === 'bid');
+  $('table').classList.toggle('bidding', G.phase === 'bid'); document.body.classList.toggle('bidph', G.phase === 'bid'); document.body.classList.toggle('playph', G.phase === 'play' && !G.rtv);
   const C = $('center');
   $("table").classList.toggle("lobby", G.phase === "lobby" || G.phase === "idle"); document.body.classList.toggle("inlobby", G.phase === "lobby" || G.phase === "idle");
   if (G.phase === "lobby" || G.phase === "idle") { C.innerHTML = G.phase === "idle" ? idleHtml() : lobbyHtml(); return; }
@@ -1565,7 +1565,7 @@ function renderTable() {
     const tr = last ? last.cards : G.play.trick, w = last ? last.w : (tr.length === 4 ? E.trickWinner(tr, G.play.trump) : -1);
     // the card just played slides in from its player; a full trick then slides to the side that won it
     const akey = G.id + ':' + H.length + ':' + G.play.trick.length, fresh = ui.animKey !== akey; ui.animKey = akey;
-    C.innerHTML = `<div class="trick${last ? " lasttrick" : ""}" id="trickArea">` + tr.map((x, i) => cardHtml(x.c, "tc p" + rel(x.s) + (x.s === w ? " win" : "") + (!last && i === tr.length - 1 && fresh ? " fly" : "") + (!last && tr.length === 4 ? " gather g" + rel(w) : ""))).join("") + (last ? `<div class="lastlbl">Last trick (${H.length}) — won by ${SEAT[last.w]}</div>` : (H.length && !tr.length ? `<div class="lasthint">${T("Tap here to see the last trick")}</div>` : "")) + "</div>";
+    C.innerHTML = `<div class="trick${last ? " lasttrick" : ""}" id="trickArea">` + tr.map((x, i) => cardHtml(x.c, "tc p" + rel(x.s) + (x.s === w ? " win" : "") + (!last && i === tr.length - 1 && fresh ? " fly" : "") + (!last && tr.length === 4 ? " gather g" + rel(w) : ""))).join("") + (last ? `<div class="lastlbl">${T('Last trick ({0}): {1} won', H.length, SEAT[last.w])}</div>` : '') + "</div>" + (H.length ? `<span class="lastbtn${last ? ' on' : ''}" role="button">↶ ${T('Last trick')}</span>` : '');
   } else {
     // end of board: all four hands stay open on the table, the result sits in a banner in the middle
     const e = G.result;
@@ -1594,7 +1594,7 @@ function layoutFans() {
     const big = SET.big ? 1.3 : 1;
     if (SET.style !== "modern") {
       // short cards (as on the big bridge sites): the name plate covers their lower part, the rank and suit stay in view
-      const hmax = innerHeight * (innerHeight < 450 ? 0.14 : innerHeight < 600 ? 0.155 : 0.2) * big / 1.25, side = (W - (n - 1)) / n;
+      const hmax = innerHeight * (innerHeight < 450 ? 0.14 : innerHeight < 600 ? 0.155 : innerWidth >= 900 ? 0.13 : 0.2) * big / 1.25, side = (W - (n - 1)) / n;
       let cw = Math.max(20, Math.min(64 * big, side, hmax)), ov = 1;
       // a narrow screen: the cards overlap a little (the rank stays in view at the left) so they can be bigger
       if (side < 44 && n > 1) { cw = Math.max(20, Math.min(64 * big, hmax, W / (1 + (n - 1) * 0.68))); ov = Math.min(1, (W - cw) / (n - 1) - cw); }
@@ -1602,7 +1602,7 @@ function layoutFans() {
       el.style.setProperty("--cw", cw + "px"); el.style.setProperty("--ov", ov + "px"); if (el.parentElement) el.parentElement.style.setProperty("--fcw", cw + "px"); return;
     }
     // low enough for the hands to stay in view: two fans (your hand and the dummy or partner opposite, a system table) share the height
-    const fans = document.querySelectorAll('#pos0 .fan, #pos2 .fan').length, hmax = innerHeight * (fans > 1 ? 0.16 : 0.27) / 1.42;
+    const fans = document.querySelectorAll('#pos0 .fan, #pos2 .fan').length, hmax = innerHeight * (fans > 1 ? 0.16 : innerWidth >= 900 ? 0.19 : 0.27) / 1.42;
     const cw = Math.max(28, Math.min(max * big, W / (1 + (n - 1) * 0.44), hmax));
     const step = n > 1 ? Math.min(cw * 1.04, (W - cw) / (n - 1)) : 0;
     el.style.setProperty('--cw', cw + 'px'); el.style.setProperty('--ov', (step - cw) + 'px');
@@ -1616,8 +1616,15 @@ function pracHintHtml() {
   if (!ui.pracOpp || ui.pracOpp.key !== key) { const r = E.aiBid(G.auction, U(), G.deal[U()], G.cards); ui.pracOpp = { key, on: !!(r.m && pracList().includes(r.m.cv)) }; }
   return ui.pracOpp.on ? `<div class="prhint">📚 ${T('A convention you are practising can be used here')}</div>` : '';
 }
+// while the cards are played: big buttons under your hand (the user, 2026-12-26): the auction, claim, chat
+function playbarHtml() {
+  const cl = $('bClaim'), chat = typeof Net !== 'undefined';
+  return `<div class="row pbar"><button id="pbAuc">📋 ${T('The bidding')}</button><button id="pbClaim" ${cl && !cl.disabled ? '' : 'disabled'}>✋ ${T('Claim')}</button>${chat ? `<button id="pbChat">💬 ${T('Chat')}</button>` : ''}</div>`;
+}
 function renderBidbox() {
   const bb = $('bidbox');
+  if (G && G.phase === 'play' && !G.rtv) { const h = playbarHtml(); bb.hidden = false; bb.classList.add('pb'); if (bb.dataset.k !== h) { bb.dataset.k = h; bb.innerHTML = h; } return; }
+  bb.classList.remove('pb');
   if (G.phase !== 'bid' || bidTurn() !== meSeat()) { bb.innerHTML = ''; bb.dataset.k = ''; bb.hidden = true; return; }
   bb.hidden = false; const L = legalCalls(G.auction, U());
   const lv =[1, 2, 3, 4, 5, 6, 7].map(l => `<button data-lvl="${l}" class="${ui.selLvl === l ? 'sel' : ''}" ${L.some(c => isNum(c) && LV(c) === l) ? '' : 'disabled'}>${l}</button>`).join('');
@@ -1739,7 +1746,7 @@ function renderStatus() {
   else if (G.watch && (G.phase === 'bid' || G.phase === 'play')) s = '🤖 ' + T('The robots are playing this deal — watch');
   else if (G.phase === 'bid') s = bidTurn() === meSeat() ? T('Your call') + myHandTxt() : waitTxt(bidTurn(), nameOf) || T('{0} is thinking…', nameOf(bidTurn()));
   else if (G.phase === "play" && ui.ask) s = T("Do you agree?");
-  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? T('Your turn: play a card') : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
+  else if (G.phase === 'play') { const g = G.play; if (g.trick.length === 4) s = T('Gathering the trick…'); else if (userControls(g.turn)) s = g.turn === U() ? (g.trick.length && g.hands[U()].some(c => Math.floor(c / 13) === Math.floor(g.trick[0].c / 13)) ? T('Your turn: play {0}', '<span class="sym s' + Math.floor(g.trick[0].c / 13) + '">' + SUIT[Math.floor(g.trick[0].c / 13)] + '</span>') : T('Your turn: play a card')) : T("Play from {0}'s hand", SEAT[g.turn]); else s = waitTxt(g.turn, nameOf) || T('{0} is playing…', nameOf(g.turn)); }
   else if (G.phase === "idle") s = T("Press Start to deal");
   else if (G.phase === "lobby") s = guest() ? T("Waiting for the host to start") : T("Waiting for players — press Start when everyone is seated");
   else s = T('Board finished');
@@ -4742,7 +4749,9 @@ document.addEventListener('click', ev_ => {
       if (t.id === "oNext2" || G.phase === "done" || ui.confirmNew > Date.now()) { ui.confirmNew = 0; newBoard(); }
       else { ui.confirmNew = Date.now() + 3000; renderBar(); setTimeout(renderBar, 3100); }
       break;
-    case 'bAuc': showAuction(); break;
+    case 'bAuc': case 'pbAuc': showAuction(); break;
+    case 'pbClaim': { const b = $('bClaim'); if (b && !b.disabled) b.click(); break; }
+    case 'pbChat': if (G && G.ct && typeof ctChatOpen === 'function') ctChatOpen(); else { const b = $('bChat'); if (b) b.click(); else toggleDock(); } break;
     case 'oShow': showEnd(); break;
     case 'bHint':
       if (G.pz && G.pz.first) { flash('🧩 ' + T('No hints in the puzzle'), 1800); break; }
