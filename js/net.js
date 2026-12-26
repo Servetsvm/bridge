@@ -1845,7 +1845,7 @@ const Net = (() => {
           welcomed = true; clearTimeout(timer); jlog('ok');
           st.waiting = false; st.watching = !!d.watch;
           rememberTable({ code, name, want, watch: !!d.watch });
-          Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : gHidden(G) ? null : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
+          Object.assign(st, { peer, conn, on: true, guest: true, host: false, me: typeof d.id === 'string' && d.id ? d.id : peer.id, seat: d.seat, code, msg: "", savedG: st.savedG || (G && G.phase === "idle" ? ui.saved : gHidden(G) ? null : G), chat: d.chat || st.chat || [], unread: 0, rejoin: { code, name, want } });
           if (retry) retry(true); else closeOv();
           wakeOn(); ping();
         } else if (d.t === 'state') applyState(d.v);
