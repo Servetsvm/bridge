@@ -90,6 +90,14 @@ function cands(x) {
   const vn = virtNT(x); if (vn) return cands(vn);
   const vs = virtStolen(x); if (vs) return cands(vs);
   const L = []; const add = (call, test, m) => L.push({ call, test, m: m || {} });
+  // 2♣–2♦–3NT (25-27 balanced): a long minor of mine is the slam (♠T74 ♥T94 ♦– ♣K987643 and 3 HCP: 6♣, partner has two clubs at least)
+  {
+    const o = x.opening, a = x.auc, i = o ? a.indexOf(o) : -1;
+    if (o && o.call === B(2, 0) && strong2(o) && o.seat === (x.seat + 2) % 4 && a.length === i + 6 && ourOnly(x)
+      && a[i + 2].call === B(2, 1) && a[i + 2].seat === x.seat && a[i + 4].call === B(3, 4) && a[i + 5].call === 'P') {
+      for (const s of [0, 1]) add(B(6, s), h => h.len[s] >= 6 && h.top5(s) >= 1 && h.len[2] < 4 && h.len[3] < 4, { len: { [s]: 7 }, t: 'Small slam: a long ' + SUIT[s] + ' suit' });
+    }
+  }
   const { auc, p, my, pa, opening, st, C } = x;
   const pLast = pa.length ? pa[pa.length - 1] : null, myLast = my.length ? my[my.length - 1] : null;
   const pm = (pLast && pLast.m) || {}, mm = (myLast && myLast.m) || {};
