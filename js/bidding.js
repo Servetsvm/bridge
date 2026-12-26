@@ -1760,6 +1760,15 @@ function generic(x, h) {
   }
   // partner's notrump, no suit agreed: the slam is in notrump (1♥–3♦–3NT with ♥AKQ964 and 16: 6NT, not 4NT for hearts partner may not hold)
   if (goal >= 6 && call === null && t < 4 && fitLen < 8 && P.len[t] < 3 && h.len[t] <= 6 && !bwUsed && st.lastSeat === x.p && ST(last) === 4) t = 4;
+  // no suit agreed and only our own suit (2♣–(3♦) with ♠JT8752 ♥98732 and 4 HCP): name it below game, do not ask for key cards in it
+  if (goal >= 6 && call === null && t < 4 && !agreed && fitLen < 8 && P.len[t] < 3 && !bwUsed && cl <= 4 && B(cl, t) < B(4, 4) && h.hcp < 10) { call = B(cl, t); m = { t: 'Natural: ' + SUIT[t] + ' suit', ...range, len: lenm, f: 1 }; }
+  // … and then the second five-card suit, still below slam, so partner can choose (then 6♥, not 6♠ in a 6-1 fit)
+  if (goal >= 6 && call === null && !bwUsed && h.hcp < 10 && st.lastSeat === x.p && last < B(4, 4)) {
+    const mine = [0, 1, 2, 3].filter(s => x.my.some(e => isNum(e.call) && ST(e.call) === s && e.m && e.m.len && e.m.len[s] >= 5));
+    const s2 = mine.length === 1 && P.len[mine[0]] < 3 ? [0, 1, 2, 3].find(s => !mine.includes(s) && h.len[s] >= 5 && !(P.len[s] >= 3) && cheapest(s) <= 4) : null;
+    if (s2 != null) { call = B(cheapest(s2), s2); m = { t: 'Natural: ' + SUIT[s2] + ' suit, a second suit', ...range, len: { [s2]: Math.min(h.len[s2], 6) }, f: 1 }; }
+  }
+
   if (goal >= 6 && call === null) {
     if (!bwUsed && last < B(4, 4) && t < 4 && (t !== 0 || h.aces >= 2)) { call = B(4, 4); m = { tag: 'bw', trump: t, rkc: x.C.rkc0314 ? 2 : x.C.rkc ? 1 : 0, cv: x.C.rkc0314 ? 'rkc0314' : x.C.rkc ? 'rkc' : 'bw', t: x.C.rkc0314 || x.C.rkc ? (x.C.rkc0314 ? 'RKCB 0314' : 'RKCB 1430') + ': asking for key cards (trumps ' + SUIT[t] + ')' : 'Blackwood: how many aces?', ...range }; }
     else if (B(goal, t) > last) { call = B(goal, t); m = { t: (goal === 7 ? 'Grand' : 'Small') + ' slam', ...range, len: lenm }; }
