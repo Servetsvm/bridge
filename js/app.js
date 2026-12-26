@@ -1465,7 +1465,7 @@ function renderBar() {
        <button class="btn" id="bBell" title="${T("Sound when it is your turn")}">${(SET.alert || "online") === "off" ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on")}</button>
        ${online() && !guest() ? `<button class="btn${Net.st.teach ? ' gold' : ''}" id="nTeach">🎓 ${T('Teacher table')}: ${T(Net.st.teach ? 'On' : 'Off')}</button>` : ''}
        ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch ? `<button class="btn" data-ctchat="1">💬 ${T('Table chat')}${CT.chU ? ' (' + CT.chU + ')' : ''}</button><button class="btn" data-cttdcall="1">🧑‍⚖️ ${T('Call the TD')}</button>${typeof ctTdOf === 'function' && ctTdOf(ctFind(CT.tbl.key)) ? `<button class="btn gold" data-cttdp="${esc(CT.tbl.key)}">🧑‍⚖️ ${T('TD panel')}</button>` : ''}` : ''}
-       ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.key && CT.tbl.key.startsWith('_bo|') && !CT.tbl.watch ? `<button class="btn closeb" data-boclose="${esc(CT.tbl.id)}">🚪 ${T('Close the table')}</button>` : ''}
+       ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.key && CT.tbl.key.startsWith('_bo|') && !CT.tbl.watch && typeof boOwn === 'function' && boOwn(CT.tbl.id) ? `<button class="btn closeb" data-boclose="${esc(CT.tbl.id)}">🚪 ${T('Close the table')}</button>` : ''}
        <button class="btn" id="bHist">📜 ${T('History')}</button>
        <button class="btn" id="bRes">📊 ${T('Results')}</button>
        <button class="btn" id="bSet">⚙ ${T('Settings')}</button>

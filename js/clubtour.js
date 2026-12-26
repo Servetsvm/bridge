@@ -703,6 +703,7 @@ async function ctBeat() {
   ctSlowCheck();
   try { await Net.Cloud.put(t.p + '/hb/' + Net.fbKey(myNm()), Date.now()); t.hb = await Net.Cloud.get(t.p + '/hb') || {}; } catch (e) {}
   try { t.kick = await Net.Cloud.get(t.p + '/kick') || {}; } catch (e) {}
+  if (t.kick && +t.kick._all && !t.watch) { flash('🚪 ' + T('The table was closed.'), 5000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; }   // the trial table closed by its opener
   if (t.kick && t.kick[ctMe()] > (t.sitAt || 0) && !t.watch) { /* taken off after sitting down (an older removal does not count) */ flash('🚪 ' + T('You were taken off the table: a robot plays your seat. Sit down again to come back.'), 5000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; }
   let end = null;
   if (t.plan0) try { const se = await Net.Cloud.get(t.p + '/seats');
@@ -1321,7 +1322,7 @@ async function boOpen0() {
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   // a trial table of mine still being played: back to it, not a new one (the user, 2026-12-26: "too many trial tables")
   await boLoad(true);
-  { const old = ctList().filter(x => x.club === BO && x.plan && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0).sort((a, b) => b.d - a.d)[0];
+  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0).sort((a, b) => b.d - a.d)[0];
     if (old) { ctSit(BO + '|' + old.id); return; } }
   const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20);
   const info = { n: T("{0}'s table", me).slice(0, 60), at, b: 32, bpr: 32, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
@@ -1343,29 +1344,34 @@ async function boLoad(force) {
 function boTablesHtml() {
   const L = (CT.all || {})[BO] || {}, me = ctMe(), rows = [];
   // of my own tables only the newest (the others are left, deleted half an hour later); another's only while someone is there
-  const mineIds = Object.entries(L).filter(([, t]) => t && t.info && Object.values(((t.run || {})[t.info.at] || {}).seats || {}).some(s => s && s.k === me)).sort((a, b) => b[1].info.at - a[1].info.at).map(([id]) => id);
+  const mineIds = Object.entries(L).filter(([, t]) => t && t.info && !boShut(t) && Object.values(((t.run || {})[t.info.at] || {}).seats || {}).some(s => s && s.k === me)).sort((a, b) => b[1].info.at - a[1].info.at).map(([id]) => id);
   for (const [id, t] of Object.entries(L).sort((a, b) => ((b[1] || {}).info || {}).at - ((a[1] || {}).info || {}).at)) {
     if (mineIds.includes(id) && id !== mineIds[0]) continue;
-    const i = t && t.info; if (!i || Date.now() - (+i.at || 0) > 6 * 3600e3) continue;
+    const i = t && t.info; if (!i || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
-    rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
+    rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && boOwn(id) ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
   }
   const add = typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn new botry" data-bonew="1">🧪 ${T('Trial: a table on the database')}</button><div class="muted">${T('The table goes on when any phone closes.')}</div>` : '';
   return rows.length || add ? `<div class="otours tlist">${rows.join('')}</div>${add}` : '';
 }
 // closing a trial table (the user, 2026-12-26: there was no button): the administrator deletes it; anyone else leaves
 // their seat to the robots (the table is deleted half an hour after the last player)
+// the trial table closed by whoever opened it (the user, 2026-12-26: it did not close — deleting it needs the director's
+// rights, which the phone did not have): run/<d>/kick/_all (any member may write it on an open table) → every phone at
+// the table goes home ("The table was closed."), the table is no longer listed or sat at; close.js deletes it later
+const boOwn = id => { const t = ((CT.all || {})[BO] || {})[id]; return !!(t && t.info && (t.info.byk === ctMe() || (typeof Net !== 'undefined' && Net.isAdmin()))); };
+const boShut = t => !!(t && t.info && +((((t.run || {})[t.info.at] || {}).kick || {})._all));
 async function boClose(id) {
-  const at = CT.tbl && CT.tbl.key === BO + '|' + id;
+  const at = CT.tbl && CT.tbl.key === BO + '|' + id, t = ((CT.all || {})[BO] || {})[id];
   if (at) { ctLeave(); G = typeof idleG === 'function' ? idleG() : null; save(); }
   try {
     await ctSession();
-    if (Net.isAdmin()) await Net.Cloud.put('ot/' + BO + '/' + encodeURIComponent(id), null);
-    else { const x = ctFind(BO + '|' + id), p = x && ctRunP(x); if (p) { const se = await Net.Cloud.get(p + '/seats') || {}; for (const [k, v] of Object.entries(se)) if (v && v.k === ctMe()) await Net.Cloud.put(p + '/seats/' + k, null); } }
+    if (t && t.info) await Net.Cloud.put('ot/' + BO + '/' + encodeURIComponent(id) + '/run/' + t.info.at + '/kick/_all', Date.now());
+    if (Net.isAdmin()) await Net.Cloud.put('ot/' + BO + '/' + encodeURIComponent(id), null).catch(() => {});
     if (CT.all && CT.all[BO]) delete CT.all[BO][id];
-    flash('🚪 ' + T('Close the table') + ' ✓', 2500);
+    flash('🚪 ' + T('The table was closed.'), 2500);
   } catch (e) { flash(T('The online database could not be reached.'), 3000); }
   CT.boAt = 0; await boLoad(true).catch(() => {});
   if (at && typeof goHome === 'function') goHome(); else if (typeof render === 'function') render();

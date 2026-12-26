@@ -177,6 +177,16 @@ try {
   if (bad.length) throw new Error('different results: ' + JSON.stringify(bad));
   const nb = Object.keys(results).length;
   if (nb < (BO ? BO_N : ROUNDS * BPR)) throw new Error(`only ${nb} boards ended (${BO ? BO_N : ROUNDS * BPR} expected)`);
+  if (BO && !dropped) {   // closing the trial table: only its opener has the button; every other phone goes home
+    const own = await Promise.all(phones.map(p => p.page.evaluate(() => boOwn(CT.tbl && CT.tbl.id))));
+    const id = await phones[0].page.evaluate(() => CT.tbl && CT.tbl.id);
+    await phones[0].page.evaluate(async id => { await boClose(id); }, id);
+    await Promise.all(phones.slice(1).map(p => p.page.evaluate(async () => { await ctBeat(); })));
+    const gone = await Promise.all(phones.map(p => p.page.evaluate(() => !CT.tbl)));
+    const listed = await phones[1].page.evaluate(async () => { CT.boAt = 0; await boLoad(true); return /data-boopen/.test(boTablesHtml()); });
+    console.log(`online: close: owner ${own.join(',')}, gone ${gone.join(',')}, listed ${listed}`);
+    if (!own[0] || own.slice(1).some(Boolean) || gone.some(g => !g) || listed) problems.push('close: ' + JSON.stringify({ own, gone, listed }));
+  }
   console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}; reads: new-only ${gets.q}, whole list ${gets.full}, ${(gets.bytes / 1024).toFixed(0)} kB`);
   if (problems.length) throw new Error(problems.slice(0, 5).join(' | '));
   ok = true;

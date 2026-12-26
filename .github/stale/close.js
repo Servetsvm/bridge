@@ -26,7 +26,8 @@ const warnText = club => `⏰ ${club}: 30 dakikadır skor girilmedi. Turnuva bit
   try { const bo = await fetchR(`${DB}/ot/_bo.json?shallow=true&auth=${SECRET}`).then(r => r.json()) || {};
     for (const id of Object.keys(bo)) { const at = +(await get('ot/_bo/' + id + '/info/at').catch(() => 0)) || 0, hb = await get('ot/_bo/' + id + '/run/' + at + '/hb').catch(() => null) || {};
       const last = Math.max(at, ...Object.values(hb).map(Number).filter(Boolean));   // nobody there for half an hour: gone too
-      if (Date.now() - at > 6 * 3600e3 || Date.now() - last > 30 * 60e3) { console.log('Bridge Online trial table', id, DRY ? '(dry) would delete' : 'deleted'); await del('ot/_bo/' + id); } } } catch (e) { console.log('ot/_bo', e.message); }
+      const shut = +(await get('ot/_bo/' + id + '/run/' + at + '/kick/_all').catch(() => 0)) || 0;   // closed by its opener
+      if (Date.now() - at > 6 * 3600e3 || Date.now() - last > 30 * 60e3 || (shut && Date.now() - shut > 2 * 60e3)) { console.log('Bridge Online trial table', id, DRY ? '(dry) would delete' : 'deleted'); await del('ot/_bo/' + id); } } } catch (e) { console.log('ot/_bo', e.message); }
   const list = await get('gate/clubList') || {};
   for (const id of Object.keys(list)) {
     const base = 'gate/clubs/' + id + '/bm';
