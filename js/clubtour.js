@@ -1277,3 +1277,50 @@ document.addEventListener('click', ev => {
 
 /* not in the members' list (the user, 2026-12-26): a button, not only a sentence — the message goes to the administrator (✉️ Messages) */
 async function ctNotListed(tn) { await showSup(); const t = $('supTxt'); if (t && !t.value) { t.value = (tn ? tn + ': ' : '') + T('I am not in the club list. My name:') + ' '; t.focus(); } }
+
+/* 🧪 Bridge Online on the database (the user, 2026-12-26: an online table froze when its owner's phone slept or its line
+   was bad — the owner's phone ran the game). A trial table kept like an open club evening: ot/_bo/<id>, one table,
+   32 boards, every action written once; every phone at the table replays the list and plays the robots, so the table
+   goes on when any phone (the opener's too) is closed. Opened from Open tables (the administrator, for now), joined
+   there (or with ?ot=_bo.<id>); deleted 6 hours after it was opened (.github/stale/close.js). The P2P table is unchanged. */
+const BO = '_bo';
+async function boOpen() {
+  if ((typeof Net !== 'undefined' && Net.st.on) || (CT.tbl && !CT.tbl.watch)) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; }
+  try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
+  const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20);
+  const info = { n: T("{0}'s table", me).slice(0, 60), at, b: 32, bpr: 32, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
+  try {
+    await Net.Cloud.put('ot/' + BO + '/' + id + '/info', info);
+    const plan = ctMakePlan({ id, d: at, i: info, pairs: [] });
+    for (const [k, v] of Object.entries(plan)) await Net.Cloud.put('ot/' + BO + '/' + id + '/run/' + at + '/' + k, v);
+  } catch (e) { flash('❌ ' + T('Could not start') + ' (' + String(e && e.message || e).slice(0, 30) + ')', 4000); return; }
+  await boLoad(true);
+  await ctTakeSeat(BO + '|' + id + '|0|a|0');   // South
+}
+// the trial tables only (small), every 30 s at home; merged into the online tournaments' copy
+async function boLoad(force) {
+  if (typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on) return;
+  if (!force && Date.now() - (CT.boAt || 0) < 25e3) return; CT.boAt = Date.now();
+  try { await Net.Cloud.uid(); const v = await Net.Cloud.get('ot/' + BO) || {}; CT.all = CT.all || {}; CT.all[BO] = v; } catch (e) {}
+}
+// the trial tables someone is at now, for Open tables
+function boTablesHtml() {
+  const L = (CT.all || {})[BO] || {}, me = ctMe(), rows = [];
+  for (const [id, t] of Object.entries(L)) {
+    const i = t && t.info; if (!i || Date.now() - (+i.at || 0) > 6 * 3600e3) continue;
+    const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
+    const here = seats.filter(s => s.k === me || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
+    const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
+    rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button></div></div>`);
+  }
+  const add = typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="btn new botry" data-bonew="1">🧪 ${T('Trial: a table on the database')}</button><div class="muted">${T('The table goes on when any phone closes.')}</div>` : '';
+  return rows.length || add ? `<div class="otours tlist">${rows.join('')}</div>${add}` : '';
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew]'); if (!b) return;
+  if (b.dataset.bonew) { boOpen(); return; }
+  const key = BO + '|' + b.dataset.boopen;
+  boLoad(true).then(() => { if (ctFind(key)) ctShow(key); else flash(T('The online database could not be reached.'), 3000); });
+});
+setInterval(() => { if (document.body.classList.contains('athome') && !document.hidden) boLoad(); }, 30e3);
+setTimeout(() => boLoad(true), 4000);

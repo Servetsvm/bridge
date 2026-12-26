@@ -28,6 +28,9 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const chrome = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p => fs.existsSync(p) && !fs.statSync(p).isDirectory());
 if (!chrome) { console.error('online test: no Chrome found (set CHROME)'); process.exit(1); }
 
+// ONLINE_BO=1: the 🧪 Bridge Online trial table instead (ot/_bo, js/clubtour.js boOpen): Ayse opens it from Open tables and
+// sits South, Bora takes North and Cem East from the list; the first BO_BOARDS boards (default 4) are played
+const BO = process.env.ONLINE_BO === '1', BO_N = +process.env.BO_BOARDS || 4;
 // the players: a pair of two phones and a pair of one phone with a robot partner
 const HUM = [['ayse', 'Ayse'], ['bora', 'Bora'], ['cem', 'Cem']];
 const CLUB = 'tstclub', TID = 'pazar', AT = Date.now() - 60e3;
@@ -95,6 +98,17 @@ const step = p => p.page.evaluate(() => {
 try {
   const phones = [];
   for (const [k, n] of HUM) phones.push(await phone(k, n));
+  if (BO) {
+    await phones[0].page.evaluate(async () => { await boOpen(); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); });
+    const id = Object.keys((tree.ot._bo) || {})[0]; if (!id) throw new Error('the trial table was not opened');
+    const seatsOf = { bora: '0|b', cem: '1|a' };
+    for (const p of phones.slice(1)) {
+      const d = await p.page.evaluate(async (id, sv) => { await boLoad(true); const h = boTablesHtml(); await ctTakeSeat('_bo|' + id + '|' + sv + '|0'); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return { listed: h.includes('data-boopen="' + id + '"'), tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat }; }, id, seatsOf[p.k]);
+      if (!d.listed) throw new Error(p.n + ': the table is not in Open tables');
+      if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d));
+    }
+    const s0 = await phones[0].page.evaluate(() => ({ tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat })); if (!s0.tbl || s0.seat !== 2) throw new Error('Ayse is not South at her table: ' + JSON.stringify(s0));
+  } else
   for (const p of phones) { const d = await p.page.evaluate(async k => { const x = ctFind(k); let se = 'ok'; try { await ctSession(); } catch (e) { se = String(e); } await ctSit(k); return { found: !!x, plan: !!(x && x.plan), pair: x && x.plan ? ctMyPair(x.plan) : null, me: ctMe(), se, all: Object.keys(CT.all || {}), tbl: !!CT.tbl }; }, CLUB + '|' + TID); if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d)); }
   let alive = phones.slice(), last = Date.now(), lastStep = -1, maxGap = 0, dropped = false;
   const results = {};   // board → { phone: result }
@@ -121,6 +135,7 @@ try {
       const rk = S.find(s => s.runner).runner, j = alive.findIndex(p => p.k === rk);
       if (j >= 0 && alive.length > 2) { dropped = true; console.log(`online: ${alive[j].n} (plays the robots) closes the app`); await alive[j].page.close(); alive.splice(j, 1); last = Date.now(); continue; }
     }
+    if (BO) { if (Object.keys(results).length >= BO_N && S.every(s => s.phase === 'done' || s.i >= BO_N)) break; continue; }
     const fin = await alive[0].page.evaluate(() => !!(CT.tbl && G && G.ct && G.phase === 'done' && G.ct.i + 1 >= CT.tbl.boards.length));
     if (fin && S.every(s => s.phase === 'done' && s.i === S[0].i && s.r === S[0].r)) {
       const r = S[0].r;
@@ -133,7 +148,7 @@ try {
   const bad = Object.entries(results).filter(([, v]) => new Set(Object.values(v).map(String)).size > 1);
   if (bad.length) throw new Error('different results: ' + JSON.stringify(bad));
   const nb = Object.keys(results).length;
-  if (nb < ROUNDS * BPR) throw new Error(`only ${nb} boards ended (${ROUNDS * BPR} expected)`);
+  if (nb < (BO ? BO_N : ROUNDS * BPR)) throw new Error(`only ${nb} boards ended (${BO ? BO_N : ROUNDS * BPR} expected)`);
   console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}`);
   if (problems.length) throw new Error(problems.slice(0, 5).join(' | '));
   ok = true;

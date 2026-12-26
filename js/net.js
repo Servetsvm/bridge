@@ -626,6 +626,7 @@ const Net = (() => {
       return line(!pv && !full, T("{0}'s table", esc(x.name)), `${T('online')}${full ? ' · ' + T('Full') : ''}`, ppl, '', btn);
     }).join('');
     if (rows) rows = `<div class="otours tlist">${rows}</div>`;
+    if (typeof boTablesHtml === 'function') rows += boTablesHtml();   // 🧪 the trial tables on the database (js/clubtour.js)
     // the tournaments that are open: an individual one is played at each player's own table, so it is listed here
     // even while nobody is at a board (join it from here)
     const me = devId(), live = Object.values(st.tours).filter(t => t.state !== 'off' && Date.now() < t.ts + t.hours * 3600e3 && (openTour(t) || t.joined[me] || isMine(t))).sort((a, b) => (a.state === 'live' ? 0 : 1) - (b.state === 'live' ? 0 : 1) || b.ts - a.ts);   // running ones first, newest first

@@ -103,7 +103,8 @@ async function mirror(x, L) {
 let WHY = {};   // what the last look found (said in the run's notice)
 async function evenings() {
   const out = [], ot = await get('ot') || {}; WHY = { tournaments: 0, evenings: 0, noTables: 0, coming: 0, old: 0, finished: 0 };
-  for (const [club, T] of Object.entries(ot)) for (const [tid, t] of Object.entries(T || {})) { WHY.tournaments++; for (const [d, run] of Object.entries((t && t.run) || {})) {
+  for (const [club, T] of Object.entries(ot)) for (const [tid, t] of Object.entries(club === '_bo' ? {} : T || {})) { WHY.tournaments++;   // not the Bridge Online trial tables (nobody there: nothing to play, no club to copy to)
+    for (const [d, run] of Object.entries((t && t.run) || {})) {
     WHY.evenings++;
     if (!run || !run.plan) { WHY.noTables++; continue; }
     if (+d > Date.now()) { WHY.coming++; continue; }
