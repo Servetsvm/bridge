@@ -3345,6 +3345,8 @@ body.dark .ctmcard{background:#2c2a1e}
 .ctmcard .ctmcardok{font-size:18px;min-height:56px}
 .ctmcardp{font-size:14px;margin:2px 0 4px;padding-top:4px;border-top:1px dashed #d4af37}
 .ctcardback{width:100%;min-height:56px;font-size:18px;margin-bottom:8px}
+.ctmine{background:#e8f5e9;border:2px solid #2e7d4f;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:16px;text-align:center}
+.res b.pos{color:#1e7d3a}.res b.neg{color:#c0392b}
 
 </style>
 
@@ -7986,6 +7988,7 @@ const I18N = {
     "We play with this card": "Bu kartla oynayacağız",
     "Your convention card": "Senin konvansiyon kartın", "chooses his own card when he opens BridgePlay (until then he plays yours)": "BridgePlay'i açınca kendi kartını seçer (o zamana dek seninkiyle oynar)", "Your partner and your opponents see what your calls mean on your card when they tap them: nobody has to ask. Your partner chooses his own card.": "Ortağın ve rakiplerin, deklarasyonuna dokununca ne demek istediğini senin kartına göre görür: kimse sormak zorunda kalmaz. Ortağın kendi kartını seçer.", "I play with this card": "Bu kartla oynayacağım",
     "Back to the tournament": "Turnuvaya dön",
+    "My boards": "Boardlarım", "Place": "Sıra", "Shown when every table has finished the board.": "Board bütün masalarda bitince gösterilir.",
     "Close the online table before changing your seat": "Yerini değiştirmeden önce online masayı kapat", "Close the table": "Masayı kapat", "The table was closed.": "Masa kapatıldı.", "Connect": "Bağlan", "Connected.": "Bağlı.", "Connecting to table {0}…": "{0} masasına bağlanılıyor…",
     "Connection lost — reconnecting…": "Bağlantı koptu — yeniden bağlanılıyor…", "Copy link": "Linki kopyala", "Could not get back to the table. Open the invite link again to rejoin.": "Masaya dönülemedi. Yeniden katılmak için davet linkini tekrar aç.",
     "Could not read \"{0}\"": "\"{0}\" okunamadı", "Could not read the PBN code. It should look like N:AKQ2.K73.J5.T942 … with four hands.": "PBN kodu okunamadı. Dört elle N:AKQ2.K73.J5.T942 … şeklinde olmalı.",
@@ -8734,6 +8737,7 @@ const I18N = {
     "We play with this card": "Vi spiller med dette kortet",
     "Your convention card": "Ditt systemkort", "chooses his own card when he opens BridgePlay (until then he plays yours)": "velger sitt eget kort når han åpner BridgePlay (til da spiller han ditt)", "Your partner and your opponents see what your calls mean on your card when they tap them: nobody has to ask. Your partner chooses his own card.": "Makker og motstanderne ser hva meldingene dine betyr på ditt kort når de trykker på dem: ingen trenger å spørre. Makker velger sitt eget kort.", "I play with this card": "Jeg spiller med dette kortet",
     "Back to the tournament": "Tilbake til turneringen",
+    "My boards": "Mine spill", "Place": "Plass", "Shown when every table has finished the board.": "Vises når alle bord har spilt spillet.",
     "Close the online table before changing your seat": "Lukk nettbordet før du bytter plass", "Close the table": "Lukk bordet", "The table was closed.": "Bordet ble lukket.", "Connect": "Koble til", "Connected.": "Tilkoblet.", "Connecting to table {0}…": "Kobler til bord {0}…",
     "Connection lost — reconnecting…": "Forbindelsen brøt — kobler til igjen…", "Copy link": "Kopier lenke", "Could not get back to the table. Open the invite link again to rejoin.": "Kom ikke tilbake til bordet. Åpne invitasjonslenken igjen.",
     "Could not read \"{0}\"": "Kunne ikke lese \"{0}\"", "Could not read the PBN code. It should look like N:AKQ2.K73.J5.T942 … with four hands.": "Kunne ikke lese PBN-koden. Den skal se ut som N:AKQ2.K73.J5.T942 … med fire hender.",
@@ -20418,7 +20422,7 @@ function renderBar() {
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
-   ${talkOn() ? `<button class="box talkbox${TALK.on ? ' rec' : ''}" id="bTalk"><b>${TALK.on ? '🔴' : '🎤'}</b><small>${T(TALK.on ? 'Talking… tap to stop' : 'Tap to talk')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('div', '', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
+   ${talkOn() ? `<button class="box talkbox${TALK.on ? ' rec' : ''}" id="bTalk"><b>${TALK.on ? '🔴' : '🎤'}</b><small>${T(TALK.on ? 'Talking… tap to stop' : 'Tap to talk')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('button', 'bCtSc', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + ' · ' + Math.round(cts.last.mp) + '%' : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
    <button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button>
    <div class="spacer"></div>
    <div class="tools">
@@ -23550,6 +23554,7 @@ document.addEventListener('click', ev_ => {
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
+  if (t.id === 'bCtSc' && typeof CT !== 'undefined' && CT.tbl) { ctMineOpen(); return; }
   if (t.id === 'bRtList') { rtOpen(G && G.rtv ? G.rtv.k : RT.cur); return; }
   if (t.dataset.rtsit != null) { rtSit(+t.dataset.rtsit); return; }
   if (t.dataset.rtt) { RT.tab = t.dataset.rtt; RT.view = null; RT.sel = null; rtDraw(); return; }
@@ -28657,14 +28662,29 @@ function ctRating(club) {
 const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T('East-West') + ' ' + v.to[1] : v.pass ? T('Pass') : v.c ? v.c[0] + CT_SN[v.c[1]] + (v.c[2] === 2 ? 'XX' : v.c[2] ? 'X' : '') + ' ' + SEAT_AB[v.c[3]] : '—';
 // the evening's results: the ranking, then each board with every table, the double dummy on request
 // only: the Pairings button — the pairings alone (no other tabs, no PBN)
+// the Tournament box at the table: my boards, with the evening's results read fresh first
+async function ctMineOpen() {
+  const t = CT.tbl; if (!t) return; const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
+  try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && x && raw.run && raw.run[x.d]) raw.run[x.d].t = tm || {}; } catch (e) {}
+  ctShowResults(c, i, x && x.d, 'mine');
+}
 function ctShowResults(club, id, d, tab, only) {
   const x = ctRuns(club).find(y => y.id === id && (!d || y.d === +d)); if (!x) { flash(T('No results yet.'), 2000); return; }
   CT.res = { club, id, d: x.d, tab: only ? 'pair' : tab || CT.res && CT.res.tab || 'rank', only: !!only };
   if (CT.res.tab === 'live' && !(ctCanWatch(x))) CT.res.tab = 'rank';   // watching only when the director allowed it (or for the director)
   const S = ctScore(x), SR = ctScore(x, true), P = x.plan, pn = p => p.robot ? '🤖 ' + T('Robot pair') : esc(p.a) + ' – ' + esc(p.b), t = CT.res.tab;
-  const tabs = `<div class="seg" data-seg="ctrestab">${[['pair', '🔀 ' + T('Pairings')], ['rank', '🏆 ' + T('Ranking')], ['boards', '🃏 ' + T('The boards')], ['rating', '🏅 ' + T('Club rating')], ...(ctCanWatch(x) ? [['live', '👁 ' + T('Watch')]] : [])].map(([v, l]) => `<button data-ctres="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const myK = P.pairs.findIndex(p => p && [p.ka, p.kb].includes(ctMe()));
+  const tabs = `<div class="seg" data-seg="ctrestab">${[...(myK >= 0 ? [['mine', '🙋 ' + T('My boards')]] : []), ['pair', '🔀 ' + T('Pairings')], ['rank', '🏆 ' + T('Ranking')], ['boards', '🃏 ' + T('The boards')], ['rating', '🏅 ' + T('Club rating')], ...(ctCanWatch(x) ? [['live', '👁 ' + T('Watch')]] : [])].map(([v, l]) => `<button data-ctres="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (t === 'pair') body = ctPairsHtml(x);
+  if (t === 'mine') {   // the boards my pair played (the user, 2026-12-26: "the results and the score of the boards played are not shown"): contract, score, MP % and IMP from our side
+    const L = []; for (const [bn, A] of Object.entries(S.boards)) for (const q of A) if (q.ns === myK || q.ew === myK) L.push({ bn: +bn, q, ns: q.ns === myK });
+    L.sort((a, b) => a.q.r - b.q.r || a.bn - b.bn);
+    const me = SR.rank.findIndex(r => r.k === myK), mr = SR.rank[me];
+    body = (mr ? `<div class="ctmine">${T('Place')} <b>${me + 1}/${SR.rank.length}</b> · MP <b>${mr.pct.toFixed(1)}%</b> · IMP <b>${fmtSigned(mr.imp)}</b> · ${mr.n} ${T('boards')}</div>` : '')
+      + (L.length ? `<table class="res"><thead><tr><th>${T('Board')}</th><th>${T('Contract')}</th><th>${T('Score')}</th><th>MP %</th><th>IMP</th></tr></thead><tbody>${L.map(({ bn, q, ns }) => { const ov = ctBoardOver(x, bn), sc = (ns ? 1 : -1) * (q.v.ns || 0), mp = q.mp == null ? null : ns ? q.mp : 100 - q.mp, im = q.imp == null ? null : ns ? q.imp : -q.imp;
+        return `<tr><td><b>${bn}</b><br><small>${T(ns ? 'NS' : 'EW')}</small></td><td>${q.v.to ? '⏱ ' + T('Time ran out') : ctCon(q.v)}${q.v.tr != null && !q.v.to ? '<br><small>' + T('{0} tricks', q.v.tr) + '</small>' : ''}</td><td><b class="${sc > 0 ? 'pos' : sc < 0 ? 'neg' : ''}">${fmtSigned(sc)}</b></td><td>${ov && mp != null ? Math.round(mp) + '%' : '⏳'}</td><td>${ov && im != null ? fmtSigned(im) : '⏳'}</td></tr>`; }).join('')}</tbody></table><div class="muted">⏳ ${T('Shown when every table has finished the board.')}</div>` : `<div class="muted">${T('No results yet.')}</div>`);
+  }
+  else if (t === 'pair') body = ctPairsHtml(x);
   else if (t === 'rank') body = SR.rank.length ? `<table class="res"><thead><tr><th>#</th><th>${T('Pair')}</th><th>MP %</th><th>IMP</th><th>${T('Boards')}</th></tr></thead><tbody>${SR.rank.map((r, k) => `<tr${[r.p.ka, r.p.kb].includes(ctMe()) ? ' class="me"' : ''}><td>${k + 1}</td><td>${pn(r.p)}</td><td>${SR.imp ? '' : '<b>'}${r.pct.toFixed(1)}%${SR.imp ? '' : '</b>'}</td><td>${SR.imp ? '<b>' : ''}${fmtSigned(r.imp)}${SR.imp ? '</b>' : ''}</td><td>${r.n}</td></tr>`).join('')}</tbody></table><div class="muted">${T('Ranked by {0}', SR.imp ? 'IMP' : 'MP %')}</div>` : `<div class="muted">${T('No results yet.')}</div>`;
   else if (t === 'boards') body = Object.keys(S.boards).sort((a, b) => a - b).map(bn => !ctBoardOver(x, bn) ? `<div class="grp"><span>${T('Board {0}', bn)}</span><div class="muted">⏳ ${T('Still being played ({0} of {1} tables done): shown when every table has finished it.', ...ctBoardLeft(x, bn))}</div></div>` : `<div class="grp"><span>${T('Board {0}', bn)} <button class="btn mini-btn" data-ctdd="${bn}">🎯 ${T('Double dummy')}</button></span>
       <div id="ctdd${bn}"></div>

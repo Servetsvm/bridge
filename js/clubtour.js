@@ -1048,14 +1048,29 @@ function ctRating(club) {
 const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T('East-West') + ' ' + v.to[1] : v.pass ? T('Pass') : v.c ? v.c[0] + CT_SN[v.c[1]] + (v.c[2] === 2 ? 'XX' : v.c[2] ? 'X' : '') + ' ' + SEAT_AB[v.c[3]] : '—';
 // the evening's results: the ranking, then each board with every table, the double dummy on request
 // only: the Pairings button — the pairings alone (no other tabs, no PBN)
+// the Tournament box at the table: my boards, with the evening's results read fresh first
+async function ctMineOpen() {
+  const t = CT.tbl; if (!t) return; const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
+  try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && x && raw.run && raw.run[x.d]) raw.run[x.d].t = tm || {}; } catch (e) {}
+  ctShowResults(c, i, x && x.d, 'mine');
+}
 function ctShowResults(club, id, d, tab, only) {
   const x = ctRuns(club).find(y => y.id === id && (!d || y.d === +d)); if (!x) { flash(T('No results yet.'), 2000); return; }
   CT.res = { club, id, d: x.d, tab: only ? 'pair' : tab || CT.res && CT.res.tab || 'rank', only: !!only };
   if (CT.res.tab === 'live' && !(ctCanWatch(x))) CT.res.tab = 'rank';   // watching only when the director allowed it (or for the director)
   const S = ctScore(x), SR = ctScore(x, true), P = x.plan, pn = p => p.robot ? '🤖 ' + T('Robot pair') : esc(p.a) + ' – ' + esc(p.b), t = CT.res.tab;
-  const tabs = `<div class="seg" data-seg="ctrestab">${[['pair', '🔀 ' + T('Pairings')], ['rank', '🏆 ' + T('Ranking')], ['boards', '🃏 ' + T('The boards')], ['rating', '🏅 ' + T('Club rating')], ...(ctCanWatch(x) ? [['live', '👁 ' + T('Watch')]] : [])].map(([v, l]) => `<button data-ctres="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const myK = P.pairs.findIndex(p => p && [p.ka, p.kb].includes(ctMe()));
+  const tabs = `<div class="seg" data-seg="ctrestab">${[...(myK >= 0 ? [['mine', '🙋 ' + T('My boards')]] : []), ['pair', '🔀 ' + T('Pairings')], ['rank', '🏆 ' + T('Ranking')], ['boards', '🃏 ' + T('The boards')], ['rating', '🏅 ' + T('Club rating')], ...(ctCanWatch(x) ? [['live', '👁 ' + T('Watch')]] : [])].map(([v, l]) => `<button data-ctres="${v}" class="${t === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   let body = '';
-  if (t === 'pair') body = ctPairsHtml(x);
+  if (t === 'mine') {   // the boards my pair played (the user, 2026-12-26: "the results and the score of the boards played are not shown"): contract, score, MP % and IMP from our side
+    const L = []; for (const [bn, A] of Object.entries(S.boards)) for (const q of A) if (q.ns === myK || q.ew === myK) L.push({ bn: +bn, q, ns: q.ns === myK });
+    L.sort((a, b) => a.q.r - b.q.r || a.bn - b.bn);
+    const me = SR.rank.findIndex(r => r.k === myK), mr = SR.rank[me];
+    body = (mr ? `<div class="ctmine">${T('Place')} <b>${me + 1}/${SR.rank.length}</b> · MP <b>${mr.pct.toFixed(1)}%</b> · IMP <b>${fmtSigned(mr.imp)}</b> · ${mr.n} ${T('boards')}</div>` : '')
+      + (L.length ? `<table class="res"><thead><tr><th>${T('Board')}</th><th>${T('Contract')}</th><th>${T('Score')}</th><th>MP %</th><th>IMP</th></tr></thead><tbody>${L.map(({ bn, q, ns }) => { const ov = ctBoardOver(x, bn), sc = (ns ? 1 : -1) * (q.v.ns || 0), mp = q.mp == null ? null : ns ? q.mp : 100 - q.mp, im = q.imp == null ? null : ns ? q.imp : -q.imp;
+        return `<tr><td><b>${bn}</b><br><small>${T(ns ? 'NS' : 'EW')}</small></td><td>${q.v.to ? '⏱ ' + T('Time ran out') : ctCon(q.v)}${q.v.tr != null && !q.v.to ? '<br><small>' + T('{0} tricks', q.v.tr) + '</small>' : ''}</td><td><b class="${sc > 0 ? 'pos' : sc < 0 ? 'neg' : ''}">${fmtSigned(sc)}</b></td><td>${ov && mp != null ? Math.round(mp) + '%' : '⏳'}</td><td>${ov && im != null ? fmtSigned(im) : '⏳'}</td></tr>`; }).join('')}</tbody></table><div class="muted">⏳ ${T('Shown when every table has finished the board.')}</div>` : `<div class="muted">${T('No results yet.')}</div>`);
+  }
+  else if (t === 'pair') body = ctPairsHtml(x);
   else if (t === 'rank') body = SR.rank.length ? `<table class="res"><thead><tr><th>#</th><th>${T('Pair')}</th><th>MP %</th><th>IMP</th><th>${T('Boards')}</th></tr></thead><tbody>${SR.rank.map((r, k) => `<tr${[r.p.ka, r.p.kb].includes(ctMe()) ? ' class="me"' : ''}><td>${k + 1}</td><td>${pn(r.p)}</td><td>${SR.imp ? '' : '<b>'}${r.pct.toFixed(1)}%${SR.imp ? '' : '</b>'}</td><td>${SR.imp ? '<b>' : ''}${fmtSigned(r.imp)}${SR.imp ? '</b>' : ''}</td><td>${r.n}</td></tr>`).join('')}</tbody></table><div class="muted">${T('Ranked by {0}', SR.imp ? 'IMP' : 'MP %')}</div>` : `<div class="muted">${T('No results yet.')}</div>`;
   else if (t === 'boards') body = Object.keys(S.boards).sort((a, b) => a - b).map(bn => !ctBoardOver(x, bn) ? `<div class="grp"><span>${T('Board {0}', bn)}</span><div class="muted">⏳ ${T('Still being played ({0} of {1} tables done): shown when every table has finished it.', ...ctBoardLeft(x, bn))}</div></div>` : `<div class="grp"><span>${T('Board {0}', bn)} <button class="btn mini-btn" data-ctdd="${bn}">🎯 ${T('Double dummy')}</button></span>
       <div id="ctdd${bn}"></div>

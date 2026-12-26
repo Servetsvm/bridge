@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1099`, kulüpler `kulup-v392`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1100`, kulüpler `kulup-v392`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1099`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Online turnuva masasında üstteki 🏆 Turnuva kutusuna dokununca 🙋 Boardlarım (kullanıcı: oynanmış boardların sonucu/puanı görünmüyordu): `ctMineOpen` (hamle listesini yeniden okur) → `ctShowResults(...,'mine')`: sıra, MP %, IMP, her board kontrat/löve/puan (bizim tarafımızdan), MP/IMP board bütün masalarda bitince. Test `ONLINE_MINE=<png>`. v1100.
 - Online turnuvada board süresi varsayılan 5 dk (kullanıcı; eskiden 6): `ctLim`, `CT_TO` (clubtour + runner), TD paneli 3–10 dk; kulüp programında ✏️ Turnuvayı değiştir'de ⏱ Board başına süre (`info.bt`). Deneme turnuvası için elle çalışan `.github/workflows/ot-test.yml` (`.github/ottest/ottest.mjs`: create = kaynak üye turnuvasının kopyası `ot/<kulüp>/test…`, `info.test` yalnız Servet görür, kulübün bm verisi `bm/otBak/<id>`'ye yedeklenir; now = şimdi başlat, kayıtlar taşınır; delete = test + arşiv kaydı silinir, yedek geri konur). Alanya'da `testmy505jpg` açık (kullanıcı oynuyor, bitince delete). v1099 / kulup-v392.
 - **Geri** (kullanıcı: "geri tuşu yok, hep başa dönüyor"): bir pencereden açılan pencere öncekini hatırlar (`OVS`, `ovPush` openOv'da, en çok 8); Kapat (`oClose` → `ovBack`) ve telefonun geri tuşu (`popstate`, `history.state.ov`) önceki pencereye döner, ilk pencere kapanır; program kapatınca (`closeOv`, yeni el) zincir unutulur. Önceki pencere kaydedilen haliyle (html) yeniden açılır. 📋 Kartımı değiştir'den sonra kart sayfasında ‹ Turnuvaya dön.
 - **Online turnuvada her oyuncunun kendi kartı** (kullanıcı: "kendi kartımı seçeyim, ortağımınki farklı olabilir"): kayıt olan `cs/cc`, ortağı (kb, BridgePlay'i açınca kendi kart adımı) `ds/dc`; plan `sys2/conv2`; `ctCardsOf` 4 kart (koltuğa göre: G/D = çiftin a'sı, K/B = b), bidding.js `ctxOf` 4 kartta `cards[seat]`, play.js işaretler tarafın G/B kartından. Ortağı kart seçmemişse kayıt olanın kartı. Test `ONLINE_REAL` (Ayse SAYC, Bora 2/1, rakip Acol) geçti. v1098.
