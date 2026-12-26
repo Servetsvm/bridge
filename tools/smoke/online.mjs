@@ -14,7 +14,10 @@ import puppeteer from 'puppeteer-core';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 // STALL: a closed phone keeps its seat 45 s (CT_AWAY) when its last move reached the database late, so 60 s
-const BPR = +process.env.ONLINE_BPR || 2, ROUNDS = +process.env.ONLINE_ROUNDS || 2, STALL = +process.env.ONLINE_STALL || 60, DROP = process.env.ONLINE_DROP !== '0';
+// ONLINE_REAL=<file>: a copy of a real tournament (ot/<club>.json as read from the database, e.g. Pazar Online): its own
+// info (movement, boards, conventions, hand file), two pairs registered as members would, the plan made by the app itself
+const REAL = process.env.ONLINE_REAL ? JSON.parse(fs.readFileSync(process.env.ONLINE_REAL, 'utf8')) : null, REAL_ID = REAL && Object.keys(REAL).find(k => REAL[k] && REAL[k].info && REAL[k].info.mem);
+const BPR = REAL ? +REAL[REAL_ID].info.bpr : +process.env.ONLINE_BPR || 2, ROUNDS = +process.env.ONLINE_ROUNDS || 2, STALL = +process.env.ONLINE_STALL || 60, DROP = process.env.ONLINE_DROP !== '0';
 const LOSS = +process.env.ONLINE_LOSS || 0;   // a share of the writes that never arrive (a bad mobile network)
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -34,13 +37,19 @@ if (!chrome) { console.error('online test: no Chrome found (set CHROME)'); proce
 const BO = process.env.ONLINE_BO === '1', BO_N = +process.env.BO_BOARDS || 4;
 // the players: a pair of two phones and a pair of one phone with a robot partner
 const HUM = [['ayse', 'Ayse'], ['bora', 'Bora'], ['cem', 'Cem']];
-const CLUB = 'tstclub', TID = 'pazar', AT = Date.now() - 60e3;
+const CLUB = REAL ? (process.env.ONLINE_CLUB || 'alanya-bric-w6n4') : 'tstclub', TID = REAL ? REAL_ID : 'pazar', AT = Date.now() - 60e3;
 const tree = {
   users: Object.fromEntries(HUM.map(([k, n]) => [k, { name: n, pin: 'p1', ts: 1 }])),
   ot: { [CLUB]: { [TID]: { info: { n: 'Test Online', cn: 'Test', mem: 1, at: AT, b: BPR * ROUNDS, bpr: BPR, mov: 'howell', sys: 'twoone', sc: 'mp' }, run: {} } } },
 };
 const P = [{ a: 'Ayse', b: 'Bora', ka: 'ayse', kb: 'bora' }, { a: 'Cem', b: 'Rasim', ka: 'cem', kb: '' }];
 const rounds = [...Array(ROUNDS)].map(() => [[0, 1]]);
+if (REAL) {
+  const i = { ...REAL[TID].info, at: AT }; delete i.ts; if (process.env.ONLINE_TO) i.bt = 3;   // ONLINE_TO=1: 3 minutes a board, the players hold board 2 until its time runs out
+  tree.ot = { [CLUB]: { [TID]: { info: i, run: {}, pairs: { pA: { a: 'Ayse', b: 'Bora', ka: 'ayse', kb: 'bora', d: AT, ts: 1 } }, seek: { cem: { n: 'Cem', m: 'Cem', d: AT, ts: 2 } } } } };
+  tree.gate = { clubs: { [CLUB]: { bm: { playerdb: ['Ayse', 'Bora', 'Cem', 'Deniz'] } } } };
+  console.log(`online: copy of ${CLUB}/${TID}: ${i.n}, ${i.mov}, ${i.b} boards, ${i.bpr} a round, ${(i.deals || []).length} deals from the file, ${(i.conv || []).length} conventions`);
+} else
 tree.ot[CLUB][TID].run[AT] = { plan: { pairs: P, rounds, mov: 'howell', bpr: BPR, sys: 'twoone', conv: [], sc: 'mp', seed: 12345, at: AT } };
 const segs = u => decodeURIComponent(new URL(u).pathname).replace(/\.json$/, '').split('/').filter(Boolean).filter((x, i) => !(i < 2 && (x === 'test' || x === 'dev')));
 const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, tree);
@@ -104,9 +113,10 @@ async function phone(k, n) {
 const step = p => p.page.evaluate(() => {
   try { if (ui.overlay && ui.overlay !== 'ctbm') closeOv(); } catch (e) {}
   const t = CT.tbl; if (!t || !G || !G.ct) return { none: 1 };
+  if (window.__hold && G.ct.i === 1 && G.phase !== 'done') return { i: G.ct.i, r: t.r, step: ctStep(), phase: G.phase, res: null, n: t.n, runner: ctRunner(), hold: 1 };
   if (G.phase === 'bid') { const s = bidTurn(); if (ctControls(s)) { const r = E.aiBid(G.auction, s, G.deal[s], G.cards); makeCall(s, r.call, r.m); } }
   else if (G.phase === 'play') { const g = G.play; if (g.trick.length < 4 && ctControls(g.turn) && g.hands[g.turn].length) playCard(g.turn, E.aiPlay(g, g.turn, { budget: 60, maxSamples: 10, cap: 400 })); }
-  return { i: G.ct.i, r: t.r, step: ctStep(), phase: G.phase, res: G.result ? (G.result.passed ? 'P' : G.result.ns) : null, n: t.n, runner: ctRunner() };
+  return { i: G.ct.i, r: t.r, step: ctStep(), phase: G.phase, res: G.result ? (G.result.to ? 'TO:' + G.result.to.join('') : G.result.passed ? 'P' : G.result.ns) : null, n: t.n, runner: ctRunner() };
 });
 try {
   const phones = [];
@@ -167,6 +177,8 @@ try {
     });
     if (process.env.ONLINE_LOG && Date.now() - (globalThis._lg || 0) > 15e3) { globalThis._lg = Date.now(); console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s:`, S.map(s => s.none ? '-' : `r${s.r} b${s.i} ${s.phase} ${s.step} n${s.n}`).join(' | '), `lost ${lost} refused ${refused}`); }
     if (process.env.ONLINE_SHOT && !globalThis._shot && Date.now() - t0 > 25e3) { globalThis._shot = 1; await alive[0].page.screenshot({ path: process.env.ONLINE_SHOT }); }
+    if (process.env.ONLINE_TO && !globalThis._held && S.some(s => s.i === 1 && s.r === 0 && s.phase !== 'done')) { globalThis._held = Date.now(); for (const p of alive) await p.page.evaluate(() => { window.__hold = 1; }); console.log('online: everybody holds board 2 (3 minutes a board)'); }
+    if (globalThis._held) { last = Date.now(); const r2 = results['0/1']; if (r2 && Object.keys(r2).length >= alive.length && !globalThis._hd) { globalThis._hd = 1; console.log(`online: board 2 ended after ${((Date.now() - globalThis._held) / 1000).toFixed(0)} s: ${JSON.stringify(r2)}`); if (!Object.values(r2).every(v => /^TO:/.test(v))) problems.push('time-out: ' + JSON.stringify(r2)); for (const p of alive) await p.page.evaluate(() => { window.__hold = 0; }); globalThis._held = 0; } if (Date.now() - (globalThis._held || Date.now()) > 330e3) throw new Error('board 2 did not end when its time ran out'); }
     if (top > lastStep) { maxGap = Math.max(maxGap, (Date.now() - last) / 1000); last = Date.now(); lastStep = top; }
     if ((Date.now() - last) / 1000 > STALL) {
       const info = await Promise.all(alive.map(p => p.page.evaluate(() => ({ phase: G && G.phase, st: G && G.ct ? ctStep() : null, turn: G && (G.phase === 'bid' ? bidTurn() : G.play && G.play.turn), who: G && G.ct ? ctWho(G.phase === 'bid' ? bidTurn() : G.play && G.play.turn) : null, runner: ctRunner(), stuck: ctStuck(), status: (document.getElementById('status') || {}).textContent, n: CT.tbl && CT.tbl.n, holes: CT.tbl && CT.tbl.holes, wait: CT.tbl && CT.tbl.wait, busy: CT.tbl && CT.tbl.busy, bk: CT.tbl && CT.tbl.bk, bot: [Bot.key, Bot.pend, Bot.at && Date.now() - Bot.at, !!Bot.w], es: !!(CT.es && CT.es.live()), trick: G && G.play && G.play.trick.map(x => x.s + ':' + x.c), hb: CT.tbl && CT.tbl.hb, ctl: G && G.play ? ctControls(G.play.turn) : null, uc: G && G.play ? userControls(G.play.turn) : null }))));
