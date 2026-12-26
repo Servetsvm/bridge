@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1078`, kulüpler `kulup-v387`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1078`, kulüpler `kulup-v388`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1078`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- TD → Yeni turnuva → Online → Üye turnuvaları: her başlamamış turnuvada 🗑 Sil'den önce ✏️ Turnuvayı değiştir (`otMemEdit`/`otMemEditOk`, online-tour.js): ad, sistem, hareket, tur başına el, toplam board, her hafta → `ot/<kulüp>/<id>/info` PATCH; gün/saat yine ⏰, kayıtlı çiftler kalır. kulup-v388.
 - Kulüp programında şifre/yazı pencereleri (TD kulüp şifresi vb.) yazarken ekranın üstünde (kullanıcının ekranı: telefon klavyesi OK/İptal'i kapatıyordu): styles.css `.modal-bg:has(#tdPw|input:focus|textarea:focus)` align-items flex-start. kulup-v387.
 - ✉️ Yöneticiye yaz penceresi (kullanıcının ekranı): başlık büyük yeşil-altın şerit (`h2.suphd`), Gönder/Kapat yazı kutusunun hemen altında ve büyük (60px). v1078.
 - Pazar Online "Kulüp listesinde sen hangisisin?" ekranında "Listede yok musun? Kulübün TD'sine yaz" artık düğme (kullanıcının ekranı: yalnız yazıydı): `ctNotListed` (clubtour.js) ✉️ Yöneticiye yaz penceresini açar, kutuda "<turnuva>: Kulüp listesinde yokum. Adım: " hazır (12 dil). v1077.

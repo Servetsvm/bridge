@@ -587,6 +587,7 @@ function otMemListHtml() {
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
         ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemAt('${id}')">⏰ ${otL('Change the day and time')}</button>`}
         ${pl && !ended ? `<button class="btn" style="min-height:44px;font-size:.95rem;background:#c0392b;color:#fff;font-weight:700" onclick="otEndNow('${id}',${d})">⏹ ${otL('End now')}</button>` : ''}
+        ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem;background:#fff8e1;border:2px solid #d4a017;font-weight:700" onclick="otMemEdit('${id}')">✏️ ${otL('Change the tournament')}</button>`}
         <button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemDel('${id}')">🗑 ${otL('Delete')}</button></div></div>`;
   }).join('');
 }
@@ -597,6 +598,28 @@ window.otMemAt = function (id) {
   const d0 = new Date(otNext(t.info)), z = n => String(n).padStart(2, '0');
   openModal('⏰ ' + otL('Change the day and time'), `<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="otmD" class="tdc-in" value="${d0.getFullYear()}-${z(d0.getMonth() + 1)}-${z(d0.getDate())}" style="flex:1 1 150px"><input type="time" id="otmT" class="tdc-in" value="${z(d0.getHours())}:${z(d0.getMinutes())}" style="flex:0 1 120px"></div>`,
     `<button class="btn btn-ghost" onclick="closeModal()">${otL('Cancel')}</button><button class="btn btn-gold" onclick="otMemAtOk('${id}')">💾 ${otL('Save')}</button>`);
+};
+/* change a members' tournament before it starts (the user, 2026-12-26): name, system, movement, boards a round, total boards, every week;
+   the day and time stay with ⏰, the registered pairs are kept */
+window.otMemEdit = function (id) {
+  const t = (OT.list || {})[id]; if (!t) return; const i = t.info || {};
+  const SY = (typeof TDC_SYS !== 'undefined' ? TDC_SYS : [['twoone', '2/1']]), opt = (L, v) => L.map(([k, n]) => `<option value="${k}"${String(v) === String(k) ? ' selected' : ''}>${n}</option>`).join('');
+  const st = 'width:100%;margin:4px 0 10px', lb = t => `<div style="font-weight:700;margin-top:4px">${t}</div>`;
+  openModal('✏️ ' + otL('Change the tournament'), `${lb(otL('Name'))}<input id="otmN" class="tdc-in" maxlength="40" value="${cleanData(i.n || '')}" style="${st}">
+    ${lb(otL('System'))}<select id="otmS" class="tdc-sel" style="${st}">${opt(SY, i.sys)}</select>
+    ${lb(otL('Movement'))}<select id="otmM" class="tdc-sel" style="${st}">${opt([['howell', 'Howell'], ['mitchell', 'Mitchell']], i.mov || 'howell')}</select>
+    ${lb(otL('Boards per round'))}<select id="otmP" class="tdc-sel" style="${st}">${opt([1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n]), i.bpr || 3)}</select>
+    ${lb(otL('Total boards'))}<select id="otmB" class="tdc-sel" style="${st}">${opt(Array.from({ length: 29 }, (_, k) => [k + 8, k + 8]), i.b || 24)}</select>
+    <label style="display:flex;gap:10px;align-items:center;font-size:1rem"><input type="checkbox" id="otmR" ${i.rep ? 'checked' : ''} style="width:22px;height:22px"> 🔁 ${otL('Every week')}</label>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">${otL('Cancel')}</button><button class="btn btn-gold" onclick="otMemEditOk('${id}')">💾 ${otL('Save')}</button>`);
+};
+window.otMemEditOk = async function (id) {
+  const t = (OT.list || {})[id], g = k => document.getElementById(k); if (!t) return;
+  const n = String(g('otmN').value || '').trim().slice(0, 40); if (!n) { toast('❌ ' + otL('Name')); return; }
+  const ch = { n, sys: g('otmS').value, mov: g('otmM').value === 'mitchell' ? 'mitchell' : 'howell', bpr: +g('otmP').value, b: +g('otmB').value, rep: g('otmR').checked ? true : 0 };
+  closeModal();
+  try { await otPut('/' + id + '/info', ch, 'PATCH'); toast('✅ ' + otL('Saved')); await otLoad(); otTdRedraw(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); }
+  catch (e) { toast('❌ ' + otL('Could not save')); }
 };
 window.otMemAtOk = async function (id) {
   const t = (OT.list || {})[id], dv = document.getElementById('otmD')?.value, tv = document.getElementById('otmT')?.value, at = new Date(dv + 'T' + tv).getTime();
