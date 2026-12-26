@@ -15,6 +15,7 @@ function lockTable(tableNo,round){
   window._bgSatAt=window._bgSatAt||Date.now();
   const locks=getTableLocks(), u=(typeof me==='function'&&me())||{};
   locks[(round||bmRndOf(tableNo))+'_'+tableNo]={lockedAt:Date.now(),tableNo,by:BM_DEV,n:String(u.name||'').slice(0,30)};
+  { const sn=bgOwnName(); if(sn) locks[(round||bmRndOf(tableNo))+'_'+tableNo].s=sn.slice(0,40); }   // the club name chosen South (the user, 2026-12-26: shown on the table numbers, not the BridgePlay name)
   setTableLocks(locks);
   // a Social Bridge opened by the club's calendar (.github/stale/autostart.js) starts when its first table is taken
   const s=getState(); if(s._waitFirst&&s.status==='running'){ const now=new Date().toISOString(); s._startedAt=now; s._roundStartedAt=now; delete s._waitFirst; setState(s); }
@@ -63,7 +64,7 @@ window.bmViewer=function(t,nextR,l){
   },5000);
   document.getElementById('panelContent').innerHTML=`<div class="bm3 bm3w bm3-viewer"><div class="bm3-screen">
     <div class="bm3-display" style="text-align:center"><div class="bm3-contract" style="font-size:2.6rem">${L('Table')} ${t}</div><div class="bm3-sub" style="justify-content:center"><span>${L('Round')} ${nextR||s.currentRound}</span></div></div>
-    <div class="bm3-note" style="margin:14px 12px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>${bmNoPhoneHtml(VR)}
+    <div class="bm3-note" style="margin:14px 12px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&(l.s||l.n)?': <b>'+cleanData(l.s||l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>${bmNoPhoneHtml(VR)}
     <div class="bm3-actions"><button class="bm3-cancel" onclick="bmViewerTd(${t},${nextR||0})">🔑 TD</button><button class="bm3-ok" onclick="bmViewerRetry(${t},${nextR||0})">↻ ${L('Try again')}</button></div>
     ${tpHere()?'':`<button class="btn btn-full" style="margin-top:12px;min-height:56px;font-size:1.15rem;font-weight:700" onclick="bmViewerOther()">🔢 ${L('Choose another table')}</button>`}
   </div></div>`;
@@ -196,7 +197,9 @@ function bgMine(s,mv){
 /* the phone's own player (the user, 2026-12-23: not the BridgePlay name, it gave too many problems): the name chosen at South
    when this phone first opened the BridgeScore in this tournament; that player is at the bottom and the phone goes with their pair */
 const bgOwnKey=()=>'bg_me:'+CLUB_ID;
-function bgOwnSet(n){ try{ const sid=getState()._startedAt||'', o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); if(o&&o.sid===sid&&o.n) return; localStorage.setItem(bgOwnKey(),JSON.stringify({sid,n})); }catch(e){} }
+function bgOwnSet(n){ try{ const sid=getState()._startedAt||'', o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); if(o&&o.sid===sid&&o.n) return; localStorage.setItem(bgOwnKey(),JSON.stringify({sid,n})); }catch(e){}
+  // this phone's table lock this round: its South's club name (the table numbers show it)
+  try{ const L=getTableLocks()||{}; let ch=0; for(const k of Object.keys(L)) if(L[k]&&L[k].by===BM_DEV&&+k.split('_')[0]>=(+getState().currentRound||0)&&L[k].s!==String(n).slice(0,40)){ L[k].s=String(n).slice(0,40); ch=1; } if(ch) setTableLocks(L); }catch(e){} }
 const bgOwnSeat=seats=>bgOwnFind(seats)||'S';
 function bgOwnName(){ try{ const o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'), sid=getState()._startedAt||''; return o&&o.sid===sid&&o.n?String(o.n):''; }catch(e){ return ''; } }
 function bgOwnFind(seats){
@@ -273,7 +276,7 @@ window.bgPlayerEntry=async function(prefix){
       // a taken table shows whose phone holds its BridgeScore (the user, 2026-12-05: Nora had table 1, it was not shown at all)
       if(!taken.has(n)) return `<button class="bm3-key tfree" onclick="${free}('${prefix}',${n})">${n}</button>`;
       const l=lk[bmRndOf(n)+'_'+n]||{};
-      return `<button class="bm3-key tbusy" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData(String(l.n||'').split(' ')[0]||'🔒')}</small></button>`; }).join('');
+      return `<button class="bm3-key tbusy" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData(l.s?bgFirst(l.s):String(l.n||'').split(' ')[0]||'🔒')}</small></button>`; }).join('');
   { let mine=window._bgFree?null:bgMine(s,await DB.get('movements')||{}); const L=window.i18nText?i18nText:x=>x;
     // this phone already took a table this round (chose it, maybe gave no names; the user 2026-12-05: Nora's phone closed and
     // reopened sat at another table): that table is its own, no other
@@ -356,7 +359,7 @@ window.bgTakenHere=function(prefix,n,l){
   const pe=document.getElementById('playerEntry'); if(!pe) return;
   const L=window.i18nText?i18nText:x=>x;
   pe.innerHTML=`<div class="pe-tno">${L('Table')} ${n}</div>
-    <div class="bm3-note" style="margin:14px 4px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&l.n?': <b>'+cleanData(l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>${bmNoPhoneHtml(bmRndOf(n))}
+    <div class="bm3-note" style="margin:14px 4px;font-size:1.15rem;text-align:center;line-height:1.4">📱 ${L("This table's BridgeScore is on another phone")}${l&&(l.s||l.n)?': <b>'+cleanData(l.s||l.n)+'</b>':''}.<br>${L('The scores are entered there: you only play.')}</div>${bmNoPhoneHtml(bmRndOf(n))}
     <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;"><button class="btn" style="margin:0" onclick="bgTakenTd('${prefix}',${n})">🔑 TD</button><button class="btn-primary" style="margin:0" onclick="bgPlayerNames('${prefix}',${n})">↻ ${L('Try again')}</button></div>
     <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="bgPlayerEntry('${prefix}')">‹ ${L('Back')}</button><span id="bgTakenMark" hidden></span>`;
   // this phone only plays: when its table has played all its boards it shows the pair's next table (the user, 2026-12-05)

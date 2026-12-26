@@ -438,7 +438,7 @@ function renderTables(){
       </div>
       <div style="font-size:0.7rem;color:var(--text3);margin-bottom:6px;">Boards ${m.boardStart||'?'}–${m.boardEnd||'?'}</div>
       ${(()=>{ const L=window.i18nText?i18nText:x=>x, l=isTableLocked(t)?(getTableLocks()||{})[(typeof bmRndOf==='function'?bmRndOf(t,1):getState().currentRound)+'_'+t]:null;   // whose phone holds this table's BridgeScore (the user, 2026-12-05)
-        return `<div style="font-size:0.95rem;margin-bottom:8px;">📱 ${L('BridgeScore')}: ${l?`<b>${cleanData(l.n||L('a phone'))}</b>`:`<span style="color:var(--text3)">${L('not opened yet')}</span>`}</div>`; })()}
+        return `<div style="font-size:0.95rem;margin-bottom:8px;">📱 ${L('BridgeScore')}: ${l?`<b>${cleanData(l.s||l.n||L('a phone'))}</b>`:`<span style="color:var(--text3)">${L('not opened yet')}</span>`}</div>`; })()}
       <div class="tc-actions">
         <button class="btn btn-blue btn-sm" onclick="adminEditTable(${t})">✏️ Boards</button>
         <button class="btn btn-purple btn-sm" onclick="adminAdjScore(${t})">⚖️ ADJ</button>

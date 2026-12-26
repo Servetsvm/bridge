@@ -142,6 +142,8 @@ try {
     for (let i = 0; i < 20 && !/Zafer/.test(BM().pairs[p1].name); i++) await wait(300);
     if (!/Zafer Yeni/.test(BM().pairs[p1].name) || !/Yasin Yeni/.test(BM().pairs[p1].name)) fail(spec + ', table 1: the names were not saved: ' + BM().pairs[p1].name);
     if (!BM().tableLocks || !BM().tableLocks['1_1']) fail(spec + ', table 1: its BridgeScore was not locked to this phone');
+    for (let i = 0; i < 15 && BM().tableLocks['1_1'].s !== 'Yasin Yeni'; i++) await wait(200);
+    if (BM().tableLocks['1_1'].s !== 'Yasin Yeni') fail(spec + ', table 1: the table number does not show South\'s club name: ' + JSON.stringify(BM().tableLocks['1_1']));
     // the tournament being played: its results only for the TD (club password), who can correct them there
     const run = await f.evaluate(async () => { startSession = async () => true; await ccResultsIndex(); const bt = document.querySelectorAll('#ccLayer button[onclick^="ccRunOpen"]'); if (bt.length !== 2) return 'the running tournament has no separate name / score buttons for the TD';
       const mb = document.getElementById('modalBg'); const p = ccRunOpen('n'); for (let i = 0; i < 30 && !document.getElementById('tdPw'); i++) await new Promise(r => setTimeout(r, 100)); if (!document.getElementById('tdPw')) return 'the running results did not ask the club password'; _tdPwRes('pw'); await p;
