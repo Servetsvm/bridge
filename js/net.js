@@ -149,7 +149,7 @@ const Net = (() => {
   }
   // what the lobby sees of this table
   function tableInfo() {
-    return { t: 'info', k: st.slot ? st.slot.k : 0, away: Object.keys(st.away || {}).map(Number), host: (st.host ? st.names[SET.seat] : '') || myName() || 'Player', names: st.host ? st.names : { [SET.seat]: myName() || 'Player' }, online: st.host, busy: st.guest, phase: G ? (G.watch ? 'idle' : G.phase) : null, board: G ? G.board : 0, ct: G && G.phase === 'play' && G.play && G.play.contract ? (c => [c.level, c.strain, c.dbl || 0, c.decl, G.play.tricks[sideOf(c.decl)], G.play.tricks[0] + G.play.tricks[1]])(G.play.contract) : null,
+    return { t: 'info', dbt: G && G.ct ? 1 : 0, k: st.slot ? st.slot.k : 0, away: Object.keys(st.away || {}).map(Number), host: (st.host ? st.names[SET.seat] : '') || myName() || 'Player', names: st.host ? st.names : { [SET.seat]: myName() || 'Player' }, online: st.host, busy: st.guest, phase: G ? (G.watch ? 'idle' : G.phase) : null, board: G ? G.board : 0, ct: G && G.phase === 'play' && G.play && G.play.contract ? (c => [c.level, c.strain, c.dbl || 0, c.decl, G.play.tricks[sideOf(c.decl)], G.play.tricks[0] + G.play.tricks[1]])(G.play.contract) : null,
       prof: prof(), profs: st.host ? st.profs || {} : {}, watchers: st.watch ? st.watch.size : 0, priv: !!(st.host && st.priv), tour: st.host && st.tour ? st.tour : null, pub: !st.host && !!st.soloPub && !(G && G.champ), champ: G && G.champ && (G.phase === 'bid' || G.phase === 'play') ? 1 : 0, solo: !st.host && !st.guest, tplay: tplay(), pc: !st.host && !st.guest && typeof pracList === 'function' && pracList().length ? 1 : 0, pcl: !st.host && !st.guest && typeof pracList === 'function' ? pracList().join(',') : '' };
   }
   // an individual tournament board played here: shown on this table in the lobby, and others can join the tournament
@@ -504,6 +504,7 @@ const Net = (() => {
     conn._seen = Date.now();
     if (d.t === 'hello') st.jin = { from: String(d.name || '').slice(0, 20), want: d.want || '', t: Date.now() };   // who reached this table last (report)
     if (onLobbyData(conn, d)) return;
+    if (d.t === 'hello' && !st.host && G && G.ct) { try { conn.send({ t: 'declined' }); } catch (e) {} return; }   // at a table on the database (the 🧪 trial, a club evening): joined from its own line, not here
     if (d.t === 'hello' && st.guest) { try { conn.send({ t: 'declined' }); } catch (e) {} return; }   // sitting at someone else's table
     onHostData(conn, d);
   }
@@ -563,7 +564,7 @@ const Net = (() => {
   // the home page, a private table, or a player who chose to play alone)
   // what is practised at a robot table: the conventions by name (a key this app does not know is left out)
   const pcText = x => T('practising conventions') + (() => { const n = String(x.pcl || '').split(',').filter(k => typeof pracKnown === 'function' && pracKnown(k)).map(k => esc(pracName(k))); return n.length ? ': ' + n.join(', ') : ''; })();
-  const listed = t => (t.online || ((t.pub || t.tplay || t.solo) && inPlay(t)));   // every table in play shows (alone with robots: no joining)
+  const listed = t => !t.dbt && (t.online || ((t.pub || t.tplay || t.solo) && inPlay(t)));   // every table in play shows (alone with robots: no joining)
   function tablesHtml() {
     // tables in play are listed: online tables, and players at a board with robots (not someone on the home page)
     // not your own name at a board on another of your devices (it is you; you are here)
@@ -721,7 +722,7 @@ const Net = (() => {
     return r.json();
   }
   // where this player is now (the online list): at an online table, at the robots (watching them is not playing; a finished board on the screen is still at the table), or in the lobby
-  const whereNow = () => st.on ? 'table' : G && !G.watch && (G.phase === 'bid' || G.phase === 'play' || G.phase === 'done') ? (G.champ ? 'champ' : 'robots') : 'lobby';
+  const whereNow = () => st.on ? 'table' : G && G.ct ? 'ct' : G && !G.watch && (G.phase === 'bid' || G.phase === 'play' || G.phase === 'done') ? (G.champ ? 'champ' : 'robots') : 'lobby';
   const Cloud = {
     get on() { return !!DB_URL && navigator.onLine; },
     get: path => dbReq(path),
@@ -1283,7 +1284,7 @@ const Net = (() => {
     if (w && !w.lobby) return { s: 'play', at: w.online ? T("At {0}'s table", w.host) : prac ? T('practising conventions') : T('playing with robots') };
     // at the robots, but their phone has no table address (it could not reach the connection service): nobody can sit there
     const shut = !!(c && c.at === 'robots' && c.tbi && !c.tbi.k);
-    if (c && c.at !== 'lobby') return { s: 'play', shut, at: (c.at === 'table' ? T('at a table') : prac ? T('practising conventions') : T('playing with robots')) + (shut ? ' · ' + T('nobody can sit at their table now') : '') };
+    if (c && c.at !== 'lobby') return { s: 'play', shut, at: (c.at === 'table' || c.at === 'ct' ? T('at a table') : prac ? T('practising conventions') : T('playing with robots')) + (shut ? ' · ' + T('nobody can sit at their table now') : '') };
     return { s: 'lobby', at: T('waiting in the lobby') };
   }
   // since when each player has been waiting in the lobby without playing (as this app has seen it): after a quarter of
