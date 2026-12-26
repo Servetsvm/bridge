@@ -2054,6 +2054,7 @@ function homeShell2() {
         <div class="h2orow h2crow">${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}</div>
         <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
+        ${typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="h2tile h2botry" type="button" data-bonew="1"><span class="h2ti" aria-hidden="true">🧪</span><span class="h2ot"><b>${T('Trial: a table on the database')}</b><small>${T('The table goes on when any phone closes.')}</small></span></button>` : ''}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>

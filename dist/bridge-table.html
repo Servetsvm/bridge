@@ -3321,6 +3321,10 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
 #ov:not(.float)>.sheet[data-ov="sup"]>.row2:last-child{margin-top:14px}
 #ov .sheet[data-ov="sup"]>.row2:last-child .btn{min-height:60px;font-size:20px}
 
+/* 🧪 the Bridge Online trial table on the database (the administrator's home page) */
+body.homev2 .h2tile.h2botry{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(180deg,#e67e22,#c0610f);border-color:#9a4d0b;color:#fff;margin-top:8px}
+body.homev2 .h2tile.h2botry b{color:#fff;font-size:19px}body.homev2 .h2tile.h2botry small{color:#ffe;display:block}body.homev2 .h2tile.h2botry .h2ti{font-size:28px}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -20984,6 +20988,7 @@ function homeShell2() {
         <div class="h2orow h2crow">${tile('id="hClubs" type="button"', '🏛', T('Clubs'), T('Club tournaments with movements and results.'))}
         ${tile('id="hBidPrac" type="button"', '🧩', T('Puzzle'), `${T('Problem of the day')} · ${T('Bidding practice')}<span id="hPuzzle"></span>`)}</div>
         <div class="h2orow">${rtOnlineBtn()}<button class="h2tile h2rifki" id="hRifki" type="button"><span class="h2ti" aria-hidden="true">♛</span><b>${T('King')}</b></button></div>
+        ${typeof Net !== 'undefined' && Net.isAdmin() ? `<button class="h2tile h2botry" type="button" data-bonew="1"><span class="h2ti" aria-hidden="true">🧪</span><span class="h2ot"><b>${T('Trial: a table on the database')}</b><small>${T('The table goes on when any phone closes.')}</small></span></button>` : ''}
       </div>
       </div><div class="h2colb">
       <div class="hcard prac" id="hPrac"></div>
