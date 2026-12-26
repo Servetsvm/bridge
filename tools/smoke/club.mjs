@@ -123,6 +123,7 @@ try {
     await f.evaluate(() => { bgPlayerNames('00', 1); }); await wait(2500);
     const seated = await f.evaluate(() => !!(window._bgEntry && window._bgEntry.n === 1));
     if (!seated) fail(spec + ', table 1: the names screen did not open — ' + (await f.evaluate(() => document.body.innerText.slice(0, 200))));
+    if (BM().tableLocks && BM().tableLocks['1_1']) fail(spec + ', table 1: taken before South chose a club name');
     // the club's member list: South first chooses their own name from it, a new player (North) is added by the TD
     const sm = await f.evaluate(async () => {
       const b = [...document.querySelectorAll('#peFound .pe-pick')].find(x => /Yasin Yeni/.test(x.textContent)); if (!b) return 'South is not shown the member list first: ' + document.body.innerText.slice(0, 160);

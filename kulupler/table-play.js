@@ -198,6 +198,7 @@ function bgMine(s,mv){
    when this phone first opened the BridgeScore in this tournament; that player is at the bottom and the phone goes with their pair */
 const bgOwnKey=()=>'bg_me:'+CLUB_ID;
 function bgOwnSet(n){ try{ const sid=getState()._startedAt||'', o=JSON.parse(localStorage.getItem(bgOwnKey())||'null'); if(o&&o.sid===sid&&o.n) return; localStorage.setItem(bgOwnKey(),JSON.stringify({sid,n})); }catch(e){}
+  try{ bgSouthClaim(); }catch(e){}
   // this phone's table lock this round: its South's club name (the table numbers show it)
   try{ const L=getTableLocks()||{}; let ch=0; for(const k of Object.keys(L)) if(L[k]&&L[k].by===BM_DEV&&+k.split('_')[0]>=(+getState().currentRound||0)&&L[k].s!==String(n).slice(0,40)){ L[k].s=String(n).slice(0,40); ch=1; } if(ch) setTableLocks(L); }catch(e){} }
 const bgOwnSeat=seats=>bgOwnFind(seats)||'S';
@@ -352,8 +353,20 @@ window.bgClaim=async function(prefix,n){
   if(!window._bgFree){ const s=getState(), lk=getTableLocks(), t0=Date.parse(s._startedAt||0)||0;
     const k=Object.keys(lk).find(k=>+k.split('_')[0]===bmRndOf(+k.split('_')[1])&&+k.split('_')[1]!==+n&&lk[k]&&lk[k].by===BM_DEV&&(lk[k].lockedAt||0)>=t0);
     if(k){ window._bgEntry=null; toast('🔒 '+(window.i18nText?i18nText('Your table'):'')+': '+k.split('_')[1]); bgPlayerEntry(prefix); return; } }
+  // no club player's name on this phone yet (the user, 2026-12-26): the table is taken only once South chooses their name (bgSouthClaim)
+  if(!window._bgFree&&!bgKnown()) return;
   lockTable(n);
 };
+// this phone has a club player's name this tournament, or sat at a table in it (its pair's phone, gone on with it)
+function bgKnown(){ if(bgOwnName()) return true; try{ const sv=bmSeatOf(CLUB_ID); return !!(sv&&sv.sid&&sv.sid===getState()._startedAt); }catch(e){ return false; } }
+// South chose their club name: this phone takes the table now, unless another phone took it meanwhile
+async function bgSouthClaim(){
+  const e=window._bgEntry; if(!e||!e.n) return;
+  try{ await DB.get('tableLocks'); }catch(x){}
+  const l=getTableLocks()[bmRndOf(e.n)+'_'+e.n]; if(l&&l.by===BM_DEV) return true;
+  const o=bmLockOther(e.n); if(o){ bgTakenHere(e.prefix,e.n,o); return false; }
+  lockTable(e.n); return true;
+}
 window.bgTakenHere=function(prefix,n,l){
   window._bgEntry=null;
   const pe=document.getElementById('playerEntry'); if(!pe) return;
@@ -558,6 +571,9 @@ window.bgPlayerSit=async function(){
   // once more with the names as they are now: two tables typing the same name at the same time
   await bgFreshPairs();
   for(const k of ['N','S','E','W']){ const v=e.seats[k]; if(v&&bgDupName(e,k,v)){ bgPlayerNames(e.prefix,e.n); return; } }
+  // a phone with no club player's name takes no table (the user, 2026-12-26): South's name must be there (filled in from an earlier round: the pair's phone); the table is taken now
+  if(!window._bgFree&&!bgKnown()){ if(!e.seats.S){ { const L2=window.i18nText?i18nText:x=>x; toast('🧭 '+L2(BG_SEATS.S)+': '+L2('choose your name')); } return; } }
+  if(!window._bgFree){ try{ await DB.get('tableLocks'); }catch(x){} const l=getTableLocks()[bmRndOf(e.n)+'_'+e.n]; if(!(l&&l.by===BM_DEV)&&!bmLockOther(e.n)) lockTable(e.n); }   // free: this phone's now (held by another phone: it views, as before)
   { const ow=bgOwnFind(e.seats);
     if(ow) bmSide=ow==='E'||ow==='W'?'ew':'ns';   // which pair this phone goes with: its owner's (chosen at South first)   // the player who opened it on this phone
     // not a player here: the pair it came with (its seat says this table), else the opener's pair, North–South (the user, 2026-12-17)
