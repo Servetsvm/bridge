@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: create or delete
+        description: create, now (start the test now) or delete
         required: true
         default: create
       club:

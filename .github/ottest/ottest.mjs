@@ -28,4 +28,14 @@ if (MODE === 'create') {
     if (b && b.d && (!st || !st.online || st.online.tid === id)) { const bak = JSON.parse(b.d); for (const k of KEYS) bak[k] == null ? await del(`${bm}/${k}`) : await put(`${bm}/${k}`, bak[k]); }
     await del(`${bm}/otBak/${id}`); console.log('removed', id);
   }
-} else throw new Error('mode create|delete');
+} else if (MODE === 'now') {   // the test starts now; its registrations move with it (Servet seeks a partner if he is not in it)
+  const L = await get(`ot/${C}`) || {}, src = process.env.SRC;
+  for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && L[k].info && L[k].info.test)) {
+    const t = L[id], old = t.info.at, at = Date.now() - 30e3;
+    await put(`ot/${C}/${id}/info/at`, at);
+    for (const g of ['pairs', 'seek']) for (const [k, v] of Object.entries(t[g] || {})) if (v && v.d === old) await put(`ot/${C}/${id}/${g}/${k}/d`, at);
+    const inIt = Object.values(t.pairs || {}).some(p => p && (p.ka === 'servet' || p.kb === 'servet')) || (t.seek || {}).servet;
+    if (!inIt) { const s0 = await get(`ot/${C}/${src}/seek/servet`); if (s0) await put(`ot/${C}/${id}/seek/servet`, { ...s0, d: at, ts: Date.now() }); }
+    console.log('started', id, 'pairs', Object.keys(t.pairs || {}).length, 'seek', Object.keys(t.seek || {}), 'servet in', !!inIt);
+  }
+} else throw new Error('mode create|delete|now');
