@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1087`, kulüpler `kulup-v390`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1088`, kulüpler `kulup-v390`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1087`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Deneme/kulüp online masasında deklarasyon tablosunda oyuncu adının altındaki kırmızı ✕ (çıkar, `data-ctkick`) kalktı (kullanıcının ekranı: Nora'nın üstünde hemen X vardı; v822'deki P2P kararı gibi). Takılan oyuncunun sırasını yine 60 sn sonra robot oynar. v1088.
 - Açık masalar'da yöneticinin 5 eski deneme masası görünüyordu (kullanıcının ekranı: kendi koltuğu hb olmadan da sayılıyordu): `boTablesHtml` oyuncunun kendi masalarından yalnız en yenisini, başkasınınkini yalnız içinde biri varken (2 dk hb) gösterir. v1087.
 - Deneme masaları çoğaldı (kullanıcı; DB'de 5 Servet masası, ikisi 1 sn arayla): `boOpen` ikinci dokunuşu yok sayar (`CT.boBusy`) ve oyuncunun hâlâ süren deneme masası varsa ona döner (`ctSit`); close.js yarım saattir kimsenin `hb`'si olmayan deneme masasını da siler (6 saat sınırı duruyor). v1086.
 - İkinci denemede de deneme masası kullanılmadı (DB: yeni `ot/_bo` masası yok; Nora'nın kendi P2P masası "Nora, Servet", Servet çıkınca Nora oynayamadı = eski sorun). Yöneticinin ana sayfasında Bridge Online'ın altında büyük turuncu 🧪 Deneme: veritabanı masası düğmesi (`.h2botry`, `data-bonew`). v1085.
