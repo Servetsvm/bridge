@@ -277,7 +277,7 @@ window.bgPlayerEntry=async function(prefix){
       // a taken table shows whose phone holds its BridgeScore (the user, 2026-12-05: Nora had table 1, it was not shown at all)
       if(!taken.has(n)) return `<button class="bm3-key tfree" onclick="${free}('${prefix}',${n})">${n}</button>`;
       const l=lk[bmRndOf(n)+'_'+n]||{};
-      return `<button class="bm3-key tbusy" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData((x=>x?bgFirst(x):String(l.n||'').split(' ')[0]||'🔒')(l.s||(typeof southOf==='function'?southOf(getMovements&&getMovements(),getPairs(),bmRndOf(n)+'_'+n):'')))}</small></button>`; }).join('');
+      return `<button class="bm3-key tbusy" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1" onclick="bgTakenTap('${prefix}',${n})">${n}<small style="font-size:.85rem;font-weight:600;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📱 ${cleanData((x=>x?bgFirst(x):String(l.n||'').split(' ')[0]||'🔒')((typeof southOf==='function'?southOf(getMovements&&getMovements(),getPairs(),bmRndOf(n)+'_'+n):'')||l.s))}</small></button>`; }).join('');
   { let mine=window._bgFree?null:bgMine(s,await DB.get('movements')||{}); const L=window.i18nText?i18nText:x=>x;
     // this phone already took a table this round (chose it, maybe gave no names; the user 2026-12-05: Nora's phone closed and
     // reopened sat at another table): that table is its own, no other
