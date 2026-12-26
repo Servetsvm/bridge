@@ -5585,7 +5585,9 @@ async function clubDayCheck() {
     if (sig !== SET.pushCd) { ui.pushCd = cd; ui.pushCdSig = sig; pushSetup(true); } }
   ids.forEach((id, i) => { const c = clubToday(inf[i]); if (c && !(cl && cl[id] && cl[id].a === false)) out.push({ id, ...c, name: (cl && cl[id] && cl[id].n) || id, adr: String((inf[i] || {}).adr || '').split('\n')[0].trim() }); });
   out.sort((a, b) => a.at - b.at);
-  ui.clubDay = out.filter(c => x !== dayKey() + ':' + c.id);
+  // the card goes when the tournament begins (its start time, or the club's tournament already running) (the user, 2026-12-26)
+  const lv = await Promise.all(out.map(c => c.at > Date.now() ? Net.Cloud.get('gate/live/' + c.id).catch(() => null) : null));
+  ui.clubDay = out.filter((c, i) => x !== dayKey() + ':' + c.id && c.at > Date.now() && !lv[i]);
   if (!ui.overlay && typeof renderHome === 'function') renderHome();
   // the notification: from three hours before the start until it begins (the user), once a day for each club
   for (const c of out) {
@@ -5598,7 +5600,7 @@ async function clubDayCheck() {
   }
 }
 function clubDayHtml() {
-  return (ui.clubDay || []).slice(0, 2).map(c => `<div class="hcard hclubday"><span class="hcdi">🏛</span><div class="hcdt"><b>${esc(clubDayText(c))}</b>${c.adr ? `<small>📍 ${esc(c.adr)}</small>` : ''}</div>`
+  return (ui.clubDay || []).filter(c => c.at > Date.now()).slice(0, 2).map(c => `<div class="hcard hclubday"><span class="hcdi">🏛</span><div class="hcdt"><b>${esc(clubDayText(c))}</b>${c.adr ? `<small>📍 ${esc(c.adr)}</small>` : ''}</div>`
     + `<button class="btn new" data-clubdaygo="${esc(c.id)}">${T('Go to the club')}</button><button class="hinstx" data-clubdayx="${esc(c.id)}">${T('Not today')}</button></div>`).join('');
 }
 setTimeout(() => clubDayCheck(), 7000); setInterval(() => clubDayCheck(), 10 * 60e3);

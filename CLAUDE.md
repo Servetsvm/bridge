@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1074`, kulüpler `kulup-v385`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1075`, kulüpler `kulup-v386`.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
 
@@ -61,6 +61,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1074`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-26
+- Ana sayfadaki "Bugün briç: saat … – kulüp / Kulübe git" kartı turnuva başlayınca kalkar (kullanıcı): başlama saati geçince ya da kulübün `gate/live` kaydı varsa (`clubDayCheck`, `clubDayHtml`; bildirim değişmedi). Hareket sayfasında çift görünümünde de her turun satırında ✏️ (`ccMoveFix(masa,tur)`). v1075 / kulup-v386.
 - Hareket sayfasında skor düzeltme (kullanıcının ekranı): tur tablolarında ve masa görünümünde her satırın sonunda ✏️ (`ccMoveFix(t,r)`, results-page.js) → kulüp şifresi (sayfada bir kez, `MOVFIX`) → o masanın o turda girilmiş board'ları (`scePickBoard(t,r)`) → boş BridgeScore ekranı → OK kaydeder, board listesine döner; ‹ Geri hareket sayfasına (`ccMoveBack`). club.mjs denetler. v1074 / kulup-v385.
 - Masa No ekranında yanlış isimler (kullanıcının ekranı, Alanya 3. tur: Masa 2'de telefonun sahibi S Kızılkan artık Doğu–Batı'da, Güney F Yolcu): masa düğmeleri, TD kareleri ve Ekran artık önce `southOf` (bu turdaki KG çiftinin Güney'i), kilidin `s`'si (telefon sahibi) yalnız yedek; "başka telefonda" yazıları telefonu tutanı göstermeye devam eder. Alanya verisiyle: 1 M Pehlivan, 2 F Yolcu, 3 Ş Aktürk, 4 M Toktaş. club 3½, follow, smoke, bye geçti. v1073 / kulup-v384.
 - Kulüp adı olmayan BridgeScore masa almaz (kullanıcı): masa no'ya dokununca (`bgClaim`) bu turnuvada Güney'de ad seçmemiş ve hiç masada oturmamış telefon (`bgKnown`: `bgOwnName` ya da bu turnuvanın `bg_seat`'i) masayı kilitlemez, yalnız başka telefonda mı diye bakar; Güney adını seçince (`bgOwnSet` → `bgSouthClaim`) alır (arada başka telefon aldıysa "başka telefonda"), Devam'da Güney adı yoksa "Güney: adını seç" ve durur, varsa boş masayı alır. Çiftiyle gelen telefon eskisi gibi. club.mjs: Güney seçmeden masa alınmamış olmalı. club 3½, follow, smoke geçti; bye.mjs v1058'den beri düşüyordu (test eskimiş: telefon sahibini Güney'de seçilen addan bilir, test telefonu ad seçmiyordu) → test `bgOwnSet(nameA/nameB)` ile; 4½, 3½, 5½ geçti. v1072 / kulup-v383.
