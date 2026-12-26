@@ -27,11 +27,27 @@
     }
     return out;
   }
+  // the same, read as every app reads the table (line: ctLine of clubtour.js / runner.js — an empty number passed over, an
+  // action that does not fit left out, a board whose time ran out { to: [NS, EW] } average plus / minus)
+  function playedL(E, plan, r, ti, list, line) {
+    const out = {};
+    for (const b of line(list, plan, r, ti)) {
+      if (!b.over) break;
+      if (b.to) { out[b.bn] = { to: b.to }; continue; }
+      if (!b.c) { out[b.bn] = 0; continue; }
+      const c = b.c, tr = b.g.tricks[E.sideOf(c.decl)], sc = E.scoreOf(c.level, c.strain, c.dbl, E.vulOf(b.bn, c.decl), tr);
+      out[b.bn] = E.sideOf(c.decl) === 0 ? sc : -sc;
+    }
+    return out;
+  }
   // the pairs best first after the rounds made so far (ties: the pair registered first)
   function standing(E, plan, rounds, scores) {
     const n = plan.pairs.length, tot = plan.pairs.map(() => ({ mp: 0, n: 0, imp: 0 })), B = {};
     rounds.forEach((tb, r) => tb.forEach(([a, b], ti) => { for (const [bn, ns] of Object.entries(scores[r + '_' + ti] || {})) (B[bn] || (B[bn] = [])).push({ a, b, ns }); }));
-    for (const L of Object.values(B)) {
+    const A = { 'A+': [60, 3], 'A': [50, 0], 'A-': [40, -3] };
+    for (const L0 of Object.values(B)) {
+      for (const q of L0.filter(z => z.ns && z.ns.to)) { const x = A[q.ns.to[0]] || A.A, y = A[q.ns.to[1]] || A.A; tot[q.a].mp += x[0]; tot[q.a].n++; tot[q.a].imp += x[1]; tot[q.b].mp += y[0]; tot[q.b].n++; tot[q.b].imp += y[1]; }
+      const L = L0.filter(z => !(z.ns && z.ns.to)); if (!L.length) continue;
       const avg = Math.round(L.reduce((s, q) => s + q.ns, 0) / L.length / 10) * 10;
       for (const q of L) {
         const o = L.filter(z => z !== q), mp = o.length ? o.reduce((s, z) => s + (q.ns > z.ns ? 2 : q.ns === z.ns ? 1 : 0), 0) / (2 * o.length) * 100 : 50, imp = E.imps(q.ns - avg);
@@ -43,7 +59,7 @@
     return [...Array(n).keys()].sort((x, y) => val(y) - val(x) || x - y);
   }
   // the plan with every round that can be made now (the plan itself when it is not Swiss)
-  function fill(plan, tmap, E) {
+  function fill(plan, tmap, E, line) {
     if (!plan || plan.mov !== 'swiss' || !E) return plan;
     const R = plan.nr || plan.rounds.length, rounds = [plan.rounds[0]], scores = {};
     for (let r = 0; r < R; r++) {
@@ -59,7 +75,7 @@
         rounds.push(tb);
       }
       let done = true;
-      rounds[r].forEach((x, ti) => { const s = played(E, plan, r, ((tmap || {})[r + '_' + ti] || {}).a); scores[r + '_' + ti] = s; if (Object.keys(s).length < plan.bpr) done = false; });
+      rounds[r].forEach((x, ti) => { const li = ((tmap || {})[r + '_' + ti] || {}).a, s = line ? playedL(E, { ...plan, rounds }, r, ti, li, line) : played(E, plan, r, li); scores[r + '_' + ti] = s; if (Object.keys(s).length < plan.bpr) done = false; });
       if (!done) break;
     }
     return { ...plan, rounds, nr: R };

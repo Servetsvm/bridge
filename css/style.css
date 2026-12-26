@@ -3283,3 +3283,8 @@ body.homev2 .h2tile.h2botry b{color:#fff;font-size:19px}body.homev2 .h2tile.h2bo
 .ctchp .btn,.ctchwhy .btn{min-height:52px;font-size:17px}
 .ctchwhy{grid-template-columns:1fr}
 .ctchw{display:flex;gap:8px;margin:8px 0}.ctchw input{flex:1;min-width:0}
+#ctClock{position:fixed;top:120px;left:20px;z-index:50;background:#1f5c3a;color:#fff;border:2px solid #d4af37;border-radius:999px;padding:4px 14px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 3px 10px rgba(0,0,0,.3);pointer-events:none}
+#ctClock.warn{background:#e67e22}
+#ctClock.out{background:#c0392b;animation:ctclk 1s infinite}
+@keyframes ctclk{50%{opacity:.55}}
+.ctbtrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 10px}.ctbtrow .btn{min-height:48px;padding:4px;font-size:15px}

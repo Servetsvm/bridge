@@ -36,6 +36,7 @@
       for (const [bn, v] of Object.entries(T.res || {})) {
         if (!v) continue;
         const key = (ti + 1) + '_' + (r + 1) + '_' + bn, base = { vuln: vul(+bn), status: 'done', online: 1, adjusted: !!v.adj, time: new Date(at + 60e3 * (r * bpr + 1)).toISOString() };
+        if (v.to) { boards[key] = { ...base, adjusted: true, contract: 'ADJ', nsScore: v.to[0], ewScore: v.to[1], level: null, suit: null, declarer: null, result: 0, doubled: '', lead: '' }; continue; }   // the board's time ran out
         if (v.pass || !v.c) { boards[key] = { ...base, contract: v.pass ? 'PASS' : 'ADJ(' + (v.ns || 0) + '/' + (-(v.ns || 0)) + ')', nsScore: v.ns || 0, ewScore: -(v.ns || 0), level: null, suit: null, declarer: null, result: 0, doubled: '', lead: '' }; continue; }
         const [lv, st, db, dc] = v.c, res = (v.tr != null ? v.tr : lv + 6) - (lv + 6), dbl = ['', 'X', 'XX'][db || 0], lk = ld[bn];
         boards[key] = { ...base, contract: lv + SN[st] + dbl + ' ' + DIR[dc] + (res >= 0 ? ' +' + (res || '=') : res), level: lv, suit: SN[st], declarer: DIR[dc], result: res, doubled: dbl,

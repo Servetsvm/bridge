@@ -157,7 +157,7 @@ function ctMakePlan(x) {
 // the plan with the Swiss rounds that can be made now (from what the tables played)
 // an online evening as the club's own tournament (the Clubs admin's tabs)
 function ctMirror(plan, info, tmap, at, tid) { return window.CTMIR ? CTMIR.build(E, plan, info, tmap, at, tid) : null; }
-function ctFill(plan, tmap) { return plan && plan.mov === 'swiss' && window.CTSW ? CTSW.fill(plan, tmap, E) : plan; }
+function ctFill(plan, tmap) { return plan && plan.mov === 'swiss' && window.CTSW ? CTSW.fill(plan, tmap, E, (L, p, r, ti) => ctLine(ctActs(L), p, r, ti)) : plan; }
 async function ctEnsurePlan(x) {
   if (x.plan || x.d > Date.now() || !(ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe()))) || CT.planning) return;
   if (x.i.mem) x.mlist = await ctMembers(x.club);
@@ -589,7 +589,8 @@ function ctBackCheck() {
 function ctAct(a) {
   const t = CT.tbl; if (!t || t.watch || CT.replay || !G || !G.ct) return;
   const n = t.n++; t.got = (t.got || 0) + 1; t.wait = (t.wait || 0) + 1;
-  Net.Cloud.put(t.p + '/t/' + t.tid + '/a/' + n, a).then(() => { t.wait--; }, () => { t.wait--; ctRebuild(); });
+  const acts = t.acts = t.acts || []; acts[n] = { ...a };
+  Net.Cloud.put(t.p + '/t/' + t.tid + '/a/' + n, { ...a, ts: { '.sv': 'timestamp' } }).then(r => { t.wait--; if (r && +r.ts && acts[n]) { acts[n].ts = +r.ts; ctSkew(t, +r.ts); t.tlv = (t.tlv || 0) + 1; } }, () => { t.wait--; ctRebuild(); });
 }
 // a board started at the table (its deal from the plan's seed); id fixed so its result is kept once
 function ctStartBoard(i) {
@@ -600,8 +601,9 @@ function ctStartBoard(i) {
 // one action from the list: a call, or a card (the trick is gathered at once while catching up)
 // true when the action could be applied (a call or card refused means this device is out of step: read again)
 const ctStep = () => G ? G.ct.i * 1000 + G.auction.length + (G.play ? G.play.history.length * 4 + G.play.trick.length : 0) : -1;
-function ctApply(a) {
+function ctApply(a, idx) {
   if (!G || !G.ct) return false;
+  if (a.to === 1) return ctApplyTo(idx);
   const st0 = ctStep(), i0 = G.ct.i;
   CT.replay = true;
   try {
@@ -624,15 +626,15 @@ async function ctRebuild() {
   const t = CT.tbl; if (!t || t.busy) return; t.busy = true;
   try {
     const L = ctActs(await Net.Cloud.get(t.p + '/t/' + t.tid + '/a')), st0 = G && G.ct ? ctStep() : -2;
-    ctStartBoard(0); t.n = L.length; t.got = 0; t.holes = [];
-    for (let i = 0; i < L.length; i++) { const a = L[i]; if (!a) { t.holes.push(i); continue; } t.got++; ctApply(a); }
+    ctStartBoard(0); t.n = L.length; t.got = 0; t.holes = []; t.acts = L.slice(); t.tlv = (t.tlv || 0) + 1;
+    for (let i = 0; i < L.length; i++) { const a = L[i]; if (!a) { t.holes.push(i); continue; } t.got++; ctApply(a, i); }
     t.readAt = Date.now();
     if (G && G.play && G.play.trick.length === 4) collectTrick();
     save(); if (ctStep() !== st0 || !t.shown) { t.shown = 1; render(); } tick();
   } catch (e) {} finally { t.busy = false; }
 }
 // leaving the table: the polls stop and the live stream closes
-function ctStop() { clearInterval(CT.pollT); clearInterval(CT.beatT); if (CT.es) { CT.es.close(); CT.es = null; } if (CT.chEs) { CT.chEs.close(); CT.chEs = null; } const a = $('ctAnn'); if (a) a.remove(); }
+function ctStop() { clearInterval(CT.pollT); clearInterval(CT.beatT); if (CT.es) { CT.es.close(); CT.es = null; } if (CT.chEs) { CT.chEs.close(); CT.chEs = null; } const a = $('ctAnn'); if (a) a.remove(); const k = $('ctClock'); if (k) k.remove(); }
 // the table's list heard live: a change is read at once (it waited up to 1.5 s for the next poll)
 function ctStream() {
   const t = CT.tbl; if (CT.es) CT.es.close(); CT.es = null; if (!t || !Net.Cloud.listen) return;
@@ -663,7 +665,10 @@ async function ctPoll(live) {
       if (t.noQ && L.length < t.n) { if (!t.wait) ctRebuild(); return; }   // our own last action may still be on its way
       if (holes.some(i => L[i]) && !t.wait) { ctRebuild(); return; }   // an empty number filled late: read again from the start
       let moved = false;
-      while (t.n < L.length) { const i = t.n++, a = L[i]; if (a) { t.got = (t.got || 0) + 1; if (ctApply(a)) moved = true; } else (t.holes = t.holes || []).push(i); }
+      if (L.slice(t.n).some(a => a && a.to === 1) && !t.wait) { ctRebuild(); return; }   // a board's time ran out: read from the start (with every action's server time)
+      const acts = t.acts = t.acts || [];
+      while (t.n < L.length) { const i = t.n++, a = L[i]; if (a) { acts[i] = a; if (+a.ts && live) ctSkew(t, +a.ts); t.got = (t.got || 0) + 1; if (ctApply(a, i)) moved = true; } else (t.holes = t.holes || []).push(i); }
+      t.tlv = (t.tlv || 0) + 1;
       if (moved) { save(); render(); tick(); }
     }
     ctBackCheck();
@@ -673,6 +678,7 @@ async function ctPoll(live) {
     else if (Date.now() - (t.stAt || 0) > 6000 && G.phase === 'play' && G.play && (G.play.trick.length === 4 || ctRobotHere(G.play.turn))) { t.stAt = Date.now(); tick(); }
     else if (Date.now() - (t.stAt || 0) > 6000 && G.phase === 'bid' && ctRobotHere(bidTurn())) { t.stAt = Date.now(); tick(); }
     ctForceBtn(t);
+    ctClockCheck(t);
     if (Date.now() - (t.stAt || 0) > 8000 && Date.now() - (t.hbAt || 0) > 8000) { t.hbAt = Date.now(); Net.Cloud.get(t.p + '/hb').then(h => { if (CT.tbl === t && h) { t.hb = h; tick(); } }).catch(() => {}); }   // stuck: is the device playing the robots still here?
   } catch (e) {}
 }
@@ -899,7 +905,7 @@ document.addEventListener('click', ev => {
 function ctBoardDone(e) {
   const t = CT.tbl; if (!t || t.watch || !e) return;
   setTimeout(ctBackCheck, 0);
-  const res = e.c ? { c: [e.c.level, e.c.strain, e.c.dbl, e.c.decl], tr: e.tricks, ns: e.ns } : { pass: 1, ns: 0 };
+  const res = e.to ? { to: e.to, ns: 0 } : e.c ? { c: [e.c.level, e.c.strain, e.c.dbl, e.c.decl], tr: e.tricks, ns: e.ns } : { pass: 1, ns: 0 };
   const p = t.p + '/t/' + t.tid + '/res/' + e.board;
   Net.Cloud.get(p).then(o => o && o.adj ? null : Net.Cloud.put(p, res)).catch(() => {}).then(() => setTimeout(ctMyScore, 1500));
 }
@@ -991,7 +997,10 @@ function ctScore(x, over) {
     for (const [bn, v] of Object.entries(res)) if (v && (!over || ctBoardOver(x, bn))) (boards[bn] || (boards[bn] = [])).push({ r, ti, ns: a, ew: b, v });
   }));
   const tot = P.pairs.map(() => ({ mp: 0, n: 0, imp: 0 })), imp = P.sc === 'imp' || x.i.sc === 'imp';
-  for (const L of Object.values(boards)) {
+  for (const L0 of Object.values(boards)) {
+    // a board whose time ran out: average plus / minus (60 / 40 %, ±3 IMP), not compared with the others
+    for (const q of L0.filter(z => z.v.to)) { const A = { 'A+': [60, 3], 'A': [50, 0], 'A-': [40, -3] }, x = A[q.v.to[0]] || A.A, y = A[q.v.to[1]] || A.A; q.mp = x[0]; q.imp = x[1]; tot[q.ns].mp += x[0]; tot[q.ns].n++; tot[q.ns].imp += x[1]; tot[q.ew].mp += y[0]; tot[q.ew].n++; tot[q.ew].imp += y[1]; }
+    const L = L0.filter(z => !z.v.to); if (!L.length) continue;
     const avg = Math.round(L.reduce((s, q) => s + (q.v.ns || 0), 0) / L.length / 10) * 10;
     for (const q of L) {
       const o = L.filter(z => z !== q), mp = o.length ? o.reduce((s, z) => s + ((q.v.ns || 0) > (z.v.ns || 0) ? 2 : (q.v.ns || 0) === (z.v.ns || 0) ? 1 : 0), 0) / (2 * o.length) * 100 : 50;
@@ -1025,7 +1034,7 @@ function ctRating(club) {
   }
   return Object.values(R).sort((a, b) => b.r - a.r);
 }
-const ctCon = v => v.pass ? T('Pass') : v.c ? v.c[0] + CT_SN[v.c[1]] + (v.c[2] === 2 ? 'XX' : v.c[2] ? 'X' : '') + ' ' + SEAT_AB[v.c[3]] : '—';
+const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T('East-West') + ' ' + v.to[1] : v.pass ? T('Pass') : v.c ? v.c[0] + CT_SN[v.c[1]] + (v.c[2] === 2 ? 'XX' : v.c[2] ? 'X' : '') + ' ' + SEAT_AB[v.c[3]] : '—';
 // the evening's results: the ranking, then each board with every table, the double dummy on request
 // only: the Pairings button — the pairings alone (no other tabs, no PBN)
 function ctShowResults(club, id, d, tab, only) {
@@ -1162,20 +1171,50 @@ function ctTableEmpty(plan, r, ti, hb) { return ctSeatsOf(plan, r, ti).every(s =
 // the next step of a table played by the robots: { n, a } (the action at index n) or { res: board, v } or null (round done)
 // the deal fixed the robots' dice: each decision gets fresh ones (otherwise every empty table plays the same)
 const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice)
-function ctHeadStep(plan, r, list, res, ti) {
+/* the board clock (the user, 2026-12-26: "6 minutes a board, the TD may change it; the pair that held the game up gets
+   average minus"). Every action is written with the server's time (ts). A board's clock starts with the last action of
+   the board before it (the first board: with its first action). When the time is up a phone at the table writes a
+   time-out (to: 1, lim: the minutes) into the list; it counts if the server's time shows the board really was over its
+   time. Then the board ends: the side that used more of its time (the time from one action to the next is its mover's)
+   gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
+const CT_HOPT = { budget: 250, maxSamples: 12, ddTricks: 6 };
+const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 6)) * 60e3 - 15e3);
+function ctLine(L, plan, r, ti) {
+  const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
+  for (const bn of ctBoards(plan, r, ti)) {
+    const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [], b = { bn, st: last, sum: [0, 0], to: null, over: false, auc, deal };
+    out.push(b);
+    let prev = last;
+    const credit = (a, side) => { const ts = +a.ts || 0; if (!ts) return; if (!b.st) { b.st = ts; prev = ts; } b.sum[side] += Math.max(0, ts - prev); prev = ts; last = ts; };
+    const tout = (a, side) => { if (!CT_TO(a, b.st)) return false; b.sum[side] += Math.max(0, +a.ts - prev); const f = b.sum[0] > b.sum[1] ? 0 : b.sum[1] > b.sum[0] ? 1 : side; b.to = f === 0 ? ['A-', 'A+'] : ['A+', 'A-']; b.over = true; b.toI = i; last = +a.ts; return true; };
+    for (; i < L.length && !E.auctionOver(auc); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, (dl + auc.length) % 2)) { i++; break; } continue; } if (a.c != null && a.s === (dl + auc.length) % 4 && E.isLegal(auc, a.s, a.c)) { auc.push({ seat: a.s, call: a.c }); credit(a, a.s % 2); } }
+    if (b.to) continue;
+    if (!E.auctionOver(auc)) { b.ph = 'bid'; b.turn = (dl + auc.length) % 4; break; }
+    const c = b.c = E.contractOf(auc);
+    if (!c) { b.over = true; continue; }
+    const g = b.g = E.newPlayState(deal, c, auc, cards);
+    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, g.turn % 2)) { i++; break; } continue; } if (a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { if (E.applyCard(g, a.s, a.k)) E.collect(g); credit(a, a.s % 2); } }
+    if (b.to) continue;
+    if (!E.handsEmpty(g)) { b.ph = 'play'; b.turn = g.turn; break; }
+    b.over = true;
+  }
+  return out;
+}
+function ctHeadStep(plan, r, list, res, ti, opt) {
   // read as the players' apps read it (ctRebuild): an empty number is passed over, an action that does not fit is left out;
   // the next action goes after the last one written
-  const L = ctActs(list), cards = ctCardsOf(plan, r, ti); let i = 0;
-  for (const bn of ctBoards(plan, r, ti)) {
-    const deal = ctDeal(plan, bn), dl = dealerOf(bn), auc = [];
-    for (; i < L.length && !auctionOver(auc); i++) { const a = L[i]; if (a && a.c != null && a.s === (dl + auc.length) % 4 && isLegal(auc, a.s, a.c)) auc.push({ seat: a.s, call: a.c }); }
-    if (!auctionOver(auc)) { const s = (dl + auc.length) % 4; ctFresh(); const b = E.aiBid(auc, s, deal[s], cards); return { n: L.length, a: { s, c: b.call } }; }
-    const c = contractOf(auc);
-    if (!c) { if (!(res || {})[bn]) return { res: bn, v: { pass: 1, ns: 0 } }; continue; }
-    const g = E.newPlayState(deal, c, auc, cards);
-    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k) && E.applyCard(g, a.s, a.k)) E.collect(g); }
-    if (!E.handsEmpty(g)) { const t = g.turn; ctFresh(); return { n: L.length, a: { s: t, k: E.aiPlay(g, t, { budget: 250, maxSamples: 12, ddTricks: 6 }) } }; }
-    if (!(res || {})[bn]) { const tr = g.tricks[sideOf(c.decl)]; return { res: bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(bn, c.level, c.strain, c.dbl, c.decl, tr) } }; }
+  const L = ctActs(list), cards = ctCardsOf(plan, r, ti);
+  for (const b of ctLine(L, plan, r, ti)) {
+    if (b.over) {
+      if ((res || {})[b.bn]) continue;
+      if (b.to) return { res: b.bn, v: { to: b.to, ns: 0 } };
+      if (!b.c) return { res: b.bn, v: { pass: 1, ns: 0 } };
+      const c = b.c, tr = b.g.tricks[E.sideOf(c.decl)];
+      return { res: b.bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(b.bn, c.level, c.strain, c.dbl, c.decl, tr) } };
+    }
+    ctFresh();
+    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
+    return { n: L.length, a: { s: b.turn, k: E.aiPlay(b.g, b.turn, opt), ts: { '.sv': 'timestamp' } } };
   }
   return null;
 }
@@ -1195,7 +1234,7 @@ async function ctHeadMine() {
       const hb = await Net.Cloud.get(p + '/hb') || {};
       if (x.i && x.i.wait && !hb[x.i.wait]) continue;   // Servet's test: nothing played before he sits down
       if (!ctTableEmpty(plan, r, ti, hb) || ctIdle(plan, r, ti)) continue;
-      const tb = tmap[r + '_' + ti] || {}, st = ctHeadStep(plan, r, tb.a, tb.res, ti);
+      const tb = tmap[r + '_' + ti] || {}, st = ctHeadStep(plan, r, tb.a, tb.res, ti, CT_HOPT);
       if (!st) continue;
       if (st.res) await Net.Cloud.put(p + '/t/' + r + '_' + ti + '/res/' + st.res, st.v);
       else await Net.Cloud.put(p + '/t/' + r + '_' + ti + '/a/' + st.n, st.a).catch(() => {});
@@ -1221,7 +1260,7 @@ async function ctHeadTest() {
     for (let ti = 0; ti < plan.rounds[r].length; ti++) {
       if (ti === mine && CT.tbl && CT.tbl.r === r) continue;   // my own table: I play it
       if (!ctTableEmpty(plan, r, ti, hb) || ctIdle(plan, r, ti)) continue;
-      const tb = tmap[r + '_' + ti] || {}, st = ctHeadStep(plan, r, tb.a, tb.res, ti); if (!st) continue;
+      const tb = tmap[r + '_' + ti] || {}, st = ctHeadStep(plan, r, tb.a, tb.res, ti, CT_HOPT); if (!st) continue;
       const q = p + '/t/' + r + '_' + ti + (st.res ? '/res/' + st.res : '/a/' + st.n);
       if (await Net.Cloud.get(q) != null) continue;   // another app was quicker
       await Net.Cloud.put(q, st.v || st.a).catch(() => {});
@@ -1490,6 +1529,7 @@ function ctTdPanel(key, err) {
   const own = CT.own && CT.own[x.club] && ctOwnMe(CT.own[x.club]);
   openOv('cttd', `<h2>🧑‍⚖️ ${T('TD panel')} <small>${esc(x.i.n || '')}</small></h2>
     <div class="ctmsec">🧑‍⚖️ ${T('Calls')}</div><div class="ctchl">${calls}</div>
+    <div class="ctmsec">⏱ ${T('Time a board')}</div><div class="ctbtrow">${[4, 5, 6, 7, 8, 10].map(m => `<button class="btn${(+x.i.bt || 6) === m ? ' new' : ''}" data-ctbt="${esc(key)}#${m}">${m} ${T('min')}</button>`).join('')}</div>
     <div class="ctmsec">📣 ${T('Announcement to every table')}</div>${ann}
     <textarea id="ctAnnIn" class="tok wide" maxlength="200" rows="2" placeholder="${T('e.g. Round 3 starts in 5 minutes')}"></textarea>
     ${pw || own ? '' : `<input id="ctAnnPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}
@@ -1536,3 +1576,69 @@ document.addEventListener('click', ev => {
   else if (b.dataset.ctann) ctAnnSend(b.dataset.ctann);
   else if (b.dataset.ctchat) ctChatOpen();
 });
+
+/* ---- the board clock at the table (ctLine): shown on top, and the time-out written when it is up ---- */
+const ctClockOn = t => !!(t && !t.watch && !String(t.key).startsWith(BO + '|') && !ctBmOn());   // not the trial table, not the BridgeScore test
+const ctLim = t => { const x = t && ctFind(t.key), m = x && +x.i.bt; return m >= 3 && m <= 30 ? m : 6; };   // minutes a board (TD: info/bt)
+function ctSkew(t, ts) { const d = Date.now() - ts; t.skew = t.skew == null ? d : Math.min(t.skew, d); }   // this phone's clock against the server's
+function ctNowS(t) { return Date.now() - (t.skew || 0); }
+function ctTl(t) { if (t.tlK !== t.tlv) { t.tlK = t.tlv; try { t.tl = ctLine(t.acts || [], t.plan, t.r, t.ti); } catch (e) { t.tl = []; } } return t.tl || []; }
+// the board being played now and its start (server time; 0 = not known yet)
+function ctClockNow(t) {
+  if (!G || !G.ct || G.phase === 'done') return null;
+  const b = ctTl(t)[G.ct.i]; if (!b || b.over) return null;
+  return { st: b.st, lim: ctLim(t) * 60e3 };
+}
+// a board over its time: any phone at the table writes the time-out (once: a second copy is refused), then reads again
+function ctClockCheck(t) {
+  if (!ctClockOn(t) || t.wait || t.busy) return;
+  const c = ctClockNow(t); if (!c || !c.st) return;
+  if (ctNowS(t) - c.st < c.lim + 3000 || Date.now() - (t.toAt || 0) < 20e3) return;
+  t.toAt = Date.now();
+  const n = t.n;
+  Net.Cloud.put(t.p + '/t/' + t.tid + '/a/' + n, { s: 9, to: 1, lim: ctLim(t), ts: { '.sv': 'timestamp' } }).catch(() => {}).then(() => { if (CT.tbl === t) ctRebuild(); });
+}
+// the time-out in the list (read from the start): the board ends with average plus / minus, if ctLine says so
+function ctApplyTo(idx) {
+  const t = CT.tbl; if (!t || idx == null) return false;
+  let tl; try { tl = ctLine((t.acts || []).slice(0, idx + 1), t.plan, t.r, t.ti); } catch (e) { return false; }
+  const bi = tl.findIndex(b => b.to && b.toI === idx); if (bi < 0) return false;
+  CT.replay = true;
+  try {
+    if (G.phase === 'play' && G.play && G.play.trick.length === 4) collectTrick();
+    if (G.phase === 'done' && G.ct.i + 1 < t.boards.length && G.ct.i + 1 === bi) ctStartBoard(bi);
+  } finally { CT.replay = false; }
+  if (!G || !G.ct || G.ct.i !== bi || G.phase === 'done') return false;
+  const b = tl[bi], e = { id: G.id, ts: Date.now(), board: G.board, seat: U(), passed: true, to: b.to, ns: 0, us: 0, deal: G.deal, dealer: G.dealer, auc: G.auction.map(a => [a.seat, a.call]) };
+  if (G.play) e.pl = G.play.history.map(x => x.cards.map(y => [y.s, y.c]));
+  G.result = e; G.phase = 'done';
+  if (!t.watch) ctBoardDone(e);
+  return true;
+}
+// the clock on top of the screen: minutes left of this board (orange in the last minute, red when it is up)
+function ctClockDraw() {
+  const t = CT.tbl; let el = $('ctClock');
+  const c = t && ctClockOn(t) ? ctClockNow(t) : null;
+  if (!c) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'ctClock'; document.body.appendChild(el); }
+  const left = c.st ? c.lim - (ctNowS(t) - c.st) : c.lim, s = Math.max(0, Math.ceil(left / 1000));
+  el.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  el.className = s <= 0 ? 'out' : s <= 60 ? 'warn' : '';
+  const tb = $('table'), rc = tb && tb.getBoundingClientRect();   // in the green table's top left corner (the bar above is full)
+  if (rc && rc.width) { el.style.top = Math.round(rc.top + 8) + 'px'; el.style.left = Math.round(rc.left + 8) + 'px'; }
+  if (s <= 60 && s > 0 && t.clkW !== G.ct.i) { t.clkW = G.ct.i; flash('⏱ ' + T('One minute left for this board'), 3000); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+}
+setInterval(ctClockDraw, 1000);
+// the TD sets the minutes a board (TD panel)
+async function ctBtSet(key, m) {
+  const x = ctFind(key); if (!x) return;
+  let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {} const pe = $('ctAnnPw'); if (pe && pe.value.trim()) pw = pe.value.trim();
+  try {
+    await ctSession();
+    try { await Net.Cloud.put(ctPath(x, '/info/bt'), m); }
+    catch (e) { if (!pw) throw e; await Net.Cloud.put('gate/csess/' + await Net.Cloud.uid(), { club: x.club, pw }); await Net.Cloud.put(ctPath(x, '/info/bt'), m); try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (q) {} }
+    x.i.bt = m; const raw = ((CT.all || {})[x.club] || {})[x.id]; if (raw && raw.info) raw.info.bt = m;
+    flash('✅ ⏱ ' + T('{0} minutes a board', m), 2500); ctTdPanel(key);
+  } catch (e) { ctTdPanel(key, T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ctbt]'); if (!b) return; const [k, m] = b.dataset.ctbt.split('#'); ctBtSet(k, +m); });

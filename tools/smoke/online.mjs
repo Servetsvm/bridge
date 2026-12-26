@@ -47,6 +47,8 @@ const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefin
 const setP = (s, v) => { let o = tree; for (let i = 0; i < s.length - 1; i++) { if (!o[s[i]] || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } if (v === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = v; };
 let writes = 0, lost = 0, refused = 0; const gets = { q: 0, full: 0, bytes: 0 };
 
+// the server's time ({".sv":"timestamp"}) as Firebase writes it
+const svT = v => Array.isArray(v) ? v.map(svT) : v && typeof v === 'object' ? (v['.sv'] === 'timestamp' ? Date.now() : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, svT(x)]))) : v;
 const problems = [], wait = ms => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--disable-gpu'] });
 let ok = false;
@@ -68,7 +70,7 @@ async function phone(k, n) {
     if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: cors });
     if (/securetoken|identitytoolkit/.test(u)) return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ id_token: 't-' + k, refresh_token: 'rt-' + k, user_id: 'u-' + k, expires_in: '3600', idToken: 't-' + k, refreshToken: 'rt-' + k, localId: 'u-' + k, expiresIn: '3600' }) });
     if (/firebasedatabase\.app/.test(u)) {
-      const s = segs(u), m = r.method(), v = r.postData() ? JSON.parse(r.postData()) : null;
+      const s = segs(u), m = r.method(), v = r.postData() ? svT(JSON.parse(r.postData())) : null;
       if (m !== 'GET') {
         writes++;
         // a table's action is written once (the rule !data.exists()): a second copy is refused
@@ -132,6 +134,20 @@ try {
     const calls = await phones[2].page.evaluate(async k => { await ctTdWatch(); return (CT.calls[k] || []).length; }, CLUB + '|' + TID);
     await phones[2].page.evaluate(async k => { await ctLoad(true); ctTdPanel(k); $('ctAnnIn').value = 'Round 2 in 5 minutes'; await ctAnnSend(k); closeOv(); }, CLUB + '|' + TID);
     const ann = await phones[0].page.evaluate(async () => { await ctAnnCheck(CT.tbl); const a = $('ctAnn'); const s = a ? a.textContent : ''; if (a) a.remove(); return s; });
+    // the board clock: a made-up list with the server's times — North-South held the board up → NS A-, EW A+
+    const clk = await phones[0].page.evaluate(() => {
+      const t = CT.tbl, b0 = t.boards[0], dl = E.dealerOf(b0), T0 = 1e12, L = [];
+      L.push({ s: dl, c: 'P', ts: T0 });   // the board starts with its first call
+      for (let k = 1; k < 3; k++) { const s = (dl + k) % 4; L.push({ s, c: 'P', ts: T0 + k * (s % 2 ? 2e3 : 100e3) }); }
+      const early = ctLine(L.concat([{ s: 9, to: 1, lim: 6, ts: T0 + 3 * 60e3 }]), t.plan, t.r, t.ti)[0];
+      const late = ctLine(L.concat([{ s: 9, to: 1, lim: 6, ts: T0 + 7 * 60e3 }]), t.plan, t.r, t.ti)[0];
+      const hs = ctHeadStep(t.plan, t.r, L.concat([{ s: 9, to: 1, lim: 6, ts: T0 + 7 * 60e3 }]), {}, t.ti);
+      const x = { plan: { pairs: [{}, {}, {}, {}], rounds: [[[0, 1], [2, 3]]], bpr: 1 }, i: {}, run: { t: { '0_0': { res: { 1: { to: ['A-', 'A+'], ns: 0 } } }, '0_1': { res: { 1: { c: [4, 3, 0, 0], tr: 10, ns: 420 } } } } } };
+      const sc = ctScore(x, false).rank.map(r => r.k + ':' + Math.round(r.pct)).join(' ');
+      return { early: early.to, late: late.to, ns: late.sum.map(v => Math.round(v / 1000)), hs: hs && hs.v && hs.v.to, sc };
+    });
+    console.log('online: clock: ' + JSON.stringify(clk));
+    if (clk.early || !clk.late || clk.hs + '' !== clk.late + '' || (clk.late[0] !== (clk.ns[0] > clk.ns[1] ? 'A-' : 'A+'))) problems.push('clock: ' + JSON.stringify(clk));
     console.log(`online: talk: phrase seen ${got}, TD calls ${calls}, announcement "${ann}"`);
     if (!/1/.test(got) || calls < 1 || !/Round 2/.test(ann)) problems.push('talk: ' + JSON.stringify({ got, calls, ann }));
   }
@@ -150,6 +166,7 @@ try {
       if (s.phase === 'done') { const key = s.r + '/' + s.i; (results[key] = results[key] || {})[alive[j].n] = s.res; }
     });
     if (process.env.ONLINE_LOG && Date.now() - (globalThis._lg || 0) > 15e3) { globalThis._lg = Date.now(); console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s:`, S.map(s => s.none ? '-' : `r${s.r} b${s.i} ${s.phase} ${s.step} n${s.n}`).join(' | '), `lost ${lost} refused ${refused}`); }
+    if (process.env.ONLINE_SHOT && !globalThis._shot && Date.now() - t0 > 25e3) { globalThis._shot = 1; await alive[0].page.screenshot({ path: process.env.ONLINE_SHOT }); }
     if (top > lastStep) { maxGap = Math.max(maxGap, (Date.now() - last) / 1000); last = Date.now(); lastStep = top; }
     if ((Date.now() - last) / 1000 > STALL) {
       const info = await Promise.all(alive.map(p => p.page.evaluate(() => ({ phase: G && G.phase, st: G && G.ct ? ctStep() : null, turn: G && (G.phase === 'bid' ? bidTurn() : G.play && G.play.turn), who: G && G.ct ? ctWho(G.phase === 'bid' ? bidTurn() : G.play && G.play.turn) : null, runner: ctRunner(), stuck: ctStuck(), status: (document.getElementById('status') || {}).textContent, n: CT.tbl && CT.tbl.n, holes: CT.tbl && CT.tbl.holes, wait: CT.tbl && CT.tbl.wait, busy: CT.tbl && CT.tbl.busy, bk: CT.tbl && CT.tbl.bk, bot: [Bot.key, Bot.pend, Bot.at && Date.now() - Bot.at, !!Bot.w], es: !!(CT.es && CT.es.live()), trick: G && G.play && G.play.trick.map(x => x.s + ':' + x.c), hb: CT.tbl && CT.tbl.hb, ctl: G && G.play ? ctControls(G.play.turn) : null, uc: G && G.play ? userControls(G.play.turn) : null }))));

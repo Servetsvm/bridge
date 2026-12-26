@@ -19,7 +19,7 @@ const ctx = { window: {}, console, performance, setTimeout, clearTimeout, WebAss
 ctx.window.window = ctx.window; ctx.self = ctx.window; vm.createContext(ctx);
 for (const file of ['dds.js', 'core.js', 'bidding.js', 'play.js', 'clubswiss.js', 'clubmirror.js']) vm.runInContext(fs.readFileSync(root + 'js/' + file, 'utf8'), ctx, { filename: file });
 const E = {}; for (const fn of ctx.window.BRIDGE) fn(E);
-const ctFill = (plan, tmap) => plan && plan.mov === 'swiss' ? ctx.window.CTSW.fill(plan, tmap, E) : plan;   // the Swiss rounds made so far
+const ctFill = (plan, tmap) => plan && plan.mov === 'swiss' ? ctx.window.CTSW.fill(plan, tmap, E, (L, p, r, ti) => ctLine(ctActs(L), p, r, ti)) : plan;   // the Swiss rounds made so far
 
 const url = p => DB + '/' + p.split('/').map(encodeURIComponent).join('/') + '.json?auth=' + encodeURIComponent(SECRET);
 async function get(p) { const r = await fetch(url(p)); if (!r.ok) throw new Error('GET ' + r.status); return r.json(); }
@@ -56,20 +56,49 @@ const ctTableEmpty = (plan, r, ti, hb) => ctSeatKeys(plan, r, ti).every(k => !k 
 function ctNsScore(bn, level, strain, dbl, decl, tr) { const sc = E.scoreOf(level, strain, dbl, E.vulOf(bn, decl), tr); return E.sideOf(decl) === 0 ? sc : -sc; }
 // the deal fixed the robots' dice: each decision gets fresh ones (otherwise every empty table plays the same)
 const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice)
-function ctHeadStep(plan, r, list, res, ti) {
+/* the board clock (the user, 2026-12-26: "6 minutes a board, the TD may change it; the pair that held the game up gets
+   average minus"). Every action is written with the server's time (ts). A board's clock starts with the last action of
+   the board before it (the first board: with its first action). When the time is up a phone at the table writes a
+   time-out (to: 1, lim: the minutes) into the list; it counts if the server's time shows the board really was over its
+   time. Then the board ends: the side that used more of its time (the time from one action to the next is its mover's)
+   gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
+const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 6)) * 60e3 - 15e3);
+function ctLine(L, plan, r, ti) {
+  const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
+  for (const bn of ctBoards(plan, r, ti)) {
+    const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [], b = { bn, st: last, sum: [0, 0], to: null, over: false, auc, deal };
+    out.push(b);
+    let prev = last;
+    const credit = (a, side) => { const ts = +a.ts || 0; if (!ts) return; if (!b.st) { b.st = ts; prev = ts; } b.sum[side] += Math.max(0, ts - prev); prev = ts; last = ts; };
+    const tout = (a, side) => { if (!CT_TO(a, b.st)) return false; b.sum[side] += Math.max(0, +a.ts - prev); const f = b.sum[0] > b.sum[1] ? 0 : b.sum[1] > b.sum[0] ? 1 : side; b.to = f === 0 ? ['A-', 'A+'] : ['A+', 'A-']; b.over = true; b.toI = i; last = +a.ts; return true; };
+    for (; i < L.length && !E.auctionOver(auc); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, (dl + auc.length) % 2)) { i++; break; } continue; } if (a.c != null && a.s === (dl + auc.length) % 4 && E.isLegal(auc, a.s, a.c)) { auc.push({ seat: a.s, call: a.c }); credit(a, a.s % 2); } }
+    if (b.to) continue;
+    if (!E.auctionOver(auc)) { b.ph = 'bid'; b.turn = (dl + auc.length) % 4; break; }
+    const c = b.c = E.contractOf(auc);
+    if (!c) { b.over = true; continue; }
+    const g = b.g = E.newPlayState(deal, c, auc, cards);
+    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, g.turn % 2)) { i++; break; } continue; } if (a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { if (E.applyCard(g, a.s, a.k)) E.collect(g); credit(a, a.s % 2); } }
+    if (b.to) continue;
+    if (!E.handsEmpty(g)) { b.ph = 'play'; b.turn = g.turn; break; }
+    b.over = true;
+  }
+  return out;
+}
+function ctHeadStep(plan, r, list, res, ti, opt) {
   // read as the players' apps read it (ctRebuild): an empty number is passed over, an action that does not fit is left out;
   // the next action goes after the last one written
-  const L = ctActs(list), cards = ctCardsOf(plan, r, ti); let i = 0;
-  for (const bn of ctBoards(plan, r, ti)) {
-    const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [];
-    for (; i < L.length && !E.auctionOver(auc); i++) { const a = L[i]; if (a && a.c != null && a.s === (dl + auc.length) % 4 && E.isLegal(auc, a.s, a.c)) auc.push({ seat: a.s, call: a.c }); }
-    if (!E.auctionOver(auc)) { const s = (dl + auc.length) % 4; ctFresh(); const b = E.aiBid(auc, s, deal[s], cards); return { n: L.length, a: { s, c: b.call } }; }
-    const c = E.contractOf(auc);
-    if (!c) { if (!(res || {})[bn]) return { res: bn, v: { pass: 1, ns: 0 } }; continue; }
-    const g = E.newPlayState(deal, c, auc, cards);
-    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k) && E.applyCard(g, a.s, a.k)) E.collect(g); }
-    if (!E.handsEmpty(g)) { const t = g.turn; ctFresh(); return { n: L.length, a: { s: t, k: E.aiPlay(g, t) } }; }
-    if (!(res || {})[bn]) { const tr = g.tricks[E.sideOf(c.decl)]; return { res: bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(bn, c.level, c.strain, c.dbl, c.decl, tr) } }; }
+  const L = ctActs(list), cards = ctCardsOf(plan, r, ti);
+  for (const b of ctLine(L, plan, r, ti)) {
+    if (b.over) {
+      if ((res || {})[b.bn]) continue;
+      if (b.to) return { res: b.bn, v: { to: b.to, ns: 0 } };
+      if (!b.c) return { res: b.bn, v: { pass: 1, ns: 0 } };
+      const c = b.c, tr = b.g.tricks[E.sideOf(c.decl)];
+      return { res: b.bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(b.bn, c.level, c.strain, c.dbl, c.decl, tr) } };
+    }
+    ctFresh();
+    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
+    return { n: L.length, a: { s: b.turn, k: E.aiPlay(b.g, b.turn, opt), ts: { '.sv': 'timestamp' } } };
   }
   return null;
 }
