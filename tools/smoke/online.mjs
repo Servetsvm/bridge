@@ -121,6 +121,20 @@ try {
     const s0 = await phones[0].page.evaluate(() => ({ tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat })); if (!s0.tbl || s0.seat !== 2) throw new Error('Ayse is not South at her table: ' + JSON.stringify(s0));
   } else
   for (const p of phones) { const d = await p.page.evaluate(async k => { const x = ctFind(k); let se = 'ok'; try { await ctSession(); } catch (e) { se = String(e); } await ctSit(k); return { found: !!x, plan: !!(x && x.plan), pair: x && x.plan ? ctMyPair(x.plan) : null, me: ctMe(), se, all: Object.keys(CT.all || {}), tbl: !!CT.tbl }; }, CLUB + '|' + TID); if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d)); }
+  if (!BO) {   // talking: the table's chat (a set phrase), calling the TD, the TD's announcement on every table
+    await phones[2].page.evaluate(k => { localStorage.setItem('bp-cpw:' + k.split('|')[0], 'x'); }, CLUB + '|' + TID);
+    const my = await Promise.all(phones.map(p => p.page.evaluate(() => CT.tbl && CT.tbl.tid)));
+    const j = my.findIndex((v, i) => i > 0 && v === my[0]);
+    await phones[0].page.evaluate(async () => { await ctChSay({ p: 1 }); closeOv(); });
+    await wait(2500);
+    const got = j < 0 ? 'none' : await phones[j].page.evaluate(() => (CT.chL || []).map(m => m.p).join(','));
+    await phones[1].page.evaluate(async () => { await ctTdCall(0); });
+    const calls = await phones[2].page.evaluate(async k => { await ctTdWatch(); return (CT.calls[k] || []).length; }, CLUB + '|' + TID);
+    await phones[2].page.evaluate(async k => { await ctLoad(true); ctTdPanel(k); $('ctAnnIn').value = 'Round 2 in 5 minutes'; await ctAnnSend(k); closeOv(); }, CLUB + '|' + TID);
+    const ann = await phones[0].page.evaluate(async () => { await ctAnnCheck(CT.tbl); const a = $('ctAnn'); const s = a ? a.textContent : ''; if (a) a.remove(); return s; });
+    console.log(`online: talk: phrase seen ${got}, TD calls ${calls}, announcement "${ann}"`);
+    if (!/1/.test(got) || calls < 1 || !/Round 2/.test(ann)) problems.push('talk: ' + JSON.stringify({ got, calls, ann }));
+  }
   let alive = phones.slice(), last = Date.now(), lastStep = -1, maxGap = 0, dropped = false;
   const results = {};   // board → { phone: result }
   const t0 = Date.now();

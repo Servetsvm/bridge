@@ -1432,7 +1432,7 @@ function renderBar() {
     $('bar').innerHTML = `<div class="vulbox" title="Board ${b.bn}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b.bn}<span class="dl" style="${dst}">D</span></div>
      ${conBox()}
      <div class="box rtsys"><b>🔴 ${esc(rtSysName(b.sys))}</b></div>
-     ${typeof Net !== 'undefined' ? (n => `<button class="btn hbtn narrowonly${n ? ' gold' : ''}" id="bChat" title="${T('Chat')}"><b aria-hidden="true">💬</b><small>${T('Chat')}</small>${n ? `<span class="cbn">${n}</span>` : ''}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0)) : ''}<button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button><button class="btn new hbtn" id="bRtSit" title="${T('Sit down')}"><b aria-hidden="true">🪑</b><small>${T('Sit down')}</small></button>`;
+     ${typeof Net !== 'undefined' ? (n => `<button class="btn hbtn narrowonly${n ? ' gold' : ''}" id="bChat" title="${T('Chat')}"><b aria-hidden="true">💬</b><small>${T('Chat')}</small>${n ? `<span class="cbn">${n}</span>` : ''}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0) + (G && G.ct && typeof CT !== 'undefined' ? CT.chU || 0 : 0)) : ''}<button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button><button class="btn new hbtn" id="bRtSit" title="${T('Sit down')}"><b aria-hidden="true">🪑</b><small>${T('Sit down')}</small></button>`;
     return; }
   const g = G.play;
   const canClaim = !G.ct && G.phase === "play" && !g.trick.length && claimSeat() != null && g.hands[g.turn].length <= 8 && g.hands[g.turn].length > 0;
@@ -1459,11 +1459,12 @@ function renderBar() {
      <button class="btn gold" id="bHint"><i>💡</i><span>${T('Hint')}</span></button>
      <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}><i>✋</i><span>${T('Claim')}</span></button>
      ${guest() ? `<button class="btn" id="nLeave" hidden title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" hidden title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" hidden title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
-     ${typeof Net !== "undefined" ? (n => `<button class="btn narrowonly${n ? " gold" : ""}" id="bChat" title="${T("Chat")}">💬${n ? `<span class="cbn">${n}</span>` : ""}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0)) : ""}
+     ${typeof Net !== "undefined" ? (n => `<button class="btn narrowonly${n ? " gold" : ""}" id="bChat" title="${T("Chat")}">💬${n ? `<span class="cbn">${n}</span>` : ""}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0) + (G && G.ct && typeof CT !== "undefined" ? CT.chU || 0 : 0)) : ""}
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
        <button class="btn" id="bBell" title="${T("Sound when it is your turn")}">${(SET.alert || "online") === "off" ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on")}</button>
        ${online() && !guest() ? `<button class="btn${Net.st.teach ? ' gold' : ''}" id="nTeach">🎓 ${T('Teacher table')}: ${T(Net.st.teach ? 'On' : 'Off')}</button>` : ''}
+       ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch ? `<button class="btn" data-ctchat="1">💬 ${T('Table chat')}${CT.chU ? ' (' + CT.chU + ')' : ''}</button><button class="btn" data-cttdcall="1">🧑‍⚖️ ${T('Call the TD')}</button>${typeof ctTdOf === 'function' && ctTdOf(ctFind(CT.tbl.key)) ? `<button class="btn gold" data-cttdp="${esc(CT.tbl.key)}">🧑‍⚖️ ${T('TD panel')}</button>` : ''}` : ''}
        ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.key && CT.tbl.key.startsWith('_bo|') && !CT.tbl.watch ? `<button class="btn closeb" data-boclose="${esc(CT.tbl.id)}">🚪 ${T('Close the table')}</button>` : ''}
        <button class="btn" id="bHist">📜 ${T('History')}</button>
        <button class="btn" id="bRes">📊 ${T('Results')}</button>
@@ -4648,6 +4649,7 @@ document.addEventListener('click', ev_ => {
   if (t.id === "dClose") { ui.dockOpen = false; renderDock(); return; }
   // clear the chat shown in the panel on this device (the lobby chat stays cleared; the table chat until new messages)
   if (t.id === "dClear") { if (botTable() && !online() && (ui.dockTab || "table") === "table") { BOT.chat.length = 0; BOT.gen++; Net.st.unread = 0; renderDock(); } else if (online() && (ui.dockTab || "table") === "table") { Net.st.chat.length = 0; Net.st.unread = 0; renderDock(); } else Net.lclear(); return; }
+  if (t.id === "bChat" && G && G.ct && typeof CT !== "undefined" && CT.tbl && !CT.tbl.watch) { ui.menu = false; ctChatOpen(); return; }   // at a tournament table: the table's own chat
   if (t.id === "chatBtn" || t.id === "bChat") { ui.menu = false; toggleDock(); renderBar(); return; }
   if (t.id === "bStart") { if (online() && !guest() && G.phase === "lobby") { Net.note((Net.st.names[SET.seat] || "Host") + " started the game"); if (Net.st.tour) tableBoard(); else newBoard(); } return; }
   if (t.dataset.ai != null) { ui.lastExpl = ui.lastExpl === +t.dataset.ai ? null : +t.dataset.ai; ui.hintBid = null; if (ui.overlay === 'auc') showAuction(); else render(); return; }
