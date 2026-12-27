@@ -3400,3 +3400,20 @@ body.homev2 .h2me.slim .h2chip:has(.plvl) small{display:none}
 body.homev2 .h2me.slim .h2chip:has(.plvl){padding:2px 4px}
 /* empty slots above the member card (hPend, hClubDay, hOtour) took a gap each: the card sits right under the Lobby row (the user, 2026-12-27) */
 body.homev2 #hPend:empty,body.homev2 #hClubDay:empty,body.homev2 #hOtour:empty{display:none}
+
+/* 🌐 Bridge Online on the home page (2026-12-27): the big button, 🃏 System beside it, who is playing under them */
+body.homev2 .borow{display:grid;grid-template-columns:2fr 1fr;gap:8px;min-width:0}
+body.homev2 .borow .h2tile.h2online{grid-column:auto;min-width:0}
+body.homev2 .bosys{border-radius:14px;border:2px solid #8a6a1c;background:linear-gradient(180deg,#ecc874,#c9a24a);color:#3a2a05;font:inherit;font-size:17px;font-weight:700;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;cursor:pointer;min-width:0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+body.homev2 .bosys b{font-size:20px}
+body.homev2 .bosys .bosi{font-size:30px;line-height:1.2}
+body.homev2 .bosys small{font-size:12px;font-weight:400}
+body.homev2 .boplay{background:#fff;border:2px solid #2e7d4f;border-radius:12px;padding:8px 10px;font-size:15px;color:#1b3a28;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+body.homev2 .boplay .boh{font-weight:700;margin-bottom:4px}
+body.homev2 .bopl{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid #e3ece6}
+body.homev2 .bopl:first-of-type{border-top:0}
+body.homev2 .bopl small{color:#6b7a70}
+body.homev2 .bopl .btn{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
+body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
+.sheet[data-ov="bosys"] .bosysseg{flex-wrap:wrap}
+.sheet[data-ov="bosys"] .bogo{font-size:21px;min-height:62px}

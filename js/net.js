@@ -1390,7 +1390,7 @@ const Net = (() => {
 
   /* your results on every device: kept in the database under a key made from your name and PIN (only someone who
      knows both can find them). Boards from both sides are merged; your settings come along to a new device. */
-  const SYNC_KEYS = ['sys', 'conv', 'cardV', 'cardTs', 'lvl', 'ctry', 'cline', 'four', 'felt', 'back', 'theme', 'big', 'mode', 'opp', 'speed', 'expl', 'auto', 'alert', 'sfx', 'style', 'pracN', 'pracS', 'pracHint', 'pz'];
+  const SYNC_KEYS = ['sys', 'conv', 'cardV', 'cardTs', 'lvl', 'ctry', 'cline', 'four', 'felt', 'back', 'theme', 'big', 'mode', 'opp', 'speed', 'expl', 'auto', 'alert', 'sfx', 'style', 'pracN', 'pracS', 'pracHint', 'pz', 'bo'];
   let syncing = null, syncT = null;
   async function cloudSync() {
     if (!Cloud.on || !SET.pinH || syncing) return syncing;
@@ -1422,7 +1422,10 @@ const Net = (() => {
       // the convention card: the newer one wins (made on another device: taken; made here: sent)
       const rs = remote && remote.set, rt = (rs && rs.cardTs) || 0;
       if (rt > (SET.cardTs || 0)) { SET.sys = rs.sys; SET.conv = (typeof convFix === 'function' ? convFix : x => x)({ ...E.ALL_ON, ...(rs.conv || {}) }); SET.cardV = rs.cardV; SET.cardTs = rt; SET.practice = ''; if (typeof bwkMine === 'function') bwkMine(); if (typeof cardSeen === 'function') cardSeen(); Store.saveSettings(SET); save(); render(); }
-      if (localNew || robotNew || !remote || (SET.cardTs || 0) > rt) {
+      // Bridge Online: how far into the day's deals this player has come, the furthest of the devices (never a deal twice)
+      const rbo = rs && rs.bo, dnow = new Date().toISOString().slice(0, 10), boOut = !!(SET.bo && SET.bo.d === dnow && !(rbo && rbo.d === dnow && rbo.n >= SET.bo.n));
+      if (rbo && rbo.d === dnow && !(SET.bo && SET.bo.d === dnow && SET.bo.n >= rbo.n)) { SET.bo = { d: rbo.d, n: +rbo.n || 0 }; Store.saveSettings(SET); save(); }
+      if (localNew || robotNew || !remote || (SET.cardTs || 0) > rt || boOut) {
         const set = {}; for (const k of SYNC_KEYS) if (SET[k] !== undefined) set[k] = SET[k];
         try { await Cloud.put(path, { v: 1, updated: Date.now(), name: myName(), hist: merged.slice(-400).map(Store.compact), set, robot: (typeof RHIST !== 'undefined' ? RHIST : []).slice(-200).map(e => ({ id: e.id, ts: e.ts, board: e.board, seat: e.seat, c: e.c || null, tricks: e.tricks ?? null, dd: e.dd || null, normC: e.normC || null, fieldList: e.fieldList || null })) }); } catch (e) {}
         SET.cloudSet = 2;

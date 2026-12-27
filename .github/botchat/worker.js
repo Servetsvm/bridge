@@ -6,13 +6,13 @@
    fail and the site falls back to its own short answers (nothing is ever billed on the free plan). */
 
 const ORIGINS = [/^https:\/\/servetsvm\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
-const LANGS = { en: 'English', tr: 'Turkish', no: 'Norwegian (bokmål)', es: 'Spanish', fr: 'French', it: 'Italian', de: 'German', ru: 'Russian', pl: 'Polish', zh: 'Simplified Chinese' };
+const LANGS = { en: 'English', tr: 'Turkish', no: 'Norwegian (bokmål)', es: 'Spanish', fr: 'French', it: 'Italian', de: 'German', ru: 'Russian', pl: 'Polish', zh: 'Simplified Chinese', sv: 'Swedish', fi: 'Finnish' };
 // a few messages a minute and a day's worth per address (per Worker instance: a soft limit against abuse)
 const HITS = new Map(), PER_MIN = 8, PER_DAY = 300;
 
 // "are you a robot / a bot / an AI / a human?": never left to the model (a small one says "I'm human"); an honest answer
 const ASK_BOT = /\b(robot|bot|ai|a\.i\.|human|real person|chatgpt|gpt|ia)\b|robot|yapay zek|insan m[ıi]s[ıi]n|ger[çc]ek (bir )?(insan|ki[şs]i)|menneske|kunstig intelligens|künstliche intelligenz|ekte person|humano|persona real|humain|vraie personne|umano|persona vera|mensch|echte person|робот|бот\b|человек|нейросет|\bии\b|człowiek|prawdziw|sztuczn|机器人|人工智能|真人|是人/i;
-const BOT_SAYS = { en: "I'm one of the table's robots 🙂 But I love a good game of bridge!", tr: 'Masanın robotlarından biriyim 🙂 Ama iyi bir Bridge oyununa bayılırım!', no: 'Jeg er en av robotene ved bordet 🙂 Men jeg elsker et godt parti bridge!', es: 'Soy uno de los robots de la mesa 🙂 ¡Pero me encanta una buena partida de bridge!', fr: 'Je suis l’un des robots de la table 🙂 Mais j’adore une bonne partie de bridge !', it: 'Sono uno dei robot del tavolo 🙂 Ma adoro una bella partita a bridge!', de: 'Ich bin einer der Roboter am Tisch 🙂 Aber ich liebe eine gute Partie Bridge!', ru: 'Я один из роботов за этим столом 🙂 Но очень люблю хорошую партию в Bridge!', pl: 'Jestem jednym z robotów przy stole 🙂 Ale uwielbiam dobrą partię Bridge!', zh: '我是这张桌上的机器人之一 🙂 不过我很喜欢打一局好 Bridge！' };
+const BOT_SAYS = { en: "I'm BridgePlay's computer player at this table 🙂 And I love a good game of bridge!", tr: "Bu masada BridgePlay'in bilgisayar oyuncusuyum 🙂 İyi bir Bridge oyununa bayılırım!", no: 'Jeg er BridgePlays dataspiller ved dette bordet 🙂 Og jeg elsker et godt parti bridge!', es: 'Soy la jugadora de ordenador de BridgePlay en esta mesa 🙂 ¡Me encanta una buena partida de bridge!', fr: 'Je suis la joueuse ordinateur de BridgePlay à cette table 🙂 J’adore une bonne partie de bridge !', it: 'Sono la giocatrice computer di BridgePlay a questo tavolo 🙂 Adoro una bella partita a bridge!', de: 'Ich bin die Computerspielerin von BridgePlay an diesem Tisch 🙂 Ich liebe eine gute Partie Bridge!', ru: 'Я компьютерный игрок BridgePlay за этим столом 🙂 Очень люблю хорошую партию в бридж!', pl: 'Jestem komputerową graczką BridgePlay przy tym stole 🙂 Uwielbiam dobrą partię brydża!', zh: '我是 BridgePlay 这张桌上的电脑玩家 🙂 很喜欢打一局好桥牌！', sv: 'Jag är BridgePlays datorspelare vid det här bordet 🙂 Jag älskar ett gott parti bridge!', fi: 'Olen BridgePlayn tietokonepelaaja tässä pöydässä 🙂 Rakastan hyvää bridgepeliä!' };
 const ASK_YOU = /\b(are you|r u|you a|you an|you real|you human)\b|\b(sen|siz)\b|m[ıiuü]s[ıiuü]n(ız)?\b|\b(er du|bist du|sind sie|eres|es usted|es-tu|êtes-vous|etes-vous|sei|è un|jesteś|jestes|czy jesteś)\b|(^|\s)(ты|вы)(?=\s|[?!.,]|$)|你是|你们是/i;
 const asksBot = t => ASK_BOT.test(t) && ASK_YOU.test(t);
 // an answer that claims to be a person is not sent (the site answers by itself)
@@ -80,7 +80,7 @@ function lobbyPrompt(b) {
     + `- If asked how up to date your knowledge is ("until which date do you know things?"), say it honestly: your general knowledge comes from your training and is not fully up to date, it may be a year or more old (no exact date); you do know today's date and time and the live weather, but not the latest news or results. Do not answer it as "how long will you be here".\n`
     + `- About the website: if they want to play now, suggest playing with the robots. Do not invent features, prices, players or events.\n`
     + `- Be polite, warm and family-friendly. Politely decline anything offensive, sexual, hateful or dangerous, stay neutral on party politics and religion, and never ask for personal information.\n`
-    + `- You are a robot: never claim to be a human, and do not invent a personal life.\n`
+    + `- Never call yourself a robot or a bot, and never bring it up; never claim to be a human either (if asked, you are BridgePlay's computer player). Do not invent a personal life.\n`
     + `- Answer with the message only: no name, no quotes.`;
 }
 
@@ -107,7 +107,7 @@ function prompt(b) {
     + `- You do not know anyone's cards. Never reveal or hint at your own cards or what you plan to bid or play: in bridge that is not allowed. During the board do not talk about the bidding or the play with your partner; after the board you may chat about it in general.\n`
     + `- Do not invent explanations of bids; if asked what a bid meant, say they can ask about the bid itself (for example "why 2♥?").\n`
     + `- Be polite, warm and family-friendly. Politely decline anything offensive, sexual, hateful or dangerous, stay neutral on party politics and religion, and never ask for personal information.\n`
-    + `- You are one of the table's robots: never claim to be a human or a real person, and do not invent a personal life (a home town, a job, a family). You also do not need to bring up being a robot: talk like a friendly player about the game, the board and the table.\n`
+    + `- Never call yourself a robot or a bot and never bring up what you are: talk like a friendly player about the game, the board and the table. Never claim to be a human or a real person either (if asked, you are BridgePlay's computer player), and do not invent a personal life (a home town, a job, a family).\n`
     + `- Answer with the message only: no name, no quotes.`;
 }
 

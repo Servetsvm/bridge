@@ -32,8 +32,8 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const chrome = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/opt/pw-browsers/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(p => fs.existsSync(p) && !fs.statSync(p).isDirectory());
 if (!chrome) { console.error('online test: no Chrome found (set CHROME)'); process.exit(1); }
 
-// ONLINE_BO=1: the 🧪 Bridge Online trial table instead (ot/_bo, js/clubtour.js boOpen): Ayse opens it from Open tables and
-// sits South, Bora takes North and Cem East from the list; the first BO_BOARDS boards (default 4) are played
+// ONLINE_BO=1: 🌐 Bridge Online (ot/_bo, js/clubtour.js boJoin): Ayse taps Bridge Online and sits South, Bora takes
+// North with 🤝 Be the partner on the home page, Cem East; the first BO_BOARDS boards (default 4) are played
 const BO = process.env.ONLINE_BO === '1', BO_N = +process.env.BO_BOARDS || 4;
 // the players: a pair of two phones and a pair of one phone with a robot partner
 const HUM = [['ayse', 'Ayse'], ['bora', 'Bora'], ['cem', 'Cem']];
@@ -123,12 +123,14 @@ try {
   const phones = [];
   for (const [k, n] of HUM) phones.push(await phone(k, n));
   if (BO) {
-    await phones[0].page.evaluate(async () => { await boOpen(); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); });
+    await phones[0].page.evaluate(async () => { SET.boCard = Date.now(); await boJoin(); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); });
     const id = Object.keys((tree.ot._bo) || {})[0]; if (!id) throw new Error('the trial table was not opened');
     const seatsOf = { bora: '0|b', cem: '1|a' };
     for (const p of phones.slice(1)) {
-      const d = await p.page.evaluate(async (id, sv) => { await boLoad(true); const h = boTablesHtml(); await ctTakeSeat('_bo|' + id + '|' + sv + '|0'); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return { listed: h.includes('data-boopen="' + id + '"'), tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat }; }, id, seatsOf[p.k]);
-      if (!d.listed) throw new Error(p.n + ': the table is not in Open tables');
+      const d = await p.page.evaluate(async (id, sv) => { SET.boCard = Date.now(); await boLoad(true); const h = boHomeHtml(), pa = h.includes('data-bopart="' + id + '|0_b"');
+        if (sv === '0|b') await boPartner(id + '|0_b'); else await ctTakeSeat('_bo|' + id + '|' + sv + '|0');
+        for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return { listed: sv !== '0|b' || pa, home: h.slice(0, 600), tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat }; }, id, seatsOf[p.k]);
+      if (!d.listed) throw new Error(p.n + ': no Be the partner on the home page: ' + d.home);
       if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d));
     }
     const s0 = await phones[0].page.evaluate(() => ({ tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat })); if (!s0.tbl || s0.seat !== 2) throw new Error('Ayse is not South at her table: ' + JSON.stringify(s0));
@@ -232,7 +234,7 @@ try {
     await phones[0].page.evaluate(async id => { await boClose(id); }, id);
     await Promise.all(phones.slice(1).map(p => p.page.evaluate(async () => { await ctBeat(); })));
     const gone = await Promise.all(phones.map(p => p.page.evaluate(() => !CT.tbl)));
-    const listed = await phones[1].page.evaluate(async () => { CT.boAt = 0; await boLoad(true); return /data-boopen/.test(boTablesHtml()); });
+    const listed = await phones[1].page.evaluate(async () => { CT.boAt = 0; await boLoad(true); return /data-bopart|data-boback/.test(boHomeHtml()); });
     console.log(`online: close: owner ${own.join(',')}, gone ${gone.join(',')}, listed ${listed}`);
     if (!own[0] || own.slice(1).some(Boolean) || gone.some(g => !g) || listed) problems.push('close: ' + JSON.stringify({ own, gone, listed }));
   }

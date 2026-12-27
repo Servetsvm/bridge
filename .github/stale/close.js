@@ -22,12 +22,12 @@ const warnText = club => `⏰ ${club}: 30 dakikadır skor girilmedi. Turnuva bit
   + `⏰ ${club}: ingen score på 30 minutter. Er turneringen ferdig, trykk TL → Avslutt turneringen. Uten score innen 30 minutter avsluttes den automatisk.\n`
   + `⏰ ${club}: no score for 30 minutes. If the tournament is over, TD → Finish the tournament. Without a score in 30 minutes it is finished automatically.`;
 (async () => {
-  // the Bridge Online trial tables (ot/_bo, js/clubtour.js boOpen): deleted 6 hours after they were opened (every app reads ot)
+  // the Bridge Online trial tables (ot/_bo, js/clubtour.js boOpen): deleted 24 hours after they were opened, or half an hour after the last player (every app reads ot)
   try { const bo = await fetchR(`${DB}/ot/_bo.json?shallow=true&auth=${SECRET}`).then(r => r.json()) || {};
     for (const id of Object.keys(bo)) { const at = +(await get('ot/_bo/' + id + '/info/at').catch(() => 0)) || 0, hb = await get('ot/_bo/' + id + '/run/' + at + '/hb').catch(() => null) || {};
       const last = Math.max(at, ...Object.values(hb).map(Number).filter(Boolean));   // nobody there for half an hour: gone too
       const shut = +(await get('ot/_bo/' + id + '/run/' + at + '/kick/_all').catch(() => 0)) || 0;   // closed by its opener
-      if (Date.now() - at > 6 * 3600e3 || Date.now() - last > 30 * 60e3 || (shut && Date.now() - shut > 2 * 60e3)) { console.log('Bridge Online trial table', id, DRY ? '(dry) would delete' : 'deleted'); await del('ot/_bo/' + id); } } } catch (e) { console.log('ot/_bo', e.message); }
+      if (Date.now() - at > 24 * 3600e3 || Date.now() - last > 30 * 60e3 || (shut && Date.now() - shut > 2 * 60e3)) { console.log('Bridge Online trial table', id, DRY ? '(dry) would delete' : 'deleted'); await del('ot/_bo/' + id); } } } catch (e) { console.log('ot/_bo', e.message); }
   const list = await get('gate/clubList') || {};
   for (const id of Object.keys(list)) {
     const base = 'gate/clubs/' + id + '/bm';

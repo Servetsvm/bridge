@@ -493,6 +493,12 @@ async function showChamp() {
    all four hands open (double dummy); a lesson when it cost 4 IMPs or more: a missed game or slam, an overbid, a wrong
    contract. At most two per board (the costliest, one per auction). ---- */
 const isGameC = (l, s) => s === 4 ? l >= 3 : s >= 2 ? l >= 4 : l >= 5;
+// a slam that only double dummy finds is luck, not a lesson: a small slam the robots stopped short of with under 30 HCP
+// between the two hands, a grand slam with under 34 (6♣ with 28 HCP when 7NT made: the cards lay right)
+function lessonLuck(deal, lvl, bl, bd) {
+  if (!(bl >= 6) || !(bl > lvl) || !deal || !deal[bd]) return false;
+  try { const hc = E.ev(deal[bd]).hcp + E.ev(deal[(bd + 2) % 4]).hcp; return hc < (bl === 7 ? 34 : 30); } catch (e) { return false; }
+}
 function bidLessons(deal, board, tables, T) {
   if (!T || !tables) return [];
   const out = [], seen = new Set();
@@ -507,7 +513,7 @@ function bidLessons(deal, board, tables, T) {
     for (const d of [0, 1, 2, 3]) if (sideOf(d) === side) for (let st = 0; st < 5; st++) { const k = T[d][st]; if (k == null || k < 7) continue;
       for (const l of [1, gl(st), 6, 7]) { if (k < l + 6) continue; const sc = scoreOf(l, st, 0, vul, k); if (!best || sc > best.sc) best = { l, s: st, d, sc, tr: k }; } }
     if (!best) continue;
-    const loss = E.imps(best.sc - got); if (loss < 4) continue;
+    const loss = E.imps(best.sc - got); if (loss < 4 || lessonLuck(deal, c.level, best.l, best.d)) continue;
     const key = t.auc.map(a => a[1]).join(','); if (seen.has(key)) continue; seen.add(key);
     const kind = tr < c.level + 6 ? (best.l < c.level || !isGameC(best.l, best.s) ? 'overbid' : 'wrong') : best.l >= 6 && c.level < 6 ? 'slam' : isGameC(best.l, best.s) && !isGameC(c.level, c.strain) ? 'game' : 'wrong';
     out.push({ c, auc: t.auc, tr, best, loss, kind });
@@ -3508,9 +3514,9 @@ function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Onlin
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
-  // a continuous club tournament takes Bridge Online's big tile; Bridge Online stays under it, small and light blue (the user, 2026-12-27)
-  { const c = typeof ctContTile === 'function' ? ctContTile() : '';
-    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
+  // 🌐 Bridge Online on the database (the user, 2026-12-27): the big button sits you down, 🃏 System beside it, and who is playing under them;
+  // a club's continuous tournament (Alanya Online) is on the club's page only, not here (the user, 2026-12-27)
+  if (typeof boHomeHtml === 'function') return `<div class="h2ocol" id="hOnline">${boHomeHtml()}</div>`;
   return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
@@ -4423,7 +4429,7 @@ document.addEventListener('change', e => {
     SET.conv[k] = t.checked;
     if (t.checked && c) E.convOff(c.k).forEach(o => { SET.conv[o] = false; });
     if (!t.checked && pracList().includes(k)) SET.practice = pracList().filter(x => x !== k).join(',');   // taken off the card: no longer practised
-    Store.saveSettings(SET); save(); if (ui.overlay === "set") showSettings(); else if (ui.overlay === 'cardconv') { render(); showCardConv(); } else if (ui.overlay === 'rton') rtOnline(); else render();
+    Store.saveSettings(SET); save(); if (ui.overlay === "set") showSettings(); else if (ui.overlay === 'cardconv') { render(); showCardConv(); } else if (ui.overlay === 'rton') rtOnline(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render();
   }
   if (t.dataset.tinv != null && ui.tsel) { if (t.checked) ui.tsel.names.add(t.dataset.tinv); else ui.tsel.names.delete(t.dataset.tinv); return; }
   // your own player card: level, country and a few words, sent with your profile
@@ -4712,7 +4718,7 @@ document.addEventListener('click', ev_ => {
   if (t.closest('.seg') && ui.overlay !== 'sb') {   // social bridge handles its own (social.js)
     const seg = t.closest('.seg').dataset.seg, v = t.dataset.v;
     if (seg === 'lang') { SET.lang = v; SET.langAuto = false; applyLang(); Store.saveSettings(SET); save(); render(); return; }
-    if (seg === 'sys') { setSys(v); Store.saveSettings(SET); save(); if (ui.overlay === 'set') showSettings(); else if (ui.overlay === 'rton') rtOnline(); else render(); flash(E.sysOf(v).n + ' — ' + T('from the next deal'), 2200); return; }
+    if (seg === 'sys') { setSys(v); Store.saveSettings(SET); save(); if (ui.overlay === 'set') showSettings(); else if (ui.overlay === 'rton') rtOnline(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render(); flash(E.sysOf(v).n + ' — ' + T('from the next deal'), 2200); return; }
     if (ui.overlay === 'tsetup' && ['tn', 'tformat', 'ttables', 'tscoring', 'thours', 'tkind', 'tclub'].includes(seg)) {
       readTourSeats(); const t = Net.st.tours[ui.tsetId]; if (!t) return;
       // a tournament type fills in the options at once (they can still be changed one by one)
@@ -5500,7 +5506,7 @@ async function showLearn0() {
   // the boards played before the last robot fix are left out (what was fixed is not reported again), unless asked for
   const days = ui.learnDays || 7, from0 = days ? Date.now() - days * 864e5 : 0, from = ui.rbOld ? from0 : Math.max(from0, ROBOT_FIX_AT), R = L.filter(r => r.ts >= from && (ui.rbOld || r.kind !== 'bid' || (r.rv || 0) >= ROBOT_LEARNED[0].v));
   const inR = new Set(R), nOldL = ui.rbOld ? 0 : L.filter(r => r.ts >= from0 && !inR.has(r)).length;   // before the fix, or a bidding lesson from a phone with older robots
-  const bids = R.filter(r => r.kind === 'bid'), cards = R.filter(r => r.kind !== 'bid' && !r.u);
+  const bids = R.filter(r => r.kind === 'bid' && !(r.best && r.c && lessonLuck(r.d, r.c[0], r.best[0], r.best[2]))), cards = R.filter(r => r.kind !== 'bid' && !r.u);
   const SN = '♣♦♥♠', cn = (l, s) => l + (s === 4 ? 'NT' : SN[s]);
   // the cards: opening lead, declarer, defence; how often and how many tricks
   const cat = { lead: [0, 0], decl: [0, 0], def: [0, 0] };
@@ -5720,7 +5726,7 @@ window.addEventListener('resize', () => { if (ui.overlay === 'clubs') clubFit();
 async function showClubs() {
   let draw = () => {
     const L = ui.clubLive || [];
-    const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test && !x.i.cont)), ...ctList().filter(x => x.club === c && x.i.test)].filter(Boolean) : [];   // one evening a club; a test too, for the one who sees it (ctList: Servet only; the user, 2026-12-27: "I cannot see the test")
+    const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test && !x.i.cont)), ctList().find(x => x.club === c && !x.i.test && x.i.cont), ...ctList().filter(x => x.club === c && x.i.test)].filter(Boolean) : [];   // one evening a club; a test too, for the one who sees it (ctList: Servet only; the user, 2026-12-27: "I cannot see the test")
     const otCard = x => x.i.mem && typeof ctMemCard === 'function' ? ctMemCard(x) : x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
       : `<button class="hcard ctcard${ctMine(x) ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🌐 ${esc(x.i.n)}</b><span>${esc(ctWhen(x.d))}${x.i.rep ? ' · 🔁' : ''} · ${x.d <= Date.now() ? '🟢 ' + T('Started') : '⏳ ' + ctLeft(x.d)} · ${T('{0} pairs', x.pairs.length)}</span></button>`;
     const otRows = c => otOf(c).map(otCard).join('');

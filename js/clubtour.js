@@ -66,7 +66,7 @@ const ctOpener = x => !!(x && x.i && (x.i.byk ? x.i.byk === ctMe() : Net.ruleKey
 function ctSeatsApply(plan, seats) {
   if (!plan || !seats) return plan;
   const P = plan.pairs.map(p => ({ ...p }));
-  for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && !p.sys) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; } }   // the pair bids the card of its (first) player
+  for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && (!p.sys || (+v.ts || 0) < (p._ts || 0))) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; p.cx = 1; p._ts = +v.ts || 0; } }   // the pair bids the card of the player who sat first (the partner who joins plays it)
   return { ...plan, pairs: P, ...(+seats._end ? { end: +seats._end } : {}) };   // the TD ended the evening (seats/_end): over, what was played counts
 }
 const ctMine = x => x.pairs.find(p => p.ka === ctMe() || p.kb === ctMe() || (x.myM && (ctNK(p.a) === ctNK(x.myM) || ctNK(p.b) === ctNK(x.myM))));   // a members' tournament: also the member this player is
@@ -186,7 +186,7 @@ async function ctEnsurePlan(x) {
 // a board of the evening: the deal from the plan's seed (board 1, 2 … with the usual dealer and vulnerability)
 function ctPbnDeal(str) { const m = /^([NESW]):\s*(.+)$/.exec(String(str || '').trim()); if (!m) return null; const first = 'NESW'.indexOf(m[1]), hs = m[2].trim().split(/\s+/); if (hs.length !== 4) return null; const out = [[], [], [], []], RK = '23456789TJQKA'; hs.forEach((h, k) => { const ss = h.split('.'); if (ss.length !== 4) return; ss.forEach((cs, j) => { for (const ch of cs.toUpperCase().replace('10', 'T')) { const r = RK.indexOf(ch); if (r >= 0) out[(first + k) % 4].push((3 - j) * 13 + r); } }); }); return out.every(h => h.length === 13) ? out.map(h => h.sort((a, b) => b - a)) : null; }
 // a board: from the club's hand file when the evening has one (a dealing machine's set), else from the evening's seed
-function ctDeal(plan, board) { const f = plan.deals && ctPbnDeal(plan.deals[board - 1]); if (f) return f; E.seed(((plan.seed >>> 0) + board * 7919) >>> 0 || 1); const d = E.shuffle([...Array(52).keys()]); E.seed(null); return [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13).sort((a, b) => b - a)); }
+function ctDeal(plan, board) { const f = plan.deals && ctPbnDeal(plan.deals[board - 1]); if (f) return f; E.seed(((plan.seed >>> 0) + (board + (+plan.boff || 0)) * 7919) >>> 0 || 1); const d = E.shuffle([...Array(52).keys()]); E.seed(null); return [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13).sort((a, b) => b - a)); }
 // where a pair plays: each round its table, direction, opponents and boards
 function ctSched(plan, pi) {
   const out = [];
@@ -620,7 +620,7 @@ function ctCardsOf(plan, r, ti) {
 }
 // the four seats of a table: the North-South pair's first player South, the partner North; East-West: first East
 // a robot's name at an open evening's empty seat: a first name, the same all evening
-function ctBotNm(plan, pi, w) { const L = (typeof BOT_NAMES !== 'undefined' && (BOT_NAMES[SET.lang] || BOT_NAMES.en)) || ['Robot']; return L[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0) * 7) % L.length]; }
+function ctBotNm(plan, pi, w) { if (plan.bo) { const B = BO_LADY[SET.lang] || BO_LADY.en; return B[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0)) % B.length]; } const L = (typeof BOT_NAMES !== 'undefined' && (BOT_NAMES[SET.lang] || BOT_NAMES.en)) || ['Robot']; return L[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0) * 7) % L.length]; }
 function ctSeatsOf(plan, r, ti) {
   const [ns, ew] = plan.rounds[r][ti], A = plan.pairs[ns], B = plan.pairs[ew];
   const s = (p, w) => p.robot ? { n: (w ? p.b : p.a) && (w ? p.b : p.a) !== 'Robot' ? (w ? p.b : p.a) : T('Robot'), k: '' } : { n: (w ? p.b : p.a) || ctBotNm(plan, plan.pairs.indexOf(p), w), k: w ? p.kb : p.ka, bn: ctBotNm(plan, plan.pairs.indexOf(p), w) };   // an empty seat of an open evening: a robot with a name
@@ -989,6 +989,7 @@ function ctBoardDone(e) {
   const res = e.to ? { to: e.to, ns: 0 } : e.c ? { c: [e.c.level, e.c.strain, e.c.dbl, e.c.decl], tr: e.tricks, ns: e.ns } : { pass: 1, ns: 0 };
   const p = t.p + '/t/' + t.tid + '/res/' + e.board;
   Net.Cloud.get(p).then(o => o && o.adj ? null : Net.Cloud.put(p, res)).catch(() => {}).then(() => setTimeout(ctMyScore, 1500));
+  if (t.key.split('|')[0] === BO) boBoardDone(t, e, res);
 }
 /* the end of a round at your table: the next round starts when every table has finished this one (the tables still
    playing are shown; after five minutes you may go on without waiting); then you are seated at your next table */
@@ -1415,6 +1416,7 @@ async function ctPauseSet(on) {
 // your pair's score in this evening so far (the box at the top while you play): MP %, IMP, place, the last board
 async function ctMyScore() {
   const t = CT.tbl; if (!t || t.watch) return;
+  if (t.key.split('|')[0] === BO) { boScore(); return; }   // Bridge Online: against the other tables of the day
   try {
     const tmap = await Net.Cloud.get(t.p + '/t') || {}, x = ctFind(t.key), pi = ctMyPair(t.plan); if (pi < 0) return;
     const S = ctScore({ plan: ctFill(t.plan, tmap), run: { t: tmap }, i: (x && x.i) || {} }, true), k = S.rank.findIndex(q => q.p === t.plan.pairs[pi]), me = S.rank[k];
@@ -1504,13 +1506,15 @@ async function boOpen0() {
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   // a trial table of mine still being played: back to it, not a new one (the user, 2026-12-26: "too many trial tables")
   await boLoad(true);
-  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0).sort((a, b) => b.d - a.d)[0];
+  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0 && (!x.i.bo || (x.i.day === boDay() && boNextIdx(x) > boReach()))).sort((a, b) => b.d - a.d)[0];   // my Bridge Online table: only if nothing of its next boards was played elsewhere
     if (old) { ctSit(BO + '|' + old.id); return; } }
-  const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20);
-  const info = { n: T("{0}'s table", me).slice(0, 60), at, b: 32, bpr: 32, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
+  const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20), day = boDay(), boff = boNextOff();
+  const info = { n: T("{0}'s table", me).slice(0, 60), at, b: BO_N, bpr: BO_N, day, boff, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
   try {
     await Net.Cloud.put('ot/' + BO + '/' + id + '/info', info);
     const plan = ctMakePlan({ id, d: at, i: info, pairs: [] });
+    // every Bridge Online table of the day plays the same deals (board n of the day), so the boards are compared across them
+    if (plan.plan) Object.assign(plan.plan, { seed: ctSeed('bo:' + day), boff, bo: 1 });
     for (const [k, v] of Object.entries(plan)) await Net.Cloud.put('ot/' + BO + '/' + id + '/run/' + at + '/' + k, v);
   } catch (e) { flash('❌ ' + T('Could not start') + ' (' + String(e && e.message || e).slice(0, 30) + ')', 4000); return; }
   await boLoad(true);
@@ -1519,8 +1523,9 @@ async function boOpen0() {
 // the trial tables only (small), every 30 s at home; merged into the online tournaments' copy
 async function boLoad(force) {
   if (typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on) return;
-  if (!force && Date.now() - (CT.boAt || 0) < 25e3) return; CT.boAt = Date.now();
+  if (!force && Date.now() - (CT.boAt || 0) < 12e3) return; CT.boAt = Date.now();
   try { await Net.Cloud.uid(); const v = await Net.Cloud.get('ot/' + BO) || {}; CT.all = CT.all || {}; CT.all[BO] = v; } catch (e) {}
+  if (document.body.classList.contains('athome') && typeof render === 'function') render();   // who is playing, under Bridge Online
 }
 // the trial tables someone is at now, for Open tables
 function boTablesHtml() {
@@ -1529,7 +1534,7 @@ function boTablesHtml() {
   const mineIds = Object.entries(L).filter(([, t]) => t && t.info && !boShut(t) && Object.values(((t.run || {})[t.info.at] || {}).seats || {}).some(s => s && s.k === me)).sort((a, b) => b[1].info.at - a[1].info.at).map(([id]) => id);
   for (const [id, t] of Object.entries(L).sort((a, b) => ((b[1] || {}).info || {}).at - ((a[1] || {}).info || {}).at)) {
     if (mineIds.includes(id) && id !== mineIds[0]) continue;
-    const i = t && t.info; if (!i || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;
+    const i = t && t.info; if (!i || i.bo || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;   // a Bridge Online table: on the home page
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
@@ -1558,6 +1563,152 @@ async function boClose(id) {
   CT.boAt = 0; await boLoad(true).catch(() => {});
   if (at && typeof goHome === 'function') goHome(); else if (typeof render === 'function') render();
 }
+/* ---- 🌐 Bridge Online on the home page (the user, 2026-12-27): the trial table made everyone's.
+   - the big button sits you down at once when your convention card is set (else 🃏 System first): back at your own
+     table if it is still played, else a new table where your robot partner (a lady's name) plays your card;
+   - 🃏 System beside it: the base system and the conventions, then on to the table;
+   - under them, who is playing now; 🤝 Be the partner of a player whose partner is a robot: you take the robot's seat;
+   - the table goes on (BO_N boards) until you leave it; every table of the day plays the same deals (board n of the
+     day; a player's next table goes on with new ones, boff), and each board is compared with the other tables. ---- */
+const BO_N = 200;
+const BO_LADY = {
+  tr: ['Lale', 'Sevim', 'Nermin', 'Gülay', 'Füsun'], en: ['Harriet', 'Beatrix', 'Rosalind', 'Winifred', 'Clementine'],
+  no: ['Ingeborg', 'Signe', 'Tordis', 'Gudrun', 'Åsta'], sv: ['Ebba', 'Margit', 'Sigrun', 'Agda', 'Vendela'],
+  de: ['Hedwig', 'Liesel', 'Gisela', 'Wiebke', 'Irmgard'], es: ['Remedios', 'Amparo', 'Consuelo', 'Begoña', 'Inmaculada'],
+  fr: ['Solange', 'Ghislaine', 'Bérénice', 'Mireille', 'Apolline'], it: ['Ornella', 'Rosalba', 'Annunziata', 'Fiorella', 'Ludovica'],
+  pl: ['Jadwiga', 'Bożena', 'Grażyna', 'Wiesława', 'Halina'], ru: ['Агафья', 'Евдокия', 'Василиса', 'Прасковья', 'Ульяна'],
+  zh: ['婉清', '若兰', '静怡', '慧敏', '雪梅'], fi: ['Aino', 'Tyyne', 'Lempi', 'Hilkka', 'Siiri']
+};
+const boDay = () => new Date().toISOString().slice(0, 10);
+// how far into the day's deals this player has come: this phone, and the player's other phones (SET.bo, with the cloud copy)
+const boMy = () => { let v = null; try { v = JSON.parse(localStorage.getItem('bp-bo') || 'null'); } catch (e) {} const d = boDay(), a = v && v.d === d ? +v.n || 0 : 0, b = SET.bo && SET.bo.d === d ? +SET.bo.n || 0 : 0; return { d, n: Math.max(a, b) }; };
+// never a deal played before (the user, 2026-12-27: "the same name must never get the same deals"): every deal of this
+// player's boards (this phone's and, through the cloud, the other phones'), checked before a table is opened or joined
+const BO_DC = {};
+const boDealAt = (day, idx) => BO_DC[day + ':' + idx] || (BO_DC[day + ':' + idx] = E.dealKey(ctDeal({ seed: ctSeed('bo:' + day) }, idx)));
+function boSeen() { const S = new Set(typeof SEEN !== 'undefined' ? SEEN : []); try { for (const h of HIST) if (h && h.deal) S.add(E.dealKey(h.deal)); } catch (e) {} return S; }
+// the furthest of the day's deals this player has had (any of them in the boards played): the next table starts past it
+function boMaxSeen(day) { const S = boSeen(); let m = 0; for (let i = 1; i <= 3000; i++) if (S.has(boDealAt(day, i))) m = i; return m; }
+let BO_RC = null;
+const boReach = () => { if (BO_RC && Date.now() - BO_RC.t < 5e3 && BO_RC.h === HIST.length) return BO_RC.v; const v = Math.max(boMy().n, boMaxSeen(boDay())); BO_RC = { t: Date.now(), h: HIST.length, v }; return v; };
+// a table's next board in the day's deals
+const boNextIdx = x => { const i = x.info || x.i || {}, run = x.run && x.run.t ? x.run : ((x.run || {})[i.at] || {}); return (+i.boff || 0) + Object.keys(((run.t || {})['0_0'] || {}).res || {}).length + 1; };
+function boNextOff() { return Math.ceil(boReach() / 16) * 16; }   // a multiple of 16: the dealer and vulnerability stay the board's
+// may this player join that table: its next board is past every deal of the day this player has had
+function boCanJoin(t) { const nx = (+t.i.boff || 0) + t.n + 1; return t.i.day === boDay() && nx > boReach(); }
+// the tables with somebody at them now: seats, who is there (2 minutes' heartbeat)
+function boLive() {
+  const L = (CT.all || {})[BO] || {}, me = ctMe(), out = [];
+  for (const [id, t] of Object.entries(L)) {
+    const i = t && t.info; if (!i || !i.bo || boShut(t) || Date.now() - (+i.at || 0) > 24 * 3600e3) continue;
+    const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = run.seats || {};
+    const here = k => { const v = seats[k]; return v && v.k && (v.k === me || Date.now() - (+hb[v.k] || 0) < 120e3) ? v : null; };
+    const H = ['0_a', '0_b', '1_a', '1_b'].map(k => ({ k, v: here(k) }));
+    if (!H.some(z => z.v && z.v.k !== me) && !H.some(z => z.v && z.v.k === me && Date.now() - (+hb[me] || 0) < 120e3)) continue;
+    out.push({ id, i, run, H, n: Object.keys(((run.t || {})['0_0'] || {}).res || {}).length, mine: H.some(z => z.v && z.v.k === me) });
+  }
+  return out.sort((a, b) => a.i.at - b.i.at);
+}
+const boPartnerOf = k => ({ '0_a': '0_b', '0_b': '0_a', '1_a': '1_b', '1_b': '1_a' })[k];
+const boCardSet = () => !!(SET.boCard || SET.cardTs);
+function boHomeHtml() {
+  const live = boLive(), ppl = live.reduce((n, t) => n + t.H.filter(z => z.v).length, 0);
+  const rows = live.map((t, j) => {
+    const names = t.H.filter(z => z.v).map(z => `<b>${esc(z.v.n)}</b>`).join(', ');
+    const can = !t.mine && boCanJoin(t) && t.H.find(z => z.v && z.v.k !== ctMe() && !t.H.find(y => y.k === boPartnerOf(z.k)).v);
+    return `<div class="bopl"><span>🪑 ${j + 1}: ${names} <small>· ${T('board {0}', t.n + 1)}</small></span>${can ? `<button class="btn gold" data-bopart="${esc(t.id + '|' + boPartnerOf(can.k))}">🤝 ${T('Be the partner')}</button>` : t.mine ? `<button class="btn" data-boback="${esc(t.id)}">‹ ${T('Back to your table')}</button>` : ''}</div>`;
+  }).join('');
+  return `<div class="borow"><button class="h2tile h2online" type="button" data-bojoin="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>▶ ${T('Sit down now')}</small></span></button>`
+    + `<button class="bosys" type="button" data-bosys="1"><span class="bosi">🃏</span><b>${T('System')} ▾</b></button></div>`
+    + (rows ? `<div class="boplay"><div class="boh">🟢 ${T('Playing now')}: ${ppl}</div>${rows}</div>` : '');
+}
+// 🃏 System: the base system and its conventions; on to the table (or to the seat chosen) when it is set
+function boSysPick(then) {
+  if (then !== undefined) CT.boThen = then;
+  const conv = E.CONVS.map(c => `<label class="cvrow"><input type="checkbox" data-conv="${c.k}" ${SET.conv[c.k] ? 'checked' : ''}><span><b>${c.n}</b><small>${symText(c.d)}</small></span></label>`).join('');
+  openOv('bosys', `<h2>🃏 ${T('System and conventions')}</h2>
+    <div class="muted">${T('Your robot partner plays this card, and the others read your calls with it.')}</div>
+    <div class="grp"><span>${T('Base system')}</span><div class="seg bosysseg">${RT_KEYS.map(k => `<button data-bosysk="${k}" class="${SET.sys === k ? 'on' : ''}">${esc(RT_SHORT[k] || rtSysName(k))}</button>`).join('')}</div></div>
+    <div class="grp"><span>${T('Conventions')}</span>${conv}</div>
+    <div class="row2"><button class="btn new bogo" data-bogo="1">▶ ${T('Continue: sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+}
+function boBusy() { if ((typeof Net !== 'undefined' && Net.st.on) || (CT.tbl && !CT.tbl.watch && CT.tbl.key.split('|')[0] !== BO)) { flash(T('You are already sitting at a table: leave it first.'), 3000); return true; } return false; }
+async function boJoin() {
+  if (boBusy()) return;
+  if (!boCardSet()) { boSysPick('join'); return; }
+  boOpen();   // back to my table still being played, else a new one
+}
+// 🤝 Be the partner (the user, 2026-12-27): the pair plays the card of the player sitting there: it is shown first
+// ("I'll play your convention card"); a player there with no card of their own: this player's card, chosen first
+function boPartnerAsk(v) {
+  if (boBusy()) return;
+  const [id, k] = v.split('|'), t = boLive().find(z => z.id === id), host = t && t.H.find(z => z.k === boPartnerOf(k));
+  if (!boCardSet()) { boSysPick('q:' + v); return; }   // your system and convention card first
+  const hv = host && host.v; if (!hv) { boPartner(v); return; }
+  if (typeof hv.sys !== 'string') { if (!boCardSet()) { boSysPick('p:' + v); return; } boPartner(v); return; }
+  const on = (Array.isArray(hv.conv) ? hv.conv : []).map(c => (E.CONVS.find(y => y.k === c) || {}).n).filter(Boolean);
+  openOv('bopart', `<h2>🤝 ${T('Partner of {0}', esc(hv.n))}</h2>
+    <div class="okmsg" style="font-size:18px">🃏 ${T("I'll play your convention card")}, ${esc(hv.n)}!</div>
+    <div class="grp"><span>${T('Base system')}</span><b>${esc(rtSysName(E.sysOf(hv.sys).k))}</b></div>
+    ${on.length ? `<div class="grp"><span>${T('Conventions')}</span><div class="muted">${on.map(esc).join(' · ')}</div></div>` : ''}
+    <div class="row2"><button class="btn new bogo" data-bopartgo="${esc(v)}">🪑 ${T('Sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+}
+async function boPartner(v) {
+  if (boBusy()) return;
+  if (!boCardSet()) { boSysPick('p:' + v); return; }
+  const [id, k] = v.split('|'), m = /^(\d)_([ab])$/.exec(k); if (!m) return;
+  try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
+  await boLoad(true);
+  if (!ctFind(BO + '|' + id)) { flash(T('The online database could not be reached.'), 3000); return; }
+  { const L = boLive().find(z => z.id === id); if (L && !boCanJoin(L)) { flash(T('You have already played the boards of this table: go on at your own table.'), 4000); return; } }
+  await ctTakeSeat(BO + '|' + id + '|' + m[1] + '|' + m[2] + '|0');
+  // the partner is told on the table's chat
+  setTimeout(() => { const t = CT.tbl; if (t && t.id === id && typeof ctChPost === 'function') ctChPost(ctChTbl(t), { t: T("I'll play your convention card") + ' 🙂' }).then(() => ctChLoad()).catch(() => {}); }, 2500);
+}
+// a board finished: my count of the day (the next table goes on with new boards), and the other tables' result
+function boBoardDone(t, e) {
+  const off = +((t.plan && t.plan.boff) || 0), key = off + (+e.board || 0), my = boMy();
+  if (key > my.n) { my.n = key; try { localStorage.setItem('bp-bo', JSON.stringify(my)); } catch (x) {} SET.bo = { d: my.d, n: key }; Store.saveSettings(SET); save(); if (typeof Net !== 'undefined' && Net.cloudSync) setTimeout(() => Net.cloudSync(), 3000); }
+  try { if (G && G.deal && typeof SEEN !== 'undefined') { SEEN.add(E.dealKey(G.deal)); saveSeen(); } } catch (x) {}
+  CT.boE = e; setTimeout(() => boScore(e.board), 2500);
+}
+async function boScore(bn) {
+  const t = CT.tbl; if (!t || t.watch) return;
+  CT.boAt = 0; await boLoad(true).catch(() => {});
+  const L = (CT.all || {})[BO] || {}, me = L[t.id] && L[t.id].info; if (!me) return;
+  const by = {};   // key of the day → the tables' North-South scores
+  for (const [id, x] of Object.entries(L)) {
+    const i = x && x.info; if (!i || !i.bo || i.day !== me.day) continue;
+    const res = ((((x.run || {})[i.at] || {}).t || {})['0_0'] || {}).res || {};
+    for (const [b, v] of Object.entries(res)) if (v && !v.to && v.ns != null) (by[(+i.boff || 0) + +b] || (by[(+i.boff || 0) + +b] = [])).push({ id, ns: +v.ns || 0 });
+  }
+  const sg = t.seat % 2 === 0 ? 1 : -1, mine = (((((L[t.id].run || {})[me.at] || {}).t || {})['0_0'] || {}).res) || {};
+  let imp = 0, n = 0, last = null, lastN = 0;
+  for (const [b, v] of Object.entries(mine)) {
+    if (!v || v.ns == null) continue; const o = (by[(+me.boff || 0) + +b] || []).filter(z => z.id !== t.id); if (!o.length) continue;
+    const q = sg * E.imps((+v.ns || 0) - Math.round(o.reduce((s, z) => s + z.ns, 0) / o.length / 10) * 10); imp += q; n++;
+    if (+b === +bn) { last = { imp: q }; lastN = o.length; }
+  }
+  CT.sc = { pct: 0, imp, n, last };
+  // the player's card (rating, the master card): a Bridge Online board counts as an online board; against the other
+  // tables of the day when they have played it (else against the robot field, as every board)
+  const e = CT.boE; if (bn && e && +e.board === +bn) { CT.boE = null; e.kind = 'o'; e.tn = T('Bridge Online'); if (last) { e.boimp = last.imp; e.bon = lastN; e.imp = last.imp; }
+    try { Store.saveRec(e); save(); if (typeof scheduleSync === 'function') scheduleSync(); } catch (x) {} }
+  if (bn && last) flash(`🌐 ${T('{0} other tables played this board today', lastN)} · ${last.imp > 0 ? '+' : ''}${last.imp} IMP`, 6000);
+  else if (bn) flash(`🌐 ${T('No other table has played this board today yet')}`, 4000);
+  if (G && G.ct) render();
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-bojoin],[data-bosys],[data-bosysk],[data-bogo],[data-bopart],[data-bopartgo],[data-boback]'); if (!b) return;
+  if (b.dataset.bojoin) { boJoin(); return; }
+  if (b.dataset.bosys) { boSysPick(null); return; }
+  if (b.dataset.bosysk) { setSys(b.dataset.bosysk); Store.saveSettings(SET); save(); boSysPick(); return; }
+  if (b.dataset.bopart) { boPartnerAsk(b.dataset.bopart); return; }
+  if (b.dataset.bopartgo) { closeOv(); SET.boCard = SET.boCard || Date.now(); boPartner(b.dataset.bopartgo); return; }
+  if (b.dataset.boback) { boJoin(); return; }   // back to my table (when none of its next boards was played elsewhere), else a new one
+  if (b.dataset.bogo) { SET.boCard = Date.now(); Store.saveSettings(SET); save(); closeOv(); const th = CT.boThen; CT.boThen = null;
+    if (th && th.startsWith('p:')) boPartner(th.slice(2)); else if (th && th.startsWith('q:')) boPartnerAsk(th.slice(2)); else boJoin(); }
+});
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew],[data-boclose]'); if (!b) return;
   if (b.dataset.bonew) { boOpen(); return; }
@@ -1565,7 +1716,7 @@ document.addEventListener('click', ev => {
   const key = BO + '|' + b.dataset.boopen;
   boLoad(true).then(() => { if (ctFind(key)) ctShow(key); else flash(T('The online database could not be reached.'), 3000); });
 });
-setInterval(() => { if (document.body.classList.contains('athome') && !document.hidden) boLoad(); }, 30e3);
+setInterval(() => { if (document.body.classList.contains('athome') && !document.hidden) boLoad(); }, 15e3);
 setTimeout(() => boLoad(true), 4000);
 
 /* ---- talking during an online tournament (the user, 2026-12-26: "for the tournament's health"). With no change to the
@@ -1584,7 +1735,8 @@ const ctChHub = x => 'rl/room-98/' + ctChId('h|' + x.club + '|' + x.id + '|' + x
 async function ctChPost(path, o) {
   await ctSession();
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  await Net.Cloud.put(path + '/a/' + id, { s: JSON.stringify({ ...o, n: String(myNm() || '').slice(0, 20), k: ctMe(), at: Date.now() }) });
+  const bot = o.bot ? { n: String(o.bot).slice(0, 20), k: 'bot:' + ctMe() } : { n: String(myNm() || '').slice(0, 20), k: ctMe() }; delete o.bot;   // a robot's answer: under the robot's name
+  await Net.Cloud.put(path + '/a/' + id, { s: JSON.stringify({ ...o, ...bot, at: Date.now() }) });
 }
 async function ctChRead(path) {
   const r = await Net.Cloud.get(path + '/a?orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=40');
@@ -1625,8 +1777,18 @@ function ctChatOpen() {
 async function ctChSay(o) {
   const t = CT.tbl; if (!t || t.watch) return;
   if (Date.now() - (CT.chAt || 0) < 1500) return; CT.chAt = Date.now();
-  try { await ctChPost(ctChTbl(t), o); await ctChLoad(); if (ui.overlay !== 'ctchat') ctChatOpen(); }
+  try { await ctChPost(ctChTbl(t), o); await ctChLoad(); if (ui.overlay !== 'ctchat') ctChatOpen(); if (o.t) boBotTalk(t, o.t); }
   catch (e) { flash(e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.'), 3000); }
+}
+// Bridge Online: a robot partner answers what the player wrote, in the player's own language (the user, 2026-12-27; the
+// robots' chat Worker, as at a table with robots); the answer goes on the table's chat under the robot's name
+async function boBotTalk(t, text) {
+  if (!t || t.key.split('|')[0] !== BO || typeof botAI !== 'function' || !G || !G.ct) return;
+  const ps = (t.seat + 2) % 4, s = t.seats && t.seats[ps]; if (!s || (s.k && ctPresent(s.k))) return;   // a real partner: no robot to answer
+  if (Date.now() - (CT.botAt || 0) < 8e3) return; CT.botAt = Date.now();
+  try { if (typeof BOT !== 'undefined' && BOT.chat) BOT.chat.push({ me: true, text }); const r = await botAI(ps, text); if (!r || !r.reply || CT.tbl !== t) return;
+    if (typeof BOT !== 'undefined' && BOT.chat) BOT.chat.push({ from: seatName(ps), text: r.reply });
+    await ctChPost(ctChTbl(t), { t: r.reply.slice(0, 200), bot: seatName(ps) }); await ctChLoad(); } catch (e) {}
 }
 // 🧑‍⚖️ calling the TD: a reason, then to the tournament's line and the administrator's messages
 function ctTdCallOpen() {

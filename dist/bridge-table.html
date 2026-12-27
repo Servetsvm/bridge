@@ -3454,6 +3454,23 @@ body.homev2 .h2me.slim .h2chip:has(.plvl){padding:2px 4px}
 /* empty slots above the member card (hPend, hClubDay, hOtour) took a gap each: the card sits right under the Lobby row (the user, 2026-12-27) */
 body.homev2 #hPend:empty,body.homev2 #hClubDay:empty,body.homev2 #hOtour:empty{display:none}
 
+/* 🌐 Bridge Online on the home page (2026-12-27): the big button, 🃏 System beside it, who is playing under them */
+body.homev2 .borow{display:grid;grid-template-columns:2fr 1fr;gap:8px;min-width:0}
+body.homev2 .borow .h2tile.h2online{grid-column:auto;min-width:0}
+body.homev2 .bosys{border-radius:14px;border:2px solid #8a6a1c;background:linear-gradient(180deg,#ecc874,#c9a24a);color:#3a2a05;font:inherit;font-size:17px;font-weight:700;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;cursor:pointer;min-width:0;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+body.homev2 .bosys b{font-size:20px}
+body.homev2 .bosys .bosi{font-size:30px;line-height:1.2}
+body.homev2 .bosys small{font-size:12px;font-weight:400}
+body.homev2 .boplay{background:#fff;border:2px solid #2e7d4f;border-radius:12px;padding:8px 10px;font-size:15px;color:#1b3a28;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+body.homev2 .boplay .boh{font-weight:700;margin-bottom:4px}
+body.homev2 .bopl{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid #e3ece6}
+body.homev2 .bopl:first-of-type{border-top:0}
+body.homev2 .bopl small{color:#6b7a70}
+body.homev2 .bopl .btn{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
+body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
+.sheet[data-ov="bosys"] .bosysseg{flex-wrap:wrap}
+.sheet[data-ov="bosys"] .bogo{font-size:21px;min-height:62px}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -7446,6 +7463,18 @@ const Photo = (() => {
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "I'll play your convention card": "Senin konvansiyon kartını oynayacağım",
+    "Partner of {0}": "{0} ile ortak",
+    "You have already played the boards of this table: go on at your own table.": "Bu masanın ellerini daha önce oynadın: kendi masanda devam et.",
+    "Sit down now": "Hemen otur",
+    "Playing now": "Şu an oynayanlar",
+    "Be the partner": "Ortak ol",
+    "Back to your table": "Masana dön",
+    "System and conventions": "Sistem ve konvansiyonlar",
+    "Your robot partner plays this card, and the others read your calls with it.": "Robot ortağın bu kartla oynar, diğerleri de tekliflerini bu kartla okur.",
+    "Continue: sit down": "Devam: masaya otur",
+    "{0} other tables played this board today": "Bu eli bugün {0} masa daha oynadı",
+    "No other table has played this board today yet": "Bu eli bugün henüz başka masa oynamadı",
     "Shown": "Görünür",
     "Hidden": "Gizli",
     "Tap to talk": "Dokun, konuş",
@@ -8177,6 +8206,18 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "I'll play your convention card": "Jeg spiller konvensjonskortet ditt",
+    "Partner of {0}": "Makker med {0}",
+    "You have already played the boards of this table: go on at your own table.": "Du har allerede spilt spillene ved dette bordet: fortsett ved ditt eget bord.",
+    "Sit down now": "Sett deg nå",
+    "Playing now": "Spiller nå",
+    "Be the partner": "Bli makker",
+    "Back to your table": "Tilbake til bordet ditt",
+    "System and conventions": "System og konvensjoner",
+    "Your robot partner plays this card, and the others read your calls with it.": "Robotmakkeren din spiller dette kortet, og de andre leser meldingene dine med det.",
+    "Continue: sit down": "Fortsett: sett deg",
+    "{0} other tables played this board today": "{0} andre bord har spilt dette spillet i dag",
+    "No other table has played this board today yet": "Ingen andre bord har spilt dette spillet i dag ennå",
     "Shown": "Vises",
     "Hidden": "Skjult",
     "Tap to talk": "Trykk for å snakke",
@@ -8936,6 +8977,18 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "I'll play your convention card": "Jugaré tu tarjeta de convenciones",
+    "Partner of {0}": "Compañero de {0}",
+    "You have already played the boards of this table: go on at your own table.": "Ya jugaste las manos de esta mesa: sigue en tu propia mesa.",
+    "Sit down now": "Siéntate ya",
+    "Playing now": "Jugando ahora",
+    "Be the partner": "Ser su compañero",
+    "Back to your table": "Volver a tu mesa",
+    "System and conventions": "Sistema y convenciones",
+    "Your robot partner plays this card, and the others read your calls with it.": "Tu compañero robot juega esta tarjeta, y los demás leen tus voces con ella.",
+    "Continue: sit down": "Continuar: sentarse",
+    "{0} other tables played this board today": "{0} mesas más jugaron esta mano hoy",
+    "No other table has played this board today yet": "Ninguna otra mesa ha jugado esta mano hoy todavía",
     "Shown": "Visible",
     "Hidden": "Oculto",
     "Tap to talk": "Toca para hablar",
@@ -9773,6 +9826,18 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "I'll play your convention card": "Je jouerai ta carte de conventions",
+    "Partner of {0}": "Partenaire de {0}",
+    "You have already played the boards of this table: go on at your own table.": "Vous avez déjà joué les donnes de cette table : continuez à votre table.",
+    "Sit down now": "Asseyez-vous",
+    "Playing now": "En train de jouer",
+    "Be the partner": "Être son partenaire",
+    "Back to your table": "Retour à votre table",
+    "System and conventions": "Système et conventions",
+    "Your robot partner plays this card, and the others read your calls with it.": "Votre partenaire robot joue cette carte, et les autres lisent vos enchères avec elle.",
+    "Continue: sit down": "Continuer : s'asseoir",
+    "{0} other tables played this board today": "{0} autres tables ont joué cette donne aujourd'hui",
+    "No other table has played this board today yet": "Aucune autre table n'a encore joué cette donne aujourd'hui",
     "Shown": "Visible",
     "Hidden": "Masqué",
     "Tap to talk": "Touchez pour parler",
@@ -10610,6 +10675,18 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "I'll play your convention card": "Giocherò la tua carta delle convenzioni",
+    "Partner of {0}": "Compagno di {0}",
+    "You have already played the boards of this table: go on at your own table.": "Hai già giocato le smazzate di questo tavolo: continua al tuo tavolo.",
+    "Sit down now": "Siediti ora",
+    "Playing now": "Stanno giocando",
+    "Be the partner": "Fai da compagno",
+    "Back to your table": "Torna al tuo tavolo",
+    "System and conventions": "Sistema e convenzioni",
+    "Your robot partner plays this card, and the others read your calls with it.": "Il tuo compagno robot gioca questa carta, e gli altri leggono le tue licite con essa.",
+    "Continue: sit down": "Continua: siediti",
+    "{0} other tables played this board today": "Altri {0} tavoli hanno giocato questa smazzata oggi",
+    "No other table has played this board today yet": "Nessun altro tavolo ha ancora giocato questa smazzata oggi",
     "Shown": "Visibile",
     "Hidden": "Nascosto",
     "Tap to talk": "Tocca per parlare",
@@ -11447,6 +11524,18 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "I'll play your convention card": "Ich spiele deine Konventionskarte",
+    "Partner of {0}": "Partner von {0}",
+    "You have already played the boards of this table: go on at your own table.": "Du hast die Boards dieses Tisches schon gespielt: spiel an deinem eigenen Tisch weiter.",
+    "Sit down now": "Jetzt hinsetzen",
+    "Playing now": "Spielen gerade",
+    "Be the partner": "Partner werden",
+    "Back to your table": "Zurück an deinen Tisch",
+    "System and conventions": "System und Konventionen",
+    "Your robot partner plays this card, and the others read your calls with it.": "Dein Roboterpartner spielt diese Karte, und die anderen lesen deine Gebote damit.",
+    "Continue: sit down": "Weiter: hinsetzen",
+    "{0} other tables played this board today": "{0} andere Tische haben dieses Board heute gespielt",
+    "No other table has played this board today yet": "Noch kein anderer Tisch hat dieses Board heute gespielt",
     "Shown": "Sichtbar",
     "Hidden": "Ausgeblendet",
     "Tap to talk": "Tippen zum Sprechen",
@@ -12284,6 +12373,18 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "I'll play your convention card": "Я буду играть по твоей конвенционной карте",
+    "Partner of {0}": "Партнёр {0}",
+    "You have already played the boards of this table: go on at your own table.": "Вы уже играли сдачи этого стола: продолжайте за своим столом.",
+    "Sit down now": "Сесть сейчас",
+    "Playing now": "Сейчас играют",
+    "Be the partner": "Стать партнёром",
+    "Back to your table": "Вернуться за свой стол",
+    "System and conventions": "Система и конвенции",
+    "Your robot partner plays this card, and the others read your calls with it.": "Ваш партнёр-робот играет по этой карте, и другие читают ваши заявки по ней.",
+    "Continue: sit down": "Дальше: сесть",
+    "{0} other tables played this board today": "Эту сдачу сегодня сыграли ещё {0} столов",
+    "No other table has played this board today yet": "Эту сдачу сегодня ещё не сыграл другой стол",
     "Shown": "Показано",
     "Hidden": "Скрыто",
     "Tap to talk": "Нажмите, чтобы говорить",
@@ -13121,6 +13222,18 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "I'll play your convention card": "Zagram twoją kartą konwencyjną",
+    "Partner of {0}": "Partner {0}",
+    "You have already played the boards of this table: go on at your own table.": "Już grałeś rozdania tego stołu: graj dalej przy swoim stole.",
+    "Sit down now": "Usiądź teraz",
+    "Playing now": "Grają teraz",
+    "Be the partner": "Zostań partnerem",
+    "Back to your table": "Wróć do swojego stołu",
+    "System and conventions": "System i konwencje",
+    "Your robot partner plays this card, and the others read your calls with it.": "Twój partner robot gra tą kartą, a inni czytają nią twoje odzywki.",
+    "Continue: sit down": "Dalej: usiądź",
+    "{0} other tables played this board today": "{0} innych stołów zagrało dziś to rozdanie",
+    "No other table has played this board today yet": "Żaden inny stół nie zagrał jeszcze dziś tego rozdania",
     "Shown": "Widoczne",
     "Hidden": "Ukryte",
     "Tap to talk": "Dotknij, aby mówić",
@@ -13958,6 +14071,18 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "I'll play your convention card": "我会按你的约定卡打",
+    "Partner of {0}": "{0} 的搭档",
+    "You have already played the boards of this table: go on at your own table.": "你已经打过这张牌桌的牌：请在你自己的牌桌继续。",
+    "Sit down now": "立即入座",
+    "Playing now": "正在玩",
+    "Be the partner": "做搭档",
+    "Back to your table": "回到你的牌桌",
+    "System and conventions": "体系和约定",
+    "Your robot partner plays this card, and the others read your calls with it.": "你的机器人搭档按这张约定卡打牌，其他人也按它理解你的叫牌。",
+    "Continue: sit down": "继续：入座",
+    "{0} other tables played this board today": "今天另有 {0} 桌打过这副牌",
+    "No other table has played this board today yet": "今天还没有其他牌桌打过这副牌",
     "Shown": "显示",
     "Hidden": "隐藏",
     "Tap to talk": "点按说话",
@@ -14795,6 +14920,18 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "I'll play your convention card": "Jag spelar ditt konventionskort",
+    "Partner of {0}": "Partner med {0}",
+    "You have already played the boards of this table: go on at your own table.": "Du har redan spelat given vid det här bordet: fortsätt vid ditt eget bord.",
+    "Sit down now": "Sätt dig nu",
+    "Playing now": "Spelar nu",
+    "Be the partner": "Bli partner",
+    "Back to your table": "Tillbaka till ditt bord",
+    "System and conventions": "System och konventioner",
+    "Your robot partner plays this card, and the others read your calls with it.": "Din robotpartner spelar detta kort, och de andra läser dina bud med det.",
+    "Continue: sit down": "Fortsätt: sätt dig",
+    "{0} other tables played this board today": "{0} andra bord har spelat given i dag",
+    "No other table has played this board today yet": "Inget annat bord har spelat given i dag än",
     "Shown": "Visas",
     "Hidden": "Dold",
     "Tap to talk": "Tryck för att prata",
@@ -16520,6 +16657,18 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "I'll play your convention card": "Pelaan sinun sopimuskortillasi",
+    "Partner of {0}": "Partnerina: {0}",
+    "You have already played the boards of this table: go on at your own table.": "Olet jo pelannut tämän pöydän jaot: jatka omassa pöydässäsi.",
+    "Sit down now": "Istu nyt",
+    "Playing now": "Pelaamassa nyt",
+    "Be the partner": "Ryhdy partneriksi",
+    "Back to your table": "Takaisin pöytääsi",
+    "System and conventions": "Järjestelmä ja sopimukset",
+    "Your robot partner plays this card, and the others read your calls with it.": "Robottipartnerisi pelaa tällä kortilla, ja muut lukevat tarjouksesi sen mukaan.",
+    "Continue: sit down": "Jatka: istu",
+    "{0} other tables played this board today": "{0} muuta pöytää pelasi tämän jaon tänään",
+    "No other table has played this board today yet": "Mikään muu pöytä ei ole vielä pelannut tätä jakoa tänään",
     "Shown": "Näkyvissä",
     "Hidden": "Piilotettu",
     "Tap to talk": "Napauta ja puhu",
@@ -19595,6 +19744,12 @@ async function showChamp() {
    all four hands open (double dummy); a lesson when it cost 4 IMPs or more: a missed game or slam, an overbid, a wrong
    contract. At most two per board (the costliest, one per auction). ---- */
 const isGameC = (l, s) => s === 4 ? l >= 3 : s >= 2 ? l >= 4 : l >= 5;
+// a slam that only double dummy finds is luck, not a lesson: a small slam the robots stopped short of with under 30 HCP
+// between the two hands, a grand slam with under 34 (6♣ with 28 HCP when 7NT made: the cards lay right)
+function lessonLuck(deal, lvl, bl, bd) {
+  if (!(bl >= 6) || !(bl > lvl) || !deal || !deal[bd]) return false;
+  try { const hc = E.ev(deal[bd]).hcp + E.ev(deal[(bd + 2) % 4]).hcp; return hc < (bl === 7 ? 34 : 30); } catch (e) { return false; }
+}
 function bidLessons(deal, board, tables, T) {
   if (!T || !tables) return [];
   const out = [], seen = new Set();
@@ -19609,7 +19764,7 @@ function bidLessons(deal, board, tables, T) {
     for (const d of [0, 1, 2, 3]) if (sideOf(d) === side) for (let st = 0; st < 5; st++) { const k = T[d][st]; if (k == null || k < 7) continue;
       for (const l of [1, gl(st), 6, 7]) { if (k < l + 6) continue; const sc = scoreOf(l, st, 0, vul, k); if (!best || sc > best.sc) best = { l, s: st, d, sc, tr: k }; } }
     if (!best) continue;
-    const loss = E.imps(best.sc - got); if (loss < 4) continue;
+    const loss = E.imps(best.sc - got); if (loss < 4 || lessonLuck(deal, c.level, best.l, best.d)) continue;
     const key = t.auc.map(a => a[1]).join(','); if (seen.has(key)) continue; seen.add(key);
     const kind = tr < c.level + 6 ? (best.l < c.level || !isGameC(best.l, best.s) ? 'overbid' : 'wrong') : best.l >= 6 && c.level < 6 ? 'slam' : isGameC(best.l, best.s) && !isGameC(c.level, c.strain) ? 'game' : 'wrong';
     out.push({ c, auc: t.auc, tr, best, loss, kind });
@@ -22610,9 +22765,9 @@ function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Onlin
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
-  // a continuous club tournament takes Bridge Online's big tile; Bridge Online stays under it, small and light blue (the user, 2026-12-27)
-  { const c = typeof ctContTile === 'function' ? ctContTile() : '';
-    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
+  // 🌐 Bridge Online on the database (the user, 2026-12-27): the big button sits you down, 🃏 System beside it, and who is playing under them;
+  // a club's continuous tournament (Alanya Online) is on the club's page only, not here (the user, 2026-12-27)
+  if (typeof boHomeHtml === 'function') return `<div class="h2ocol" id="hOnline">${boHomeHtml()}</div>`;
   return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
@@ -23525,7 +23680,7 @@ document.addEventListener('change', e => {
     SET.conv[k] = t.checked;
     if (t.checked && c) E.convOff(c.k).forEach(o => { SET.conv[o] = false; });
     if (!t.checked && pracList().includes(k)) SET.practice = pracList().filter(x => x !== k).join(',');   // taken off the card: no longer practised
-    Store.saveSettings(SET); save(); if (ui.overlay === "set") showSettings(); else if (ui.overlay === 'cardconv') { render(); showCardConv(); } else if (ui.overlay === 'rton') rtOnline(); else render();
+    Store.saveSettings(SET); save(); if (ui.overlay === "set") showSettings(); else if (ui.overlay === 'cardconv') { render(); showCardConv(); } else if (ui.overlay === 'rton') rtOnline(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render();
   }
   if (t.dataset.tinv != null && ui.tsel) { if (t.checked) ui.tsel.names.add(t.dataset.tinv); else ui.tsel.names.delete(t.dataset.tinv); return; }
   // your own player card: level, country and a few words, sent with your profile
@@ -23814,7 +23969,7 @@ document.addEventListener('click', ev_ => {
   if (t.closest('.seg') && ui.overlay !== 'sb') {   // social bridge handles its own (social.js)
     const seg = t.closest('.seg').dataset.seg, v = t.dataset.v;
     if (seg === 'lang') { SET.lang = v; SET.langAuto = false; applyLang(); Store.saveSettings(SET); save(); render(); return; }
-    if (seg === 'sys') { setSys(v); Store.saveSettings(SET); save(); if (ui.overlay === 'set') showSettings(); else if (ui.overlay === 'rton') rtOnline(); else render(); flash(E.sysOf(v).n + ' — ' + T('from the next deal'), 2200); return; }
+    if (seg === 'sys') { setSys(v); Store.saveSettings(SET); save(); if (ui.overlay === 'set') showSettings(); else if (ui.overlay === 'rton') rtOnline(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render(); flash(E.sysOf(v).n + ' — ' + T('from the next deal'), 2200); return; }
     if (ui.overlay === 'tsetup' && ['tn', 'tformat', 'ttables', 'tscoring', 'thours', 'tkind', 'tclub'].includes(seg)) {
       readTourSeats(); const t = Net.st.tours[ui.tsetId]; if (!t) return;
       // a tournament type fills in the options at once (they can still be changed one by one)
@@ -24602,7 +24757,7 @@ async function showLearn0() {
   // the boards played before the last robot fix are left out (what was fixed is not reported again), unless asked for
   const days = ui.learnDays || 7, from0 = days ? Date.now() - days * 864e5 : 0, from = ui.rbOld ? from0 : Math.max(from0, ROBOT_FIX_AT), R = L.filter(r => r.ts >= from && (ui.rbOld || r.kind !== 'bid' || (r.rv || 0) >= ROBOT_LEARNED[0].v));
   const inR = new Set(R), nOldL = ui.rbOld ? 0 : L.filter(r => r.ts >= from0 && !inR.has(r)).length;   // before the fix, or a bidding lesson from a phone with older robots
-  const bids = R.filter(r => r.kind === 'bid'), cards = R.filter(r => r.kind !== 'bid' && !r.u);
+  const bids = R.filter(r => r.kind === 'bid' && !(r.best && r.c && lessonLuck(r.d, r.c[0], r.best[0], r.best[2]))), cards = R.filter(r => r.kind !== 'bid' && !r.u);
   const SN = '♣♦♥♠', cn = (l, s) => l + (s === 4 ? 'NT' : SN[s]);
   // the cards: opening lead, declarer, defence; how often and how many tricks
   const cat = { lead: [0, 0], decl: [0, 0], def: [0, 0] };
@@ -24822,7 +24977,7 @@ window.addEventListener('resize', () => { if (ui.overlay === 'clubs') clubFit();
 async function showClubs() {
   let draw = () => {
     const L = ui.clubLive || [];
-    const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test && !x.i.cont)), ...ctList().filter(x => x.club === c && x.i.test)].filter(Boolean) : [];   // one evening a club; a test too, for the one who sees it (ctList: Servet only; the user, 2026-12-27: "I cannot see the test")
+    const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test && !x.i.cont)), ctList().find(x => x.club === c && !x.i.test && x.i.cont), ...ctList().filter(x => x.club === c && x.i.test)].filter(Boolean) : [];   // one evening a club; a test too, for the one who sees it (ctList: Servet only; the user, 2026-12-27: "I cannot see the test")
     const otCard = x => x.i.mem && typeof ctMemCard === 'function' ? ctMemCard(x) : x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
       : `<button class="hcard ctcard${ctMine(x) ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🌐 ${esc(x.i.n)}</b><span>${esc(ctWhen(x.d))}${x.i.rep ? ' · 🔁' : ''} · ${x.d <= Date.now() ? '🟢 ' + T('Started') : '⏳ ' + ctLeft(x.d)} · ${T('{0} pairs', x.pairs.length)}</span></button>`;
     const otRows = c => otOf(c).map(otCard).join('');
@@ -26674,7 +26829,7 @@ const Net = (() => {
 
   /* your results on every device: kept in the database under a key made from your name and PIN (only someone who
      knows both can find them). Boards from both sides are merged; your settings come along to a new device. */
-  const SYNC_KEYS = ['sys', 'conv', 'cardV', 'cardTs', 'lvl', 'ctry', 'cline', 'four', 'felt', 'back', 'theme', 'big', 'mode', 'opp', 'speed', 'expl', 'auto', 'alert', 'sfx', 'style', 'pracN', 'pracS', 'pracHint', 'pz'];
+  const SYNC_KEYS = ['sys', 'conv', 'cardV', 'cardTs', 'lvl', 'ctry', 'cline', 'four', 'felt', 'back', 'theme', 'big', 'mode', 'opp', 'speed', 'expl', 'auto', 'alert', 'sfx', 'style', 'pracN', 'pracS', 'pracHint', 'pz', 'bo'];
   let syncing = null, syncT = null;
   async function cloudSync() {
     if (!Cloud.on || !SET.pinH || syncing) return syncing;
@@ -26706,7 +26861,10 @@ const Net = (() => {
       // the convention card: the newer one wins (made on another device: taken; made here: sent)
       const rs = remote && remote.set, rt = (rs && rs.cardTs) || 0;
       if (rt > (SET.cardTs || 0)) { SET.sys = rs.sys; SET.conv = (typeof convFix === 'function' ? convFix : x => x)({ ...E.ALL_ON, ...(rs.conv || {}) }); SET.cardV = rs.cardV; SET.cardTs = rt; SET.practice = ''; if (typeof bwkMine === 'function') bwkMine(); if (typeof cardSeen === 'function') cardSeen(); Store.saveSettings(SET); save(); render(); }
-      if (localNew || robotNew || !remote || (SET.cardTs || 0) > rt) {
+      // Bridge Online: how far into the day's deals this player has come, the furthest of the devices (never a deal twice)
+      const rbo = rs && rs.bo, dnow = new Date().toISOString().slice(0, 10), boOut = !!(SET.bo && SET.bo.d === dnow && !(rbo && rbo.d === dnow && rbo.n >= SET.bo.n));
+      if (rbo && rbo.d === dnow && !(SET.bo && SET.bo.d === dnow && SET.bo.n >= rbo.n)) { SET.bo = { d: rbo.d, n: +rbo.n || 0 }; Store.saveSettings(SET); save(); }
+      if (localNew || robotNew || !remote || (SET.cardTs || 0) > rt || boOut) {
         const set = {}; for (const k of SYNC_KEYS) if (SET[k] !== undefined) set[k] = SET[k];
         try { await Cloud.put(path, { v: 1, updated: Date.now(), name: myName(), hist: merged.slice(-400).map(Store.compact), set, robot: (typeof RHIST !== 'undefined' ? RHIST : []).slice(-200).map(e => ({ id: e.id, ts: e.ts, board: e.board, seat: e.seat, c: e.c || null, tricks: e.tricks ?? null, dd: e.dd || null, normC: e.normC || null, fieldList: e.fieldList || null })) }); } catch (e) {}
         SET.cloudSet = 2;
@@ -27835,7 +27993,7 @@ const ctOpener = x => !!(x && x.i && (x.i.byk ? x.i.byk === ctMe() : Net.ruleKey
 function ctSeatsApply(plan, seats) {
   if (!plan || !seats) return plan;
   const P = plan.pairs.map(p => ({ ...p }));
-  for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && !p.sys) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; } }   // the pair bids the card of its (first) player
+  for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && (!p.sys || (+v.ts || 0) < (p._ts || 0))) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; p.cx = 1; p._ts = +v.ts || 0; } }   // the pair bids the card of the player who sat first (the partner who joins plays it)
   return { ...plan, pairs: P, ...(+seats._end ? { end: +seats._end } : {}) };   // the TD ended the evening (seats/_end): over, what was played counts
 }
 const ctMine = x => x.pairs.find(p => p.ka === ctMe() || p.kb === ctMe() || (x.myM && (ctNK(p.a) === ctNK(x.myM) || ctNK(p.b) === ctNK(x.myM))));   // a members' tournament: also the member this player is
@@ -27955,7 +28113,7 @@ async function ctEnsurePlan(x) {
 // a board of the evening: the deal from the plan's seed (board 1, 2 … with the usual dealer and vulnerability)
 function ctPbnDeal(str) { const m = /^([NESW]):\s*(.+)$/.exec(String(str || '').trim()); if (!m) return null; const first = 'NESW'.indexOf(m[1]), hs = m[2].trim().split(/\s+/); if (hs.length !== 4) return null; const out = [[], [], [], []], RK = '23456789TJQKA'; hs.forEach((h, k) => { const ss = h.split('.'); if (ss.length !== 4) return; ss.forEach((cs, j) => { for (const ch of cs.toUpperCase().replace('10', 'T')) { const r = RK.indexOf(ch); if (r >= 0) out[(first + k) % 4].push((3 - j) * 13 + r); } }); }); return out.every(h => h.length === 13) ? out.map(h => h.sort((a, b) => b - a)) : null; }
 // a board: from the club's hand file when the evening has one (a dealing machine's set), else from the evening's seed
-function ctDeal(plan, board) { const f = plan.deals && ctPbnDeal(plan.deals[board - 1]); if (f) return f; E.seed(((plan.seed >>> 0) + board * 7919) >>> 0 || 1); const d = E.shuffle([...Array(52).keys()]); E.seed(null); return [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13).sort((a, b) => b - a)); }
+function ctDeal(plan, board) { const f = plan.deals && ctPbnDeal(plan.deals[board - 1]); if (f) return f; E.seed(((plan.seed >>> 0) + (board + (+plan.boff || 0)) * 7919) >>> 0 || 1); const d = E.shuffle([...Array(52).keys()]); E.seed(null); return [0, 1, 2, 3].map(s => d.slice(s * 13, s * 13 + 13).sort((a, b) => b - a)); }
 // where a pair plays: each round its table, direction, opponents and boards
 function ctSched(plan, pi) {
   const out = [];
@@ -28389,7 +28547,7 @@ function ctCardsOf(plan, r, ti) {
 }
 // the four seats of a table: the North-South pair's first player South, the partner North; East-West: first East
 // a robot's name at an open evening's empty seat: a first name, the same all evening
-function ctBotNm(plan, pi, w) { const L = (typeof BOT_NAMES !== 'undefined' && (BOT_NAMES[SET.lang] || BOT_NAMES.en)) || ['Robot']; return L[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0) * 7) % L.length]; }
+function ctBotNm(plan, pi, w) { if (plan.bo) { const B = BO_LADY[SET.lang] || BO_LADY.en; return B[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0)) % B.length]; } const L = (typeof BOT_NAMES !== 'undefined' && (BOT_NAMES[SET.lang] || BOT_NAMES.en)) || ['Robot']; return L[((plan.seed >>> 0) + pi * 2 + (w ? 1 : 0) * 7) % L.length]; }
 function ctSeatsOf(plan, r, ti) {
   const [ns, ew] = plan.rounds[r][ti], A = plan.pairs[ns], B = plan.pairs[ew];
   const s = (p, w) => p.robot ? { n: (w ? p.b : p.a) && (w ? p.b : p.a) !== 'Robot' ? (w ? p.b : p.a) : T('Robot'), k: '' } : { n: (w ? p.b : p.a) || ctBotNm(plan, plan.pairs.indexOf(p), w), k: w ? p.kb : p.ka, bn: ctBotNm(plan, plan.pairs.indexOf(p), w) };   // an empty seat of an open evening: a robot with a name
@@ -28758,6 +28916,7 @@ function ctBoardDone(e) {
   const res = e.to ? { to: e.to, ns: 0 } : e.c ? { c: [e.c.level, e.c.strain, e.c.dbl, e.c.decl], tr: e.tricks, ns: e.ns } : { pass: 1, ns: 0 };
   const p = t.p + '/t/' + t.tid + '/res/' + e.board;
   Net.Cloud.get(p).then(o => o && o.adj ? null : Net.Cloud.put(p, res)).catch(() => {}).then(() => setTimeout(ctMyScore, 1500));
+  if (t.key.split('|')[0] === BO) boBoardDone(t, e, res);
 }
 /* the end of a round at your table: the next round starts when every table has finished this one (the tables still
    playing are shown; after five minutes you may go on without waiting); then you are seated at your next table */
@@ -29184,6 +29343,7 @@ async function ctPauseSet(on) {
 // your pair's score in this evening so far (the box at the top while you play): MP %, IMP, place, the last board
 async function ctMyScore() {
   const t = CT.tbl; if (!t || t.watch) return;
+  if (t.key.split('|')[0] === BO) { boScore(); return; }   // Bridge Online: against the other tables of the day
   try {
     const tmap = await Net.Cloud.get(t.p + '/t') || {}, x = ctFind(t.key), pi = ctMyPair(t.plan); if (pi < 0) return;
     const S = ctScore({ plan: ctFill(t.plan, tmap), run: { t: tmap }, i: (x && x.i) || {} }, true), k = S.rank.findIndex(q => q.p === t.plan.pairs[pi]), me = S.rank[k];
@@ -29273,13 +29433,15 @@ async function boOpen0() {
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   // a trial table of mine still being played: back to it, not a new one (the user, 2026-12-26: "too many trial tables")
   await boLoad(true);
-  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0).sort((a, b) => b.d - a.d)[0];
+  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0 && (!x.i.bo || (x.i.day === boDay() && boNextIdx(x) > boReach()))).sort((a, b) => b.d - a.d)[0];   // my Bridge Online table: only if nothing of its next boards was played elsewhere
     if (old) { ctSit(BO + '|' + old.id); return; } }
-  const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20);
-  const info = { n: T("{0}'s table", me).slice(0, 60), at, b: 32, bpr: 32, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
+  const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20), day = boDay(), boff = boNextOff();
+  const info = { n: T("{0}'s table", me).slice(0, 60), at, b: BO_N, bpr: BO_N, day, boff, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
   try {
     await Net.Cloud.put('ot/' + BO + '/' + id + '/info', info);
     const plan = ctMakePlan({ id, d: at, i: info, pairs: [] });
+    // every Bridge Online table of the day plays the same deals (board n of the day), so the boards are compared across them
+    if (plan.plan) Object.assign(plan.plan, { seed: ctSeed('bo:' + day), boff, bo: 1 });
     for (const [k, v] of Object.entries(plan)) await Net.Cloud.put('ot/' + BO + '/' + id + '/run/' + at + '/' + k, v);
   } catch (e) { flash('❌ ' + T('Could not start') + ' (' + String(e && e.message || e).slice(0, 30) + ')', 4000); return; }
   await boLoad(true);
@@ -29288,8 +29450,9 @@ async function boOpen0() {
 // the trial tables only (small), every 30 s at home; merged into the online tournaments' copy
 async function boLoad(force) {
   if (typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on) return;
-  if (!force && Date.now() - (CT.boAt || 0) < 25e3) return; CT.boAt = Date.now();
+  if (!force && Date.now() - (CT.boAt || 0) < 12e3) return; CT.boAt = Date.now();
   try { await Net.Cloud.uid(); const v = await Net.Cloud.get('ot/' + BO) || {}; CT.all = CT.all || {}; CT.all[BO] = v; } catch (e) {}
+  if (document.body.classList.contains('athome') && typeof render === 'function') render();   // who is playing, under Bridge Online
 }
 // the trial tables someone is at now, for Open tables
 function boTablesHtml() {
@@ -29298,7 +29461,7 @@ function boTablesHtml() {
   const mineIds = Object.entries(L).filter(([, t]) => t && t.info && !boShut(t) && Object.values(((t.run || {})[t.info.at] || {}).seats || {}).some(s => s && s.k === me)).sort((a, b) => b[1].info.at - a[1].info.at).map(([id]) => id);
   for (const [id, t] of Object.entries(L).sort((a, b) => ((b[1] || {}).info || {}).at - ((a[1] || {}).info || {}).at)) {
     if (mineIds.includes(id) && id !== mineIds[0]) continue;
-    const i = t && t.info; if (!i || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;
+    const i = t && t.info; if (!i || i.bo || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;   // a Bridge Online table: on the home page
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
@@ -29327,6 +29490,152 @@ async function boClose(id) {
   CT.boAt = 0; await boLoad(true).catch(() => {});
   if (at && typeof goHome === 'function') goHome(); else if (typeof render === 'function') render();
 }
+/* ---- 🌐 Bridge Online on the home page (the user, 2026-12-27): the trial table made everyone's.
+   - the big button sits you down at once when your convention card is set (else 🃏 System first): back at your own
+     table if it is still played, else a new table where your robot partner (a lady's name) plays your card;
+   - 🃏 System beside it: the base system and the conventions, then on to the table;
+   - under them, who is playing now; 🤝 Be the partner of a player whose partner is a robot: you take the robot's seat;
+   - the table goes on (BO_N boards) until you leave it; every table of the day plays the same deals (board n of the
+     day; a player's next table goes on with new ones, boff), and each board is compared with the other tables. ---- */
+const BO_N = 200;
+const BO_LADY = {
+  tr: ['Lale', 'Sevim', 'Nermin', 'Gülay', 'Füsun'], en: ['Harriet', 'Beatrix', 'Rosalind', 'Winifred', 'Clementine'],
+  no: ['Ingeborg', 'Signe', 'Tordis', 'Gudrun', 'Åsta'], sv: ['Ebba', 'Margit', 'Sigrun', 'Agda', 'Vendela'],
+  de: ['Hedwig', 'Liesel', 'Gisela', 'Wiebke', 'Irmgard'], es: ['Remedios', 'Amparo', 'Consuelo', 'Begoña', 'Inmaculada'],
+  fr: ['Solange', 'Ghislaine', 'Bérénice', 'Mireille', 'Apolline'], it: ['Ornella', 'Rosalba', 'Annunziata', 'Fiorella', 'Ludovica'],
+  pl: ['Jadwiga', 'Bożena', 'Grażyna', 'Wiesława', 'Halina'], ru: ['Агафья', 'Евдокия', 'Василиса', 'Прасковья', 'Ульяна'],
+  zh: ['婉清', '若兰', '静怡', '慧敏', '雪梅'], fi: ['Aino', 'Tyyne', 'Lempi', 'Hilkka', 'Siiri']
+};
+const boDay = () => new Date().toISOString().slice(0, 10);
+// how far into the day's deals this player has come: this phone, and the player's other phones (SET.bo, with the cloud copy)
+const boMy = () => { let v = null; try { v = JSON.parse(localStorage.getItem('bp-bo') || 'null'); } catch (e) {} const d = boDay(), a = v && v.d === d ? +v.n || 0 : 0, b = SET.bo && SET.bo.d === d ? +SET.bo.n || 0 : 0; return { d, n: Math.max(a, b) }; };
+// never a deal played before (the user, 2026-12-27: "the same name must never get the same deals"): every deal of this
+// player's boards (this phone's and, through the cloud, the other phones'), checked before a table is opened or joined
+const BO_DC = {};
+const boDealAt = (day, idx) => BO_DC[day + ':' + idx] || (BO_DC[day + ':' + idx] = E.dealKey(ctDeal({ seed: ctSeed('bo:' + day) }, idx)));
+function boSeen() { const S = new Set(typeof SEEN !== 'undefined' ? SEEN : []); try { for (const h of HIST) if (h && h.deal) S.add(E.dealKey(h.deal)); } catch (e) {} return S; }
+// the furthest of the day's deals this player has had (any of them in the boards played): the next table starts past it
+function boMaxSeen(day) { const S = boSeen(); let m = 0; for (let i = 1; i <= 3000; i++) if (S.has(boDealAt(day, i))) m = i; return m; }
+let BO_RC = null;
+const boReach = () => { if (BO_RC && Date.now() - BO_RC.t < 5e3 && BO_RC.h === HIST.length) return BO_RC.v; const v = Math.max(boMy().n, boMaxSeen(boDay())); BO_RC = { t: Date.now(), h: HIST.length, v }; return v; };
+// a table's next board in the day's deals
+const boNextIdx = x => { const i = x.info || x.i || {}, run = x.run && x.run.t ? x.run : ((x.run || {})[i.at] || {}); return (+i.boff || 0) + Object.keys(((run.t || {})['0_0'] || {}).res || {}).length + 1; };
+function boNextOff() { return Math.ceil(boReach() / 16) * 16; }   // a multiple of 16: the dealer and vulnerability stay the board's
+// may this player join that table: its next board is past every deal of the day this player has had
+function boCanJoin(t) { const nx = (+t.i.boff || 0) + t.n + 1; return t.i.day === boDay() && nx > boReach(); }
+// the tables with somebody at them now: seats, who is there (2 minutes' heartbeat)
+function boLive() {
+  const L = (CT.all || {})[BO] || {}, me = ctMe(), out = [];
+  for (const [id, t] of Object.entries(L)) {
+    const i = t && t.info; if (!i || !i.bo || boShut(t) || Date.now() - (+i.at || 0) > 24 * 3600e3) continue;
+    const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = run.seats || {};
+    const here = k => { const v = seats[k]; return v && v.k && (v.k === me || Date.now() - (+hb[v.k] || 0) < 120e3) ? v : null; };
+    const H = ['0_a', '0_b', '1_a', '1_b'].map(k => ({ k, v: here(k) }));
+    if (!H.some(z => z.v && z.v.k !== me) && !H.some(z => z.v && z.v.k === me && Date.now() - (+hb[me] || 0) < 120e3)) continue;
+    out.push({ id, i, run, H, n: Object.keys(((run.t || {})['0_0'] || {}).res || {}).length, mine: H.some(z => z.v && z.v.k === me) });
+  }
+  return out.sort((a, b) => a.i.at - b.i.at);
+}
+const boPartnerOf = k => ({ '0_a': '0_b', '0_b': '0_a', '1_a': '1_b', '1_b': '1_a' })[k];
+const boCardSet = () => !!(SET.boCard || SET.cardTs);
+function boHomeHtml() {
+  const live = boLive(), ppl = live.reduce((n, t) => n + t.H.filter(z => z.v).length, 0);
+  const rows = live.map((t, j) => {
+    const names = t.H.filter(z => z.v).map(z => `<b>${esc(z.v.n)}</b>`).join(', ');
+    const can = !t.mine && boCanJoin(t) && t.H.find(z => z.v && z.v.k !== ctMe() && !t.H.find(y => y.k === boPartnerOf(z.k)).v);
+    return `<div class="bopl"><span>🪑 ${j + 1}: ${names} <small>· ${T('board {0}', t.n + 1)}</small></span>${can ? `<button class="btn gold" data-bopart="${esc(t.id + '|' + boPartnerOf(can.k))}">🤝 ${T('Be the partner')}</button>` : t.mine ? `<button class="btn" data-boback="${esc(t.id)}">‹ ${T('Back to your table')}</button>` : ''}</div>`;
+  }).join('');
+  return `<div class="borow"><button class="h2tile h2online" type="button" data-bojoin="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>▶ ${T('Sit down now')}</small></span></button>`
+    + `<button class="bosys" type="button" data-bosys="1"><span class="bosi">🃏</span><b>${T('System')} ▾</b></button></div>`
+    + (rows ? `<div class="boplay"><div class="boh">🟢 ${T('Playing now')}: ${ppl}</div>${rows}</div>` : '');
+}
+// 🃏 System: the base system and its conventions; on to the table (or to the seat chosen) when it is set
+function boSysPick(then) {
+  if (then !== undefined) CT.boThen = then;
+  const conv = E.CONVS.map(c => `<label class="cvrow"><input type="checkbox" data-conv="${c.k}" ${SET.conv[c.k] ? 'checked' : ''}><span><b>${c.n}</b><small>${symText(c.d)}</small></span></label>`).join('');
+  openOv('bosys', `<h2>🃏 ${T('System and conventions')}</h2>
+    <div class="muted">${T('Your robot partner plays this card, and the others read your calls with it.')}</div>
+    <div class="grp"><span>${T('Base system')}</span><div class="seg bosysseg">${RT_KEYS.map(k => `<button data-bosysk="${k}" class="${SET.sys === k ? 'on' : ''}">${esc(RT_SHORT[k] || rtSysName(k))}</button>`).join('')}</div></div>
+    <div class="grp"><span>${T('Conventions')}</span>${conv}</div>
+    <div class="row2"><button class="btn new bogo" data-bogo="1">▶ ${T('Continue: sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+}
+function boBusy() { if ((typeof Net !== 'undefined' && Net.st.on) || (CT.tbl && !CT.tbl.watch && CT.tbl.key.split('|')[0] !== BO)) { flash(T('You are already sitting at a table: leave it first.'), 3000); return true; } return false; }
+async function boJoin() {
+  if (boBusy()) return;
+  if (!boCardSet()) { boSysPick('join'); return; }
+  boOpen();   // back to my table still being played, else a new one
+}
+// 🤝 Be the partner (the user, 2026-12-27): the pair plays the card of the player sitting there: it is shown first
+// ("I'll play your convention card"); a player there with no card of their own: this player's card, chosen first
+function boPartnerAsk(v) {
+  if (boBusy()) return;
+  const [id, k] = v.split('|'), t = boLive().find(z => z.id === id), host = t && t.H.find(z => z.k === boPartnerOf(k));
+  if (!boCardSet()) { boSysPick('q:' + v); return; }   // your system and convention card first
+  const hv = host && host.v; if (!hv) { boPartner(v); return; }
+  if (typeof hv.sys !== 'string') { if (!boCardSet()) { boSysPick('p:' + v); return; } boPartner(v); return; }
+  const on = (Array.isArray(hv.conv) ? hv.conv : []).map(c => (E.CONVS.find(y => y.k === c) || {}).n).filter(Boolean);
+  openOv('bopart', `<h2>🤝 ${T('Partner of {0}', esc(hv.n))}</h2>
+    <div class="okmsg" style="font-size:18px">🃏 ${T("I'll play your convention card")}, ${esc(hv.n)}!</div>
+    <div class="grp"><span>${T('Base system')}</span><b>${esc(rtSysName(E.sysOf(hv.sys).k))}</b></div>
+    ${on.length ? `<div class="grp"><span>${T('Conventions')}</span><div class="muted">${on.map(esc).join(' · ')}</div></div>` : ''}
+    <div class="row2"><button class="btn new bogo" data-bopartgo="${esc(v)}">🪑 ${T('Sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+}
+async function boPartner(v) {
+  if (boBusy()) return;
+  if (!boCardSet()) { boSysPick('p:' + v); return; }
+  const [id, k] = v.split('|'), m = /^(\d)_([ab])$/.exec(k); if (!m) return;
+  try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
+  await boLoad(true);
+  if (!ctFind(BO + '|' + id)) { flash(T('The online database could not be reached.'), 3000); return; }
+  { const L = boLive().find(z => z.id === id); if (L && !boCanJoin(L)) { flash(T('You have already played the boards of this table: go on at your own table.'), 4000); return; } }
+  await ctTakeSeat(BO + '|' + id + '|' + m[1] + '|' + m[2] + '|0');
+  // the partner is told on the table's chat
+  setTimeout(() => { const t = CT.tbl; if (t && t.id === id && typeof ctChPost === 'function') ctChPost(ctChTbl(t), { t: T("I'll play your convention card") + ' 🙂' }).then(() => ctChLoad()).catch(() => {}); }, 2500);
+}
+// a board finished: my count of the day (the next table goes on with new boards), and the other tables' result
+function boBoardDone(t, e) {
+  const off = +((t.plan && t.plan.boff) || 0), key = off + (+e.board || 0), my = boMy();
+  if (key > my.n) { my.n = key; try { localStorage.setItem('bp-bo', JSON.stringify(my)); } catch (x) {} SET.bo = { d: my.d, n: key }; Store.saveSettings(SET); save(); if (typeof Net !== 'undefined' && Net.cloudSync) setTimeout(() => Net.cloudSync(), 3000); }
+  try { if (G && G.deal && typeof SEEN !== 'undefined') { SEEN.add(E.dealKey(G.deal)); saveSeen(); } } catch (x) {}
+  CT.boE = e; setTimeout(() => boScore(e.board), 2500);
+}
+async function boScore(bn) {
+  const t = CT.tbl; if (!t || t.watch) return;
+  CT.boAt = 0; await boLoad(true).catch(() => {});
+  const L = (CT.all || {})[BO] || {}, me = L[t.id] && L[t.id].info; if (!me) return;
+  const by = {};   // key of the day → the tables' North-South scores
+  for (const [id, x] of Object.entries(L)) {
+    const i = x && x.info; if (!i || !i.bo || i.day !== me.day) continue;
+    const res = ((((x.run || {})[i.at] || {}).t || {})['0_0'] || {}).res || {};
+    for (const [b, v] of Object.entries(res)) if (v && !v.to && v.ns != null) (by[(+i.boff || 0) + +b] || (by[(+i.boff || 0) + +b] = [])).push({ id, ns: +v.ns || 0 });
+  }
+  const sg = t.seat % 2 === 0 ? 1 : -1, mine = (((((L[t.id].run || {})[me.at] || {}).t || {})['0_0'] || {}).res) || {};
+  let imp = 0, n = 0, last = null, lastN = 0;
+  for (const [b, v] of Object.entries(mine)) {
+    if (!v || v.ns == null) continue; const o = (by[(+me.boff || 0) + +b] || []).filter(z => z.id !== t.id); if (!o.length) continue;
+    const q = sg * E.imps((+v.ns || 0) - Math.round(o.reduce((s, z) => s + z.ns, 0) / o.length / 10) * 10); imp += q; n++;
+    if (+b === +bn) { last = { imp: q }; lastN = o.length; }
+  }
+  CT.sc = { pct: 0, imp, n, last };
+  // the player's card (rating, the master card): a Bridge Online board counts as an online board; against the other
+  // tables of the day when they have played it (else against the robot field, as every board)
+  const e = CT.boE; if (bn && e && +e.board === +bn) { CT.boE = null; e.kind = 'o'; e.tn = T('Bridge Online'); if (last) { e.boimp = last.imp; e.bon = lastN; e.imp = last.imp; }
+    try { Store.saveRec(e); save(); if (typeof scheduleSync === 'function') scheduleSync(); } catch (x) {} }
+  if (bn && last) flash(`🌐 ${T('{0} other tables played this board today', lastN)} · ${last.imp > 0 ? '+' : ''}${last.imp} IMP`, 6000);
+  else if (bn) flash(`🌐 ${T('No other table has played this board today yet')}`, 4000);
+  if (G && G.ct) render();
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-bojoin],[data-bosys],[data-bosysk],[data-bogo],[data-bopart],[data-bopartgo],[data-boback]'); if (!b) return;
+  if (b.dataset.bojoin) { boJoin(); return; }
+  if (b.dataset.bosys) { boSysPick(null); return; }
+  if (b.dataset.bosysk) { setSys(b.dataset.bosysk); Store.saveSettings(SET); save(); boSysPick(); return; }
+  if (b.dataset.bopart) { boPartnerAsk(b.dataset.bopart); return; }
+  if (b.dataset.bopartgo) { closeOv(); SET.boCard = SET.boCard || Date.now(); boPartner(b.dataset.bopartgo); return; }
+  if (b.dataset.boback) { boJoin(); return; }   // back to my table (when none of its next boards was played elsewhere), else a new one
+  if (b.dataset.bogo) { SET.boCard = Date.now(); Store.saveSettings(SET); save(); closeOv(); const th = CT.boThen; CT.boThen = null;
+    if (th && th.startsWith('p:')) boPartner(th.slice(2)); else if (th && th.startsWith('q:')) boPartnerAsk(th.slice(2)); else boJoin(); }
+});
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew],[data-boclose]'); if (!b) return;
   if (b.dataset.bonew) { boOpen(); return; }
@@ -29334,7 +29643,7 @@ document.addEventListener('click', ev => {
   const key = BO + '|' + b.dataset.boopen;
   boLoad(true).then(() => { if (ctFind(key)) ctShow(key); else flash(T('The online database could not be reached.'), 3000); });
 });
-setInterval(() => { if (document.body.classList.contains('athome') && !document.hidden) boLoad(); }, 30e3);
+setInterval(() => { if (document.body.classList.contains('athome') && !document.hidden) boLoad(); }, 15e3);
 setTimeout(() => boLoad(true), 4000);
 
 /* ---- talking during an online tournament (the user, 2026-12-26: "for the tournament's health"). With no change to the
@@ -29353,7 +29662,8 @@ const ctChHub = x => 'rl/room-98/' + ctChId('h|' + x.club + '|' + x.id + '|' + x
 async function ctChPost(path, o) {
   await ctSession();
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  await Net.Cloud.put(path + '/a/' + id, { s: JSON.stringify({ ...o, n: String(myNm() || '').slice(0, 20), k: ctMe(), at: Date.now() }) });
+  const bot = o.bot ? { n: String(o.bot).slice(0, 20), k: 'bot:' + ctMe() } : { n: String(myNm() || '').slice(0, 20), k: ctMe() }; delete o.bot;   // a robot's answer: under the robot's name
+  await Net.Cloud.put(path + '/a/' + id, { s: JSON.stringify({ ...o, ...bot, at: Date.now() }) });
 }
 async function ctChRead(path) {
   const r = await Net.Cloud.get(path + '/a?orderBy=' + encodeURIComponent('"$key"') + '&limitToLast=40');
@@ -29394,8 +29704,18 @@ function ctChatOpen() {
 async function ctChSay(o) {
   const t = CT.tbl; if (!t || t.watch) return;
   if (Date.now() - (CT.chAt || 0) < 1500) return; CT.chAt = Date.now();
-  try { await ctChPost(ctChTbl(t), o); await ctChLoad(); if (ui.overlay !== 'ctchat') ctChatOpen(); }
+  try { await ctChPost(ctChTbl(t), o); await ctChLoad(); if (ui.overlay !== 'ctchat') ctChatOpen(); if (o.t) boBotTalk(t, o.t); }
   catch (e) { flash(e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.'), 3000); }
+}
+// Bridge Online: a robot partner answers what the player wrote, in the player's own language (the user, 2026-12-27; the
+// robots' chat Worker, as at a table with robots); the answer goes on the table's chat under the robot's name
+async function boBotTalk(t, text) {
+  if (!t || t.key.split('|')[0] !== BO || typeof botAI !== 'function' || !G || !G.ct) return;
+  const ps = (t.seat + 2) % 4, s = t.seats && t.seats[ps]; if (!s || (s.k && ctPresent(s.k))) return;   // a real partner: no robot to answer
+  if (Date.now() - (CT.botAt || 0) < 8e3) return; CT.botAt = Date.now();
+  try { if (typeof BOT !== 'undefined' && BOT.chat) BOT.chat.push({ me: true, text }); const r = await botAI(ps, text); if (!r || !r.reply || CT.tbl !== t) return;
+    if (typeof BOT !== 'undefined' && BOT.chat) BOT.chat.push({ from: seatName(ps), text: r.reply });
+    await ctChPost(ctChTbl(t), { t: r.reply.slice(0, 200), bot: seatName(ps) }); await ctChLoad(); } catch (e) {}
 }
 // 🧑‍⚖️ calling the TD: a reason, then to the tournament's line and the administrator's messages
 function ctTdCallOpen() {
