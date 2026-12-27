@@ -180,7 +180,7 @@ async function evenings() {
         const hb = await get(x.p + '/hb') || {};
         for (const k of Object.keys(await get(x.p + '/kick') || {})) delete hb[k];   // a player taken off the table: the robots play the seat
         if (x.info && x.info.wait && !hb[x.info.wait]) continue;
-        if (seats && +seats._pause) continue;   // the director paused his test (⏸ while watching)   // Servet's test: nothing played before he sits down
+        if ((seats && +seats._pause) || Object.values(hb).some(v => v === -1)) continue;   // the director paused his test (⏸ while watching)   // Servet's test: nothing played before he sits down
         for (let ti = 0; ti < plan.rounds[r].length; ti++) {
           if (!ctTableEmpty(plan, r, ti, hb) || ctIdle(plan, r, ti)) continue;   // a table nobody sat at: not played
           const tb = tmap[r + '_' + ti] || {}, st = ctHeadStep(plan, r, tb.a, tb.res, ti); if (!st) continue;

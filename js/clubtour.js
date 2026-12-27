@@ -1314,10 +1314,10 @@ async function ctHeadTest() {
   CT.testBusy = true;
   try {
     const p = ctRunP(x); if (await Net.Cloud.get(p + '/plan/bpr') == null) return;   // deleted meanwhile
-    const pz = +await Net.Cloud.get(p + '/seats/_pause') || 0; CT.pause = { key: t.key, on: !!pz }; ctPauseBtn();   // the director paused the test: no robot plays
+    const hb = await Net.Cloud.get(p + '/hb') || {}, pz = ctPaused(hb, await Net.Cloud.get(p + '/seats/_pause')); CT.pause = { key: t.key, on: pz }; ctPauseBtn();   // the director paused the test: no robot plays
     if (pz) return;
     const tmap = await Net.Cloud.get(p + '/t') || {}, plan = ctFill(x.plan, tmap), r = ctCurRound(plan, tmap); if (r < 0) return;
-    const hb = await Net.Cloud.get(p + '/hb') || {}, mine = CT.tbl && !CT.tbl.watch ? CT.tbl.ti : -1;
+    const mine = CT.tbl && !CT.tbl.watch ? CT.tbl.ti : -1;
     try { for (const k of Object.keys(await Net.Cloud.get(p + '/kick') || {})) delete hb[k]; } catch (e) {}   // a player taken off: the robots play the seat now
     for (let ti = 0; ti < plan.rounds[r].length; ti++) {
       if (ti === mine && CT.tbl && CT.tbl.r === r) continue;   // my own table: I play it
@@ -1330,6 +1330,7 @@ async function ctHeadTest() {
   } catch (e) {} finally { CT.testBusy = false; }
 }
 setInterval(ctHeadTest, 3000);
+const ctPaused = (hb, sp) => !!(+sp || Object.values(hb || {}).some(v => v === -1));
 // ⏸ / ▶ for the director watching a test (the user, 2026-12-27: "it should not start before I sit down as a spectator; I pause it for screenshots")
 function ctPauseBtn() {
   const t = CT.tbl, x = t && t.watch && ctFind(t.key), on = !!(x && x.i && x.i.test && typeof Net !== 'undefined' && Net.isAdmin());
@@ -1340,16 +1341,11 @@ function ctPauseBtn() {
 }
 async function ctPauseSet(on) {
   const t = CT.tbl, x = t && ctFind(t.key); if (!x) return;
-  const q = ctRunP(x) + '/seats/_pause', v = on ? Date.now() : null;
-  const w = () => Net.Cloud.put(q, v);
+  // written as his own heartbeat −1 (hb/<his key>: any signed-in player writes his own, no password; the user: "no password question")
   try {
     await ctSession();
-    try { await w(); }
-    catch (e) {
-      let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (q) {}
-      if (!pw) pw = (prompt('🔑 ' + T('Club password')) || '').trim(); if (!pw) return;
-      await Net.Cloud.put('gate/csess/' + await Net.Cloud.uid(), { club: x.club, pw }); await w(); try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (q) {}
-    }
+    await Net.Cloud.put(ctRunP(x) + '/hb/' + ctMe(), on ? -1 : null);
+    if (!on) await Net.Cloud.put(ctRunP(x) + '/seats/_pause', null).catch(() => {});   // the test was made paused (ot-test)
     CT.pause = { key: t.key, on }; ctPauseBtn(); flash(on ? '⏸ ' + T('Paused') : '▶ ' + T('Continue'), 1500);
   } catch (e) { flash(T('Wrong password') + ' / ' + T('The online database could not be reached.'), 3000); }
 }
@@ -1703,7 +1699,7 @@ function ctApplyTo(idx) {
 // the clock on top of the screen: minutes left of this board (orange in the last minute, red when it is up)
 function ctClockDraw() {
   const t = CT.tbl; let el = $('ctClock');
-  const c = t && ctClockOn(t) ? ctClockNow(t) : null;
+  const c = t && (ctClockOn(t) || (t.watch && !String(t.key).startsWith(BO + '|'))) ? ctClockNow(t) : null;   // a watcher sees it too (the user, 2026-12-27: "no clock"); only the players' phones write time-outs
   if (!c) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'ctClock'; document.body.appendChild(el); }
   const left = c.st ? c.lim - (ctNowS(t) - c.st) : c.lim, s = Math.max(0, Math.ceil(left / 1000));
@@ -1711,7 +1707,7 @@ function ctClockDraw() {
   el.className = s <= 0 ? 'out' : s <= 60 ? 'warn' : '';
   const tb = $('table'), rc = tb && tb.getBoundingClientRect();   // in the green table's top left corner (the bar above is full)
   if (rc && rc.width) { el.style.top = Math.round(rc.top + 8) + 'px'; el.style.left = Math.round(rc.left + 8) + 'px'; }
-  if (s <= 60 && s > 0 && t.clkW !== G.ct.i) { t.clkW = G.ct.i; flash('⏱ ' + T('One minute left for this board'), 3000); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+  if (s <= 60 && s > 0 && t.clkW !== G.ct.i && !t.watch) { t.clkW = G.ct.i; flash('⏱ ' + T('One minute left for this board'), 3000); try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
 }
 setInterval(ctClockDraw, 1000);
 // the TD sets the minutes a board (TD panel)
