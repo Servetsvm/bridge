@@ -3,6 +3,8 @@
 /* ---- language: the screens are written in English; T() gives the Turkish, Norwegian, Spanish or French text ({0} = a value) ---- */
 const I18N = {
   tr: {
+    "No other table yet: scored against double dummy": "Henüz başka masa yok: double dummy'ye göre puanlandı",
+    "looking for a partner": "ortak arıyor",
     "I'll play your convention card": "Senin konvansiyon kartını oynayacağım",
     "Partner of {0}": "{0} ile ortak",
     "You have already played the boards of this table: go on at your own table.": "Bu masanın ellerini daha önce oynadın: kendi masanda devam et.",
@@ -746,6 +748,8 @@ const I18N = {
     "Pick at least one player": "En az bir oyuncu seç", "Invitations sent": "Davetler gönderildi", "The tournament has started": "Turnuva başladı", "This tournament has not started yet": "Bu turnuva henüz başlamadı",
   },
   no: {
+    "No other table yet: scored against double dummy": "Ingen andre bord ennå: regnet mot double dummy",
+    "looking for a partner": "ser etter makker",
     "I'll play your convention card": "Jeg spiller konvensjonskortet ditt",
     "Partner of {0}": "Makker med {0}",
     "You have already played the boards of this table: go on at your own table.": "Du har allerede spilt spillene ved dette bordet: fortsett ved ditt eget bord.",
@@ -1517,6 +1521,8 @@ const I18N = {
     "Pick at least one player": "Velg minst én spiller", "Invitations sent": "Invitasjonene er sendt", "The tournament has started": "Turneringen har startet", "This tournament has not started yet": "Denne turneringen har ikke startet ennå",
   },
   es: {
+    "No other table yet: scored against double dummy": "Aún no hay otra mesa: puntuado contra double dummy",
+    "looking for a partner": "busca compañero",
     "I'll play your convention card": "Jugaré tu tarjeta de convenciones",
     "Partner of {0}": "Compañero de {0}",
     "You have already played the boards of this table: go on at your own table.": "Ya jugaste las manos de esta mesa: sigue en tu propia mesa.",
@@ -2366,6 +2372,8 @@ const I18N = {
     "Start the tournament": "Empezar el torneo", "Cancel the tournament": "Cancelar el torneo", "Pick at least one player": "Elige al menos un jugador", "Invitations sent": "Invitaciones enviadas", "The tournament has started": "El torneo ha empezado", "This tournament has not started yet": "Este torneo aún no ha empezado",
   },
   fr: {
+    "No other table yet: scored against double dummy": "Pas encore d'autre table : marqué contre le double mort",
+    "looking for a partner": "cherche un partenaire",
     "I'll play your convention card": "Je jouerai ta carte de conventions",
     "Partner of {0}": "Partenaire de {0}",
     "You have already played the boards of this table: go on at your own table.": "Vous avez déjà joué les donnes de cette table : continuez à votre table.",
@@ -3215,6 +3223,8 @@ const I18N = {
     "Start the tournament": "Lancer le tournoi", "Cancel the tournament": "Annuler le tournoi", "Pick at least one player": "Choisissez au moins un joueur", "Invitations sent": "Invitations envoyées", "The tournament has started": "Le tournoi a commencé", "This tournament has not started yet": "Ce tournoi n’a pas encore commencé",
   },
   it: {
+    "No other table yet: scored against double dummy": "Ancora nessun altro tavolo: punteggio contro il double dummy",
+    "looking for a partner": "cerca un compagno",
     "I'll play your convention card": "Giocherò la tua carta delle convenzioni",
     "Partner of {0}": "Compagno di {0}",
     "You have already played the boards of this table: go on at your own table.": "Hai già giocato le smazzate di questo tavolo: continua al tuo tavolo.",
@@ -4064,6 +4074,8 @@ const I18N = {
     "Start the tournament": "Avvia il torneo", "Cancel the tournament": "Annulla il torneo", "Pick at least one player": "Scegli almeno un giocatore", "Invitations sent": "Inviti inviati", "The tournament has started": "Il torneo è iniziato", "This tournament has not started yet": "Questo torneo non è ancora iniziato",
   },
   de: {
+    "No other table yet: scored against double dummy": "Noch kein anderer Tisch: gegen Double Dummy gewertet",
+    "looking for a partner": "sucht einen Partner",
     "I'll play your convention card": "Ich spiele deine Konventionskarte",
     "Partner of {0}": "Partner von {0}",
     "You have already played the boards of this table: go on at your own table.": "Du hast die Boards dieses Tisches schon gespielt: spiel an deinem eigenen Tisch weiter.",
@@ -4913,6 +4925,8 @@ const I18N = {
     "Start the tournament": "Turnier starten", "Cancel the tournament": "Turnier absagen", "Pick at least one player": "Wähle mindestens einen Spieler", "Invitations sent": "Einladungen gesendet", "The tournament has started": "Das Turnier hat begonnen", "This tournament has not started yet": "Dieses Turnier hat noch nicht begonnen",
   },
   ru: {
+    "No other table yet: scored against double dummy": "Других столов пока нет: счёт по double dummy",
+    "looking for a partner": "ищет партнёра",
     "I'll play your convention card": "Я буду играть по твоей конвенционной карте",
     "Partner of {0}": "Партнёр {0}",
     "You have already played the boards of this table: go on at your own table.": "Вы уже играли сдачи этого стола: продолжайте за своим столом.",
@@ -5762,6 +5776,8 @@ const I18N = {
     "Start the tournament": "Начать турнир", "Cancel the tournament": "Отменить турнир", "Pick at least one player": "Выберите хотя бы одного игрока", "Invitations sent": "Приглашения отправлены", "The tournament has started": "Турнир начался", "This tournament has not started yet": "Этот турнир ещё не начался",
   },
   pl: {
+    "No other table yet: scored against double dummy": "Jeszcze brak innego stołu: liczone względem double dummy",
+    "looking for a partner": "szuka partnera",
     "I'll play your convention card": "Zagram twoją kartą konwencyjną",
     "Partner of {0}": "Partner {0}",
     "You have already played the boards of this table: go on at your own table.": "Już grałeś rozdania tego stołu: graj dalej przy swoim stole.",
@@ -6611,6 +6627,8 @@ const I18N = {
     "Start the tournament": "Rozpocznij turniej", "Cancel the tournament": "Odwołaj turniej", "Pick at least one player": "Wybierz co najmniej jednego gracza", "Invitations sent": "Zaproszenia wysłane", "The tournament has started": "Turniej się rozpoczął", "This tournament has not started yet": "Ten turniej jeszcze się nie rozpoczął",
   },
   zh: {
+    "No other table yet: scored against double dummy": "还没有其他牌桌：按双明手计分",
+    "looking for a partner": "正在找搭档",
     "I'll play your convention card": "我会按你的约定卡打",
     "Partner of {0}": "{0} 的搭档",
     "You have already played the boards of this table: go on at your own table.": "你已经打过这张牌桌的牌：请在你自己的牌桌继续。",
@@ -7460,6 +7478,8 @@ const I18N = {
     "Start the tournament": "开始比赛", "Cancel the tournament": "取消比赛", "Pick at least one player": "至少选择一名玩家", "Invitations sent": "邀请已发送", "The tournament has started": "比赛已开始", "This tournament has not started yet": "比赛尚未开始",
   },
   sv: {
+    "No other table yet: scored against double dummy": "Inget annat bord ännu: räknat mot double dummy",
+    "looking for a partner": "söker partner",
     "I'll play your convention card": "Jag spelar ditt konventionskort",
     "Partner of {0}": "Partner med {0}",
     "You have already played the boards of this table: go on at your own table.": "Du har redan spelat given vid det här bordet: fortsätt vid ditt eget bord.",
@@ -9197,6 +9217,8 @@ const I18N = {
     "Choose a system": "Välj system",
   },
   fi: {
+    "No other table yet: scored against double dummy": "Ei vielä muita pöytiä: pisteytetty double dummyä vastaan",
+    "looking for a partner": "etsii partneria",
     "I'll play your convention card": "Pelaan sinun sopimuskortillasi",
     "Partner of {0}": "Partnerina: {0}",
     "You have already played the boards of this table: go on at your own table.": "Olet jo pelannut tämän pöydän jaot: jatka omassa pöydässäsi.",

@@ -3417,3 +3417,9 @@ body.homev2 .bopl .btn{min-height:36px;padding:4px 10px;font-size:14px;white-spa
 body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
 .sheet[data-ov="bosys"] .bosysseg{flex-wrap:wrap}
 .sheet[data-ov="bosys"] .bogo{font-size:21px;min-height:62px}
+/* Bridge Online: my boards, a board opens with the others' results and the hands */
+.bomine tr.bor { cursor: pointer; }
+.bomine tr.bor.on td { background: #fff4cf; }
+.bomine tr.bodet > td { background: #fbf8ef; padding: 8px 6px 12px; }
+.bomine tr.bodet .deal { margin: 8px auto; }
+body.dark .bomine tr.bor.on td, body.dark .bomine tr.bodet > td { background: #2a2f25; }
