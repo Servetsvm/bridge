@@ -28201,10 +28201,19 @@ async function ctHomeLoad() {
   try { await Net.Cloud.uid(); } catch (e) { return; }
   CT.all = CT.all || {};
   for (const c of C) { try { const v = await Net.Cloud.get('ot/' + encodeURIComponent(c)); if (v) CT.all[c] = v; else delete CT.all[c]; } catch (e) {} }
+  ctContSave();
   ctRemind(); if (typeof render === 'function' && !ui.overlay) render();
   for (const x of ctList()) if (x.i.mem && !x.plan && x.d <= Date.now() && Date.now() - x.d < 3 * 3600e3) ctEnsurePlan(x);
 }
-setTimeout(ctHomeLoad, 6000); setInterval(ctHomeLoad, 4 * 60e3);
+/* The always-open tournament's home tile is drawn at once from the last copy (the user, 2026-12-27: the old Bridge Online
+   button showed first, then turned into Alanya Online): only the cont tournaments' info and sign-ups, refreshed on every load. */
+function ctContSave() {
+  const o = {};
+  for (const [c, v] of Object.entries(CT.all || {})) for (const [id, t] of Object.entries(v || {})) if (t && t.info && t.info.cont) (o[c] = o[c] || {})[id] = { info: t.info, pairs: t.pairs || null, seek: t.seek || null };
+  try { localStorage.setItem('bp-otcont', JSON.stringify(o)); } catch (e) {}
+}
+try { const o = JSON.parse(localStorage.getItem('bp-otcont') || '{}'); if (Object.keys(o).length) CT.all = CT.all || {}; for (const [c, v] of Object.entries(o)) if (!CT.all[c]) CT.all[c] = v; } catch (e) {}
+setTimeout(ctHomeLoad, 1500); setInterval(ctHomeLoad, 4 * 60e3);
 /* Back at your table by itself (the user, 2026-12-13): a members' tournament you are registered in is running and this phone
    is not at its table (the app was closed, the phone dropped, it just started): you sit down again — the robot that played
    your seat finishes the board it is on, then the seat is yours. Not after you left the table yourself (until the app is opened again). */
