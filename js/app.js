@@ -1444,7 +1444,7 @@ function renderBar() {
   const per = Store.periods(HIST)[0];
   // at an online table the box shows the table score (North-South against East-West), not your own day
   const tblScore = online() && typeof Net !== "undefined" && Net.st.on ? (Net.st.score || { ns: 0, ew: 0, n: 0 }) : null;
-  const cts = G && G.ct && typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch ? CT.sc : null;   // a club table: the tournament's score, not your day
+  const cts = G && G.ct && typeof CT !== 'undefined' && CT.tbl ? (CT.tbl.watch ? { n: 0, watch: 1 } : CT.sc) : null;   // a club table: the tournament's score, not your day (watching: the tournament's boards, the user 2026-12-27)   // a club table: the tournament's score, not your day
   // a score box as a small table: a title strip, label – value rows (plus green, minus red), a line under it
   const sv = v => v == null ? '<span class="sv">—</span>' : `<span class="sv${v > 0 ? ' pos' : v < 0 ? ' neg' : ''}">${fmtSigned(Math.round(v * 10) / 10)}</span>`;
   const sbox = (tag, id, title, rows, foot) => `<${tag} class="box sbox"${id ? ` id="${id}" title="${title}"` : ''}><small>${title}</small>${rows.map(([l, v]) => `<span class="srow"><span class="sl">${l}</span>${v}</span>`).join('')}${foot ? `<span class="sf">${foot}</span>` : ''}</${tag}>`;

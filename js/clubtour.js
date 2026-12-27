@@ -1074,7 +1074,7 @@ const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T
 async function ctMineOpen() {
   const t = CT.tbl; if (!t) return; const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
   try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && x && raw.run && raw.run[x.d]) raw.run[x.d].t = tm || {}; } catch (e) {}
-  ctShowResults(c, i, x && x.d, 'mine');
+  ctShowResults(c, i, x && x.d, t.watch ? 'boards' : 'mine');   // watching: every board played so far
 }
 function ctShowResults(club, id, d, tab, only) {
   const x = ctRuns(club).find(y => y.id === id && (!d || y.d === +d)); if (!x) { flash(T('No results yet.'), 2000); return; }

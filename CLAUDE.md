@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1115`, kulüpler `kulup-v394`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1116`, kulüpler `kulup-v394`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1115`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- Turnuvayı izlerken üstteki skor kutusu oyuncunun kendi günü (Sen · Bugün) idi, dokununca bir şey açılmıyordu (kullanıcı): izleyende de 🏆 Turnuva kutusu (`cts` watch), dokununca turnuvanın oynanan bütün boardları (`ctMineOpen` → 'boards' sekmesi). v1116.
 - Duraklatma şifre soruyordu (kullanıcının ekranı): artık yöneticinin kendi `hb/<anahtar>` kaydına −1 yazılır (her girişli oyuncu kendi hb'sini yazar; `ctPaused`: hb'de −1 ya da eski `seats/_pause`), runner.js de buna bakar, ot-test `hb/servet = -1` ile açar. İzleyen de ⏱ board sayacını görür (kullanıcı: "sayaç yok"; zaman aşımını yine yalnız oyuncuların telefonu yazar). v1115.
 - Yöneticinin deneme turnuvası kartı (plan henüz yazılmamışken) kayıt ekranı açıyordu (kullanıcının ekranı: İzle yok): `ctShowMem` testte yöneticiye kayıt yerine kısa ekran (çiftler, başlamaya kalan süre, 👁 İzle `data-ctwatchgo` → planı yazar, İzle sekmesi). v1114.
 - Deneme turnuvasında ⏸ Duraklat / ▶ Devam (kullanıcı: "ben izleyici olarak girmeden başlamasın, ekran görüntüsü için durdurayım"): yönetici test masasını izlerken altta büyük düğme (`ctPauseBtn`/`ctPauseSet`, `run/<d>/seats/_pause`, kulüp şifresiyle csess gerekirse); duraklatılınca ne izleyen uygulama (`ctHeadTest`) ne GitHub (runner.js) robot oynatır; ot-test `bots=1` testi duraklatılmış açar (▶ basınca başlar). v1113.
