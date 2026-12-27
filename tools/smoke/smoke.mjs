@@ -57,10 +57,10 @@ try {
         if (G.phase === 'play') { const g = G.play; if (g.trick.length < 4 && g.turn >= 0 && userControls(g.turn) && g.hands[g.turn].length) { const c = E.aiPlay(g, g.turn, { budget: 60, maxSamples: 12, cap: 600 }); playCard(g.turn, c); } }
       }
       const bar = document.getElementById('bar'), table = document.getElementById('table');
-      return { phase: G.phase, saved: HIST.length > h0, ns: G.result && G.result.ns, passed: !!(G.result && G.result.passed), bar: !!(bar && bar.offsetHeight > 20), table: !!(table && table.offsetHeight > 100), cards: document.querySelectorAll('.card').length };
+      return { phase: G.phase, saved: HIST.length > h0, ns: G.result && G.result.ns, passed: !!(G.result && G.result.passed), bar: !!(bar && bar.offsetHeight > 20), table: !!(table && table.offsetHeight > 100), cards: document.querySelectorAll('.card').length, why: G.phase === 'done' ? '' : (() => { try { const g = G.play; return JSON.stringify({ deal: G.deal && E.toPbn ? E.toPbn(G.deal) : G.deal, auc: G.auction.map(e => e.call), turn: g && g.turn, trick: g && g.trick, tricks: g && g.tricks && g.tricks.length, ctl: g && g.turn >= 0 ? userControls(g.turn) : null, ov: ui.overlay, claim: !!ui.claim, status: (document.getElementById('status') || {}).innerText }).slice(0, 1500); } catch (e) { return 'dump failed: ' + e.message; } })() };
     }, start.h0);
     const s = ((Date.now() - t0) / 1000).toFixed(0);
-    if (res.phase !== 'done') throw new Error(`board ${n}: not finished in 6 minutes (phase ${res.phase})`);
+    if (res.phase !== 'done') throw new Error(`board ${n}: not finished in 6 minutes (phase ${res.phase}) ${res.why}`);
     if (!res.saved) throw new Error(`board ${n}: the result was not saved`);
     if (!res.bar || !res.table) throw new Error(`board ${n}: the screen is broken (bar ${res.bar}, table ${res.table})`);
     console.log(`smoke: board ${n} played in ${s} s — ${res.passed ? 'passed out' : 'NS ' + res.ns}`);

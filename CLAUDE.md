@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1107`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- GitHub'dan "❌ Otomatik test: HATA" (kullanıcı): 6e22e83'ün smoke testinde 1. board 6 dk'da bitmedi (phase play); o commit yalnız çeviri, önceki ve sonraki çalışmalar geçti, yerelde de geçiyor → seyrek takılma, nedeni bilinmiyor. smoke.mjs artık takılınca durumu yazar (deal, açık artırma, sıra, löve, userControls, pencere, durum satırı); bir daha olursa iş günlüğüne bak.
 - Masada başka oyuncunun isim etiketine (ve açık artırma tablosu başlığındaki adına) dokununca o oyuncunun konvansiyon kartı (kullanıcı): `seatCard(seat)` (app.js, `data-seatcard`, pencere `seatcard`): teklifleri okunan kart `G.cards` (online turnuvada 4 kart, diğer masalarda taraf kartı): temel sistem + açık konvansiyonlar (dokununca açıklama), Ortak/Rakip. 2 yazı TR/NO. Smoke geçti. v1107.
 - Üye online turnuvası kayıt ekranında 👥 Kayıtlı çiftler (kim kiminle) ve 🔎 Ortak arayanlar listesi artık ilk adımda da ("Kulüp listesinde sen hangisisin?", ad listesinin altında) ve ortağın kart adımında görünür (kullanıcı: Alanya kayıtları başladı, oyuncular da görsün; diğer adımlarda zaten vardı). v1106.
 - Norveççede yine **Monrad** (kullanıcı): js/lang.js NO `Swiss` ve kulupler/lang/no.js eski haline döndü; öbür diller Swiss. v1105 / kulup-v394.
