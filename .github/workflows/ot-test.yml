@@ -21,7 +21,11 @@ on:
         required: false
         default: "10"
       bots:
-        description: "1 = robots only, four pairs (create)"
+        description: "robot pairs (create): 1 = four, or a number"
+        required: false
+        default: "0"
+      play:
+        description: "1 = Servet plays too (create)"
         required: false
         default: "0"
       info:
@@ -49,3 +53,4 @@ jobs:
           BOTS: ${{ github.event.inputs.bots }}
           ID: ${{ github.event.inputs.id }}
           INFO: ${{ github.event.inputs.info }}
+          PLAY: ${{ github.event.inputs.play }}

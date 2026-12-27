@@ -69,7 +69,8 @@ const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice
    time-out (to: 1, lim: the minutes) into the list; it counts if the server's time shows the board really was over its
    time. Then the board ends: the side that used more of its time (the time from one action to the next is its mover's)
    gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
-const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 5)) * 60e3 - 15e3);
+const CT_GAP = 10e3;   // the result shown, then the next board's hands
+const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 6)) * 60e3 - 15e3);
 const ctClaimV = (g, a) => !!(a && a.ok === 1 && a.cl != null && (a.cs === 0 || a.cs === 1) && g && !g.trick.length && g.hands[g.turn] && a.l === g.hands[g.turn].length && a.l > 0 && a.cl >= 0 && a.cl <= a.l);   // an accepted claim (the user, 2026-12-26): every reader takes it the same way
 const ctClaimDo = (g, a) => { g.tricks[a.cs] += a.cl; g.tricks[1 - a.cs] += a.l - a.cl; g.hands = g.hands.map(() => []); g.claimed = 1; };
 // the list as it counts: a take-back the other side accepted ({s, uk: from, ok: 1}) cancels every action from 'from' up to it
@@ -83,10 +84,10 @@ function ctLine(L, plan, r, ti) {
   L = ctEff(L);
   const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
   for (const bn of ctBoards(plan, r, ti)) {
-    const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [], b = { bn, st: last, sum: [0, 0], to: null, over: false, auc, deal };
+    const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [], b = { bn, st: last ? last + CT_GAP : 0, sum: [0, 0], to: null, over: false, auc, deal };   // the clock starts when the hands open: after the last board's 10-second result (the user, 2026-12-27), or at this board's first call if sooner
     out.push(b);
-    let prev = last;
-    const credit = (a, side) => { const ts = +a.ts || 0; if (!ts) return; if (!b.st) { b.st = ts; prev = ts; } b.sum[side] += Math.max(0, ts - prev); prev = ts; last = ts; };
+    let prev = b.st || last;
+    const credit = (a, side) => { const ts = +a.ts || 0; if (!ts) return; if (!b.st) { b.st = ts; prev = ts; } else if (ts < b.st) { b.st = ts; prev = ts; } b.sum[side] += Math.max(0, ts - prev); prev = ts; last = ts; };
     const tout = (a, side) => { if (!CT_TO(a, b.st)) return false; b.sum[side] += Math.max(0, +a.ts - prev); const f = b.sum[0] > b.sum[1] ? 0 : b.sum[1] > b.sum[0] ? 1 : side; b.to = f === 0 ? ['A-', 'A+'] : ['A+', 'A-']; b.over = true; b.toI = i; last = +a.ts; return true; };
     for (; i < L.length && !E.auctionOver(auc); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, (dl + auc.length) % 2)) { i++; break; } continue; } if (a.c != null && a.s === (dl + auc.length) % 4 && E.isLegal(auc, a.s, a.c)) { auc.push({ seat: a.s, call: a.c }); credit(a, a.s % 2); } }
     if (b.to) continue;

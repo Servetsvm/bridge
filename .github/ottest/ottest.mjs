@@ -17,11 +17,13 @@ if (MODE === 'create') {
   await put(`${bm}/otBak/${id}`, { at: Date.now(), d: JSON.stringify(bak) });
   const ni = { ...info, n: 'Test · ' + info.n, at: Date.now() + min * 60e3, test: 1 }; delete ni.rep; delete ni.page;
   await put(`ot/${C}/${id}/info`, ni);
-  if (process.env.BOTS === '1') {   // robots only: four pairs nobody owns, the director watches (the user, 2026-12-27)
-    const N = [['Feride', 'Rasim'], ['Nevin', 'Tayfun'], ['Solveig', 'Torleif'], ['Matilda', 'Rupert']];
-    await put(`ot/${C}/${id}/run/${ni.at}/hb/servet`, -1);   // nothing played until he presses ▶ while watching
-    for (let k = 0; k < N.length; k++) await put(`ot/${C}/${id}/pairs/bot${k}`, { a: N[k][0], b: N[k][1], ka: '', kb: '', d: ni.at, ts: Date.now() });
+  const nb = process.env.BOTS === '1' ? 4 : Math.max(0, Math.min(15, +process.env.BOTS || 0));   // robot pairs nobody owns (the user, 2026-12-27: "4½ tables, I play too")
+  if (nb) {
+    const N = ['Feride', 'Rasim', 'Nevin', 'Tayfun', 'Solveig', 'Torleif', 'Matilda', 'Rupert', 'Ragnhild', 'Eivind', 'Imogen', 'Barnaby', 'Sigrid', 'Selma', 'Leyla', 'Haldun', 'Nermin', 'Cevdet', 'Perihan', 'Necdet', 'Gülten', 'Rıza', 'Muazzez', 'Şevket', 'Hikmet', 'Saadet', 'Tülin', 'Fikret', 'Mübeccel', 'Ziya'];
+    if (process.env.PLAY !== '1') await put(`ot/${C}/${id}/run/${ni.at}/hb/servet`, -1);   // only watching: nothing played until he presses ▶
+    for (let k = 0; k < nb; k++) await put(`ot/${C}/${id}/pairs/bot${k}`, { a: N[2 * k], b: N[2 * k + 1], ka: '', kb: '', d: ni.at, ts: Date.now() + k });
   }
+  if (process.env.PLAY === '1') await put(`ot/${C}/${id}/seek/servet`, { n: 'Servet', d: ni.at, ts: Date.now() + 99 });   // he plays too: a robot partner, his pair the last
   console.log('TEST', id, 'starts', new Date(ni.at).toISOString(), 'mov', ni.mov, 'sys', ni.sys);
 } else if (MODE === 'delete') {
   const L = await get(`ot/${C}`) || {};
