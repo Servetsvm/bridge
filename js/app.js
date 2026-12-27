@@ -883,7 +883,7 @@ function makeCall(seat, call, m, al) {
   if (!m) m = E.explainCall(G.auction, seat, call, G.cards);
   // while practising: what the system (the robot's own choice) bids here, to look back on when the board ends
   let sg = null;
-  if (pracList().length && !online() && !G.tour && !G.ct && actor(seat) !== 'robot') { const r = E.aiBid(G.auction, seat, G.deal[seat], G.cards); sg = { c: r.call, cv: (r.m && r.m.cv) || '', t: (r.m && r.m.t) || '' }; }
+  if (pracList().length && !online() && !G.tour && !G.ct && actor(seat) !== 'robot') { const r = E.aiBid(G.auction, seat, G.deal[seat], G.cards, G.board); sg = { c: r.call, cv: (r.m && r.m.cv) || '', t: (r.m && r.m.t) || '' }; }
   G.auction.push(al ? { seat, call, m, al: String(al).slice(0, 120) } : { seat, call, m });
   if (sg) G.auction[G.auction.length - 1].sg = sg;
   if (G.ct) ctAct({ s: seat, c: call });   // a club table: the call goes to the table in the database
@@ -1015,7 +1015,7 @@ function tick() {
   const robot = s => G.ct ? ctRobotHere(s) : online() ? Net.owner(s) === "robot" : (G.phase === "bid" ? G.watch || s !== U() : !userControls(s));
   if (G.phase === "bid") {
     const t = bidTurn();
-    if (robot(t)) timer = setTimeout(() => { const r = E.aiBid(G.auction, t, G.deal[t], G.cards); makeCall(t, r.call, r.m); }, delay());
+    if (robot(t)) timer = setTimeout(() => { const r = E.aiBid(G.auction, t, G.deal[t], G.cards, G.board); makeCall(t, r.call, r.m); }, delay());
   } else if (G.phase === 'play') {
     const g = G.play;
     if (g.trick.length === 4) timer = setTimeout(collectTrick, Math.max(700, delay() + 300));
@@ -1615,7 +1615,7 @@ function layoutFans() {
 function pracHintHtml() {
   if (!SET.pracHint || !pracList().length || online() || G.tour || G.phase !== 'bid' || bidTurn() !== U()) return '';
   const key = G.id + ':' + G.auction.length;
-  if (!ui.pracOpp || ui.pracOpp.key !== key) { const r = E.aiBid(G.auction, U(), G.deal[U()], G.cards); ui.pracOpp = { key, on: !!(r.m && pracList().includes(r.m.cv)) }; }
+  if (!ui.pracOpp || ui.pracOpp.key !== key) { const r = E.aiBid(G.auction, U(), G.deal[U()], G.cards, G.board); ui.pracOpp = { key, on: !!(r.m && pracList().includes(r.m.cv)) }; }
   return ui.pracOpp.on ? `<div class="prhint">📚 ${T('A convention you are practising can be used here')}</div>` : '';
 }
 function renderBidbox() {
@@ -1724,7 +1724,7 @@ function teachTip() {
   if (!teachOn() || !G) return '';
   const st = Net.st, human = s => st.seats[s] && st.seats[s] !== 'host';
   let k = '', f = null;
-  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
+  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards, G.board), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
   else if (G.phase === 'play' && G.play.trick.length < 4) { const s = G.play.turn, o = Net.owner(s); if (o !== 'robot' && o !== 'host' && !userControls(s)) { k = 'p' + G.id + ':' + G.play.history.length + ':' + G.play.trick.length; f = () => { const c = E.aiPlay(G.play, s); return `${SEAT[s]}: ${symText(esc(RTXT[R(c)] + SUIT[S(c)]))}`; }; } }
   if (!k) return '';
   if (ui.teachK !== k) { ui.teachK = k; try { ui.teachV = f(); } catch (e) { ui.teachV = ''; } }
@@ -3129,6 +3129,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 1128, tr: 'Robotlar artık zona bakar: kendileri zonlu, rakip zonsuzken zayıf elle (≤9 puan) ortağın majöründe 4’e atlamaz, ortağın araya girişinde 4. seviyede zayıf elle (≤7 puan) yarışmaz (B5: ♠T9864 ♥J8 ♦8 ♣KQ542 zonlu 4♠ dedi, −500). 6 sistem × 40000 el: 129 kontrat, +1111 IMP, 12 ölçümün hepsi artı.', en: 'The robots now look at the vulnerability: vulnerable against not, a weak hand (≤9 HCP) no longer jumps to four of partner\'s major and a weak hand (≤7 HCP) no longer competes at the four level over partner\'s overcall (B5: ♠T9864 ♥J8 ♦8 ♣KQ542 bid 4♠ vulnerable, −500). 6 systems × 40000 deals: 129 contracts, +1111 IMP, all 12 runs positive.' },
   { v: 1127, tr: '2SA açışına Stayman sonrası majör uyumunda 5’li kozla kısa renk de sayılır: 11-12 puan + tekli/şikanla doğrudan küçük şlem (2SA–3♣–3♠ ile ♠KQ854 ♥8632 ♦AK3 ♣8, 12 puan: 6♠; eskiden 4♠, 7♠ çıkıyordu). Bu tür 150 elde 6M 4M’den +1219 IMP (131 kazanç / 19 kayıp); 3 sistem × 20000 rastgele elde başka değişiklik yok.', en: 'After Stayman over a 2NT opening, with a major fit and five trumps a short suit counts too: 11-12 HCP and a singleton or void bid the small slam directly (2NT–3♣–3♠ with ♠KQ854 ♥8632 ♦AK3 ♣8, 12 HCP: 6♠; before 4♠, and 7♠ made). On 150 such deals 6M beats 4M by 1219 IMP (131 won / 19 lost); 3 systems × 20000 random deals: nothing else changed.' },
   { v: 1081, tr: 'Ortağın 2♣–2♦–3SA’sından (25-27 dengeli) sonra 6+ minörü (en az bir büyük onörle) ve 4’lü majörü olmayan cevapçı 6 minör der (♠T74 ♥T94 ♦– ♣K987643, 3 puan: 6♣). Bu tür 452 elde 6m 3SA’dan +2652 IMP (6’lı: 213 kazanç / 77 kayıp, 7’li: 136 / 11); 7 sistem × 40000 el: 3 kontrat, +19 IMP.', en: 'After partner\'s 2♣–2♦–3NT (25-27 balanced), responder with a six-card or longer minor (with an honour) and no four-card major bids six of the minor (♠T74 ♥T94 ♦– ♣K987643, 3 HCP: 6♣). On 452 such deals 6m beats 3NT by 2652 IMP (6 cards: 213 won / 77 lost, 7 cards: 136 / 11); 7 systems × 40000 deals: 3 contracts, +19 IMP.' },
   { v: 1080, tr: '1SA açışına Stayman sonrası majör uyumu yoksa iyi 6’lı minörle (en az 3 büyük onör) 13-14 puan 4SA şlem daveti, 15-17 puan doğrudan 6SA (1SA–2♣–2♦ ile ♠K ♥KQT4 ♦AJT942 ♣T3: 4SA, 16 puanlı açıcı 6SA). 7 sistem × 60000 el: 2 kontrat, 0 IMP (çok nadir el).', en: 'After Stayman over 1NT with no major fit, a good six-card minor (three of the top five honours) makes 13-14 HCP a quantitative 4NT and 15-17 HCP a direct 6NT (1NT–2♣–2♦ with ♠K ♥KQT4 ♦AJT942 ♣T3: 4NT, a 16-point opener bids 6NT). 7 systems × 60000 deals: 2 contracts, 0 IMP (a rare hand).' },
@@ -4759,7 +4760,7 @@ document.addEventListener('click', ev_ => {
     case 'bHint':
       if (G.pz && G.pz.first) { flash('🧩 ' + T('No hints in the puzzle'), 1800); break; }
       if (guest() && G.phase === "play") { if (userControls(G.play.turn) && G.play.trick.length < 4) Net.send({ t: "hint" }); break; } // the host works it out
-      if (G.phase === 'bid' && bidTurn() === U()) { ui.hintBid = E.aiBid(G.auction, U(), G.deal[U()], G.cards); SET.expl = true; render(); }
+      if (G.phase === 'bid' && bidTurn() === U()) { ui.hintBid = E.aiBid(G.auction, U(), G.deal[U()], G.cards, G.board); SET.expl = true; render(); }
       else if (G.phase === 'play' && userControls(G.play.turn) && G.play.trick.length < 4) { ui.hintCard = E.aiPlay(G.play, G.play.turn); render(); }
       break;
     case "bClaim": claim(); break;

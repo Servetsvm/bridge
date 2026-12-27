@@ -1326,7 +1326,7 @@ function ctHeadStep(plan, r, list, res, ti, opt) {
       return { res: b.bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(b.bn, c.level, c.strain, c.dbl, c.decl, tr) } };
     }
     ctFresh();
-    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
+    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards, b.bn); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
     return { n: L.length, a: { s: b.turn, k: E.aiPlay(b.g, b.turn, opt), ts: { '.sv': 'timestamp' } } };
   }
   return null;
@@ -1664,6 +1664,7 @@ function ctTdPanel(key, err) {
   openOv('cttd', `<h2>🧑‍⚖️ ${T('TD panel')} <small>${esc(x.i.n || '')}</small></h2>
     <div class="ctmsec">🧑‍⚖️ ${T('Calls')}</div><div class="ctchl">${calls}</div>
     <div class="ctmsec">⏱ ${T('Time a board')}</div><div class="ctbtrow">${[3, 4, 5, 6, 7, 8, 10].map(m => `<button class="btn${(+x.i.bt || 6) === m ? ' new' : ''}" data-ctbt="${esc(key)}#${m}">${m} ${T('min')}</button>`).join('')}</div>
+    ${x.d > Date.now() && !x.plan && !x.wait ? `<div class="ctmsec">⏰ ${T('Start')}: ${esc(ctWhen(x.d))}</div><div class="ctbtrow">${[5, 10, 15].map(m => `<button class="btn" data-ctdelay="${esc(key)}#${m}">+${m} ${T('min')}</button>`).join('')}</div>` : ''}
     <div class="ctmsec">📣 ${T('Announcement to every table')}</div>${ann}
     <textarea id="ctAnnIn" class="tok wide" maxlength="200" rows="2" placeholder="${T('e.g. Round 3 starts in 5 minutes')}"></textarea>
     ${pw || own ? '' : `<input id="ctAnnPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}
@@ -1671,6 +1672,24 @@ function ctTdPanel(key, err) {
     <div class="row2"><button class="btn new" data-ctann="${esc(key)}">📣 ${T('Send to every table')}</button><button class="btn closeb" data-ctchclose="1">${T('Close')}</button></div>`);
   const i = $('ctAnnIn'); if (i && keep) i.value = keep;
   if (!CT.calls || !CT.calls[key]) ctChRead(ctChHub(x)).then(L => { CT.calls = CT.calls || {}; CT.calls[key] = L.filter(m => m.ty === 'call'); if (ui.overlay === 'cttd' && CT.tdKey === key) ctTdPanel(key); }).catch(() => {});
+}
+// the start put off by a few minutes (the user, 2026-12-27: "5 dk uzat"): the start and every sign-up for it move together
+async function ctDelay(key, m) {
+  const x = ctFind(key); if (!x || x.plan || !(x.d > Date.now())) return;
+  const pe = $('ctAnnPw'); let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {} if (pe && pe.value.trim()) pw = pe.value.trim();
+  const D = x.d, at = D + m * 60e3, t = (CT.all[x.club] || {})[x.id] || {}, base = ctPath(x, '');
+  const go = async () => {
+    if (!x.i.cont) await Net.Cloud.put(base + '/info/at', at);
+    for (const [k, p] of Object.entries(t.pairs || {})) if (p && +p.d === D) await Net.Cloud.put(base + '/pairs/' + k + '/d', at);
+    for (const [k, p] of Object.entries(t.seek || {})) if (p && +p.d === D) await Net.Cloud.put(base + '/seek/' + k + '/d', at);
+  };
+  try {
+    await ctSession();
+    try { await go(); }
+    catch (e) { if (!pw) throw e; await Net.Cloud.put('gate/csess/' + await Net.Cloud.uid(), { club: x.club, pw }); await go(); try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (q) {} }
+    try { await Net.Cloud.put(ctRunP({ ...x, d: at }) + '/ann', { s: '⏰ ' + T('Start') + ': ' + ctWhen(at), at: Date.now(), n: String(myNm() || '').slice(0, 20) }); } catch (e) {}
+    await ctLoad(true); flash('✅ ⏰ ' + ctWhen(at), 3000); ctTdPanel(x.club + '|' + x.id);
+  } catch (e) { ctTdPanel(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
 }
 async function ctAnnSend(key) {
   const x = ctFind(key), el = $('ctAnnIn'); if (!x || !el) return;
@@ -1699,7 +1718,7 @@ async function ctAnnCheck(t) {
   if (Date.now() - a.at < 30 * 60e3) ctAnnShow(a);
 }
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-ctph],[data-ctchsend],[data-ctchclose],[data-cttdcall],[data-cttdw],[data-cttdp],[data-ctann],[data-ctchat]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-ctph],[data-ctchsend],[data-ctchclose],[data-cttdcall],[data-cttdw],[data-cttdp],[data-ctann],[data-ctchat],[data-ctdelay]'); if (!b) return;
   ev.preventDefault(); ui.menu = false;
   if (b.dataset.ctph != null) ctChSay({ p: +b.dataset.ctph });
   else if (b.dataset.ctchsend) { const i = $('ctChIn'), s = i ? i.value.replace(/\s+/g, ' ').trim().slice(0, 200) : ''; if (s && ctFree()) { i.value = ''; ctChSay({ t: s }); } }
@@ -1709,6 +1728,7 @@ document.addEventListener('click', ev => {
   else if (b.dataset.cttdp) ctTdPanel(b.dataset.cttdp);
   else if (b.dataset.ctann) ctAnnSend(b.dataset.ctann);
   else if (b.dataset.ctchat) ctChatOpen();
+  else if (b.dataset.ctdelay) { const [k, m] = b.dataset.ctdelay.split('#'); ctDelay(k, +m); }
 });
 
 /* ---- the board clock at the table (ctLine): shown on top, and the time-out written when it is up ---- */

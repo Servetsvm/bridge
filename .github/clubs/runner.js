@@ -115,7 +115,7 @@ function ctHeadStep(plan, r, list, res, ti, opt) {
       return { res: b.bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(b.bn, c.level, c.strain, c.dbl, c.decl, tr) } };
     }
     ctFresh();
-    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
+    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards, b.bn); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
     return { n: L.length, a: { s: b.turn, k: E.aiPlay(b.g, b.turn, opt), ts: { '.sv': 'timestamp' } } };
   }
   return null;

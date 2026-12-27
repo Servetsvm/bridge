@@ -15,7 +15,7 @@ function simulateTable(deal, board, cards, agg, opt) {
   const cs = [{ conv: cards[0].conv, agg }, { conv: cards[1].conv, agg }];
   while (!auctionOver(auc) && auc.length < 80) {
     const t = (dealer + auc.length) % 4;
-    const r = E.aiBid(auc, t, deal[t], cs);
+    const r = E.aiBid(auc, t, deal[t], cs, board);
     auc.push({ seat: t, call: r.call, m: r.m });
   }
   const c = contractOf(auc);

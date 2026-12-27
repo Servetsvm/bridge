@@ -3659,15 +3659,17 @@ Object.assign(E, { SUIT, STR, RTXT, SEAT, S, R, pd, sideOf, B, LV, ST, isNum, vu
    To add a convention: add add(call, test, meaning) lines in the matching section and give the meaning cv:'key'. */
 (window.BRIDGE = window.BRIDGE || []).push(function bidding(E) {
 'use strict';
-const { SUIT, pd, sideOf, B, LV, ST, isNum, aState, isLegal, ev } = E;
+const { SUIT, pd, sideOf, B, LV, ST, isNum, aState, isLegal, ev, vulOf } = E;
 
-function ctxOf(auc, seat, cards) {
+function ctxOf(auc, seat, cards, board) {
   const p = pd(seat);
   const cfg = (cards && (cards.length === 4 ? cards[seat] : cards[sideOf(seat)])) || { conv: E.ALL_ON, agg: 0 };   // 4 cards: one for each player
   const bids = auc.filter(e => isNum(e.call));
   const act = s => auc.filter(e => e.seat === s && e.call !== 'P');
   const oppBids = bids.filter(e => sideOf(e.seat) !== sideOf(seat));
-  return {
+  // the vulnerability (the board number given): vulnerable against not (unfavourable) — no weak sacrifice (the user, 2026-12-27; B5: ♠T9864 ♥J8 ♦8 ♣KQ542 jumped to 4♠ vulnerable and went for 500)
+  const unfav = !!board && vulOf(board, seat) && !vulOf(board, (seat + 1) % 4);
+  return { unfav,
     auc, seat, p, bids, st: aState(auc), my: act(seat), pa: act(p), oppBids, C: cfg.conv || E.ALL_ON, agg: cfg.agg || 0,
     // the side's bidding system; ntShift moves the notrump ranges (e.g. 3 for a 12-14 notrump)
     sys: E.sysOf(cfg.sys), ntShift: 15 - E.sysOf(cfg.sys).nt[0],
@@ -3947,7 +3949,7 @@ function cands(x) {
   if (my.length === 0 && pJust && isNum(x.rhoCall) && ['capp', 'dont', 'michaels', 'landy', 'ghestem'].includes(pm.cv) && pm.tag && !['cappX', 'dontX', 'landyQ'].includes(pm.tag)) {
     const cheap = s => (ST(st.last) < s ? LV(st.last) : LV(st.last) + 1);
     const ps = Object.keys(pm.len || {}).map(Number).filter(s => s < 4).sort((a, b) => b - a);
-    for (const s of ps) { const l = cheap(s); if (l <= 4) add(B(l, s), h => h.len[s] >= 4 && (l <= 3 || h.len[s] >= 5 || Math.min(...h.len) <= 1), { len: { [s]: 4 }, t: 'Competing in partner\'s ' + SUIT[s] + ': a fit' }); }
+    for (const s of ps) { const l = cheap(s); if (l <= 4) add(B(l, s), h => h.len[s] >= 4 && (l <= 3 || ((h.len[s] >= 5 || Math.min(...h.len) <= 1) && (!x.unfav || h.hcp >= 8))), { len: { [s]: 4 }, t: 'Competing in partner\'s ' + SUIT[s] + ': a fit' }); }
     add('P', () => true, { t: 'Pass: no fit for partner' });
     return L;
   }
@@ -4531,7 +4533,7 @@ function cands(x) {
     if (isNum(pc.call) && ST(pc.call) < 4 && os >= 0 && !x.oppSuits.includes(ST(pc.call))) {
       const ps = ST(pc.call), pWeak = !!(pc.m && pc.m.max != null && pc.m.max <= 11);   // a weak jump overcall: raise or pass, no suit of our own (1♦–2♠–X with ♠K5 ♥A7653: not 3♥)
       // game in partner's major: a good hand, or a weak one with five trumps (to play, pre-emptive): no slam try on it
-      if (ps >= 2) add(B(4, ps), h => (h.len[ps] >= 3 && h.sup(ps) >= 14) || (h.len[ps] >= 5 && h.hcp <= 9 && Math.min(...h.len) <= 1), { min: 5, len: { [ps]: 4 }, t: 'Game in partner\'s major: to play (a good hand, or a weak one with long trumps)' });
+      if (ps >= 2) add(B(4, ps), h => (h.len[ps] >= 3 && h.sup(ps) >= 14) || (h.len[ps] >= 5 && h.hcp <= 9 && Math.min(...h.len) <= 1 && !x.unfav), { min: 5, len: { [ps]: 4 }, t: 'Game in partner\'s major: to play (a good hand, or a weak one with long trumps)' });
       if (cheap(os) <= 3) add(B(cheap(os), os), h => h.len[ps] >= 3 && h.sup(ps) >= 11, { min: 11, len: { [ps]: 3 }, cv: 'cue', t: 'Cue bid: support, 11+ points', f: 1 });
       if (cheap(ps) <= 3) add(B(cheap(ps), ps), h => h.len[ps] >= 3 && h.sup(ps) >= 6 && h.sup(ps) <= 10, { min: 6, max: 10, len: { [ps]: 3 }, t: 'Raise: 6-10 points' });
       // no fit for partner: a five-card major comes before notrump, or a fit there is never found (1♥–2♣–P with ♠K10943 ♥Q73 ♦AJ98 ♣8: 2♠, not 2NT)
@@ -5477,8 +5479,8 @@ function generic(x, h) {
 // (only artificial meanings: Forcing 1NT, 2/1, Walsh and the jump shifts name a sequence, the calls in it stay natural)
 const CVK = new Set(E.CONVS.map(c => c.k).filter(k => !['fnt', 'twoOverOne', 'walsh', 'wjs', 'sjs', 'lav', 'udca', 'roman'].includes(k)));
 const cvOf = m => !m ? null : ['bw', 'gerb', 'q'].includes(m.tag) ? m.tag : CVK.has(m.cv) ? m.cv : null;
-function aiBid(auc, seat, hand, cards) {
-  const x = ctxOf(auc, seat, cards), h = ev(hand), L = cands(x), first = new Map();
+function aiBid(auc, seat, hand, cards, board) {
+  const x = ctxOf(auc, seat, cards, board), h = ev(hand), L = cands(x), first = new Map();
   for (const c of L) if (!first.has(c.call)) first.set(c.call, c);
   let skipped = null;
   for (const c of L) if (isLegal(auc, seat, c.call) && c.test(h)) {
@@ -6776,7 +6778,7 @@ function simulateTable(deal, board, cards, agg, opt) {
   const cs = [{ conv: cards[0].conv, agg }, { conv: cards[1].conv, agg }];
   while (!auctionOver(auc) && auc.length < 80) {
     const t = (dealer + auc.length) % 4;
-    const r = E.aiBid(auc, t, deal[t], cs);
+    const r = E.aiBid(auc, t, deal[t], cs, board);
     auc.push({ seat: t, call: r.call, m: r.m });
   }
   const c = contractOf(auc);
@@ -7496,6 +7498,7 @@ const I18N = {
     "starts in 15 min": "15 dk sonra başlar",
     "It starts 15 minutes after the first pair registers": "İlk çift kaydolunca 15 dk sonra başlar",
     "Always open": "Hep açık",
+    "Start": "Başlangıç",
     "registered": "kayıtlı",
     "looking for a partner": "ortak arıyor",
     "Register with {0}": "{0} ile kayıt ol",
@@ -8226,6 +8229,7 @@ const I18N = {
     "starts in 15 min": "starter om 15 min",
     "It starts 15 minutes after the first pair registers": "Starter 15 minutter etter at det første paret har meldt seg på",
     "Always open": "Alltid åpen",
+    "Start": "Start",
     "registered": "påmeldt",
     "looking for a partner": "søker makker",
     "Register with {0}": "Meld på med {0}",
@@ -19955,7 +19959,7 @@ function makeCall(seat, call, m, al) {
   if (!m) m = E.explainCall(G.auction, seat, call, G.cards);
   // while practising: what the system (the robot's own choice) bids here, to look back on when the board ends
   let sg = null;
-  if (pracList().length && !online() && !G.tour && !G.ct && actor(seat) !== 'robot') { const r = E.aiBid(G.auction, seat, G.deal[seat], G.cards); sg = { c: r.call, cv: (r.m && r.m.cv) || '', t: (r.m && r.m.t) || '' }; }
+  if (pracList().length && !online() && !G.tour && !G.ct && actor(seat) !== 'robot') { const r = E.aiBid(G.auction, seat, G.deal[seat], G.cards, G.board); sg = { c: r.call, cv: (r.m && r.m.cv) || '', t: (r.m && r.m.t) || '' }; }
   G.auction.push(al ? { seat, call, m, al: String(al).slice(0, 120) } : { seat, call, m });
   if (sg) G.auction[G.auction.length - 1].sg = sg;
   if (G.ct) ctAct({ s: seat, c: call });   // a club table: the call goes to the table in the database
@@ -20087,7 +20091,7 @@ function tick() {
   const robot = s => G.ct ? ctRobotHere(s) : online() ? Net.owner(s) === "robot" : (G.phase === "bid" ? G.watch || s !== U() : !userControls(s));
   if (G.phase === "bid") {
     const t = bidTurn();
-    if (robot(t)) timer = setTimeout(() => { const r = E.aiBid(G.auction, t, G.deal[t], G.cards); makeCall(t, r.call, r.m); }, delay());
+    if (robot(t)) timer = setTimeout(() => { const r = E.aiBid(G.auction, t, G.deal[t], G.cards, G.board); makeCall(t, r.call, r.m); }, delay());
   } else if (G.phase === 'play') {
     const g = G.play;
     if (g.trick.length === 4) timer = setTimeout(collectTrick, Math.max(700, delay() + 300));
@@ -20687,7 +20691,7 @@ function layoutFans() {
 function pracHintHtml() {
   if (!SET.pracHint || !pracList().length || online() || G.tour || G.phase !== 'bid' || bidTurn() !== U()) return '';
   const key = G.id + ':' + G.auction.length;
-  if (!ui.pracOpp || ui.pracOpp.key !== key) { const r = E.aiBid(G.auction, U(), G.deal[U()], G.cards); ui.pracOpp = { key, on: !!(r.m && pracList().includes(r.m.cv)) }; }
+  if (!ui.pracOpp || ui.pracOpp.key !== key) { const r = E.aiBid(G.auction, U(), G.deal[U()], G.cards, G.board); ui.pracOpp = { key, on: !!(r.m && pracList().includes(r.m.cv)) }; }
   return ui.pracOpp.on ? `<div class="prhint">📚 ${T('A convention you are practising can be used here')}</div>` : '';
 }
 function renderBidbox() {
@@ -20796,7 +20800,7 @@ function teachTip() {
   if (!teachOn() || !G) return '';
   const st = Net.st, human = s => st.seats[s] && st.seats[s] !== 'host';
   let k = '', f = null;
-  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
+  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards, G.board), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
   else if (G.phase === 'play' && G.play.trick.length < 4) { const s = G.play.turn, o = Net.owner(s); if (o !== 'robot' && o !== 'host' && !userControls(s)) { k = 'p' + G.id + ':' + G.play.history.length + ':' + G.play.trick.length; f = () => { const c = E.aiPlay(G.play, s); return `${SEAT[s]}: ${symText(esc(RTXT[R(c)] + SUIT[S(c)]))}`; }; } }
   if (!k) return '';
   if (ui.teachK !== k) { ui.teachK = k; try { ui.teachV = f(); } catch (e) { ui.teachV = ''; } }
@@ -22201,6 +22205,7 @@ function showAuction() {
 // never at online tables or in tournaments: there the robots bid and play only by the convention cards
 // what the robots have newly learned: Servet is told once, when he opens the app after the update
 const ROBOT_LEARNED = [
+  { v: 1128, tr: 'Robotlar artık zona bakar: kendileri zonlu, rakip zonsuzken zayıf elle (≤9 puan) ortağın majöründe 4’e atlamaz, ortağın araya girişinde 4. seviyede zayıf elle (≤7 puan) yarışmaz (B5: ♠T9864 ♥J8 ♦8 ♣KQ542 zonlu 4♠ dedi, −500). 6 sistem × 40000 el: 129 kontrat, +1111 IMP, 12 ölçümün hepsi artı.', en: 'The robots now look at the vulnerability: vulnerable against not, a weak hand (≤9 HCP) no longer jumps to four of partner\'s major and a weak hand (≤7 HCP) no longer competes at the four level over partner\'s overcall (B5: ♠T9864 ♥J8 ♦8 ♣KQ542 bid 4♠ vulnerable, −500). 6 systems × 40000 deals: 129 contracts, +1111 IMP, all 12 runs positive.' },
   { v: 1127, tr: '2SA açışına Stayman sonrası majör uyumunda 5’li kozla kısa renk de sayılır: 11-12 puan + tekli/şikanla doğrudan küçük şlem (2SA–3♣–3♠ ile ♠KQ854 ♥8632 ♦AK3 ♣8, 12 puan: 6♠; eskiden 4♠, 7♠ çıkıyordu). Bu tür 150 elde 6M 4M’den +1219 IMP (131 kazanç / 19 kayıp); 3 sistem × 20000 rastgele elde başka değişiklik yok.', en: 'After Stayman over a 2NT opening, with a major fit and five trumps a short suit counts too: 11-12 HCP and a singleton or void bid the small slam directly (2NT–3♣–3♠ with ♠KQ854 ♥8632 ♦AK3 ♣8, 12 HCP: 6♠; before 4♠, and 7♠ made). On 150 such deals 6M beats 4M by 1219 IMP (131 won / 19 lost); 3 systems × 20000 random deals: nothing else changed.' },
   { v: 1081, tr: 'Ortağın 2♣–2♦–3SA’sından (25-27 dengeli) sonra 6+ minörü (en az bir büyük onörle) ve 4’lü majörü olmayan cevapçı 6 minör der (♠T74 ♥T94 ♦– ♣K987643, 3 puan: 6♣). Bu tür 452 elde 6m 3SA’dan +2652 IMP (6’lı: 213 kazanç / 77 kayıp, 7’li: 136 / 11); 7 sistem × 40000 el: 3 kontrat, +19 IMP.', en: 'After partner\'s 2♣–2♦–3NT (25-27 balanced), responder with a six-card or longer minor (with an honour) and no four-card major bids six of the minor (♠T74 ♥T94 ♦– ♣K987643, 3 HCP: 6♣). On 452 such deals 6m beats 3NT by 2652 IMP (6 cards: 213 won / 77 lost, 7 cards: 136 / 11); 7 systems × 40000 deals: 3 contracts, +19 IMP.' },
   { v: 1080, tr: '1SA açışına Stayman sonrası majör uyumu yoksa iyi 6’lı minörle (en az 3 büyük onör) 13-14 puan 4SA şlem daveti, 15-17 puan doğrudan 6SA (1SA–2♣–2♦ ile ♠K ♥KQT4 ♦AJT942 ♣T3: 4SA, 16 puanlı açıcı 6SA). 7 sistem × 60000 el: 2 kontrat, 0 IMP (çok nadir el).', en: 'After Stayman over 1NT with no major fit, a good six-card minor (three of the top five honours) makes 13-14 HCP a quantitative 4NT and 15-17 HCP a direct 6NT (1NT–2♣–2♦ with ♠K ♥KQT4 ♦AJT942 ♣T3: 4NT, a 16-point opener bids 6NT). 7 systems × 60000 deals: 2 contracts, 0 IMP (a rare hand).' },
@@ -23831,7 +23836,7 @@ document.addEventListener('click', ev_ => {
     case 'bHint':
       if (G.pz && G.pz.first) { flash('🧩 ' + T('No hints in the puzzle'), 1800); break; }
       if (guest() && G.phase === "play") { if (userControls(G.play.turn) && G.play.trick.length < 4) Net.send({ t: "hint" }); break; } // the host works it out
-      if (G.phase === 'bid' && bidTurn() === U()) { ui.hintBid = E.aiBid(G.auction, U(), G.deal[U()], G.cards); SET.expl = true; render(); }
+      if (G.phase === 'bid' && bidTurn() === U()) { ui.hintBid = E.aiBid(G.auction, U(), G.deal[U()], G.cards, G.board); SET.expl = true; render(); }
       else if (G.phase === 'play' && userControls(G.play.turn) && G.play.trick.length < 4) { ui.hintCard = E.aiPlay(G.play, G.play.turn); render(); }
       break;
     case "bClaim": claim(); break;
@@ -29061,7 +29066,7 @@ function ctHeadStep(plan, r, list, res, ti, opt) {
       return { res: b.bn, v: { c: [c.level, c.strain, c.dbl, c.decl], tr, ns: ctNsScore(b.bn, c.level, c.strain, c.dbl, c.decl, tr) } };
     }
     ctFresh();
-    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
+    if (b.ph === 'bid') { const s = b.turn, x = E.aiBid(b.auc, s, b.deal[s], cards, b.bn); return { n: L.length, a: { s, c: x.call, ts: { '.sv': 'timestamp' } } }; }
     return { n: L.length, a: { s: b.turn, k: E.aiPlay(b.g, b.turn, opt), ts: { '.sv': 'timestamp' } } };
   }
   return null;
@@ -29399,6 +29404,7 @@ function ctTdPanel(key, err) {
   openOv('cttd', `<h2>🧑‍⚖️ ${T('TD panel')} <small>${esc(x.i.n || '')}</small></h2>
     <div class="ctmsec">🧑‍⚖️ ${T('Calls')}</div><div class="ctchl">${calls}</div>
     <div class="ctmsec">⏱ ${T('Time a board')}</div><div class="ctbtrow">${[3, 4, 5, 6, 7, 8, 10].map(m => `<button class="btn${(+x.i.bt || 6) === m ? ' new' : ''}" data-ctbt="${esc(key)}#${m}">${m} ${T('min')}</button>`).join('')}</div>
+    ${x.d > Date.now() && !x.plan && !x.wait ? `<div class="ctmsec">⏰ ${T('Start')}: ${esc(ctWhen(x.d))}</div><div class="ctbtrow">${[5, 10, 15].map(m => `<button class="btn" data-ctdelay="${esc(key)}#${m}">+${m} ${T('min')}</button>`).join('')}</div>` : ''}
     <div class="ctmsec">📣 ${T('Announcement to every table')}</div>${ann}
     <textarea id="ctAnnIn" class="tok wide" maxlength="200" rows="2" placeholder="${T('e.g. Round 3 starts in 5 minutes')}"></textarea>
     ${pw || own ? '' : `<input id="ctAnnPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}
@@ -29406,6 +29412,24 @@ function ctTdPanel(key, err) {
     <div class="row2"><button class="btn new" data-ctann="${esc(key)}">📣 ${T('Send to every table')}</button><button class="btn closeb" data-ctchclose="1">${T('Close')}</button></div>`);
   const i = $('ctAnnIn'); if (i && keep) i.value = keep;
   if (!CT.calls || !CT.calls[key]) ctChRead(ctChHub(x)).then(L => { CT.calls = CT.calls || {}; CT.calls[key] = L.filter(m => m.ty === 'call'); if (ui.overlay === 'cttd' && CT.tdKey === key) ctTdPanel(key); }).catch(() => {});
+}
+// the start put off by a few minutes (the user, 2026-12-27: "5 dk uzat"): the start and every sign-up for it move together
+async function ctDelay(key, m) {
+  const x = ctFind(key); if (!x || x.plan || !(x.d > Date.now())) return;
+  const pe = $('ctAnnPw'); let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {} if (pe && pe.value.trim()) pw = pe.value.trim();
+  const D = x.d, at = D + m * 60e3, t = (CT.all[x.club] || {})[x.id] || {}, base = ctPath(x, '');
+  const go = async () => {
+    if (!x.i.cont) await Net.Cloud.put(base + '/info/at', at);
+    for (const [k, p] of Object.entries(t.pairs || {})) if (p && +p.d === D) await Net.Cloud.put(base + '/pairs/' + k + '/d', at);
+    for (const [k, p] of Object.entries(t.seek || {})) if (p && +p.d === D) await Net.Cloud.put(base + '/seek/' + k + '/d', at);
+  };
+  try {
+    await ctSession();
+    try { await go(); }
+    catch (e) { if (!pw) throw e; await Net.Cloud.put('gate/csess/' + await Net.Cloud.uid(), { club: x.club, pw }); await go(); try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (q) {} }
+    try { await Net.Cloud.put(ctRunP({ ...x, d: at }) + '/ann', { s: '⏰ ' + T('Start') + ': ' + ctWhen(at), at: Date.now(), n: String(myNm() || '').slice(0, 20) }); } catch (e) {}
+    await ctLoad(true); flash('✅ ⏰ ' + ctWhen(at), 3000); ctTdPanel(x.club + '|' + x.id);
+  } catch (e) { ctTdPanel(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('Wrong password') + ' / ' + T('The online database could not be reached.')); }
 }
 async function ctAnnSend(key) {
   const x = ctFind(key), el = $('ctAnnIn'); if (!x || !el) return;
@@ -29434,7 +29458,7 @@ async function ctAnnCheck(t) {
   if (Date.now() - a.at < 30 * 60e3) ctAnnShow(a);
 }
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-ctph],[data-ctchsend],[data-ctchclose],[data-cttdcall],[data-cttdw],[data-cttdp],[data-ctann],[data-ctchat]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-ctph],[data-ctchsend],[data-ctchclose],[data-cttdcall],[data-cttdw],[data-cttdp],[data-ctann],[data-ctchat],[data-ctdelay]'); if (!b) return;
   ev.preventDefault(); ui.menu = false;
   if (b.dataset.ctph != null) ctChSay({ p: +b.dataset.ctph });
   else if (b.dataset.ctchsend) { const i = $('ctChIn'), s = i ? i.value.replace(/\s+/g, ' ').trim().slice(0, 200) : ''; if (s && ctFree()) { i.value = ''; ctChSay({ t: s }); } }
@@ -29444,6 +29468,7 @@ document.addEventListener('click', ev => {
   else if (b.dataset.cttdp) ctTdPanel(b.dataset.cttdp);
   else if (b.dataset.ctann) ctAnnSend(b.dataset.ctann);
   else if (b.dataset.ctchat) ctChatOpen();
+  else if (b.dataset.ctdelay) { const [k, m] = b.dataset.ctdelay.split('#'); ctDelay(k, +m); }
 });
 
 /* ---- the board clock at the table (ctLine): shown on top, and the time-out written when it is up ---- */

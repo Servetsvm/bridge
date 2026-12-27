@@ -5,15 +5,17 @@
    To add a convention: add add(call, test, meaning) lines in the matching section and give the meaning cv:'key'. */
 (window.BRIDGE = window.BRIDGE || []).push(function bidding(E) {
 'use strict';
-const { SUIT, pd, sideOf, B, LV, ST, isNum, aState, isLegal, ev } = E;
+const { SUIT, pd, sideOf, B, LV, ST, isNum, aState, isLegal, ev, vulOf } = E;
 
-function ctxOf(auc, seat, cards) {
+function ctxOf(auc, seat, cards, board) {
   const p = pd(seat);
   const cfg = (cards && (cards.length === 4 ? cards[seat] : cards[sideOf(seat)])) || { conv: E.ALL_ON, agg: 0 };   // 4 cards: one for each player
   const bids = auc.filter(e => isNum(e.call));
   const act = s => auc.filter(e => e.seat === s && e.call !== 'P');
   const oppBids = bids.filter(e => sideOf(e.seat) !== sideOf(seat));
-  return {
+  // the vulnerability (the board number given): vulnerable against not (unfavourable) — no weak sacrifice (the user, 2026-12-27; B5: ♠T9864 ♥J8 ♦8 ♣KQ542 jumped to 4♠ vulnerable and went for 500)
+  const unfav = !!board && vulOf(board, seat) && !vulOf(board, (seat + 1) % 4);
+  return { unfav,
     auc, seat, p, bids, st: aState(auc), my: act(seat), pa: act(p), oppBids, C: cfg.conv || E.ALL_ON, agg: cfg.agg || 0,
     // the side's bidding system; ntShift moves the notrump ranges (e.g. 3 for a 12-14 notrump)
     sys: E.sysOf(cfg.sys), ntShift: 15 - E.sysOf(cfg.sys).nt[0],
@@ -293,7 +295,7 @@ function cands(x) {
   if (my.length === 0 && pJust && isNum(x.rhoCall) && ['capp', 'dont', 'michaels', 'landy', 'ghestem'].includes(pm.cv) && pm.tag && !['cappX', 'dontX', 'landyQ'].includes(pm.tag)) {
     const cheap = s => (ST(st.last) < s ? LV(st.last) : LV(st.last) + 1);
     const ps = Object.keys(pm.len || {}).map(Number).filter(s => s < 4).sort((a, b) => b - a);
-    for (const s of ps) { const l = cheap(s); if (l <= 4) add(B(l, s), h => h.len[s] >= 4 && (l <= 3 || h.len[s] >= 5 || Math.min(...h.len) <= 1), { len: { [s]: 4 }, t: 'Competing in partner\'s ' + SUIT[s] + ': a fit' }); }
+    for (const s of ps) { const l = cheap(s); if (l <= 4) add(B(l, s), h => h.len[s] >= 4 && (l <= 3 || ((h.len[s] >= 5 || Math.min(...h.len) <= 1) && (!x.unfav || h.hcp >= 8))), { len: { [s]: 4 }, t: 'Competing in partner\'s ' + SUIT[s] + ': a fit' }); }
     add('P', () => true, { t: 'Pass: no fit for partner' });
     return L;
   }
@@ -877,7 +879,7 @@ function cands(x) {
     if (isNum(pc.call) && ST(pc.call) < 4 && os >= 0 && !x.oppSuits.includes(ST(pc.call))) {
       const ps = ST(pc.call), pWeak = !!(pc.m && pc.m.max != null && pc.m.max <= 11);   // a weak jump overcall: raise or pass, no suit of our own (1♦–2♠–X with ♠K5 ♥A7653: not 3♥)
       // game in partner's major: a good hand, or a weak one with five trumps (to play, pre-emptive): no slam try on it
-      if (ps >= 2) add(B(4, ps), h => (h.len[ps] >= 3 && h.sup(ps) >= 14) || (h.len[ps] >= 5 && h.hcp <= 9 && Math.min(...h.len) <= 1), { min: 5, len: { [ps]: 4 }, t: 'Game in partner\'s major: to play (a good hand, or a weak one with long trumps)' });
+      if (ps >= 2) add(B(4, ps), h => (h.len[ps] >= 3 && h.sup(ps) >= 14) || (h.len[ps] >= 5 && h.hcp <= 9 && Math.min(...h.len) <= 1 && !x.unfav), { min: 5, len: { [ps]: 4 }, t: 'Game in partner\'s major: to play (a good hand, or a weak one with long trumps)' });
       if (cheap(os) <= 3) add(B(cheap(os), os), h => h.len[ps] >= 3 && h.sup(ps) >= 11, { min: 11, len: { [ps]: 3 }, cv: 'cue', t: 'Cue bid: support, 11+ points', f: 1 });
       if (cheap(ps) <= 3) add(B(cheap(ps), ps), h => h.len[ps] >= 3 && h.sup(ps) >= 6 && h.sup(ps) <= 10, { min: 6, max: 10, len: { [ps]: 3 }, t: 'Raise: 6-10 points' });
       // no fit for partner: a five-card major comes before notrump, or a fit there is never found (1♥–2♣–P with ♠K10943 ♥Q73 ♦AJ98 ♣8: 2♠, not 2NT)
@@ -1823,8 +1825,8 @@ function generic(x, h) {
 // (only artificial meanings: Forcing 1NT, 2/1, Walsh and the jump shifts name a sequence, the calls in it stay natural)
 const CVK = new Set(E.CONVS.map(c => c.k).filter(k => !['fnt', 'twoOverOne', 'walsh', 'wjs', 'sjs', 'lav', 'udca', 'roman'].includes(k)));
 const cvOf = m => !m ? null : ['bw', 'gerb', 'q'].includes(m.tag) ? m.tag : CVK.has(m.cv) ? m.cv : null;
-function aiBid(auc, seat, hand, cards) {
-  const x = ctxOf(auc, seat, cards), h = ev(hand), L = cands(x), first = new Map();
+function aiBid(auc, seat, hand, cards, board) {
+  const x = ctxOf(auc, seat, cards, board), h = ev(hand), L = cands(x), first = new Map();
   for (const c of L) if (!first.has(c.call)) first.set(c.call, c);
   let skipped = null;
   for (const c of L) if (isLegal(auc, seat, c.call) && c.test(h)) {
