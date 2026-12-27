@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1113`, kulüpler `kulup-v394`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1114`, kulüpler `kulup-v394`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1113`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- Yöneticinin deneme turnuvası kartı (plan henüz yazılmamışken) kayıt ekranı açıyordu (kullanıcının ekranı: İzle yok): `ctShowMem` testte yöneticiye kayıt yerine kısa ekran (çiftler, başlamaya kalan süre, 👁 İzle `data-ctwatchgo` → planı yazar, İzle sekmesi). v1114.
 - Deneme turnuvasında ⏸ Duraklat / ▶ Devam (kullanıcı: "ben izleyici olarak girmeden başlamasın, ekran görüntüsü için durdurayım"): yönetici test masasını izlerken altta büyük düğme (`ctPauseBtn`/`ctPauseSet`, `run/<d>/seats/_pause`, kulüp şifresiyle csess gerekirse); duraklatılınca ne izleyen uygulama (`ctHeadTest`) ne GitHub (runner.js) robot oynatır; ot-test `bots=1` testi duraklatılmış açar (▶ basınca başlar). v1113.
 - Deneme turnuvası görünmüyordu (kullanıcı): kulüp sayfası `otOf` testleri hiç göstermiyordu, ana sayfa kartı da başlayınca kalkıyor → kulüp sayfasında gerçek turnuvanın yanında deneme turnuvası kartı da (yalnız Servet görür, `ctList`). v1112.
 - Yönetici başlamış turnuvada İzle'yi bulamadı (kullanıcı): turnuva kartındaki 🔀 Eşleşmeler yalnız eşleşmeleri açıyordu (sekmesiz) → izleyebilen (`ctCanWatch`) için düğme 👁 İzle, doğrudan İzle sekmesi (bütün sekmelerle). v1111.

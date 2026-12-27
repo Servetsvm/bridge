@@ -27941,6 +27941,13 @@ async function ctShowMem(key, x, err) {
   const seekH = x.seek.length ? `<div class="ctmsec">🔎 ${T('Looking for a partner')}</div><div class="ctmlist">${x.seek.map(s => `<div class="ctmpair">${esc(x.links[s.k] || s.n)}</div>`).join('')}</div>` : '';
   const errH = err ? `<div class="err">${esc(err)}</div>` : '';
   const close = `<button class="btn closeb" id="oClose">${T('Close')}</button>`;
+  if (x.i.test && typeof Net !== 'undefined' && Net.isAdmin()) {   // the director's robot test: watch it, nothing to register (the user, 2026-12-27: "no Watch here")
+    const go = x.d <= Date.now();
+    openOv('ctour', `<h2>🌐 ${esc(x.i.n)}</h2>${head}<div class="big">${go ? '🟢 ' + T('Started') : '⏳ ' + esc(ctLeft(x.d))}</div>${pairsH}
+      <div class="row2"><button class="btn new" data-ctwatchgo="${esc(key)}" ${go ? '' : 'disabled'}>👁 ${T('Watch')}</button>${close}</div>`);
+    if (!go) setTimeout(() => { if (ui.overlay === 'ctour' && ui.ctKey === key) ctShow(key); }, Math.min(30e3, x.d - Date.now() + 1500));
+    return;
+  }
   let body;
   if (!x.myM && !mine) {   // first: which member is this player
     const sel = CT.pick[key + ':me'] || '';
@@ -28631,12 +28638,13 @@ function ctLeave() { const t = CT.tbl; if (t && t.p && !t.watch && typeof myNm =
 setTimeout(() => { if (typeof ui !== 'undefined' && ui.saved && ui.saved.ct) ui.saved = null; if (typeof G !== 'undefined' && G && G.ct && !CT.tbl) { CT.resume = { key: G.ct.key, r: G.ct.r, id: G.id }; G = null; if (typeof render === 'function') render(); } }, 500);
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ct],[data-ctreg],[data-ctcancel],[data-ctseek],[data-ctsit],[data-ctrobot],[data-ctskip],[data-ctopen],[data-ctgo]'); if (!t) return;
+  const t = e.target.closest('[data-ct],[data-ctreg],[data-ctcancel],[data-ctseek],[data-ctsit],[data-ctrobot],[data-ctskip],[data-ctopen],[data-ctgo],[data-ctwatchgo]'); if (!t) return;
   if (t.dataset.ctgo) { ctGo(t.dataset.ctgo); return; }
   if (t.dataset.ctopen) { if ((typeof Net !== 'undefined' && Net.st.on) || (CT.tbl && !CT.tbl.watch && CT.tbl.key !== t.dataset.ctopen.split('|').slice(0, 2).join('|'))) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; } ctTakeSeat(t.dataset.ctopen); return; }
   if (t.dataset.ctrobot) { ctRegister(t.dataset.ctrobot, true); return; }
   if (t.dataset.ctsit) { ctSit(t.dataset.ctsit); return; }
   if (t.dataset.ctskip && CT.waiting) { const w = CT.waiting; CT.waiting = null; clearInterval(CT.waitT); closeOv(); ctSit(w.key, w.next); return; }
+  if (t.dataset.ctwatchgo) { const k = t.dataset.ctwatchgo, [c, i] = k.split('|'); (async () => { let x = ctFind(k); if (x && !x.plan) { await ctEnsurePlan(x); x = ctFind(k); } if (x && x.plan) ctShowResults(c, i, x.d, 'live'); else flash(T('No results yet.'), 2000); })(); return; }
   if (t.dataset.ct) { const x = ctFind(t.dataset.ct); if (x && x.i.mem && !x.plan && x.d <= Date.now()) ctEnsurePlan(x); ctShow(t.dataset.ct); }
   else if (t.dataset.ctreg) ctRegister(t.dataset.ctreg);
   else if (t.dataset.ctcancel) ctCancel(t.dataset.ctcancel);
