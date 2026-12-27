@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1117`, kulüpler `kulup-v395`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1118`, kulüpler `kulup-v396`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,7 +62,8 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1117`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
-- Online turnuvada board süresi varsayılan 6 dk (kullanıcı; `ctLim`, `CT_TO`, TD paneli, kulüp programı ✏️) ve sayaç eller açılınca başlar: board saati önceki boardun son hamlesinden 10 sn sonra (`CT_GAP`, sonuç ekranı), o boardun ilk hamlesi daha önceyse ondan (`ctLine` clubtour + runner.js aynı); sonuç ekranında geçen süre kimseye yazılmaz. v1117 / kulup-v395.
+- Kulüp ayarları tam ekranda tablette son satırlar Kapat'ın altında kalıyordu (kullanıcının ekranı): liste kayar (`.modal.tdc-full #modalBody` overflow, satır en az 52px). Silinen Pazar Online'ın kopyası kulüpte (Hareket) hâlâ görünüyordu: ot-test yeni mod `clear` (kulübün süren kopyasının online turnuvası yoksa state/pairs/movements/boards/hands… ve gate/live silinir, arşiv kalır, `otGone`); `delete` silinmiş turnuvanın kopyasını yedekten geri koymaz. Yeni deneme `testmy5typ9j`: 8 robot çifti + Servet (ortak arıyor → robot ortak), 10 çift = 5 masa (online'da yarım masa yok: tek çift sayısında robot çifti eklenir). v1118 / kulup-v396.
+- Online turnuvada board süresi varsayılan 6 dk (kullanıcı; `ctLim`, `CT_TO`, TD paneli, kulüp programı ✏️) ve sayaç eller açılınca başlar: board saati önceki boardun son hamlesinden 10 sn sonra (`CT_GAP`, sonuç ekranı), o boardun ilk hamlesi daha önceyse ondan (`ctLine` clubtour + runner.js aynı); sonuç ekranında geçen süre kimseye yazılmaz. v1117 / kulup-v396.
 - Turnuvayı izlerken üstteki skor kutusu oyuncunun kendi günü (Sen · Bugün) idi, dokununca bir şey açılmıyordu (kullanıcı): izleyende de 🏆 Turnuva kutusu (`cts` watch), dokununca turnuvanın oynanan bütün boardları (`ctMineOpen` → 'boards' sekmesi). v1116.
 - Duraklatma şifre soruyordu (kullanıcının ekranı): artık yöneticinin kendi `hb/<anahtar>` kaydına −1 yazılır (her girişli oyuncu kendi hb'sini yazar; `ctPaused`: hb'de −1 ya da eski `seats/_pause`), runner.js de buna bakar, ot-test `hb/servet = -1` ile açar. İzleyen de ⏱ board sayacını görür (kullanıcı: "sayaç yok"; zaman aşımını yine yalnız oyuncuların telefonu yazar). v1115.
 - Yöneticinin deneme turnuvası kartı (plan henüz yazılmamışken) kayıt ekranı açıyordu (kullanıcının ekranı: İzle yok): `ctShowMem` testte yöneticiye kayıt yerine kısa ekran (çiftler, başlamaya kalan süre, 👁 İzle `data-ctwatchgo` → planı yazar, İzle sekmesi). v1114.
@@ -75,7 +76,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1117`, kul�
 - GitHub'dan "❌ Otomatik test: HATA" (kullanıcı): 6e22e83'ün smoke testinde 1. board 6 dk'da bitmedi (phase play); o commit yalnız çeviri, önceki ve sonraki çalışmalar geçti, yerelde de geçiyor → seyrek takılma, nedeni bilinmiyor. smoke.mjs artık takılınca durumu yazar (deal, açık artırma, sıra, löve, userControls, pencere, durum satırı); bir daha olursa iş günlüğüne bak.
 - Masada başka oyuncunun isim etiketine (ve açık artırma tablosu başlığındaki adına) dokununca o oyuncunun konvansiyon kartı (kullanıcı): `seatCard(seat)` (app.js, `data-seatcard`, pencere `seatcard`): teklifleri okunan kart `G.cards` (online turnuvada 4 kart, diğer masalarda taraf kartı): temel sistem + açık konvansiyonlar (dokununca açıklama), Ortak/Rakip. 2 yazı TR/NO. Smoke geçti. v1107.
 - Üye online turnuvası kayıt ekranında 👥 Kayıtlı çiftler (kim kiminle) ve 🔎 Ortak arayanlar listesi artık ilk adımda da ("Kulüp listesinde sen hangisisin?", ad listesinin altında) ve ortağın kart adımında görünür (kullanıcı: Alanya kayıtları başladı, oyuncular da görsün; diğer adımlarda zaten vardı). v1106.
-- Norveççede yine **Monrad** (kullanıcı): js/lang.js NO `Swiss` ve kulupler/lang/no.js eski haline döndü; öbür diller Swiss. v1105 / kulup-v395.
+- Norveççede yine **Monrad** (kullanıcı): js/lang.js NO `Swiss` ve kulupler/lang/no.js eski haline döndü; öbür diller Swiss. v1105 / kulup-v396.
 - Hareket adı her dilde **Swiss** (kullanıcı: "İsviçre değil Swiss, Howell/Mitchell gibi"): TR `İsviçre` (js/lang.js, kulupler/i18n.js, tr/club.html, TR kılavuz) ve öbür dillerin karşılıkları (NO/SV Monrad, DE Schweizer System, ES Suizo, FR Suisse, IT Svizzero, PL szwajcarski, RU Швейцарка, ZH 瑞士制, FI Sveitsiläinen) uygulamada ve kulüp programında Swiss. Diğer dillerin kılavuz/SEO sayfaları değişmedi. club 3½, smoke geçti. v1104 / kulup-v393.
 
 ### 2026-12-26

@@ -33,9 +33,14 @@ if (MODE === 'create') {
     const arc = await get(`${bm}/archives`);
     if (Array.isArray(arc)) { const n = arc.filter(a => !(a && a.state && a.state.online && a.state.online.tid === id)); if (n.length !== arc.length) await put(`${bm}/archives`, n); }
     const st = await get(`${bm}/state`), b = await get(`${bm}/otBak/${id}`);
-    if (b && b.d && (!st || !st.online || st.online.tid === id)) { const bak = JSON.parse(b.d); for (const k of KEYS) bak[k] == null ? await del(`${bm}/${k}`) : await put(`${bm}/${k}`, bak[k]); }
+    const gone = bk => { const t = bk && bk.state && bk.state.online && bk.state.online.tid; return t && !L[t]; };   // a copy of an online tournament that was deleted meanwhile: not put back
+    if (b && b.d && (!st || !st.online || st.online.tid === id) && !gone(JSON.parse(b.d))) { const bak = JSON.parse(b.d); for (const k of KEYS) bak[k] == null ? await del(`${bm}/${k}`) : await put(`${bm}/${k}`, bak[k]); }
     await del(`${bm}/otBak/${id}`); console.log('removed', id);
   }
+} else if (MODE === 'clear') {   // the club still shows the copy of an online tournament that was deleted: remove that copy (the archive stays)
+  const st = await get(`${bm}/state`), L = await get(`ot/${C}`) || {}, tid = st && st.online && st.online.tid;
+  if (!tid || L[tid]) { console.log('nothing to clear', tid || '-'); }
+  else { for (const k of [...KEYS, 'approvals', 'tableLocks', 'dd', 'ready', 'kicks']) await del(`${bm}/${k}`); await del(`gate/live/${C}`); await put(`${bm}/otGone/${tid}`, true); console.log('cleared copy of', tid); }
 } else if (MODE === 'end') {   // finish a running tournament now (as the TD's Finish now): the boards played count
   const id = process.env.ID; if (!/^[a-z0-9]+$/.test(id || '')) throw new Error('bad id');
   const info = await get(`ot/${C}/${id}/info`); if (!info) throw new Error('no tournament');

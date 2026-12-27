@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: create, now (start the test now), end (finish tournament id now) or delete
+        description: create, now (start the test now), end (finish tournament id now), clear (remove the club's copy of a deleted online tournament) or delete
         required: true
         default: create
       club:
