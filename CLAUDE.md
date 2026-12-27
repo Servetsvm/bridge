@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1103`, kulüpler `kulup-v392`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1104`, kulüpler `kulup-v393`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -60,6 +60,9 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1103`, kul�
 
 ## Oturum günlüğü
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
+
+### 2026-12-27
+- Hareket adı her dilde **Swiss** (kullanıcı: "İsviçre değil Swiss, Howell/Mitchell gibi"): TR `İsviçre` (js/lang.js, kulupler/i18n.js, tr/club.html, TR kılavuz) ve öbür dillerin karşılıkları (NO/SV Monrad, DE Schweizer System, ES Suizo, FR Suisse, IT Svizzero, PL szwajcarski, RU Швейцарка, ZH 瑞士制, FI Sveitsiläinen) uygulamada ve kulüp programında Swiss. Diğer dillerin kılavuz/SEO sayfaları değişmedi. club 3½, smoke geçti. v1104 / kulup-v393.
 
 ### 2026-12-26
 - **Online turnuvada ✋ Claim ve ↩ Geri al** (kullanıcı: claim yoktu; "geri al sorsun, rakip kabul ederse"; "claim yapılınca bütün eller açılsın"): hamle listesine yazılır, herkes aynı okur (`ctLine`/`ctTablePlay`/runner.js: `ctClaimV`/`ctClaimDo`, `ctEff`). Claim: sırası gelen (löve boşken) `{s,cq:n,l,cs}` → bütün eller açılır (isVisible), rakip insanın telefonunda üstte Kabul/Reddet (`ctclq`), rakip robotsa ya da 30 sn cevap yoksa claim edenin telefonu DD'ye sorar → `{cl,l,cs,ok:1}` el biter / `{cr:1}` sürer. Geri al: kendi son teklifin/kartın (sonraki robot hamleleri de) `{uq:n}` → rakip Kabul (`ctunq`) ya da robot/30 sn → `{uk:n,ok:1}`: n'den sonrası sayılmaz, herkes yeniden okur. Cevap beklerken kimse oynamaz (`ctHold`), yavaş oyuncu sayacı durur. Test `ONLINE_CLAIM=1 node tools/smoke/online.mjs` (iki claim + bir geri alma kabul, telefonlar aynı sonuç). Test turnuvası `testmy505jpg` silindi (ot-test delete, yedek geri). v1103.
