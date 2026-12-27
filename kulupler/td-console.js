@@ -115,7 +115,7 @@ window.tdcStart=async function(){ await adminStart(); TDC.v='run'; tdcDraw(); };
 
 // ── the setup on one screen: the movement, the players, the boards (and the Swiss rounds), then Create ──
 window.tdcInitW=function(){ const s=getState(), teamLink=new URLSearchParams(location.search).get('setup')==='team'&&s.status!=='running';   // from BridgePlay's Team match button
-  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(36,+s._setupMaxBoards||24)}; Object.assign(TDC.w,{om:'now',mn:'',md:'',mt:'14:00',mr:true,msys:''}); TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
+  TDC.w={ta:s._teamAName||'Team A',tb:s._teamBName||'Team B',tpp:+s._teamPairs||2,where:window._tdcOnline?'online':'club',mov:teamLink?'team':window._tdcOnline?'barometer':'howell',players:+s._setupPlayers||16,bpr:s.boardsPerRound&&s.movement!=='social'?s.boardsPerRound:4,soc:s.movement==='social'?+s.totalBoards||24:24,swr:+s._setupSwissRounds||7,sh:s.movement==='swiss'?!!s._shareB:true,tot:Math.min(36,+s._setupMaxBoards||24)}; Object.assign(TDC.w,{om:'now',mn:'',md:'',mt:'14:00',mr:true,msys:''}); TDC.w.tables=Math.max(2,Math.floor(TDC.w.players/4)); TDC.w.half=TDC.w.where!=='online'&&TDC.w.players%4!==0; tdcTbl('tables'); if(TDC.w.mov==='social') socFix(TDC.w); };
 window.tdcSetupStart=function(){ tdcInitW(); TDC.v='setup'; tdcDraw(); };
 function calc(w){
   if(w.mov==='team'){ const n=+w.tpp||2; return {tables:n,ph:false,pc:n*2,rounds:n,total:n*(+w.bpr||0)}; }   // two teams of n pairs: n tables (two a match), n rounds
@@ -210,7 +210,7 @@ function drawSetup(fin){
 // at the club or online (from home): the movements both have; online keeps only those an online evening plays
 const TDC_SYS=[['twoone','2/1'],['sayc','SAYC'],['acol','Acol'],['svensk','Svensk'],['sef','SEF'],['precision','Precision'],['polish','Polish Club']];
 const tdcMySys=()=>{ try{ const P=window.parent, pr=P&&P.Net&&P.Net.prof&&P.Net.prof(); if(pr&&TDC_SYS.some(x=>x[0]===pr.sys)) return pr.sys; }catch(e){} return 'twoone'; };
-window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'&&typeof otLoad==='function'&&!(OT.list&&Date.now()-(OT.at||0)<20e3)) otLoad().then(()=>{ if(TDC.w&&TDC.w.where==='online') drawSetup(); }); tdcTbl('tables'); if(k==='online'&&!['mitchell','howell','barometer','swiss'].includes(w.mov)) w.mov='howell'; tdcDraw(); };
+window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'&&typeof otLoad==='function'&&!(OT.list&&Date.now()-(OT.at||0)<20e3)) otLoad().then(()=>{ if(TDC.w&&TDC.w.where==='online') drawSetup(); }); tdcTbl('tables'); if(k==='online') w.mov='barometer'; else if(w.mov==='barometer') w.mov='howell'; /* online: Barometre first (the user, 2026-12-27); at the club Howell */ tdcDraw(); };
 window.tdcCreate=async function(){
   const w=TDC.w; if(!w) return;
   if(tdcMem(w)){ if(setupErr()) return; if(typeof otMemCreate==='function'&&await otMemCreate({n:String(w.mn).trim().slice(0,40),at:tdcMemAt(w),rep:!!w.mr,b:tdcMemB(w),bpr:+w.bpr||3,mov:w.mov,sys:w.msys||tdcMySys()})){ w.mn=''; w.md=''; } drawSetup(); return; }
