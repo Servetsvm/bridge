@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1135`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1136`, kulüpler `kulup-v398`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1135`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- Cihazlardaki hatalar (kullanıcının ekranı): `ui.clubLive.forEach` of null (v1072, iPhone + Android): Kulüpler sayfası logolar/bilgiler okunurken kapanınca `ui.clubLive` null oluyordu → `showClubs` listeyi yerel `CL`'de tutar. `WebViewJavascriptBridge` uygulama içi tarayıcının (WhatsApp/Facebook vb.) kendi kodu, bizim değil. v1136.
 - Üye kartı Lobi satırının hemen altında (kullanıcı): üstündeki boş `#hPend`/`#hClubDay`/`#hOtour` her biri 10px boşluk bırakıyordu → boşken gizli (−30px). v1135.
 - Ana sayfada üye kartı ince (kullanıcının ekranı, önce örnek resim onaylandı): `.h2me.slim` tek satır (48px yuvarlak, rozet/puan/seviye yan yana, seviye etiketsiz), altında yalnız "Bugün: n el · ±IMP" (% MP ve yöneticinin "Bugün giriş"i karttan kalktı; ziyaretçi istatistikleri 👑 menüsünde), 👑 sağda. v1134.
 - Bridge Online düğmesi (`.h2bo`) Başla'nın altın rengi (kullanıcı). Geç gelen üyenin başlamış devamlı turnuvaya robotun yerine girmesi önerildi (Firebase kuralı gerekir), kullanıcı istemedi. v1133.
