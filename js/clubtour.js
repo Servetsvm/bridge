@@ -587,10 +587,12 @@ function ctWho(seat) {
   if (k && k === ctMe() && ctBack()) return 'robot';   // back after a drop: the robot finishes this board for you
   return ctPresent(k) ? k : 'robot';
 }
-const ctControls = seat => !(CT.tbl && CT.tbl.watch) && ctWho(seat) === ctMe();
+const ctCtl = seat => !(CT.tbl && CT.tbl.watch) && ctWho(seat) === ctMe();
+const ctHold = () => (typeof ctClaimPending === 'function' && ctClaimPending()) || (typeof ctUndoPending === 'function' && ctUndoPending());   // a claim or a take-back waits for its answer: nobody moves
+const ctControls = seat => ctCtl(seat) && !ctHold();
 // a robot seat played on this device: the runner's, and your own seat while the robot finishes your board
 const ctStuck = () => { const t = CT.tbl; return !!(t && t.stAt && Date.now() - t.stAt > 3500); };   // the robots' device has not moved for a while
-const ctRobotHere = seat => !(CT.tbl && CT.tbl.watch) && ctWho(seat) === 'robot' && (ctRunner() === ctMe() || ctStuck() || (ctBack() && ctSeatKey(seat) === ctMe()));   // any phone at the table plays a waiting robot (each action is written once, a second copy is refused)
+const ctRobotHere = seat => !(CT.tbl && CT.tbl.watch) && !ctHold() && ctWho(seat) === 'robot' && (ctRunner() === ctMe() || ctStuck() || (ctBack() && ctSeatKey(seat) === ctMe()));   // any phone at the table plays a waiting robot (each action is written once, a second copy is refused)
 // the board the robot finished for you is over: your seat again
 function ctBackCheck() {
   const t = CT.tbl; if (!t || t.waitI == null || ctBack()) return;
@@ -615,6 +617,14 @@ const ctStep = () => G ? G.ct.i * 1000 + G.auction.length + (G.play ? G.play.his
 function ctApply(a, idx) {
   if (!G || !G.ct) return false;
   if (a.to === 1) return ctApplyTo(idx);
+  if (a.uq != null) { CT.tbl.uq = { i: idx, s: a.s, u: a.uq }; return true; }
+  if (a.ur) return true;
+  if (a.cq != null || a.cr) { if (a.cq != null) CT.tbl.cq = { i: idx, s: a.s, n: a.cq, l: a.l, cs: a.cs }; setTimeout(render, 0); return true; }   // a claim asked / refused: nothing moves (ctClaimTick answers it)
+  if (a.ok === 1 && a.cl != null) {   // a claim accepted: the board ends (as every reader takes it: ctClaimV)
+    if (!G.play || G.phase !== 'play' || !ctClaimV(G.play, a)) return false;
+    CT.replay = true; try { applyClaim(a.cs, a.cl); } finally { CT.replay = false; }
+    return true;
+  }
   const st0 = ctStep(), i0 = G.ct.i;
   CT.replay = true;
   try {
@@ -638,7 +648,8 @@ async function ctRebuild() {
   try {
     const L = ctActs(await Net.Cloud.get(t.p + '/t/' + t.tid + '/a')), st0 = G && G.ct ? ctStep() : -2;
     ctStartBoard(0); t.n = L.length; t.got = 0; t.holes = []; t.acts = L.slice(); t.tlv = (t.tlv || 0) + 1;
-    for (let i = 0; i < L.length; i++) { const a = L[i]; if (!a) { t.holes.push(i); continue; } t.got++; ctApply(a, i); }
+    const EF = ctEff(L);
+    for (let i = 0; i < L.length; i++) { const a = L[i]; if (!a) { t.holes.push(i); continue; } t.got++; if (EF[i] || a.cq != null || a.cr || a.uq != null || a.ur) ctApply(a, i); }
     t.readAt = Date.now();
     if (G && G.play && G.play.trick.length === 4) collectTrick();
     save(); if (ctStep() !== st0 || !t.shown) { t.shown = 1; render(); } tick();
@@ -676,7 +687,8 @@ async function ctPoll(live) {
       if (t.noQ && L.length < t.n) { if (!t.wait) ctRebuild(); return; }   // our own last action may still be on its way
       if (holes.some(i => L[i]) && !t.wait) { ctRebuild(); return; }   // an empty number filled late: read again from the start
       let moved = false;
-      if (L.slice(t.n).some(a => a && a.to === 1) && !t.wait) { ctRebuild(); return; }   // a board's time ran out: read from the start (with every action's server time)
+      if (L.slice(t.n).some(a => a && a.to === 1) && !t.wait) { ctRebuild(); return; }
+      if (L.slice(t.n).some(a => a && a.uk != null && a.ok === 1) && !t.wait) { t.uqDone = null; ctRebuild(); return; }   // a take-back accepted: read from the start   // a board's time ran out: read from the start (with every action's server time)
       const acts = t.acts = t.acts || [];
       while (t.n < L.length) { const i = t.n++, a = L[i]; if (a) { acts[i] = a; if (+a.ts && live) ctSkew(t, +a.ts); t.got = (t.got || 0) + 1; if (ctApply(a, i)) moved = true; } else (t.holes = t.holes || []).push(i); }
       t.tlv = (t.tlv || 0) + 1;
@@ -697,6 +709,7 @@ async function ctPoll(live) {
 function ctForceBtn(t) {
   let b = document.getElementById('ctForce'); const turn = !G || !G.ct || t.watch ? null : G.phase === 'bid' ? bidTurn() : G.phase === 'play' && G.play && G.play.trick.length < 4 ? G.play.turn : null;
   const k = turn == null ? '' : ctSeatKey(turn), who = turn == null ? '' : ctWho(turn);
+  if ((typeof ctClaimPending === 'function' && ctClaimPending()) || (typeof ctUndoPending === 'function' && ctUndoPending())) { if (b) b.remove(); t.stAt = Date.now(); return; }   // a claim waits for its answer: nobody is slow
   const show = k && who === k && k !== ctMe() && Date.now() - (t.stAt || Date.now()) > 25e3;
   // waited too long (the user, 2026-12-13): the robot plays this turn by itself, no button needed; the player goes on from the next turn
   if (show && !t.watch && !ctBmOn() && Date.now() - (t.stAt || Date.now()) > CT_SLOW && t.autoF !== t.st) { t.autoF = t.st; t.force = t.force || {}; t.force[k] = Date.now(); t.stAt = Date.now(); if (b) b.remove(); tick(); return; }
@@ -1142,14 +1155,14 @@ setTimeout(async function ctResume() {
 
 /* the director's look at a club table (from the Clubs admin): each board's calls and cards, from the table's list */
 function ctTablePlay(plan, r, list, ti) {
-  const L = ctActs(list), out = [], cds = ctCardsOf(plan, r, ti);   // read as the apps read it (ctRebuild)
+  const L = ctEff(ctActs(list)), out = [], cds = ctCardsOf(plan, r, ti);   // read as the apps read it (ctRebuild)
   let i = 0;
   for (const bn of ctBoards(plan, r, ti)) {
     const auc = [], cards = [], dl = dealerOf(bn);
     for (; i < L.length && !auctionOver(auc); i++) { const a = L[i]; if (a && a.c != null && a.s === (dl + auc.length) % 4 && isLegal(auc, a.s, a.c)) auc.push({ seat: a.s, call: a.c }); }
     const over = auctionOver(auc), c = over ? contractOf(auc) : null;
-    if (c) { const g = E.newPlayState(ctDeal(plan, bn), c, auc, cds); for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { cards.push(a); if (E.applyCard(g, a.s, a.k)) E.collect(g); } } }
-    out.push({ bn, auc, c, cards, done: over && (!c || cards.length === 52) });
+    if (c) { const g = E.newPlayState(ctDeal(plan, bn), c, auc, cds); var cg = g; for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (ctClaimV(g, a)) { ctClaimDo(g, a); continue; } if (a && a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { cards.push(a); if (E.applyCard(g, a.s, a.k)) E.collect(g); } } }
+    out.push({ bn, auc, c, cards, cl: c && cg && cg.claimed ? cg.tricks : null, done: over && (!c || cards.length === 52 || !!(cg && cg.claimed)) }); cg = null;
     if (!out[out.length - 1].done) break;
   }
   return out;
@@ -1175,6 +1188,7 @@ function ctPlayHtml(plan, r, list, bn, ti) {
     if (tr.length === 4 && sideOf(w.s) === sideOf(c.decl)) won++;
     html += '<tr><td>' + (k / 4 + 1) + '</td>' + tr.map(x => '<td' + red(ctCardTxt(x.k)) + '>' + SN[x.s] + ' ' + (x === w && tr.length === 4 ? '<b>' + ctCardTxt(x.k) + '</b>' : ctCardTxt(x.k)) + '</td>').join('') + '</tr>';
   }
+  if (b.cl) { won = b.cl[sideOf(c.decl)]; html += '<tr><td colspan="5">✋ ' + T('Claim') + '</td></tr>'; }
   return html + '</tbody></table><div>' + T('Tricks') + ': ' + won + (b.done ? ' · NS ' + ctNsScore(bn, c.level, c.strain, c.dbl, c.decl, won) : '') + '</div>';
 }
 
@@ -1205,7 +1219,17 @@ const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice
    gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
 const CT_HOPT = { budget: 250, maxSamples: 12, ddTricks: 6 };
 const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 5)) * 60e3 - 15e3);
+const ctClaimV = (g, a) => !!(a && a.ok === 1 && a.cl != null && (a.cs === 0 || a.cs === 1) && g && !g.trick.length && g.hands[g.turn] && a.l === g.hands[g.turn].length && a.l > 0 && a.cl >= 0 && a.cl <= a.l);   // an accepted claim (the user, 2026-12-26): every reader takes it the same way
+const ctClaimDo = (g, a) => { g.tricks[a.cs] += a.cl; g.tricks[1 - a.cs] += a.l - a.cl; g.hands = g.hands.map(() => []); g.claimed = 1; };
+// the list as it counts: a take-back the other side accepted ({s, uk: from, ok: 1}) cancels every action from 'from' up to it
+// (the user, 2026-12-26: "Undo asks, if the opponent accepts"); the numbers stay, a cancelled action is read as empty
+function ctEff(L) {
+  const out = L.slice();
+  for (let j = 0; j < out.length; j++) { const a = out[j]; if (a && a.uk != null && a.ok === 1) { const u = +a.uk; if (u >= 0 && u < j) for (let k = u; k < j; k++) out[k] = null; out[j] = null; } else if (a && (a.uq != null || a.ur)) out[j] = null; }
+  return out;
+}
 function ctLine(L, plan, r, ti) {
+  L = ctEff(L);
   const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
   for (const bn of ctBoards(plan, r, ti)) {
     const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [], b = { bn, st: last, sum: [0, 0], to: null, over: false, auc, deal };
@@ -1219,7 +1243,7 @@ function ctLine(L, plan, r, ti) {
     const c = b.c = E.contractOf(auc);
     if (!c) { b.over = true; continue; }
     const g = b.g = E.newPlayState(deal, c, auc, cards);
-    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, g.turn % 2)) { i++; break; } continue; } if (a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { if (E.applyCard(g, a.s, a.k)) E.collect(g); credit(a, a.s % 2); } }
+    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, g.turn % 2)) { i++; break; } continue; } if (ctClaimV(g, a)) { ctClaimDo(g, a); credit(a, a.cs); continue; } if (a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { if (E.applyCard(g, a.s, a.k)) E.collect(g); credit(a, a.s % 2); } }
     if (b.to) continue;
     if (!E.handsEmpty(g)) { b.ph = 'play'; b.turn = g.turn; break; }
     b.over = true;
@@ -1726,4 +1750,106 @@ document.addEventListener('click', async ev => {
   if (b.dataset.ctmcardedit) { CT.cardBack = ui.ctKey; closeOv(); ui.hsec = 'conv'; render(); const h = $('hSec'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const key = b.dataset.ctmcard, x = ctFind(key), mine = x && ctMine(x), my = ctMyCard(); if (!mine || !my.cs) return;
   if (await ctCardSet(x, mine, my)) { await ctLoad(true); flash('✅ ' + T('Your pair\'s convention card'), 2000); } ctShow(key);
+});
+
+/* ✋ Claim in the online tournament (the user, 2026-12-26). The player whose turn it is (trick not started) claims n of
+   the tricks left: {s, cq: n, l: left, cs: side} goes into the table's list (nothing moves). The other side answers:
+   a player there gets the question (Accept / Decline); with only robots there (or nobody answering in 30 s) the
+   claimer's phone asks the double dummy. Accepted: {s, cl: n, l, cs, ok: 1} — every reader (ctLine, ctTablePlay,
+   the robots' runner) ends the board the same way; refused: {s, cr: 1}, play goes on. A card played meanwhile
+   makes the claim count for nothing (the trick is no longer empty / the tricks left differ). */
+function ctClaimable() {
+  const t = CT.tbl, g = G && G.play;
+  return !!(t && !t.watch && G && G.ct && G.phase === 'play' && g && !g.trick.length && g.hands[g.turn] && g.hands[g.turn].length && ctCtl(g.turn) && !ctClaimPending());
+}
+function ctClaimPending() { const t = CT.tbl; return !!(t && t.cq && t.cq.i === t.n - 1); }
+function ctClaim(n) {
+  const t = CT.tbl, g = G.play; if (!ctClaimable()) return;
+  const s = g.turn, l = g.hands[s].length, cs = sideOf(s);
+  ctAct({ s, cq: n, l, cs }); t.cq = { i: t.n - 1, s, n, l, cs, mine: 1, at: Date.now() };
+  flash('✋ ' + T('Claim sent — waiting for the other side'), 2500); render();
+}
+function ctClaimTick() {
+  const t = CT.tbl; if (!t || t.watch || !G || !G.ct || G.phase !== 'play' || !G.play) { const o = $('ov'); if (ui.overlay === 'ctclq' && o) closeOv(); return; }
+  if (!ctClaimPending()) { if (ui.overlay === 'ctclq') closeOv(); if (t.cqOpen) { t.cqOpen = 0; render(); } return; }
+  if (!t.cqOpen) { t.cqOpen = 1; render(); }
+  const q = t.cq, g = G.play, opp = [0, 1, 2, 3].filter(x => sideOf(x) !== q.cs), mineOpp = opp.find(x => ctCtl(x) && ctWho(x) !== 'robot');
+  if (!q.at) q.at = Date.now();
+  const humans = opp.filter(x => { const w = ctWho(x); return w && w !== 'robot'; });
+  if (mineOpp != null) {   // I am on the other side: the question
+    if (ui.overlay !== 'ctclq' && t.cqAsked !== q.i) {
+      t.cqAsked = q.i;
+      const who = (t.seats[q.s] || {}).n || SEAT[q.s], hand = g.hands[q.s].slice().sort((a, b) => b - a).map(c => `<span class="sym s${S(c)}">${SUIT[S(c)]}</span>${RTXT[R(c)]}`).join(' ');
+      openOv('ctclq', `<h2>✋ ${T('Claim')}</h2><div class="big">${esc(T('{0} claims {1} of the last {2} tricks', who, q.n, q.l))}</div><div class="ctclh">${hand}</div>
+        <div class="row2"><button class="btn new" data-ctclq="1">✓ ${T('Accept')}</button><button class="btn closeb" data-ctclq="0">✕ ${T('Decline')}</button></div>`);
+    }
+    return;
+  }
+  // the claimer's phone answers for a side of robots (or when nobody there answered for 30 s)
+  if (!q.mine && !ctCtl(q.s)) return;
+  if (humans.length && Date.now() - q.at < 30e3) return;
+  if (t.cqDone === q.i) return; t.cqDone = q.i;
+  const v = E.ddFull(g.hands, g.leader, q.cs, g.trump, 3e6), ok = v != null && q.n <= v;
+  ctAct(ok ? { s: opp[0], cl: q.n, l: q.l, cs: q.cs, ok: 1 } : { s: opp[0], cr: 1 });
+  if (ok) { CT.replay = true; try { applyClaim(q.cs, q.n); } finally { CT.replay = false; } save(); render(); }
+  else flash(v == null ? T('Could not work it out yet — play a little longer') : T('The robots do not accept: {0} tricks at most', v), 2600);
+}
+setInterval(() => { try { ctClaimTick(); } catch (e) {} }, 1000);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-ctclq]'); if (!b) return;
+  try { ctClaimAnswer(b); } catch (e) { console.error('claim answer: ' + e.message); }
+});
+function ctClaimAnswer(b) {
+  const t = CT.tbl; if (!ctClaimPending() || !G || !G.play) { closeOv(); return; }
+  const q = t.cq, ok = b.dataset.ctclq === '1', opp = [0, 1, 2, 3].find(x => sideOf(x) !== q.cs && ctCtl(x));
+  closeOv();
+  ctAct(ok ? { s: opp, cl: q.n, l: q.l, cs: q.cs, ok: 1 } : { s: opp, cr: 1 });
+  if (ok && ctClaimV(G.play, { ok: 1, cl: q.n, l: q.l, cs: q.cs })) { CT.replay = true; try { applyClaim(q.cs, q.n); } finally { CT.replay = false; } save(); render(); }
+  else render();
+}
+
+/* ↩ Take back in the online tournament (the user, 2026-12-26: "Undo asks, the opponent accepts"): {s, uq: from} asks to
+   take back my last call or card (from = its number in the list; the robots' moves after it go too). The other side
+   answers as for a claim (a player: the question; robots only, or no answer in 30 s: accepted). Accepted: {s, uk: from,
+   ok: 1} — every reader (ctEff) leaves out the actions from 'from' on; refused: {s, ur: 1}. Only inside the board being played. */
+function ctMyLast() {
+  const t = CT.tbl; if (!t || t.watch || !G || !G.ct || (G.phase !== 'bid' && G.phase !== 'play')) return -1;
+  const EF = ctEff(t.acts || []), idx = []; for (let i = 0; i < EF.length; i++) { const a = EF[i]; if (a && (a.c != null || a.k != null)) idx.push(i); }
+  const cnt = G.auction.length + (G.play ? G.play.history.length * 4 + G.play.trick.length : 0), cur = idx.slice(Math.max(0, idx.length - cnt));
+  for (let k = cur.length - 1; k >= 0; k--) { const a = EF[cur[k]]; if (ctSeatKey(a.s) === ctMe()) return cur[k]; }
+  return -1;
+}
+function ctUndoPending() { const t = CT.tbl; return !!(t && t.uq && t.uq.i === t.n - 1); }
+function ctUndoable() { return !!(CT.tbl && !ctUndoPending() && !(typeof ctClaimPending === 'function' && ctClaimPending()) && ctMyLast() >= 0); }
+function ctUndoAsk() {
+  const t = CT.tbl, u = ctMyLast(); if (u < 0 || ctUndoPending()) { flash(T('Nothing to take back, or the other side said no'), 1800); return; }
+  const s = (t.acts[u] || {}).s;
+  ctAct({ s, uq: u }); t.uq = { i: t.n - 1, s, u, mine: 1, at: Date.now() };
+  flash('↩ ' + T('Take-back asked — waiting for the other side'), 2500); render();
+}
+function ctUndoTick() {
+  const t = CT.tbl; if (!t || t.watch || !G || !G.ct) return;
+  if (!ctUndoPending()) { if (ui.overlay === 'ctunq') closeOv(); return; }
+  const q = t.uq, side = sideOf(q.s), opp = [0, 1, 2, 3].filter(x => sideOf(x) !== side);
+  if (!q.at) q.at = Date.now();
+  const mineOpp = opp.find(x => ctCtl(x) && ctWho(x) !== 'robot'), humans = opp.filter(x => { const w = ctWho(x); return w && w !== 'robot'; });
+  if (mineOpp != null) {
+    if (ui.overlay !== 'ctunq' && t.uqAsked !== q.i) {
+      t.uqAsked = q.i; const who = (t.seats[q.s] || {}).n || SEAT[q.s];
+      openOv('ctunq', `<h2>↩ ${T('Undo')}</h2><div class="big">${esc(T('{0} wants to take back their last {1}', who, T(G.phase === 'bid' ? 'call' : 'move')))}</div>
+        <div class="row2"><button class="btn new" data-ctunq="1">✓ ${T('Accept')}</button><button class="btn closeb" data-ctunq="0">✕ ${T('Decline')}</button></div>`);
+    }
+    return;
+  }
+  if (!q.mine && !ctCtl(q.s)) return;
+  if (humans.length && Date.now() - q.at < 30e3) return;
+  if (t.uqDone === q.i) return; t.uqDone = q.i;
+  ctAct({ s: opp[0], uk: q.u, ok: 1 }); setTimeout(ctRebuild, 300);
+}
+setInterval(() => { try { ctUndoTick(); } catch (e) {} }, 1000);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-ctunq]'); if (!b) return;
+  const t = CT.tbl; closeOv(); if (!ctUndoPending()) return;
+  const q = t.uq, opp = [0, 1, 2, 3].find(x => sideOf(x) !== sideOf(q.s) && ctCtl(x));
+  if (b.dataset.ctunq === '1') { ctAct({ s: opp, uk: q.u, ok: 1 }); setTimeout(ctRebuild, 300); } else { ctAct({ s: opp, ur: 1 }); render(); }
 });

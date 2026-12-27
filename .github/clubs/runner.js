@@ -70,7 +70,17 @@ const ctFresh = () => E.seed(null);   // true chance again (a deal sets the dice
    time. Then the board ends: the side that used more of its time (the time from one action to the next is its mover's)
    gets average minus (40%), the other average plus (60%). Every app (and the robots' runner) reads the list the same way. */
 const CT_TO = (a, st) => !!(a && a.to === 1 && st && +a.ts && +a.ts - st >= Math.max(3, Math.min(30, +a.lim || 5)) * 60e3 - 15e3);
+const ctClaimV = (g, a) => !!(a && a.ok === 1 && a.cl != null && (a.cs === 0 || a.cs === 1) && g && !g.trick.length && g.hands[g.turn] && a.l === g.hands[g.turn].length && a.l > 0 && a.cl >= 0 && a.cl <= a.l);   // an accepted claim (the user, 2026-12-26): every reader takes it the same way
+const ctClaimDo = (g, a) => { g.tricks[a.cs] += a.cl; g.tricks[1 - a.cs] += a.l - a.cl; g.hands = g.hands.map(() => []); g.claimed = 1; };
+// the list as it counts: a take-back the other side accepted ({s, uk: from, ok: 1}) cancels every action from 'from' up to it
+// (the user, 2026-12-26: "Undo asks, if the opponent accepts"); the numbers stay, a cancelled action is read as empty
+function ctEff(L) {
+  const out = L.slice();
+  for (let j = 0; j < out.length; j++) { const a = out[j]; if (a && a.uk != null && a.ok === 1) { const u = +a.uk; if (u >= 0 && u < j) for (let k = u; k < j; k++) out[k] = null; out[j] = null; } else if (a && (a.uq != null || a.ur)) out[j] = null; }
+  return out;
+}
 function ctLine(L, plan, r, ti) {
+  L = ctEff(L);
   const out = [], cards = ctCardsOf(plan, r, ti); let i = 0, last = 0;
   for (const bn of ctBoards(plan, r, ti)) {
     const deal = ctDeal(plan, bn), dl = E.dealerOf(bn), auc = [], b = { bn, st: last, sum: [0, 0], to: null, over: false, auc, deal };
@@ -84,7 +94,7 @@ function ctLine(L, plan, r, ti) {
     const c = b.c = E.contractOf(auc);
     if (!c) { b.over = true; continue; }
     const g = b.g = E.newPlayState(deal, c, auc, cards);
-    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, g.turn % 2)) { i++; break; } continue; } if (a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { if (E.applyCard(g, a.s, a.k)) E.collect(g); credit(a, a.s % 2); } }
+    for (; i < L.length && !E.handsEmpty(g); i++) { const a = L[i]; if (!a) continue; if (a.to === 1) { if (tout(a, g.turn % 2)) { i++; break; } continue; } if (ctClaimV(g, a)) { ctClaimDo(g, a); credit(a, a.cs); continue; } if (a.k != null && a.s === g.turn && E.legalFor(g, a.s).includes(a.k)) { if (E.applyCard(g, a.s, a.k)) E.collect(g); credit(a, a.s % 2); } }
     if (b.to) continue;
     if (!E.handsEmpty(g)) { b.ph = 'play'; b.turn = g.turn; break; }
     b.over = true;

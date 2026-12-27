@@ -3350,3 +3350,8 @@ body.playph #pos0{order:1}body.playph #status{order:2}body.playph #bidbox{order:
   #app #bidbox .bpeek:not(#bidHover){display:none}   /* the mouse shows each call's meaning (#bidHover) */
   #app #bidbox #bidHover{max-height:12vh;overflow:auto}
 }
+.ctclh{font-size:20px;font-weight:800;margin:10px 0;line-height:1.6}.ctclh .sym.s1{color:#e67e22}.ctclh .sym.s2{color:#c62828}.ctclh .sym.s0{color:#1e7d3a}.ctclh .sym.s3{color:#1a237e}
+/* the claim question in the online tournament: at the top, the table (every hand open) stays in view */
+#ov:has(.sheet[data-ov="ctclq"]){background:transparent;align-items:flex-start}
+#ov .sheet[data-ov="ctclq"]{margin-top:6px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#ov .sheet[data-ov="ctclq"] .ctclh{display:none}

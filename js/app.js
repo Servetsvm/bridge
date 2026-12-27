@@ -1055,7 +1055,7 @@ function claimSeat() {
 }
 // the claimer picks the number of tricks (all of them first)
 function claim(seat) {
-  if (G && G.ct) return;
+  if (G && G.ct && !(typeof ctClaimable === 'function' && ctClaimable())) return;
   const g = G.play; if (!g || G.phase !== "play" || g.trick.length) return;
   const left = tricksLeft();
   openOv('claim', `<h2>${T('Claim')}</h2><div class="muted">${T('How many of the remaining {0} tricks do you take?', left)}</div>
@@ -1064,6 +1064,7 @@ function claim(seat) {
 }
 function claimChosen(n) {
   closeOv();
+  if (G && G.ct) { ctClaim(n); return; }
   if (guest()) { Net.send({ t: "claim", n }); flash(T('Claim sent — waiting for the other side'), 2000); return; }
   const s = claimSeat(); if (s == null) return;
   requestClaim(s, n);
@@ -1178,6 +1179,7 @@ function isVisible(seat) {
   if (G && G.watch) return true;
   if (G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.watch) return true;   // watching a club table: every hand
   if (ui.ask && ui.ask.hands && G.phase === "play") return true;
+  if (G && G.ct && G.phase === 'play' && typeof ctClaimPending === 'function' && ctClaimPending()) return true;   // a claim asked in the online tournament: every hand open (the user, 2026-12-26)
   if (guest()) return handsNow()[seat].every(c => c >= 0); // the host only sends the cards you may see
   if (seat === U() || G.phase === "done") return true;
   if (teachOn() && (seat === pd(U()) || !Net.st.seats[seat])) return true;   // a teacher's table: the student's (partner's) hand and the robots' hands
@@ -1437,7 +1439,7 @@ function renderBar() {
      ${typeof Net !== 'undefined' ? (n => `<button class="btn hbtn narrowonly${n ? ' gold' : ''}" id="bChat" title="${T('Chat')}"><b aria-hidden="true">💬</b><small>${T('Chat')}</small>${n ? `<span class="cbn">${n}</span>` : ''}</button>`)((Net.st.unread || 0) + (Net.st.lunread || 0) + (G && G.ct && typeof CT !== 'undefined' ? CT.chU || 0 : 0)) : ''}<button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button><button class="btn new hbtn" id="bRtSit" title="${T('Sit down')}"><b aria-hidden="true">🪑</b><small>${T('Sit down')}</small></button>`;
     return; }
   const g = G.play;
-  const canClaim = !G.ct && G.phase === "play" && !g.trick.length && claimSeat() != null && g.hands[g.turn].length <= 8 && g.hands[g.turn].length > 0;
+  const canClaim = G.ct ? (typeof ctClaimable === 'function' && ctClaimable()) : G.phase === "play" && !g.trick.length && claimSeat() != null && g.hands[g.turn].length <= 8 && g.hands[g.turn].length > 0;
   const last = HIST.length ? HIST[HIST.length - 1] : null;
   const lastTxt = last ? (last.imp != null ? (fmtSigned(last.imp) + ' IMP · ' + last.mp + '%') : fmtSigned(last.us || 0)) : '&nbsp;';
   const per = Store.periods(HIST)[0];
@@ -1457,7 +1459,7 @@ function renderBar() {
    <div class="spacer"></div>
    <div class="tools">
      ${G.phase === 'done' && G.result ? '' : `<button class="btn new${ui.confirmNew > Date.now() ? ' warn' : ''}" id="bNew"><i>🔄</i><span>${ui.confirmNew > Date.now() ? T('Sure?') : T('New Deal')}</span></button>`}
-     <button class="btn" id="bUndo" ${(guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '<i>↩</i><span>🤖</span>' : `<i>↩</i><span>${T('Undo')}</span>`}</button>
+     <button class="btn" id="bUndo" ${(G.ct ? typeof ctUndoable === 'function' && ctUndoable() : guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '<i>↩</i><span>🤖</span>' : `<i>↩</i><span>${T('Undo')}</span>`}</button>
      <button class="btn gold" id="bHint"><i>💡</i><span>${T('Hint')}</span></button>
      <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}><i>✋</i><span>${T('Claim')}</span></button>
      ${guest() ? `<button class="btn" id="nLeave" hidden title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" hidden title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" hidden title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
@@ -2662,7 +2664,7 @@ function openOv(name, html) {
   ovPush(name, html);
   ui.overlay = name; ui.ovHtml = html; ov.classList.toggle("float", fl);
   const bar = fl || (name !== "gate" && innerWidth >= 900 && matchMedia("(pointer:fine)").matches);   // on a computer every window can be dragged by its top bar
-  ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv"].includes(name) ? " ovsmall" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
+  ov.innerHTML = `<div class="sheet${fl ? " fsheet" : ""}${["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv", "ctclq", "ctunq"].includes(name) ? " ovsmall" : ""}${["end", "res", "rev", "set", "hist", "tour", "tsetup", "deal", "help", "auc", "sb"].includes(name) ? " wide" : ""}" data-ov="${name}">${bar ? `<div class="fbar" title="${T("Drag to move")}"><span>⠿</span><button class="btn mini-btn closeb" id="oClose">${T("Close")}</button></div>` : ""}${html}</div>`;
   ov.hidden = false;
   if (keep) { ov.firstChild.scrollTop = keep[0]; ov.scrollTop = keep[1]; }
   for (const [id, v, sel] of typed) { const x = document.getElementById(id); if (!x || !ov.contains(x)) continue; if (v && !x.value) x.value = v; if (sel) { x.focus({ preventScroll: true }); try { x.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
@@ -2672,7 +2674,7 @@ function openOv(name, html) {
 /* Back (the user, 2026-12-26: "there is no back: it always goes to the start and I open the menu again"): a window opened
    from another window remembers it; Close and the phone's back button return to it (ovBack), the first window closes.
    A window closed by the program (closeOv: a game starts, a page opens) forgets the chain. */
-var OVS = [], OV_SMALL = ["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv"];
+var OVS = [], OV_SMALL = ["yes", "ask", "claim", "handq", "convask", "instask", "copy", "req", "out", "tinv", "ctclq", "ctunq"];
 function ovPush(name, html) {
   if (!OVS) return;
   if (ui.ovPop) { ui.ovPop = false; return; }
@@ -4761,7 +4763,7 @@ document.addEventListener('click', ev_ => {
       break;
     case "bClaim": claim(); break;
     case "bUndo": {
-      if (G && G.ct) break;   // a club table: no taking back
+      if (G && G.ct) { if (typeof ctUndoAsk === 'function') ctUndoAsk(); break; }   // the online tournament: the other side agrees (ctUndoAsk)
       if (online() && !guest()) { requestUndo("host", Net.st.names[SET.seat] || "Host", SET.seat).then(ok => { if (ok === false) flash(T("Nothing to take back, or the other side said no"), 1800); }); break; }
       if (guest()) { undo(); break; }
       if (G && (G.tour || G.tprac || G.champ || G.pz || G.rtv)) { flash('🏆 ' + T('No taking back in a tournament'), 1800); break; }
