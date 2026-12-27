@@ -3372,3 +3372,6 @@ body.ctnewp #ov .sheet[data-ov="ctclq"],body.ctnewp #ov .sheet[data-ov="ctunq"]{
 body.ctnewp:has(#ctClock) #pos2>.lbl{margin-left:104px;width:calc(100% - 104px)}
 /* the tournament clock is not drawn over an open window (the user's screen: ⏱ over the auction window) */
 body:has(#ov:not([hidden])>.sheet:not(.ovsmall)) #ctClock{display:none}
+/* a continuous club online tournament in Bridge Online's place (v1125): its state on the second line, wrapped */
+body.homev2 .h2tile.h2online.h2cont .h2ot small{white-space:normal!important;text-align:left;font-size:15px;line-height:1.25}
+body.homev2 .h2tile.h2online.h2cont b{font-size:22px;line-height:1.15}

@@ -26,6 +26,8 @@
   }
   // the club's tournament: state, pairs, movements, boards, hands
   function build(E, plan, info, tmap, at, tid) {
+    // a continuous tournament (info.cont) goes into the club's results only with two full tables of the club's players (the user, 2026-12-27): 8 people, robot partners not counted
+    if (info && info.cont && (plan.pairs || []).reduce((n, p) => n + (!p || p.robot ? 0 : (p.a ? 1 : 0) + (p.b && !p.rb ? 1 : 0)), 0) < 8) return null;
     const R = plan.nr || plan.rounds.length, bpr = plan.bpr, cur = plan.end ? -1 : (() => { for (let r = 0; r < plan.rounds.length; r++) if (plan.rounds[r].some((x, ti) => Object.values(((tmap || {})[r + '_' + ti] || {}).res || {}).filter(Boolean).length < bpr)) return r; return plan.rounds.length < R ? plan.rounds.length : -1; })();
     const pairs = {}, movements = {}, boards = {}, hands = [];
     plan.pairs.forEach((p, i) => { pairs['p' + (i + 1)] = { id: 'p' + (i + 1), name: p.robot ? '🤖 Robot' : (p.a + ' – ' + p.b), dir: '', startTable: 0, isPhantom: false, online: 1 }; });

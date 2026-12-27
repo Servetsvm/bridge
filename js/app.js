@@ -2108,6 +2108,7 @@ function renderHome() {
   set('hRobot', rtCardHtml());   // the robots' table, live
   set('hInst', instHtml());
   set('hClubDay', clubDayHtml());
+  { const o = $('hOnline'), nh = rtOnlineBtn(); if (o && ui.onBtn !== nh) { ui.onBtn = nh; o.outerHTML = nh; } }
   set('hOtour', typeof ctHomeHtml === 'function' ? ctHomeHtml() : '');   // a members' online tournament (Pazar Online)   // a club's tournament today (the clubs this player plays at)
   { const b = $('hNameBtn'), v2 = b && b.classList.contains('h2name'), nm = myNm(), p = typeof Net !== 'undefined' ? Net.prof() : null;
     const h = v2 ? `<span class="h2av">${p && p.av ? p.av : esc(((nm || '?').trim()[0] || '?').toUpperCase())}</span>` : (nm ? esc(nm) : `<i>${T('Name')}</i>`) + ' ✏️';
@@ -3504,6 +3505,7 @@ const RT_SHORT = { sayc: 'SAYC', twoone: '2/1', acol: 'Acol', sef: 'SEF', precis
 function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Online button is with the other tiles, as on a phone)
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
+  { const c = typeof ctContTile === 'function' ? ctContTile() : ''; if (c) return c; }   // a continuous club tournament takes Bridge Online's place (the user, 2026-12-27)
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
   return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }

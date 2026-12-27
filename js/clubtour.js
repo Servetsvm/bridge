@@ -21,19 +21,36 @@ async function ctLoad(force) {
   ctRemind(); if (typeof render === 'function') render();
   for (const x of ctList()) if (x.i.mem && !x.plan && x.d <= Date.now() && Date.now() - x.d < 3 * 3600e3) ctEnsurePlan(x);
 }
+/* a continuous members' tournament (info.cont; the user, 2026-12-27: "always open, starts 15 minutes after two members
+   became partners"): no time of its own. The first pair that registers sets the start (d = then + 15 minutes); the pairs
+   of that start play it (and whoever looks for a partner, with a robot partner), the others watch the robots in empty
+   seats as usual; when it is over (or never made its tables) the next one waits for its first pair. */
+const CT_CONT = 15 * 60e3;
+function ctContD(t) {
+  const now = Date.now(), run = t.run || {};
+  const ds = [...new Set(Object.values(t.pairs || {}).map(p => p && +p.d).filter(d => d > 0))].sort((a, b) => a - b);
+  let done = 0;
+  for (const d of ds) {
+    const r = run[d];
+    if (r && r.plan) { if (now - d > 5 * 3600e3 || ctCurRound(ctFill(ctSeatsApply(r.plan, r.seats), r.t), r.t) < 0) { done = d; continue; } return { d, done }; }
+    if (now - d > 3 * 3600e3) { done = d; continue; }   // nobody's app made its tables
+    return { d, done };
+  }
+  return { d: Math.ceil((now + CT_CONT) / 60e3) * 60e3, done, wait: 1 };
+}
 // the tournaments coming up (the next two weeks; one that started less than 4 hours ago is still shown)
 function ctList() {
   const out = [];
   for (const [club, L] of Object.entries(CT.all || {})) for (const [id, t] of Object.entries(L || {})) {
-    if (!t || !t.info) continue; const d = ctNext(t.info);
+    if (!t || !t.info) continue; const ct = t.info.cont ? ctContD(t) : null, d = ct ? ct.d : ctNext(t.info);
     if (t.info.test && ctMe() !== 'servet') continue;   // Servet's robot test
     if (d + 4 * 3600e3 < Date.now() || d - Date.now() > 14 * 864e5) continue;
     const pairs = Object.entries(t.pairs || {}).filter(([, p]) => p && p.d === d).map(([pid, p]) => ({ pid, ...p }));
-    let seek = Object.entries(t.seek || {}).filter(([, p]) => p && p.d === d).map(([k, p]) => ({ k, ...p }));
+    let seek = Object.entries(t.seek || {}).filter(([, p]) => p && (p.d === d || (ct && p.d > ct.done && p.d > 0 && p.d <= d && d - p.d < 2 * 3600e3))).map(([k, p]) => ({ k, ...p }));   // continuous: whoever started looking while it waited
     const links = {}; for (const [k, p] of Object.entries(t.seek || {}).sort((a, b) => ((a[1] || {}).ts || 0) - ((b[1] || {}).ts || 0))) if (p && typeof p.m === 'string' && p.m && !Object.values(links).some(m => ctNK(m) === ctNK(p.m))) links[k] = p.m;   // a member taken by two accounts: the first keeps it
     if (t.info.mem) seek = seek.filter(s => !pairs.some(p => p.ka === s.k || p.kb === s.k || (links[s.k] && (ctNK(p.a) === ctNK(links[s.k]) || ctNK(p.b) === ctNK(links[s.k])))));   // chosen as someone's partner: no longer looking
     const run = (t.run || {})[d] || null;
-    out.push({ club, id, i: t.info, d, pairs, seek, links, myM: links[ctMe()] || '', run, plan0: run && run.plan || null, plan: run && run.plan ? ctFill(ctSeatsApply(run.plan, run.seats), run.t) : null });
+    out.push({ club, id, i: t.info, d, wait: !!(ct && ct.wait), pairs, seek, links, myM: links[ctMe()] || '', run, plan0: run && run.plan || null, plan: run && run.plan ? ctFill(ctSeatsApply(run.plan, run.seats), run.t) : null });
   }
   return out.sort((a, b) => a.d - b.d);
 }
@@ -127,7 +144,7 @@ function ctBoardSets(rounds, n, seed) {
 // a table's boards: its own set (Howell, Mitchell), else the round's
 const ctSetOf = (plan, r, ti) => ti != null && plan.bs && plan.bs[r] && plan.bs[r][ti] != null && plan.bs[r][ti] >= 0 ? plan.bs[r][ti] : r;
 function ctMakePlan(x) {
-  const P = x.pairs.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.pid).localeCompare(String(b.pid))).map(p => ({ a: p.a, b: p.b, ka: p.ka, kb: p.kb, ...(p.cs ? { sys: p.cs, conv: p.cc || [], cx: 1 } : p.sys ? { sys: p.sys } : {}), ...(p.ds ? { sys2: p.ds, conv2: p.dc || [] } : {}) }));
+  const P = x.pairs.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0) || String(a.pid).localeCompare(String(b.pid))).map(p => ({ a: p.a, b: p.b, ka: p.ka, kb: p.kb, ...(p.rb ? { rb: 1 } : {}), ...(p.cs ? { sys: p.cs, conv: p.cc || [], cx: 1 } : p.sys ? { sys: p.sys } : {}), ...(p.ds ? { sys2: p.ds, conv2: p.dc || [] } : {}) }));
   // an open evening: as many empty pairs as the players asked for (an even number), the players sit down later
   if (x.i && x.i.open) { P.length = 0; const n0 = Math.max(2, Math.ceil((+x.i.np || 8) / 2)); for (let k = 0; k < n0 + (n0 % 2); k++) P.push({ a: '', b: '', ka: '', kb: '', open: 1 }); }
   if (x.i && x.i.mem) ctMemPlan(x, P);
@@ -263,7 +280,7 @@ async function ctMembers(club) {
 const ctBpName = (x, m) => { const k = ctMemKey(x, m); const e = k && ((CT.all[x.club] || {})[x.id] || {}).seek; const n = e && e[k] && e[k].n; return n && ctNK(n) !== ctNK(m) ? n : ''; };   // the member's BridgePlay user name, when another
 const ctMemKey = (x, m) => Object.keys(x.links || {}).find(k => ctNK(x.links[k]) === ctNK(m)) || '';
 const ctInPair = (x, m) => x.pairs.find(p => ctNK(p.a) === ctNK(m) || ctNK(p.b) === ctNK(m));
-const ctClosed = x => x.d - Date.now() < 60e3;
+const ctClosed = x => !x.wait && x.d - Date.now() < 60e3;
 const ctHM = t => new Date(t).toLocaleTimeString(SET.lang || undefined, { hour: '2-digit', minute: '2-digit' });
 const ctLink = x => location.origin + location.pathname.replace(/[^/]*$/, '') + (/^[\w-]{1,40}\.html$/.test(x.i.page || '') ? x.i.page : '?ot=' + x.club + '.' + x.id);   // a page of its own: the WhatsApp preview shows the steps (pazar.html)
 // a robot partner's name: a first name no member of the club has (the same plan on every device: picked in order)
@@ -279,7 +296,7 @@ function ctMemPlan(x, P) {
   for (const s of (x.seek || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0))) {
     if (P.some(p => p.ka === s.k || p.kb === s.k)) continue;
     P.push({ a: String((x.links || {})[s.k] || s.n || '').slice(0, 20), b: '', ka: s.k, kb: '', ...(s.cs ? { sys: s.cs, conv: s.cc || [], cx: 1 } : {}) });
-    P[P.length - 1].b = ctBotPick(x, P);
+    P[P.length - 1].b = ctBotPick(x, P); P[P.length - 1].rb = 1;   // a robot partner (not one of the club's players)
   }
 }
 async function ctShowMem(key, x, err) {
@@ -289,7 +306,7 @@ async function ctShowMem(key, x, err) {
   const col = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return ['#8e44ad', '#2980b9', '#16a085', '#d35400', '#27ae60', '#c0392b', '#2c3e50', '#7d6608'][h % 8]; };
   const ini = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr');
   const av = n => `<span class="ctmav" style="background:${col(n)}">${esc(ini(n))}</span>`;
-  const head = `<div class="ctmhead"><b>${esc(ctWhen(x.d))}</b><div>${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 60e3)) : ''}</div></div>`;
+  const head = `<div class="ctmhead"><b>${x.i.cont ? '🔁 ' + T('Always open') + (x.wait ? '' : ' · ' + esc(ctHM(x.d))) : esc(ctWhen(x.d))}</b><div>${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')} · ${T('{0} boards', x.i.b)} · ${esc(E.sysOf(x.i.sys) ? E.sysOf(x.i.sys).n : x.i.sys || '')}</div><div class="ctmcd">${x.wait ? '⏳ ' + T('It starts 15 minutes after the first pair registers') : `⏰ ${x.d > Date.now() ? ctLeft(x.d) : T('Started')}${!closed ? ' · ' + T('Registration closes at {0}', ctHM(x.d - 60e3)) : ''}`}</div></div>`;
   const pairsH = `<div class="ctmsec">👥 ${T('Pairs registered')} (${x.pairs.length})</div><div class="ctmlist">${x.pairs.length ? x.pairs.map((p, k) => { const bp = [ctBpName(x, p.a), ctBpName(x, p.b)].filter(Boolean); return `<div class="ctmpair${p === mine ? ' me' : ''}">${k + 1}. ${esc(p.a)} – ${esc(p.b)}${p === mine ? ' ⭐' : ''}${bp.length ? `<small class="ctmbp">📱 ${esc(bp.join(', '))}</small>` : ''}</div>`; }).join('') : `<div class="ctmpair muted">${T('Nobody yet.')}</div>`}</div>`;
   const seekH = x.seek.length ? `<div class="ctmsec">🔎 ${T('Looking for a partner')}</div><div class="ctmlist">${x.seek.map(s => `<div class="ctmpair">${esc(x.links[s.k] || s.n)}</div>`).join('')}</div>` : '';
   const errH = err ? `<div class="err">${esc(err)}</div>` : '';
@@ -325,6 +342,7 @@ async function ctShowMem(key, x, err) {
     body = `${head}<div class="ctmme">👤 ${esc(x.myM)} · <button class="linkb" data-ctmunlink="${esc(key)}">${T('change')}</button> · <button class="linkb" data-ctmcardre="${esc(key)}">📋 ${T('Your pair\'s convention card')}</button></div>
       ${closed ? `<div class="err">${T('Registration is closed')}</div>` : `<div class="ctmsec">🤝 ${T('Choose your partner')}</div><input id="ctMemQ" class="tok wide" placeholder="🔍 ${T('Type your name…')}" autocomplete="off"><div class="ctmlist ctmscroll">${rows}</div>
       ${sel ? `<div class="row2"><button class="btn new" data-ctmreg="${esc(key)}">✍️ ${T('Register with {0}', esc(sel))}</button><button class="btn red" data-ctmundo="${esc(key)}">✖ ${T('Wrong name')}</button></div>` : ''}
+      <div class="row2"><button class="btn ctmseekb" data-ctmrobot="${esc(key)}">🤖 ${T('Register with a robot partner')}</button></div>
       <div class="row2"><button class="btn ctmseekb${seeking ? ' on' : ''}" data-ctmseek="${esc(key)}">${seeking ? '✖ ' + T('I no longer look for a partner') : '🔎 ' + T('I am looking for a partner')}</button></div>
 `}
       ${pairsH}${seekH}${errH}<div class="row2"><button class="btn ctmwa" data-ctmwa="${esc(key)}">🟢 WhatsApp</button><button class="btn" data-ctadmin="${esc(key)}">⚙️ ${T('Admin')}</button>${close}</div>`;
@@ -383,23 +401,26 @@ async function ctMemAdd(key) {   // the administrator or the TD adds a name to t
     flash('✅ ' + T('Added: {0}', n), 2500); ctShow(key);
   } catch (e) { ctShow(key, T('The online database could not be reached.')); }
 }
-async function ctMemRegister(key) {
-  const x = ctFind(key), b = CT.pick[key]; if (!x || !b || CT.busy || !x.myM) return;
+async function ctMemRegister(key, robot) {   // robot: a robot partner under a first name no member has (the user, 2026-12-27)
+  const x = ctFind(key); if (!x || CT.busy || !x.myM) return;
+  if (robot) { x.mlist = CT.mem[x.club] ? CT.mem[x.club].list : []; CT.pick[key] = ctBotPick(x, x.pairs.concat([{ a: x.myM, b: '' }])); }
+  const b = CT.pick[key]; if (!b) return;
   if (ctClosed(x)) { ctShow(key, T('Registration is closed')); return; }
-  if (ctInPair(x, b)) { ctShow(key, T('{0} is already registered with another partner', b)); return; }
+  if (!robot && ctInPair(x, b)) { ctShow(key, T('{0} is already registered with another partner', b)); return; }
   if (ctMine(x)) { ctShow(key); return; }
   CT.busy = true;
   try {
     await ctSession();
     const pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    await Net.Cloud.put(ctPath(x, '/pairs/' + pid), { a: x.myM, b, ka: ctMe(), kb: ctMemKey(x, b), na: String(myNm() || '').slice(0, 20), nb: ctBpName(x, b).slice(0, 20), d: x.d, ts: Date.now(), ...ctMyCard() });
+    await Net.Cloud.put(ctPath(x, '/pairs/' + pid), { a: x.myM, b, ka: ctMe(), kb: robot ? '' : ctMemKey(x, b), na: String(myNm() || '').slice(0, 20), nb: robot ? '' : ctBpName(x, b).slice(0, 20), d: x.d, ts: Date.now(), ...(robot ? { rb: 1 } : {}), ...ctMyCard() });
+    if (x.wait) ctOtPush(x, x.d);
     try { await Net.Cloud.put(ctPath(x, '/seek/' + Net.fbKey(myNm())), { n: myNm(), d: 0, m: x.myM, ts: Date.now() }); } catch (e) {}
     CT.pick[key] = ''; CT.q = ''; await ctLoad(true); flash('✅ ' + T('Registered: {0} – {1}', x.myM, b), 2500); ctShow(key); if (typeof clubDayCheck === 'function') clubDayCheck();
   } catch (e) { ctShow(key, e.message === 'signin' ? T('Could not send — sign in with your name and PIN first.') : T('The online database could not be reached.')); }
   finally { CT.busy = false; }
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ctmadd],[data-ctmedit],[data-ctmat],[data-ctmatx],[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
+  const t = e.target.closest('[data-ctmrobot],[data-ctmadd],[data-ctmedit],[data-ctmat],[data-ctmatx],[data-ctmundo],[data-ctmme],[data-ctmlink],[data-ctmpick],[data-ctmreg],[data-ctmseek],[data-ctmunlink],[data-ctmwa]'); if (!t) return;
   const ov = ui.ctKey;
   if (t.dataset.ctmadd) { ctMemAdd(t.dataset.ctmadd); return; }
   if (t.dataset.ctmedit) { CT.edit = t.dataset.ctmedit; ctShow(ov); return; }
@@ -410,8 +431,9 @@ document.addEventListener('click', e => {
   if (t.dataset.ctmlink) { const k = t.dataset.ctmlink, m = CT.pick[k + ':me']; if (m) { const x = ctFind(k); if (x && ctMemKey(x, m) && ctMemKey(x, m) !== ctMe()) { ctShow(k, T('This name belongs to another account. Ask the club\'s director.')); return; } ctMemSave(k, m, 0); } return; }
   if (t.dataset.ctmpick) { const i = t.dataset.ctmpick.indexOf('|', t.dataset.ctmpick.indexOf('|') + 1), k = t.dataset.ctmpick.slice(0, i); CT.pick[k] = t.dataset.ctmpick.slice(i + 1); ctShow(k); return; }
   // the reminder before the start comes as a notification (an app that is closed too): the browser's question with this tap
-  if ((t.dataset.ctmreg || t.dataset.ctmseek || t.dataset.ctmlink) && 'Notification' in window && Notification.permission === 'default' && SET.notify !== false) Notification.requestPermission().then(p => { if (p === 'granted') { SET.notify = true; Store.saveSettings(SET); save(); if (typeof pushSetup === 'function') pushSetup(true); } }).catch(() => {});
+  if ((t.dataset.ctmreg || t.dataset.ctmrobot || t.dataset.ctmseek || t.dataset.ctmlink) && 'Notification' in window && Notification.permission === 'default' && SET.notify !== false) Notification.requestPermission().then(p => { if (p === 'granted') { SET.notify = true; Store.saveSettings(SET); save(); if (typeof pushSetup === 'function') pushSetup(true); } }).catch(() => {});
   if (t.dataset.ctmreg) { ctMemRegister(t.dataset.ctmreg); return; }
+  if (t.dataset.ctmrobot) { ctMemRegister(t.dataset.ctmrobot, true); return; }
   if (t.dataset.ctmseek) { const x = ctFind(t.dataset.ctmseek); if (!x || ctClosed(x)) return; ctMemSave(t.dataset.ctmseek, x.myM, x.seek.some(s => s.k === ctMe()) ? 0 : x.d); return; }
   if (t.dataset.ctmunlink) { CT.pick[t.dataset.ctmunlink + ':me'] = ''; ctMemSave(t.dataset.ctmunlink, '', 0); return; }
   if (t.dataset.ctmwa) { const x = ctFind(t.dataset.ctmwa); if (!x) return; const txt = '🌐 ' + x.i.n + (x.i.cn ? ' · ' + x.i.cn : '') + '\n' + ctWhen(x.d) + (x.i.rep ? ' · 🔁' : '') + '\n' + ctLink(x); window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
@@ -423,6 +445,7 @@ document.addEventListener('click', e => {
 function ctPushList(tz) {
   if (typeof ctList !== 'function') return [];
   return ctList().filter(x => x.i.mem && (x.myM || ctMine(x))).slice(0, 2).map(x => {
+    if (x.i.cont) return { i: x.club, n: (x.i.n + (x.i.cn ? ' · ' + x.i.cn : '')).slice(0, 30), a: '', s: [], o: 1 };   // no time: only so the first pair's notification finds this phone
     let wd = 0, hm = '';
     try { const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz || undefined, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(x.d)), g = t => (f.find(q => q.type === t) || {}).value;
       wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(g('weekday')) + 1; hm = g('hour') + ':' + g('minute'); } catch (e) {}
@@ -472,14 +495,28 @@ function ctHomeHtml() {
   if (typeof ctList !== 'function') return '';
   const C = ctHomeClubs();
   // on the home page only from two hours before the start until it starts (the user, 2026-12-27: then it goes; registered players are seated by ctAutoSit); the club's page shows it always
-  return ctList().filter(x => x.i.mem && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3 && x.d > Date.now()).slice(0, 2).map(ctMemCard).join('');
+  return ctList().filter(x => x.i.mem && !x.i.cont && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3 && x.d > Date.now()).slice(0, 2).map(ctMemCard).join('');
+}
+// the home page's Bridge Online button gives its place to a continuous members' tournament of this player's clubs (the user, 2026-12-27)
+function ctContTile() {
+  if (typeof ctList !== 'function' || !CT.all) return '';
+  const C = ctHomeClubs(), x = ctList().find(y => y.i.cont && y.i.mem && (C.includes(y.club) || (typeof Net !== 'undefined' && Net.isAdmin())));
+  if (!x) return '';
+  const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), go = x.plan && x.d <= Date.now();
+  const st = go ? '🟢 ' + T('Started') + (mine || sk ? ' · 🪑 ' + T('Sit down') : '') : x.wait ? '✍️ ' + T('Choose your partner') + ' · ' + T('starts in 15 min') : (mine ? '✓ ' : '⏰ ') + ctHM(x.d) + ' · ⏳ ' + ctLeft(x.d) + ' · 👥 ' + T('{0} pairs', x.pairs.length);
+  return `<button class="h2tile h2online h2cont" id="hOnline" type="button" data-ct="${esc(x.club + '|' + x.id)}"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${esc(x.i.n)}</b><small>${esc(st)}</small></span></button>`;
+}
+// a continuous tournament's first pair: the club's other players are told at once (a notification; the Worker checks the pair)
+async function ctOtPush(x, d) {
+  try { const t = await Net.Cloud.idToken(); if (!t || typeof pushBase !== 'function') return;
+    fetch(pushBase() + '/push/ot', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Firebase ' + t }, body: JSON.stringify({ club: x.club, id: x.id, d }) }).catch(() => {}); } catch (e) {}
 }
 function ctMemCard(x) {
   {
     const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), key = x.club + '|' + x.id, go = x.plan && x.d <= Date.now();
     const st = go ? (mine || sk ? '🟢 ' + T('Started') + ' · 🪑 ' + T('Sit down') : '🟢 ' + T('Started')) : mine ? '✓ ' + T('You are registered') + ': ' + mine.a + ' – ' + mine.b : sk ? '🔎 ' + T('I am looking for a partner') : '✍️ ' + T('Choose your partner');
     const n = x.pairs.length, left = x.d > Date.now() ? ctLeft(x.d) : '';
-    return `<button class="ctmhome${go ? ' live' : ''}${mine ? ' mine' : ''}" data-ct="${esc(key)}"><span class="ctmhi">🌐</span><span class="ctmht"><b>${esc(x.i.n)}</b><small>🏛 ${esc(x.i.cn || '')} · ${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')}</small><span class="ctmhw">📅 ${esc(ctWhen(x.d))}${left ? ` · ⏳ ${esc(left)}` : ''}</span><span class="ctmhn">👥 ${T('Pairs registered')}: ${n}${x.seek.length ? ` · 🔎 ${x.seek.length}` : ''}</span></span><span class="ctmhb">${esc(st)}</span></button>`;
+    return `<button class="ctmhome${go ? ' live' : ''}${mine ? ' mine' : ''}" data-ct="${esc(key)}"><span class="ctmhi">🌐</span><span class="ctmht"><b>${esc(x.i.n)}</b><small>🏛 ${esc(x.i.cn || '')} · ${esc(({ mitchell: 'Mitchell', barometer: T('Barometer'), swiss: T('Swiss') })[x.i.mov] || 'Howell')}</small><span class="ctmhw">${x.wait ? '🔁 ' + esc(T('It starts 15 minutes after the first pair registers')) : `📅 ${esc(x.i.cont ? ctHM(x.d) : ctWhen(x.d))}${left ? ` · ⏳ ${esc(left)}` : ''}`}</span><span class="ctmhn">👥 ${T('Pairs registered')}: ${n}${x.seek.length ? ` · 🔎 ${x.seek.length}` : ''}</span></span><span class="ctmhb">${esc(st)}</span></button>`;
   }
 }
 function ctPlanHtml(x) {
@@ -547,7 +584,7 @@ async function ctTakeSeat(v) {
 function ctRemind() {
   for (const x of ctList()) {
     const left = x.d - Date.now(), k = x.club + x.id + x.d;
-    if ((ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe()))) && left > 0 && left <= 15 * 60e3 && !CT.told[k]) {
+    if (!x.wait && (ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe()))) && left > 0 && left <= 15 * 60e3 && !CT.told[k]) {
       CT.told[k] = 1; flash('🏛 ' + T('{0} starts in {1}', x.i.n, ctLeft(x.d)), 8000);
       try { if (typeof sfx === 'function') sfx('good'); } catch (e) {}
     }
@@ -1088,8 +1125,8 @@ const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T
 // the Tournament box at the table: my boards, with the evening's results read fresh first
 async function ctMineOpen() {
   const t = CT.tbl; if (!t) return; const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
-  try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && x && raw.run && raw.run[x.d]) raw.run[x.d].t = tm || {}; } catch (e) {}
-  ctShowResults(c, i, x && x.d, t.watch ? 'boards' : 'mine');   // watching: every board played so far
+  try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && raw.run && raw.run[t.d]) raw.run[t.d].t = tm || {}; } catch (e) {}
+  ctShowResults(c, i, t.d || (x && x.d), t.watch ? 'boards' : 'mine');   // this table's start (a continuous tournament is already waiting for its next one)   // watching: every board played so far
 }
 function ctShowResults(club, id, d, tab, only) {
   const x = ctRuns(club).find(y => y.id === id && (!d || y.d === +d)); if (!x) { flash(T('No results yet.'), 2000); return; }

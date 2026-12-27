@@ -269,7 +269,7 @@ function clubDayMeta(b) {
   if (!b || !Array.isArray(b.cd)) return null;
   let z = clip(b.tz, 40) || 'Europe/Oslo'; try { new Intl.DateTimeFormat('en', { timeZone: z }); } catch (e) { z = 'Europe/Oslo'; }
   const c = b.cd.slice(0, 3).map(x => ({ i: clip(x && x.i, 30).replace(/[^\w-]/g, ''), n: clip(x && x.n, 30), a: clip(x && x.a, 30),
-    s: (Array.isArray(x && x.s) ? x.s : []).filter(r => Array.isArray(r) && Number.isInteger(r[0]) && r[0] >= 0 && r[0] <= 9 && /^\d\d:\d\d$/.test(r[1])).slice(0, 7) })).filter(x => x.i && x.s.length);
+    s: (Array.isArray(x && x.s) ? x.s : []).filter(r => Array.isArray(r) && Number.isInteger(r[0]) && r[0] >= 0 && r[0] <= 9 && /^\d\d:\d\d$/.test(r[1])).slice(0, 7), ...(x && x.o ? { o: 1 } : {}) })).filter(x => x.i && (x.s.length || x.o));   // o: a continuous online tournament (no time; for its first pair's notification)
   const m = { c, z }; while (JSON.stringify(m).length > 900 && m.c.length) m.c.pop();
   return m;
 }
@@ -341,6 +341,39 @@ async function pushRoute(path, req, b, env, ctx, json) {
     return json({ ok: true, admin });
   }
   if (path === '/push/unsub') { const ep = clip(b && b.ep, 600); if (ep) await pushDel(env, ep); return json({ ok: true }); }
+  /* a continuous club online tournament's first pair (the user, 2026-12-27): the club's other players are told at once.
+     Anyone signed in may ask, the Worker checks in the database (with the asker's own sign-in) that the asker is in a pair
+     registered for that start, in the next 20 minutes, of a continuous tournament; once a start. */
+  if (path === '/push/ot') {
+    const t = String(req.headers.get('Authorization') || '').replace(/^Firebase\s+/i, ''), club = clip(b && b.club, 40), id = clip(b && b.id, 40), d = +(b && b.d) || 0;
+    if (!/^[\w-]+$/.test(club) || !/^[\w-]+$/.test(id) || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(t)) return json({ error: 'bad request' }, 400);
+    const lead = d - Date.now(); if (!(lead > -120e3 && lead <= 20 * 60e3)) return json({ error: 'not now' }, 400);
+    const mk = 'otp:' + club + ':' + id + ':' + d; if (await env.PUSH.get(mk)) return json({ ok: true, dup: 1 });
+    let k, info, pairs;
+    try {
+      const p = JSON.parse(new TextDecoder().decode(unb64u(t.split('.')[1]))), uid = String(p.user_id || p.sub || ''); if (!/^[\w-]{6,128}$/.test(uid)) throw new Error('uid');
+      const q = s => fetch((env.FB_DB || FB_DB) + '/' + s + '.json?auth=' + encodeURIComponent(t)).then(r => r.ok ? r.json() : null);
+      [k, info, pairs] = await Promise.all([q('sess/' + uid + '/k'), q('ot/' + club + '/' + id + '/info'), q('ot/' + club + '/' + id + '/pairs')]);
+    } catch (e) { return json({ error: 'forbidden' }, 403); }
+    const pr = Object.values(pairs || {}).find(p => p && +p.d === d && k && (p.ka === k || p.kb === k));
+    if (!info || !info.cont || !pr) return json({ error: 'forbidden' }, 403);
+    await env.PUSH.put(mk, '1', { expirationTtl: 86400 });
+    const subs = []; let cursor;
+    do { const r = await env.PUSH.list({ prefix: 'sub:', cursor }); for (const x of r.keys) if (x.metadata && Array.isArray(x.metadata.c) && x.metadata.c.some(c => c && c.i === club)) subs.push(x); cursor = r.list_complete ? null : r.cursor; } while (cursor && subs.length < 2000);
+    const two = [pr.ka, pr.kb].filter(Boolean).map(v => String(v).toLowerCase()); let sent = 0;
+    for (const x of subs) {
+      let nm = ''; try { nm = decodeURIComponent(x.name.split(':')[2] || '').toLowerCase(); } catch (e) {}
+      if (two.includes(nm)) continue;   // the pair itself
+      try {
+        const v = JSON.parse(await env.PUSH.get(x.name) || 'null'); if (!v || !v.ep) continue;
+        let hm = ''; try { hm = new Intl.DateTimeFormat('en-GB', { timeZone: x.metadata.z || 'Europe/Oslo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(d)); } catch (e) {}
+        await env.PUSH.put('last:' + x.name.split(':').pop(), JSON.stringify({ kind: 'otstart', n: clip(info.n, 40), t: hm, p: clip((pr.a || '') + ' – ' + (pr.b || ''), 50), u: '?ot=' + club + '.' + id, t0: Date.now() }), { expirationTtl: 86400 });
+        const r = await fetch(v.ep, { method: 'POST', headers: { Authorization: await vapidAuth(env, v.ep), TTL: '1200', Urgency: 'high', 'Content-Length': '0' } });
+        if (r.status === 404 || r.status === 410) await pushDel(env, v.ep); else sent++;
+      } catch (e) { console.log('otstart', String(e).slice(0, 120)); }
+    }
+    return json({ ok: true, n: subs.length, sent });
+  }
   if (path === '/push/send') {
     const kind = PUSH_KINDS.includes(b && b.kind) ? b.kind : null, n = clip(b && b.n, 40), to = clip(b && b.to, 40).toLowerCase();
     if (!kind || !to) return json({ error: 'bad request' }, 400);
@@ -384,6 +417,7 @@ export default {
       const ep = new URL(req.url).searchParams.get('ep') || ''; if (!env.PUSH || !ep) return json({});
       const r = JSON.parse(await env.PUSH.get('last:' + await epId(ep.slice(0, 600))).catch(() => null) || 'null');
       if (r && r.kind === 'clubday' && Date.now() - r.t0 < 864e5) return json({ kind: r.kind, n: r.n || '', t: r.t || '', a: r.a || '', c: r.c || '' });
+      if (r && r.kind === 'otstart' && Date.now() - r.t0 < 3600e3) return json({ kind: r.kind, n: r.n || '', t: r.t || '', p: r.p || '', u: r.u || '' });
       return json(r && r.kind && Date.now() - r.t < 864e5 ? { kind: r.kind, n: r.n || '' } : {});
     }
     if (req.method !== 'POST' || !ok) return json({ error: 'forbidden' }, 403);

@@ -631,6 +631,8 @@
     'Saved':'Kaydedildi',
     "System":"Sistem",
     "Every week":"Her hafta",
+    "Always open":"Hep açık",
+    "It starts 15 minutes after the first pair registers":"İlk çift kaydolunca 15 dk sonra başlar",
     "Registration open":"Kayıt açık",
     "End the tournament now? The boards already played count; the tables still playing stop.":"Turnuva şimdi bitirilsin mi? Oynanmış boardlar sayılır; hâlâ oynayan masalar durur.",
     "Members' tournaments":"Üye turnuvaları",

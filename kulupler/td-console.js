@@ -158,7 +158,7 @@ const stepper=(k,quick)=>`<div class="tdc-stepper"><button class="bm3-key" oncli
 window.drawSetupNow=()=>drawSetup();
 window.tdcSumNow=()=>{ const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); };
 function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
-  if(tdcMem(w)){ if(!String(w.mn||'').trim()) return L('Name')+'?'; const at=tdcMemAt(w); if(!at) return L('Day')+' / '+L('Time')+'?'; if(at<Date.now()) return L('The start must be in the future'); return ''; }
+  if(tdcMem(w)){ if(!String(w.mn||'').trim()) return L('Name')+'?'; if(w.mc) return ''; const at=tdcMemAt(w); if(!at) return L('Day')+' / '+L('Time')+'?'; if(at<Date.now()) return L('The start must be in the future'); return ''; }
   if(w.mov==='team') return (+w.tpp>=2&&+w.tpp<=12&&!(+w.tpp%2))?(String(w.ta||'').trim()&&String(w.tb||'').trim()?'':L('Teams')+'?'):L('Team Match: 2, 4, 6 … 12 pairs per team');
   if(p%2) return L('An even number of players: each pair is two players');
   if(w.mov==='social'&&p%4) return L('Social Bridge: full tables only (a half table: choose Howell)');
@@ -169,7 +169,7 @@ function setupErr(){ const w=TDC.w, c=calc(w), p=+w.players||0;
   if(w.mov==='swiss'&&w.sh&&w.where!=='online'&&+w.bpr<(c.tables%2?3:2)) return L('Boards per round')+': '+(c.tables%2?3:2)+'+';
   return ''; }
 function sumHtml(){ const w=TDC.w, c=calc(w), e=setupErr();
-  if(tdcMem(w)) return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`👥 <b>${cleanData(w.mn)}</b> · ${cleanData(new Date(tdcMemAt(w)).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${w.mr?' · 🔁':''} · <b>${tdcMemB(w)}</b> ${L('boards')}`}</div>`;
+  if(tdcMem(w)) return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`👥 <b>${cleanData(w.mn)}</b> · ${w.mc?'🔁 '+L('Always open'):cleanData(new Date(tdcMemAt(w)).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+(w.mr?' · 🔁':'')} · <b>${tdcMemB(w)}</b> ${L('boards')}`}</div>`;
   if(w.mov==='social'&&!e) return `<div id="tdcSum" class="tdc-sumline">${L('Up to')} <b>${SOC_T}</b> ${L('tables')} · <b>${SOC_B}</b> ${L('boards')}</div>`;
   return `<div id="tdcSum" class="tdc-sumline${e?' bad':''}">${e?'⚠️ '+cleanData(e):`${w.mov==='team'?`<b>${cleanData(w.ta)}</b> – <b>${cleanData(w.tb)}</b> · `:''}<b>${w.mov==='team'?c.tables:(+w.tables||0)+(w.half&&w.where!=='online'?'½':'')}</b> ${L('tables')} · <b>${c.rounds}</b> ${L('rounds')} · ${(()=>{ const per=w.mov==='swiss'&&w.sh&&w.where!=='online'?Math.max(1,Math.floor(c.tables/2))*(+w.bpr||0):0; return per?`<b>${per}</b> ${L('boards a round')}`:`<b>${c.total}</b> ${L('boards')}`; })()}`}</div>`; }
 /* the user, 2026-12-12: a tournament started with the wrong number of tables or players is set up again with the right one;
@@ -188,8 +188,9 @@ function drawSetup(fin){
       <div class="bm3-note" style="padding:0 2px 6px">${L(w.om==='mem'?'Only the club\'s members play: they register in BridgePlay (a partner or Looking for a partner); it starts by itself at the time set':'Played in BridgePlay, starts now; robots in the empty seats')}</div>
       ${w.om==='mem'?(typeof otMemListHtml==='function'?otMemListHtml():'')+`<div class="bm3-step">➕ ${L('New members\' tournament')}</div>
       <input class="tdc-in" maxlength="40" value="${cleanData(w.mn||'')}" placeholder="${L('Name')}: Pazar Online" oninput="TDC.w.mn=this.value;tdcSumNow()" style="width:100%;margin-bottom:8px">
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" class="tdc-in" value="${w.md||''}" onchange="TDC.w.md=this.value;tdcSumNow()" style="flex:1 1 150px"><input type="time" class="tdc-in" value="${w.mt||''}" onchange="TDC.w.mt=this.value;tdcSumNow()" style="flex:0 1 120px"></div>
-      <label style="display:flex;gap:10px;align-items:center;margin:8px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.mr?'checked':''} onchange="TDC.w.mr=this.checked;tdcSumNow()" style="width:22px;height:22px"> 🔁 ${L('Every week')}</label>
+      <label style="display:flex;gap:10px;align-items:center;margin:0 2px 8px;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.mc?'checked':''} onchange="TDC.w.mc=this.checked;drawSetup()" style="width:22px;height:22px"> 🔁 <b>${L('Always open')}</b>: ${L('It starts 15 minutes after the first pair registers')}</label>
+      ${w.mc?'':`<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" class="tdc-in" value="${w.md||''}" onchange="TDC.w.md=this.value;tdcSumNow()" style="flex:1 1 150px"><input type="time" class="tdc-in" value="${w.mt||''}" onchange="TDC.w.mt=this.value;tdcSumNow()" style="flex:0 1 120px"></div>
+      <label style="display:flex;gap:10px;align-items:center;margin:8px 2px 0;font-size:.95rem;cursor:pointer"><input type="checkbox" ${w.mr?'checked':''} onchange="TDC.w.mr=this.checked;tdcSumNow()" style="width:22px;height:22px"> 🔁 ${L('Every week')}</label>`}
       <div class="bm3-step">${L('System')}</div><div class="tdc-pick"><select class="tdc-sel" onchange="TDC.w.msys=this.value">${TDC_SYS.map(([k,n])=>`<option value="${k}"${(w.msys||tdcMySys())===k?' selected':''}>${n}</option>`).join('')}</select></div>`:''}`:''}
     <div class="bm3-step">${L('Movement')}</div>
     <div class="tdc-pick"><select class="tdc-sel" onchange="tdcSet1('mov',this.value)">${MOVS.filter(m=>(m[0]!=='team'||w.mov==='team')&&(w.where!=='online'||['mitchell','howell','barometer','swiss'].includes(m[0]))).map(([k,n,d])=>`<option value="${k}"${w.mov===k?' selected':''}>${L(n)} — ${L(d)}</option>`).join('')}</select></div>
@@ -213,7 +214,7 @@ const tdcMySys=()=>{ try{ const P=window.parent, pr=P&&P.Net&&P.Net.prof&&P.Net.
 window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'&&typeof otLoad==='function'&&!(OT.list&&Date.now()-(OT.at||0)<20e3)) otLoad().then(()=>{ if(TDC.w&&TDC.w.where==='online') drawSetup(); }); tdcTbl('tables'); if(k==='online') w.mov='barometer'; else if(w.mov==='barometer') w.mov='howell'; /* online: Barometre first (the user, 2026-12-27); at the club Howell */ tdcDraw(); };
 window.tdcCreate=async function(){
   const w=TDC.w; if(!w) return;
-  if(tdcMem(w)){ if(setupErr()) return; if(typeof otMemCreate==='function'&&await otMemCreate({n:String(w.mn).trim().slice(0,40),at:tdcMemAt(w),rep:!!w.mr,b:tdcMemB(w),bpr:+w.bpr||3,mov:w.mov,sys:w.msys||tdcMySys()})){ w.mn=''; w.md=''; } drawSetup(); return; }
+  if(tdcMem(w)){ if(setupErr()) return; if(typeof otMemCreate==='function'&&await otMemCreate({n:String(w.mn).trim().slice(0,40),at:w.mc?Date.now():tdcMemAt(w),rep:!w.mc&&!!w.mr,cont:!!w.mc,b:tdcMemB(w),bpr:+w.bpr||3,mov:w.mov,sys:w.msys||tdcMySys()})){ w.mn=''; w.md=''; } drawSetup(); return; }
   if(w.where==='online'){ const c=calc(w); if(typeof otStartQuick==='function'&&await otStartQuick({np:+w.players||8,bpr:+w.bpr||3,b:c.total,mov:w.mov})){ window._tdcOnline=0; TDC.w=null; TDC.v='home'; } tdcDraw(); return; }
   if(TDC.tab){ TDC.tab=null; const c=document.getElementById('adminContent'); if(c) c.remove(); }
   // correcting a running tournament: the names at each table now go to the pairs at that table in the new round 1

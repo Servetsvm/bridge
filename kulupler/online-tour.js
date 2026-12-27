@@ -562,9 +562,9 @@ window.otDealsFile = function (inp) {
    (seats/_end: every phone stops, the boards played count and it goes to the results), deleted. ---- */
 window.otMemCreate = async function (o) {
   if (OT.busy) return false;
-  if (!await otAsk(otL('Create this members\' tournament?') + '<br><b>' + cleanData(o.n) + '</b><br>' + cleanData(otWhen(o.at)) + (o.rep ? ' · 🔁' : ''))) return false;
+  if (!await otAsk(otL('Create this members\' tournament?') + '<br><b>' + cleanData(o.n) + '</b><br>' + (o.cont ? '🔁 ' + otL('Always open') : cleanData(otWhen(o.at)) + (o.rep ? ' · 🔁' : '')))) return false;
   const id = Date.now().toString(36);
-  const info = { n: o.n, at: o.at, rep: o.rep ? true : 0, mov: OT_MOV[o.mov] ? o.mov : 'howell', b: o.b, bpr: o.bpr, np: 0, sys: o.sys, conv: [], sc: 'mp', mem: 1, watch: 0,
+  const info = { n: o.n, at: o.at, rep: o.rep ? true : 0, mov: OT_MOV[o.mov] ? o.mov : 'howell', b: o.b, bpr: o.bpr, np: 0, sys: o.sys, conv: [], sc: 'mp', mem: 1, watch: 0, ...(o.cont ? { cont: 1 } : {}),
     st: 'reg', cn: String(CLUB_NAME || '').slice(0, 40), by: String((me() || {}).name || '').slice(0, 20), ts: Date.now() };
   OT.busy = true;
   try { await otPut('/' + id + '/info', info); toast('✅ ' + otL('Saved')); await otLoad(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); return true; }
@@ -577,15 +577,15 @@ function otMemListHtml() {
   if (!OT.list || Date.now() - (OT.at || 0) > 60e3) { if (!OT.memLd) { OT.memLd = 1; otLoad().then(() => { OT.memLd = 0; otTdRedraw(); }); } if (!OT.list) return `<div class="bm3-note">⏳</div>`; }
   if (!L.length) return '';
   return `<div class="bm3-step">👥 ${otL('Members\' tournaments')}</div>` + L.map(([id, t]) => {
-    const d = otNext(t.info), run = (t.run || {})[d], ended = run && run.seats && +run.seats._end, pl = run && run.plan, now = Date.now();
+    const P0 = otP(), d = t.info.cont && P0 && P0.ctContD ? P0.ctContD(t).d : otNext(t.info), run = (t.run || {})[d], ended = run && run.seats && +run.seats._end, pl = run && run.plan, now = Date.now();
     const np = Object.values(t.pairs || {}).filter(p => p && p.d === d).length, sk = Object.values(t.seek || {}).filter(p => p && p.d === d && !(p.k === '')).length;
     const st = ended ? '🏁 ' + otL('Ended by the TD') : pl ? '▶ ' + otL('Being played') : d <= now ? '⏳ ' + otL('Starting') : '📝 ' + otL('Registration open');
     return `<div style="border:1px solid var(--border,#ccc);border-radius:12px;padding:10px 12px;margin:6px 0;background:var(--card,#fff)">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:1.05rem">${cleanData(t.info.n || '')}</b><small>${cleanData(t.info.mov || 'howell')} · ${+t.info.b || 0} ${otL('boards')}</small></div>
-      <div style="margin:3px 0">🕐 ${cleanData(otWhen(d))}${t.info.rep ? ' · 🔁 ' + otL('Every week') : ''}</div>
+      <div style="margin:3px 0">${t.info.cont ? '🔁 ' + otL('Always open') + ' · ' + otL('It starts 15 minutes after the first pair registers') : `🕐 ${cleanData(otWhen(d))}${t.info.rep ? ' · 🔁 ' + otL('Every week') : ''}`}</div>
       <div style="margin:3px 0">${st} · 👥 ${np} ${otL('pairs')}${sk ? ' · 🔎 ' + sk : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-        ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemAt('${id}')">⏰ ${otL('Change the day and time')}</button>`}
+        ${pl || ended || t.info.cont ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem" onclick="otMemAt('${id}')">⏰ ${otL('Change the day and time')}</button>`}
         ${pl && !ended ? `<button class="btn" style="min-height:44px;font-size:.95rem;background:#c0392b;color:#fff;font-weight:700" onclick="otEndNow('${id}',${d})">⏹ ${otL('End now')}</button>` : ''}
         ${pl || ended ? '' : `<button class="btn" style="min-height:44px;font-size:.95rem;background:#fff8e1;border:2px solid #d4a017;font-weight:700" onclick="otMemEdit('${id}')">✏️ ${otL('Change the tournament')}</button>`}
         ${pl || ended ? '' : otMemBoardsRow(id, t.info)}

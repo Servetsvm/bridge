@@ -1,5 +1,5 @@
 /* BridgePlay — offline cache. Bump VERSION after changing any file so phones pick up the new version. */
-const VERSION='bridge-v1124';
+const VERSION='bridge-v1125';
 const FILES = ['./', './index.html', './css/style.css', './js/dds.js', './js/core.js', './js/bidding.js', './js/play.js', './js/field.js', './js/storage.js', './js/photo.js', './js/app.js', './js/net.js', './js/clubswiss.js', './js/clubmirror.js', './js/clubtour.js', './js/social.js', './js/bidprac.js', './rifki/rifki.js', './rifki/net.js', './rifki/ui.js', './rifki/bridge.css', './rifki/rifki.css', './js/puzzles.json', './js/puzzles-play.json', './guide.html', './guide-en.html', './guide-no.html', './guide-es.html', './guide-fr.html', './guide-it.html', './guide-de.html', './guide-ru.html', './guide-pl.html', './guide-zh.html', './privacy.html', './manifest.webmanifest',
   // the texts of each language (index.html loads the visitor's one): without it the page stays empty offline
   ...['en', 'tr', 'no', 'es', 'fr', 'it', 'de', 'ru', 'pl', 'zh', 'sv', 'fi'].map(l => './js/lang/' + l + '.js'), './icons/icon-192.png', './icons/icon-512.png'];
@@ -56,12 +56,19 @@ const CLUBDAY = { en: ['Bridge today at {1} – {0}', 'Bridge tonight at {1} –
   es: ['Bridge hoy a las {1} – {0}', 'Bridge esta noche a las {1} – {0}'], fr: ['Bridge aujourd’hui à {1} – {0}', 'Bridge ce soir à {1} – {0}'],
   it: ['Bridge oggi alle {1} – {0}', 'Bridge stasera alle {1} – {0}'], ru: ['Бридж сегодня в {1} – {0}', 'Бридж сегодня вечером в {1} – {0}'],
   pl: ['Brydż dziś o {1} – {0}', 'Brydż dziś wieczorem o {1} – {0}'], zh: ['今天 {1} 打桥牌 – {0}', '今晚 {1} 打桥牌 – {0}'] };
+// a continuous club online tournament's first pair: {0} the tournament, {1} the time, {2} the pair
+const OTSTART = { en: '🌐 {0}: {2} are in. It starts at {1}: join!', tr: '🌐 {0}: {2} ortak oldu. Saat {1}\'de başlıyor: katıl!', no: '🌐 {0}: {2} er klare. Starter kl. {1}: bli med!',
+  sv: '🌐 {0}: {2} är med. Börjar kl. {1}: var med!', de: '🌐 {0}: {2} sind dabei. Beginn um {1}: mach mit!' };
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
     let kind = 'any', n = '', cd = null;
     try { const sub = await self.registration.pushManager.getSubscription();
-      if (sub) { const r = await soon(fetch(PUSH_BASE + '/push/last?ep=' + encodeURIComponent(sub.endpoint)).then(r => r.json()), 6000); if (r && r.kind) { kind = r.kind; n = r.n || ''; if (kind === 'clubday') cd = r; } } } catch (x) {}
+      if (sub) { const r = await soon(fetch(PUSH_BASE + '/push/last?ep=' + encodeURIComponent(sub.endpoint)).then(r => r.json()), 6000); if (r && r.kind) { kind = r.kind; n = r.n || ''; if (kind === 'clubday' || kind === 'otstart') cd = r; } } } catch (x) {}
     const lang = String((self.navigator && self.navigator.language) || 'en').toLowerCase(), lk = /^(nb|nn|no)/.test(lang) ? 'no' : lang.slice(0, 2), L = PUSH_TXT[lk] || PUSH_TXT.en;
+    if (kind === 'otstart' && cd) {
+      const w = (OTSTART[lk] || OTSTART.en).replace('{0}', cd.n || '').replace('{1}', cd.t || '').replace('{2}', cd.p || '');
+      return self.registration.showNotification('BridgePlay', { body: w, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bridge-ot', renotify: true, data: { kind, u: /^\?ot=[\w.-]+$/.test(cd.u || '') ? cd.u : '' } });
+    }
     if (cd && /^\d\d:\d\d$/.test(cd.t || '')) {   // the same tag as the app's own reminder: one notification, not two
       const w = (CLUBDAY[lk] || CLUBDAY.en)[+cd.t.slice(0, 2) >= 17 ? 1 : 0].replace('{0}', cd.n || '').replace('{1}', cd.t) + (cd.a ? ' · ' + cd.a : '');
       return self.registration.showNotification('BridgePlay', { body: w, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'bridge-clubday-' + (cd.c || ''), data: { kind } });
@@ -73,5 +80,6 @@ self.addEventListener('push', e => {
 // tapping a notification brings the app to the front
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { for (const c of L) if ('focus' in c) return c.focus(); return self.clients.openWindow('./'); }));
+  const u = (e.notification.data && e.notification.data.u) || '';   // a tournament: opened at it (?ot=)
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { for (const c of L) if ('focus' in c) { if (u && 'navigate' in c) c.navigate('./' + u).catch(() => {}); return c.focus(); } return self.clients.openWindow('./' + u); }));
 });

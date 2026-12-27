@@ -126,7 +126,8 @@ async function mirror(x, L) {
   if (await get(x.p + '/plan/bpr') == null) return;   // deleted meanwhile
   if ((await get('gate/clubs/' + x.club + '/bm/otGone/' + x.tid))) return;   // the director deleted it at the club: never copied again
   const bm = 'gate/clubs/' + x.club + '/bm', tmap = await get(x.p + '/t') || {}, plan = ctFill(x.plan, tmap);
-  const M = ctx.window.CTMIR.build(E, plan, x.info, tmap, x.d, x.tid), s = await get(bm + '/state') || {};
+  const M = ctx.window.CTMIR.build(E, plan, x.info, tmap, x.d, x.tid); if (!M) return;   // not for the club (a continuous tournament with fewer than two tables of club players)
+  const s = await get(bm + '/state') || {};
   const mine = !!(s.online && s.online.tid === x.tid && +s.online.d === x.d);
   if (!mine && s.status === 'running') {
     if (!s.online) return;   // a tournament at the club

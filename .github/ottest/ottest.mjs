@@ -25,6 +25,10 @@ if (MODE === 'create') {
   }
   if (process.env.PLAY === '1') await put(`ot/${C}/${id}/seek/servet`, { n: 'Servet', d: ni.at, ts: Date.now() + 99 });   // he plays too: a robot partner, his pair the last
   console.log('TEST', id, 'starts', new Date(ni.at).toISOString(), 'mov', ni.mov, 'sys', ni.sys);
+} else if (MODE === 'make') {   // a club's online tournament from the settings given (INFO, JSON): written as it is (the user, 2026-12-27: the continuous Alanya Online)
+  const info = JSON.parse(process.env.INFO || 'null'); if (!info || !info.n) throw new Error('INFO?');
+  const id = 'c' + Date.now().toString(36); await put(`ot/${C}/${id}/info`, { ...info, at: +info.at || Date.now(), ts: Date.now() });
+  console.log('MADE', id);
 } else if (MODE === 'delete') {
   const L = await get(`ot/${C}`) || {};
   for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && !L[k].info)) await del(`ot/${C}/${id}`);   // a late robot move after deleting: only that left
