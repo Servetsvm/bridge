@@ -3375,3 +3375,11 @@ body:has(#ov:not([hidden])>.sheet:not(.ovsmall)) #ctClock{display:none}
 /* a continuous club online tournament in Bridge Online's place (v1125): its state on the second line, wrapped */
 body.homev2 .h2tile.h2online.h2cont .h2ot small{white-space:normal!important;text-align:left;font-size:15px;line-height:1.25}
 body.homev2 .h2tile.h2online.h2cont b{font-size:22px;line-height:1.15}
+
+/* Bridge Online under the always-open club tournament's tile (the user, 2026-12-27): light blue, not the tile's green */
+body.homev2 .h2ocol{display:flex;flex-direction:column;gap:8px;min-width:0}
+body.homev2 .h2ocol>.h2tile{flex:1 1 auto;min-width:0}
+body.homev2 .h2bo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:46px;padding:6px 10px;border-radius:14px;border:2px solid #7fa8d6;background:#e8f1fb;color:#1d4f86;font:inherit;font-size:17px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+body.homev2 .h2bo b{font-size:18px}
+body.homev2 .h2bo small{font-size:14px;opacity:.85}
+body.dark.homev2 .h2bo{background:#1d3550;color:#d6e6fa;border-color:#4f7cad}

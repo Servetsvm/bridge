@@ -3428,6 +3428,14 @@ body:has(#ov:not([hidden])>.sheet:not(.ovsmall)) #ctClock{display:none}
 body.homev2 .h2tile.h2online.h2cont .h2ot small{white-space:normal!important;text-align:left;font-size:15px;line-height:1.25}
 body.homev2 .h2tile.h2online.h2cont b{font-size:22px;line-height:1.15}
 
+/* Bridge Online under the always-open club tournament's tile (the user, 2026-12-27): light blue, not the tile's green */
+body.homev2 .h2ocol{display:flex;flex-direction:column;gap:8px;min-width:0}
+body.homev2 .h2ocol>.h2tile{flex:1 1 auto;min-width:0}
+body.homev2 .h2bo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:46px;padding:6px 10px;border-radius:14px;border:2px solid #7fa8d6;background:#e8f1fb;color:#1d4f86;font:inherit;font-size:17px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+body.homev2 .h2bo b{font-size:18px}
+body.homev2 .h2bo small{font-size:14px;opacity:.85}
+body.dark.homev2 .h2bo{background:#1d3550;color:#d6e6fa;border-color:#4f7cad}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -22583,8 +22591,10 @@ const RT_SHORT = { sayc: 'SAYC', twoone: '2/1', acol: 'Acol', sef: 'SEF', precis
 function rtCardHtml() { return ''; }   // (a wide screen too: the one 🌐 Online button is with the other tiles, as on a phone)
 // one big 🌐 Online button: a tap sits you at the table of your own card's system (the robots play your card; it is changed in My convention card)
 function rtOnlineBtn() {
-  { const c = typeof ctContTile === 'function' ? ctContTile() : ''; if (c) return c; }   // a continuous club tournament takes Bridge Online's place (the user, 2026-12-27)
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
+  // a continuous club tournament takes Bridge Online's big tile; Bridge Online stays under it, small and light blue (the user, 2026-12-27)
+  { const c = typeof ctContTile === 'function' ? ctContTile() : '';
+    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>· 🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
   return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,

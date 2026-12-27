@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1130`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1131`, kulüpler `kulup-v398`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1130`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- Bridge Online, devamlı turnuva kutusunun altında geri (kullanıcı: turnuva istemeyen de oynasın, renk karışmasın): `rtOnlineBtn` cont varken `div.h2ocol#hOnline` = yeşil Alanya Online kutusu + altında açık mavi ince `.h2bo` 🌐 Bridge Online · 🃏 Sistem Kart (aynı `data-rtopen`). 412px ekran görüntüsü scratchpad ph/bo.png. v1131.
 - TD panelinde başlangıç artık öne de alınır (kullanıcı): −15/−10/−5 (yalnız yeni saat en az 1 dk sonraysa) ve +5/+10/+15 dk (`ctDelay` eksi dakika da). v1130.
 - Açılışta ana sayfada önce eski Bridge Online düğmesi görünüp sonra Alanya Online'a dönüyordu (kullanıcının ekranı): devamlı turnuvaların info+pairs+seek'i localStorage `bp-otcont`'ta (`ctContSave`, her ctHomeLoad), açılışta CT.all'a konur → kutu hemen doğru; ilk yükleme 6 → 1,5 sn. v1129.
 - Robotlar zona bakar (kullanıcı): `aiBid(auc, seat, hand, cards, board)` → `ctxOf` `x.unfav` (kendisi zonlu, rakip zonsuz; board verilmezse false): ortağın majöründe zayıf 4M (5'li koz + kısalık) ve ortağın Capp/DONT/Michaels/Landy/Ghestem araya girişinde 4 seviyesi yarışma <8 puanla yok. Board'u veren yerler: app.js (G.board), field.js, clubtour.js + runner.js (b.bn). cmp (h/cmpv.js) 6 sistem × 2 × 20000: 129 kontrat, +1111 IMP, hepsi artı. ROBOT_LEARNED v1128. TD panelinde (online turnuva, başlamadan önce) ⏰ Başlangıç + `+5/+10/+15 dk` (`ctDelay`: info.at (cont değilse), o d'deki pairs/seek taşınır, yeni run'a duyuru); ot-test yeni mod `delay` (ID, MIN). Alanya Online'daki Servet+robot kaydı başlamadan silinmişti (DB'de çift yok). v1128.
