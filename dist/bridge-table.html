@@ -29413,7 +29413,7 @@ function ctTdPanel(key, err) {
   openOv('cttd', `<h2>🧑‍⚖️ ${T('TD panel')} <small>${esc(x.i.n || '')}</small></h2>
     <div class="ctmsec">🧑‍⚖️ ${T('Calls')}</div><div class="ctchl">${calls}</div>
     <div class="ctmsec">⏱ ${T('Time a board')}</div><div class="ctbtrow">${[3, 4, 5, 6, 7, 8, 10].map(m => `<button class="btn${(+x.i.bt || 6) === m ? ' new' : ''}" data-ctbt="${esc(key)}#${m}">${m} ${T('min')}</button>`).join('')}</div>
-    ${x.d > Date.now() && !x.plan && !x.wait ? `<div class="ctmsec">⏰ ${T('Start')}: ${esc(ctWhen(x.d))}</div><div class="ctbtrow">${[5, 10, 15].map(m => `<button class="btn" data-ctdelay="${esc(key)}#${m}">+${m} ${T('min')}</button>`).join('')}</div>` : ''}
+    ${x.d > Date.now() && !x.plan && !x.wait ? `<div class="ctmsec">⏰ ${T('Start')}: ${esc(ctWhen(x.d))}</div><div class="ctbtrow">${[-15, -10, -5, 5, 10, 15].filter(m => m > 0 || x.d + m * 60e3 > Date.now() + 60e3).map(m => `<button class="btn${m < 0 ? '' : ' new'}" data-ctdelay="${esc(key)}#${m}">${m > 0 ? '+' : '−'}${Math.abs(m)} ${T('min')}</button>`).join('')}</div>` : ''}
     <div class="ctmsec">📣 ${T('Announcement to every table')}</div>${ann}
     <textarea id="ctAnnIn" class="tok wide" maxlength="200" rows="2" placeholder="${T('e.g. Round 3 starts in 5 minutes')}"></textarea>
     ${pw || own ? '' : `<input id="ctAnnPw" class="tok wide" type="password" placeholder="🔑 ${T('Club password')}">`}
@@ -29426,7 +29426,8 @@ function ctTdPanel(key, err) {
 async function ctDelay(key, m) {
   const x = ctFind(key); if (!x || x.plan || !(x.d > Date.now())) return;
   const pe = $('ctAnnPw'); let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (e) {} if (pe && pe.value.trim()) pw = pe.value.trim();
-  const D = x.d, at = D + m * 60e3, t = (CT.all[x.club] || {})[x.id] || {}, base = ctPath(x, '');
+  const D = x.d, at = D + m * 60e3; if (at < Date.now() + 60e3) return;   // earlier too (the user), never into the past
+  const t = (CT.all[x.club] || {})[x.id] || {}, base = ctPath(x, '');
   const go = async () => {
     if (!x.i.cont) await Net.Cloud.put(base + '/info/at', at);
     for (const [k, p] of Object.entries(t.pairs || {})) if (p && +p.d === D) await Net.Cloud.put(base + '/pairs/' + k + '/d', at);
