@@ -1417,6 +1417,7 @@ function seatLabel(seat) {
   // a player at your online table looks like a robot's name (no ✕: the user, 2026-12-05); ☰ → Online → Seats has Remove
   if (nm && seat !== meSeat()) who = esc(who);
   else if (seat === meSeat()) who = `<b class="pname" data-who="${esc(mine || T('You'))}">${esc(who)}</b>`;   // your own label opens your card (to change what the others see)
+  if (seat !== meSeat() && G && G.cards) who = `<b class="pname" data-seatcard="${seat}">${who}</b>`;   // another player's label: that player's convention card (the user, 2026-12-27)
   const turn = (G.phase === 'bid' && bidTurn() === seat) || (G.phase === 'play' && g.turn === seat);
   return `<span class="lbl${turn ? ' turn' : ''}"><span class="${vulOf(G.board, seat) ? 'vn' : ''}">${SEAT[seat]}</span> ${who} ${tags.join('')}</span>`;
 }
@@ -1489,7 +1490,7 @@ function auctionTable(auction, phaseBid, rv) {
   setTimeout(() => { if (!rv) ui.aucSeen = aucKey; }, 0);
   const cols = [3, 0, 1, 2], board = rv ? rv.board : G.board, me = rv ? rv.seat : U(), sel = rv ? rv.sel : ui.lastExpl;
   const turnS = !rv && phaseBid && G && G.phase === 'bid' ? bidTurn() : -1;
-  let o = '<table><thead><tr>' + cols.map(s => `<th class="${vulOf(board, s) ? 'v' : ''} ${s === me ? 'me' : ''}${s === turnS ? ' turn' : ''}">${SEAT[s]}${rv ? '' : `<small>${esc(seatName(s))}</small>`}</th>`).join('') + '</tr></thead><tbody><tr>';
+  let o = '<table><thead><tr>' + cols.map(s => `<th class="${vulOf(board, s) ? 'v' : ''} ${s === me ? 'me' : ''}${s === turnS ? ' turn' : ''}">${SEAT[s]}${rv ? '' : `<small${s !== me && G && G.cards ? ` class="pname" data-seatcard="${s}"` : ''}>${esc(seatName(s))}</small>`}</th>`).join('') + '</tr></thead><tbody><tr>';
   let col = cols.indexOf(rv ? rv.dealer : G.dealer); for (let i = 0; i < col; i++) o += '<td></td>';
   auction.forEach((e, i) => { o += `<td><span class="c${i === sel ? " sel" : ""}${!rv && i === auction.length - 1 && G && G.phase === "bid" && ui.aucSeen !== G.id + ":" + auction.length ? " newc" : ""}${e.m && e.m.cv ? ' cvb' : ''}${e.al ? ' alrt' : ''}" ${rv ? 'data-ri' : 'data-ai'}="${i}">${callHtml(e.call)}${e.al ? '!' : ''}</span></td>`; col++; if (col === 4) { o += '</tr><tr>'; col = 0; } });
   if (phaseBid) o += '<td>?</td>';
@@ -2468,6 +2469,16 @@ function readTourSeats() {
   const nm = $('tName'); if (nm && nm.value.trim()) t.name = nm.value.trim().slice(0, 40);
 }
 // a player's card: tap a name in the lobby to see their system and rating (your own Results stay on your device)
+// a player's convention card at the table (tap the name label): the card the robots read that seat's calls with
+function seatCard(seat) {
+  if (!G || !G.cards) return;
+  const cd = (G.cards.length === 4 ? G.cards[seat] : G.cards[seat % 2]) || {}, y = E.sysOf(cd.sys), on = E.CONVS.filter(c => cd.conv && cd.conv[c.k]);
+  const part = (seat + 2) % 4;
+  openOv('seatcard', `<h2>📋 ${esc(seatName(seat))}</h2><div class="muted">${SEAT[seat]} · ${seat % 2 === meSeat() % 2 ? T('Partner') : T('Opponent')} · ${T('Partner')}: ${esc(seatName(part))}</div>
+    <div class="pcardfull"><div class="pedh">📋 ${T('Convention card')}</div>${y ? `<div><b>${T('Base system')}:</b> ${esc(y.n.replace(/ \(.*\)/, ''))}</div><div class="muted">${symText(y.d)}</div>` : ''}
+    ${on.length ? `<div class="convs">${on.map(c => `<details class="cvchip on"><summary>${esc(c.n)}</summary><div class="muted">${symText(c.d)}</div></details>`).join('')}</div>` : ''}</div>
+    <div class="row2"><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+}
 function showPlayer(name) {
   if (!CH.tree && typeof Net !== 'undefined' && Net.Cloud.on) champLoad().then(() => { if (ui.overlay === 'player' && CH.tree) showPlayer(name); });
   const me = name === T('You') || name.trim().toLowerCase() === (myNm() || '').trim().toLowerCase();
@@ -4482,6 +4493,7 @@ document.addEventListener('click', ev_ => {
   { const pc = ev_.target.closest("div.pconv"); if (pc) { pc.classList.toggle("open"); return; } }   // the convention line on a card: tap to read it all
   { const gs = ev_.target.closest("[data-gsug]"); if (gs) { const i = $("gName"); if (i) i.value = gs.dataset.gsug; ui.gateErr = null; ui.gateSug = null; showGate(ui.gateRename); return; } }   // a free name offered on the name screen
   if (ev_.target.closest("[data-stats]")) { ui.statData = null; showStats(); return; }   // the administrator's visitor statistics
+  const sc = ev_.target.closest('[data-seatcard]'); if (sc) { seatCard(+sc.dataset.seatcard); return; }
   const pw = ev_.target.closest('[data-who]'); if (pw) { showPlayer(pw.dataset.who); return; }
   const pwx = ev_.target.closest('[data-pairwith]'); if (pwx) { closeOv(); Net.playWith(pwx.dataset.pairwith); return; }
   const sai = ev_.target.closest('[data-sainv]'); if (sai) { Net.inviteOpp(sai.dataset.sainv); return; }
