@@ -29,6 +29,13 @@ if (MODE === 'create') {
   const info = JSON.parse(process.env.INFO || 'null'); if (!info || !info.n) throw new Error('INFO?');
   const id = 'c' + Date.now().toString(36); await put(`ot/${C}/${id}/info`, { ...info, at: +info.at || Date.now(), ts: Date.now() });
   console.log('MADE', id);
+} else if (MODE === 'delay') {   // a start moved later (the user, 2026-12-27): ID, MIN minutes; every pair/seek registered for the next start moves with it
+  const t = await get(`ot/${C}/${process.env.ID}`) || {}, now = Date.now(), add = Math.max(1, Math.min(120, +process.env.MIN || 5)) * 60e3;
+  const ds = [...new Set(Object.values(t.pairs || {}).map(p => p && +p.d).filter(d => d > now - 60e3))].sort((a, b) => a - b), D = ds[0];
+  if (!D || (t.run && t.run[D] && t.run[D].plan)) throw new Error('no start to move');
+  for (const [k, p] of Object.entries(t.pairs || {})) if (p && +p.d === D) await put(`ot/${C}/${process.env.ID}/pairs/${k}/d`, D + add);
+  for (const [k, p] of Object.entries(t.seek || {})) if (p && +p.d > 0 && +p.d <= D) await put(`ot/${C}/${process.env.ID}/seek/${k}/d`, D + add);
+  console.log('MOVED', new Date(D).toISOString(), '->', new Date(D + add).toISOString());
 } else if (MODE === 'delete') {
   const L = await get(`ot/${C}`) || {};
   for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && !L[k].info)) await del(`ot/${C}/${id}`);   // a late robot move after deleting: only that left
