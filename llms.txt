@@ -22,6 +22,15 @@
 - [Stayman](https://servetsvm.github.io/bridge/en/learn/stayman.html)
 - [Jacoby transfers](https://servetsvm.github.io/bridge/en/learn/transfers.html)
 - [RKCB](https://servetsvm.github.io/bridge/en/learn/rkcb.html)
+- [Weak Two Bids (2♦, 2♥, 2♠): When to Open and How to Respond](https://servetsvm.github.io/bridge/en/learn/weak-two.html)
+- [The Takeout Double: When to Double and How to Respond](https://servetsvm.github.io/bridge/en/learn/takeout-double.html)
+- [The Negative Double: Showing Suits After an Overcall](https://servetsvm.github.io/bridge/en/learn/negative-double.html)
+- [Cappelletti: Competing Over the Opponents' 1NT](https://servetsvm.github.io/bridge/en/learn/cappelletti.html)
+- [Lebensohl: When They Overcall Our 1NT](https://servetsvm.github.io/bridge/en/learn/lebensohl.html)
+- [Splinter Bids: Showing Support and Shortness](https://servetsvm.github.io/bridge/en/learn/splinter.html)
+- [New Minor Forcing (NMF): After 1m–1M–1NT](https://servetsvm.github.io/bridge/en/learn/new-minor-forcing.html)
+- [2/1 Game Force: The Basic Rules](https://servetsvm.github.io/bridge/en/learn/two-over-one.html)
+- [Howell and Mitchell Movements: How a Bridge Tournament Is Run](https://servetsvm.github.io/bridge/en/learn/howell-mitchell.html)
 - [Guide](https://servetsvm.github.io/bridge/guide-en.html)
 
 ## King (Rıfkı) card game

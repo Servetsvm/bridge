@@ -4943,9 +4943,10 @@ function start(data) {
   // an unfinished board (bidding or play) waits for "Play with robots" to carry on
   ui.saved = G && G.id !== 'idle' && (G.phase === 'bid' || G.phase === 'play') && !pracList().length ? G : null;   // practising a convention: Start, not Continue
   G = idleG(); render();
-  { const sq = new URLSearchParams(location.search), kq = sq.get('kulup'), ks = sq.get('sys'), kf = sq.get('feedback');
+  { const sq = new URLSearchParams(location.search), kq = sq.get('kulup'), ks = sq.get('sys'), kf = sq.get('feedback'), kp = sq.get('prac');
     if (ks && E.SYSTEMS.some(y => y.k === ks)) { setSys(ks); Store.saveSettings(SET); }   // a link that chooses the system 
-    if (ks || kf) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    if (kp && pracKnown(kp)) { SET.practice = kp; if (E.CONVS.some(c => c.k === kp)) SET.conv[kp] = true; SET.conv = convFix(SET.conv); Store.saveSettings(SET); ui.saved = null; }   // a lesson page's "Try it": deals where that convention comes up
+    if (ks || kf || kp) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     if (kq != null) { try { history.replaceState(null, '', location.pathname); } catch (e) {} openClubs(kq); }
     const go = () => { if (typeof Net === "undefined") { setTimeout(go, 50); return; } if (kq != null) return; if (needGate()) { if (kf) ui.fbLater = kf; showGate(); } else if (tpPhone()) openClubs('?club=' + encodeURIComponent(tpPhone().c)); else if (kf) fbOpen(kf); else checkSharedDeal(); }; setTimeout(go, 0); }   // once net.js is loaded too
   Store.initCloud(mergeCloud);
