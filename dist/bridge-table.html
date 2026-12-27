@@ -3476,6 +3476,14 @@ body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
 .bomine tr.bodet > td { background: #fbf8ef; padding: 8px 6px 12px; }
 .bomine tr.bodet .deal { margin: 8px auto; }
 body.dark .bomine tr.bor.on td, body.dark .bomine tr.bodet > td { background: #2a2f25; }
+/* Bridge Online row (the user, 2026-12-27): the King button stays the size of the Bridge Online button, like the
+   Puzzle button beside Clubs; the list of who is playing / looking for a partner goes under Bridge Online alone */
+body.homev2 .h2orow:has(> #hOnline.h2ocol){grid-template-rows:auto auto;align-items:stretch}
+body.homev2 .h2orow > #hOnline.h2ocol{display:contents}
+body.homev2 .h2orow > #hOnline.h2ocol > .h2tile{grid-column:1;grid-row:1}
+body.homev2 .h2orow > #hOnline.h2ocol > .boplay{grid-column:1/-1;grid-row:2}
+body.homev2 .h2orow:has(> #hOnline.h2ocol) > #hRifki{grid-column:2;grid-row:1}
+body.homev2 .h2orow:has(> #hOnline.h2ocol) > .boplay:empty{display:none}
 
 </style>
 
@@ -29573,7 +29581,13 @@ const boPartnerOf = k => ({ '0_a': '0_b', '0_b': '0_a', '1_a': '1_b', '1_b': '1_
 const boCardSet = () => !!(SET.boCard || SET.cardTs);
 // the robots' partners looking for a game (the user, 2026-12-27): ladies' names of the screen's language, three at a time
 // (a few change every 10 minutes); 🤝 Be the partner: a table at once, she sits North and plays your card
-function boLadies() { const B = BO_LADY[SET.lang] || BO_LADY.en, k = Math.floor(Date.now() / 600e3); return [0, 1, 2].map(i => B[(k + i * 2) % B.length]); }
+// three of them, each from another language of the app (the screen's language first), so the room looks international
+// (the user, 2026-12-27); a few change every 10 minutes
+function boLadies() {
+  const k = Math.floor(Date.now() / 600e3), my = BO_LADY[SET.lang] ? SET.lang : 'en', other = Object.keys(BO_LADY).filter(l => l !== my);
+  const langs = [my, other[k % other.length], other[(k + 5) % other.length]];
+  return langs.map((l, i) => { const B = BO_LADY[l]; return B[(k + i * 2) % B.length]; });
+}
 function boHomeHtml() {
   const live = boLive(), ppl = live.reduce((n, t) => n + t.H.filter(z => z.v).length, 0);
   const rows = live.map((t, j) => {

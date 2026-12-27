@@ -3423,3 +3423,11 @@ body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
 .bomine tr.bodet > td { background: #fbf8ef; padding: 8px 6px 12px; }
 .bomine tr.bodet .deal { margin: 8px auto; }
 body.dark .bomine tr.bor.on td, body.dark .bomine tr.bodet > td { background: #2a2f25; }
+/* Bridge Online row (the user, 2026-12-27): the King button stays the size of the Bridge Online button, like the
+   Puzzle button beside Clubs; the list of who is playing / looking for a partner goes under Bridge Online alone */
+body.homev2 .h2orow:has(> #hOnline.h2ocol){grid-template-rows:auto auto;align-items:stretch}
+body.homev2 .h2orow > #hOnline.h2ocol{display:contents}
+body.homev2 .h2orow > #hOnline.h2ocol > .h2tile{grid-column:1;grid-row:1}
+body.homev2 .h2orow > #hOnline.h2ocol > .boplay{grid-column:1/-1;grid-row:2}
+body.homev2 .h2orow:has(> #hOnline.h2ocol) > #hRifki{grid-column:2;grid-row:1}
+body.homev2 .h2orow:has(> #hOnline.h2ocol) > .boplay:empty{display:none}

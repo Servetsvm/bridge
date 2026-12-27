@@ -1618,7 +1618,13 @@ const boPartnerOf = k => ({ '0_a': '0_b', '0_b': '0_a', '1_a': '1_b', '1_b': '1_
 const boCardSet = () => !!(SET.boCard || SET.cardTs);
 // the robots' partners looking for a game (the user, 2026-12-27): ladies' names of the screen's language, three at a time
 // (a few change every 10 minutes); 🤝 Be the partner: a table at once, she sits North and plays your card
-function boLadies() { const B = BO_LADY[SET.lang] || BO_LADY.en, k = Math.floor(Date.now() / 600e3); return [0, 1, 2].map(i => B[(k + i * 2) % B.length]); }
+// three of them, each from another language of the app (the screen's language first), so the room looks international
+// (the user, 2026-12-27); a few change every 10 minutes
+function boLadies() {
+  const k = Math.floor(Date.now() / 600e3), my = BO_LADY[SET.lang] ? SET.lang : 'en', other = Object.keys(BO_LADY).filter(l => l !== my);
+  const langs = [my, other[k % other.length], other[(k + 5) % other.length]];
+  return langs.map((l, i) => { const B = BO_LADY[l]; return B[(k + i * 2) % B.length]; });
+}
 function boHomeHtml() {
   const live = boLive(), ppl = live.reduce((n, t) => n + t.H.filter(z => z.v).length, 0);
   const rows = live.map((t, j) => {
