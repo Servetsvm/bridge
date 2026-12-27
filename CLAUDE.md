@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1138`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1139`, kulüpler `kulup-v398`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1138`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- PWABuilder uyarıları (kullanıcının ekranı: service worker bulunamadı, ekran görüntüsü bağlantıları): index.html başında sayfa yüklenince `sw.js` kaydı (app.js'teki kayıt da duruyor, aynı kayıt), manifest ekran görüntüleri tam adresle. Kullanıcının yolladığı zip Windows deneme paketiydi (Download Test Package), Android değil. v1139.
 - Mağazalar için (kullanıcı: Samsung Galaxy Store, Microsoft Store, AlternativeTo; Google Play/App Store ücretli → istemedi): manifest'e `id` (`/bridge/index.html`, kurulu uygulamalar aynı kalsın), kategori, uzun açıklama, ayrı `maskable` simge ve 4 ekran görüntüsü (`icons/shots/*.jpg`, 1080×1920 + 1920×1200). Paketleri kullanıcı PWABuilder'la yapar (package id `io.github.servetsvm.bridgeplay`); zip'teki `assetlinks.json` gelince `servetsvm.github.io/.well-known/`'a konacak (adres çubuğu olmasın). Metinler kullanıcıya dosya olarak (scratchpad magaza.md). v1138.
 - **9 yeni öğretici sayfa TR/EN/NO** (kullanıcı: Google'da görünmek için): zayıf iki, çıkış kontrası, negatif kontr, Cappelletti, Lebensohl, splinter, NMF, 2/1, Howell/Mitchell (`<dil>/learn/*.html`). Metin `tools/learn/lessons.py`, sayfalar `python3 tools/learn/make.py` (yeni sayfalar + TR/EN/NO derslerinin Diğer dersler listesi + dil ana sayfalarındaki ders listesi + sitemap + llms.txt). Her dersin Hemen dene düğmesi o konvansiyonu açar: yeni `?prac=<konvansiyon>` (app.js açılış: `SET.practice` + kartta açık); eski derslerde de (10 dil). Howell/Mitchell dersi kulüp sayfasına gider. v1137.
 - Cihazlardaki hatalar (kullanıcının ekranı): `ui.clubLive.forEach` of null (v1072, iPhone + Android): Kulüpler sayfası logolar/bilgiler okunurken kapanınca `ui.clubLive` null oluyordu → `showClubs` listeyi yerel `CL`'de tutar. `WebViewJavascriptBridge` uygulama içi tarayıcının (WhatsApp/Facebook vb.) kendi kodu, bizim değil. v1136.

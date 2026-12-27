@@ -38,28 +38,28 @@
   ],
   "screenshots": [
     {
-      "src": "icons/shots/phone-home.jpg",
+      "src": "https://servetsvm.github.io/bridge/icons/shots/phone-home.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Home page"
     },
     {
-      "src": "icons/shots/phone-bid.jpg",
+      "src": "https://servetsvm.github.io/bridge/icons/shots/phone-bid.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Bidding against the robots"
     },
     {
-      "src": "icons/shots/phone-play.jpg",
+      "src": "https://servetsvm.github.io/bridge/icons/shots/phone-play.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Card play"
     },
     {
-      "src": "icons/shots/wide-play.jpg",
+      "src": "https://servetsvm.github.io/bridge/icons/shots/wide-play.jpg",
       "sizes": "1920x1200",
       "type": "image/jpeg",
       "form_factor": "wide",
