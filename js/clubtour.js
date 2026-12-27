@@ -953,7 +953,7 @@ async function ctTablesLeft(p, plan, r) {
 }
 async function ctWaitRound(t, next) {
   const { key, p, plan, r } = t;
-  ctLeave(); G = idleG(); save(); render();
+  ctLeave(); save(); render();   // the last board stays on the screen: you wait at your table (the user, 2026-12-27), not on the home page
   CT.waiting = { key, next, since: Date.now(), p, plan, r, k: 0 };
   const beat = () => Net.Cloud.put(p + '/hb/' + Net.fbKey(myNm()), Date.now()).catch(() => {});   // still here: the next table waits for you
   setTimeout(beat, 1500); clearInterval(CT.waitT);   // after ctLeave's 0
@@ -961,8 +961,9 @@ async function ctWaitRound(t, next) {
     const w = CT.waiting; if (!w) { clearInterval(CT.waitT); return; }
     const left = await ctTablesLeft(p, plan, r);
     if (CT.waiting !== w) return;
-    if (!left.length) { clearInterval(CT.waitT); CT.waiting = null; if (ui.overlay === 'ctwait') closeOv(); flash('🪑 ' + T('Every table has finished: round {0}', next + 1), 2500); ctLoad(true).then(() => ctSit(key, next)); return; }
-    if (ui.overlay === 'ctwait' || !ui.overlay) ctWaitShow(left);
+    if (!left.length) { clearInterval(CT.waitT); CT.waiting = null; ctWaitBar(null); if (ui.overlay === 'ctwait') closeOv(); flash('🪑 ' + T('Every table has finished: round {0}', next + 1), 2500); ctLoad(true).then(() => ctSit(key, next)); return; }
+    if (ui.overlay === 'ctwait') ctWaitShow(left);
+    ctWaitBar(left);
     if (++w.k % 4 === 0) beat();
   };
   CT.waitT = setInterval(check, 5000); check();
@@ -973,6 +974,17 @@ function ctWaitShow(left) {
     <div class="big">${T('Round {0} is over at your table. You sit down at your next table as soon as every table has finished.', w.r + 1)}</div>
     <div class="grp"><span>${T('Tables still playing')}</span>${left.map(x => { const [a, b] = P.rounds[w.r][x.ti]; return `<div>${T('Table {0}', x.ti + 1)}: ${ctPairTxt(P.pairs[a])} – ${ctPairTxt(P.pairs[b])} · ${x.n}/${P.bpr}</div>`; }).join('')}</div>
     <div class="row2">${long ? `<button class="btn gold" data-ctskip="1">⏭ ${T('Go on without waiting')}</button>` : ''}<button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+}
+// waiting at your table for the next round: a bar over the table (the tables still playing); off the table, nothing
+function ctWaitBar(left) {
+  let b = $('ctWait'); const w = CT.waiting;
+  if (!left || !w || !G || !G.ct || CT.tbl) { if (b) b.remove(); return; }
+  const P = w.plan, long = Date.now() - w.since > 5 * 60e3;
+  if (!b) { b = document.createElement('div'); b.id = 'ctWait'; document.body.appendChild(b); }
+  b.innerHTML = `<b>⏳ ${T('Waiting for the other tables')}</b>
+    <div>${T('Round {0} is over at your table. You sit down at your next table as soon as every table has finished.', w.r + 1)}</div>
+    <small>${T('Tables still playing')}: ${left.map(x => `${T('Table {0}', x.ti + 1)} ${x.n}/${P.bpr}`).join(' · ')}</small>
+    ${long ? `<button class="btn gold" data-ctskip="1">⏭ ${T('Go on without waiting')}</button>` : ''}`;
 }
 // a table still playing while the others have finished the round: its players are told (once a minute)
 async function ctSlowCheck() {
@@ -993,7 +1005,7 @@ document.addEventListener('click', e => {
   if (t.dataset.ctopen) { if ((typeof Net !== 'undefined' && Net.st.on) || (CT.tbl && !CT.tbl.watch && CT.tbl.key !== t.dataset.ctopen.split('|').slice(0, 2).join('|'))) { flash(T('You are already sitting at a table: leave it first.'), 3000); return; } ctTakeSeat(t.dataset.ctopen); return; }
   if (t.dataset.ctrobot) { ctRegister(t.dataset.ctrobot, true); return; }
   if (t.dataset.ctsit) { ctSit(t.dataset.ctsit); return; }
-  if (t.dataset.ctskip && CT.waiting) { const w = CT.waiting; CT.waiting = null; clearInterval(CT.waitT); closeOv(); ctSit(w.key, w.next); return; }
+  if (t.dataset.ctskip && CT.waiting) { const w = CT.waiting; CT.waiting = null; clearInterval(CT.waitT); ctWaitBar(null); closeOv(); ctSit(w.key, w.next); return; }
   if (t.dataset.ctwatchgo) { const k = t.dataset.ctwatchgo, [c, i] = k.split('|'); (async () => { let x = ctFind(k); if (x && !x.plan) { await ctEnsurePlan(x); x = ctFind(k); } if (x && x.plan) ctShowResults(c, i, x.d, 'live'); else flash(T('No results yet.'), 2000); })(); return; }
   if (t.dataset.ct) { const x = ctFind(t.dataset.ct); if (x && x.i.mem && !x.plan && x.d <= Date.now()) ctEnsurePlan(x); ctShow(t.dataset.ct); }
   else if (t.dataset.ctreg) ctRegister(t.dataset.ctreg);

@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1119`, kulüpler `kulup-v396`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1120`, kulüpler `kulup-v396`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1119`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- Online turnuvada turu bitiren oyuncu artık ana sayfaya gitmiyor, masada bekliyor (kullanıcının ekranı: ana sayfada "Diğer masalar bekleniyor" penceresi): `ctWaitRound` son board ekranda kalır, masanın üstünde sarı şerit `#ctWait` (`ctWaitBar`: hâlâ oynayan masalar n/bpr, 5 dk sonra ⏭ Beklemeden devam); bütün masalar bitince eskisi gibi kendiliğinden sonraki masaya oturur. Ana sayfaya giden de yine oturtulur (şerit yok). v1120.
 - 👑 Yönetici menüsünden 🧪 Deneme: veritabanı masası, 🧪 Otomatik test ve 🎓 Öğretmen masası + 💡 Teklif yardımcısı kalktı, Kulüpler sayfasındaki Öğretmen masası / Teklif yardımcısı düğmeleri de (kullanıcı: artık gerek yok). Kodları (`boOpen`, `showBidHelp`, `teachPage`, net.js `st.teach`) duruyor, hiçbir yerden açılmıyor; öğretmen masası bağlantısıyla oturan öğrenci yine oturur. v1119.
 - Kulüp ayarları tam ekranda tablette son satırlar Kapat'ın altında kalıyordu (kullanıcının ekranı): liste kayar (`.modal.tdc-full #modalBody` overflow, satır en az 52px). Silinen Pazar Online'ın kopyası kulüpte (Hareket) hâlâ görünüyordu: ot-test yeni mod `clear` (kulübün süren kopyasının online turnuvası yoksa state/pairs/movements/boards/hands… ve gate/live silinir, arşiv kalır, `otGone`); `delete` silinmiş turnuvanın kopyasını yedekten geri koymaz. Yeni deneme `testmy5typ9j`: 8 robot çifti + Servet (ortak arıyor → robot ortak), 10 çift = 5 masa (online'da yarım masa yok: tek çift sayısında robot çifti eklenir). v1118 / kulup-v396.
 - Online turnuvada board süresi varsayılan 6 dk (kullanıcı; `ctLim`, `CT_TO`, TD paneli, kulüp programı ✏️) ve sayaç eller açılınca başlar: board saati önceki boardun son hamlesinden 10 sn sonra (`CT_GAP`, sonuç ekranı), o boardun ilk hamlesi daha önceyse ondan (`ctLine` clubtour + runner.js aynı); sonuç ekranında geçen süre kimseye yazılmaz. v1117 / kulup-v396.
