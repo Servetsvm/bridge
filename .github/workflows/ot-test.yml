@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: create, now (start the test now) or delete
+        description: create, now (start the test now), end (finish tournament id now) or delete
         required: true
         default: create
       club:
@@ -20,6 +20,14 @@ on:
         description: starts in minutes (create)
         required: false
         default: "10"
+      bots:
+        description: "1 = robots only, four pairs (create)"
+        required: false
+        default: "0"
+      id:
+        description: tournament id (end)
+        required: false
+        default: ""
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -34,3 +42,5 @@ jobs:
           C: ${{ github.event.inputs.club }}
           SRC: ${{ github.event.inputs.src }}
           MIN: ${{ github.event.inputs.min }}
+          BOTS: ${{ github.event.inputs.bots }}
+          ID: ${{ github.event.inputs.id }}

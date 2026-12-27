@@ -17,6 +17,10 @@ if (MODE === 'create') {
   await put(`${bm}/otBak/${id}`, { at: Date.now(), d: JSON.stringify(bak) });
   const ni = { ...info, n: 'Test · ' + info.n, at: Date.now() + min * 60e3, test: 1 }; delete ni.rep; delete ni.page;
   await put(`ot/${C}/${id}/info`, ni);
+  if (process.env.BOTS === '1') {   // robots only: four pairs nobody owns, the director watches (the user, 2026-12-27)
+    const N = [['Feride', 'Rasim'], ['Nevin', 'Tayfun'], ['Solveig', 'Torleif'], ['Matilda', 'Rupert']];
+    for (let k = 0; k < N.length; k++) await put(`ot/${C}/${id}/pairs/bot${k}`, { a: N[k][0], b: N[k][1], ka: '', kb: '', d: ni.at, ts: Date.now() });
+  }
   console.log('TEST', id, 'starts', new Date(ni.at).toISOString(), 'mov', ni.mov, 'sys', ni.sys);
 } else if (MODE === 'delete') {
   const L = await get(`ot/${C}`) || {};
@@ -28,6 +32,11 @@ if (MODE === 'create') {
     if (b && b.d && (!st || !st.online || st.online.tid === id)) { const bak = JSON.parse(b.d); for (const k of KEYS) bak[k] == null ? await del(`${bm}/${k}`) : await put(`${bm}/${k}`, bak[k]); }
     await del(`${bm}/otBak/${id}`); console.log('removed', id);
   }
+} else if (MODE === 'end') {   // finish a running tournament now (as the TD's Finish now): the boards played count
+  const id = process.env.ID; if (!/^[a-z0-9]+$/.test(id || '')) throw new Error('bad id');
+  const info = await get(`ot/${C}/${id}/info`); if (!info) throw new Error('no tournament');
+  const runs = Object.keys(await get(`ot/${C}/${id}/run`) || {}).map(Number).filter(d => d <= Date.now()).sort((a, b) => b - a);
+  if (!runs.length) throw new Error('not started'); await put(`ot/${C}/${id}/run/${runs[0]}/seats/_end`, Date.now()); console.log('ended', id, runs[0]);
 } else if (MODE === 'now') {   // the test starts now; its registrations move with it (Servet seeks a partner if he is not in it)
   const L = await get(`ot/${C}`) || {}, src = process.env.SRC;
   for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && L[k].info && L[k].info.test)) {

@@ -27806,7 +27806,7 @@ function ctMakePlan(x) {
 function ctMirror(plan, info, tmap, at, tid) { return window.CTMIR ? CTMIR.build(E, plan, info, tmap, at, tid) : null; }
 function ctFill(plan, tmap) { return plan && plan.mov === 'swiss' && window.CTSW ? CTSW.fill(plan, tmap, E, (L, p, r, ti) => ctLine(ctActs(L), p, r, ti)) : plan; }
 async function ctEnsurePlan(x) {
-  if (x.plan || x.d > Date.now() || !(ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe()))) || CT.planning) return;
+  if (x.plan || x.d > Date.now() || !(ctMine(x) || (x.i.mem && x.seek.some(s => s.k === ctMe())) || (x.i.test && typeof Net !== 'undefined' && Net.isAdmin())) || CT.planning) return;   // a test: the director's app writes it too (robots only, he watches)
   if (x.i.mem) x.mlist = await ctMembers(x.club);
   const p = ctMakePlan(x); if (!p) return;
   CT.planning = true;
