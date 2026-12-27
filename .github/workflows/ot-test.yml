@@ -24,6 +24,10 @@ on:
         description: "1 = robots only, four pairs (create)"
         required: false
         default: "0"
+      info:
+        description: the settings as JSON (create, when the source tournament is gone)
+        required: false
+        default: ""
       id:
         description: tournament id (end)
         required: false
@@ -44,3 +48,4 @@ jobs:
           MIN: ${{ github.event.inputs.min }}
           BOTS: ${{ github.event.inputs.bots }}
           ID: ${{ github.event.inputs.id }}
+          INFO: ${{ github.event.inputs.info }}

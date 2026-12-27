@@ -11,7 +11,7 @@ if (!/^[a-z0-9-]+$/.test(C || '')) throw new Error('bad club id');
 const bm = `gate/clubs/${C}/bm`, KEYS = ['state', 'pairs', 'movements', 'boards', 'hands'];
 if (MODE === 'create') {
   const src = process.env.SRC, min = Math.max(3, Math.min(120, +process.env.MIN || 10));
-  const info = await get(`ot/${C}/${src}/info`); if (!info || !info.n) throw new Error('no source tournament');
+  const info = process.env.INFO ? JSON.parse(process.env.INFO) : await get(`ot/${C}/${src}/info`); if (!info || !info.n) throw new Error('no source tournament');   // INFO: the settings as JSON (the source was deleted)
   const id = 'test' + Date.now().toString(36);
   const bak = {}; for (const k of KEYS) bak[k] = await get(`${bm}/${k}`);
   await put(`${bm}/otBak/${id}`, { at: Date.now(), d: JSON.stringify(bak) });
@@ -25,6 +25,7 @@ if (MODE === 'create') {
   console.log('TEST', id, 'starts', new Date(ni.at).toISOString(), 'mov', ni.mov, 'sys', ni.sys);
 } else if (MODE === 'delete') {
   const L = await get(`ot/${C}`) || {};
+  for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && !L[k].info)) await del(`ot/${C}/${id}`);   // a late robot move after deleting: only that left
   for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && L[k].info && L[k].info.test)) {
     await put(`${bm}/otGone/${id}`, true); await del(`ot/${C}/${id}`);
     const arc = await get(`${bm}/archives`);
