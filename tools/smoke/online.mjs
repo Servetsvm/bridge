@@ -63,7 +63,8 @@ const browser = await puppeteer.launch({ executablePath: chrome, headless: true,
 let ok = false;
 async function phone(k, n) {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage();   // each phone its own storage
-  await page.setViewport({ width: 412, height: 860 });
+  await page.setViewport(process.env.ONLINE_VP ? { width: +process.env.ONLINE_VP.split('x')[0], height: +process.env.ONLINE_VP.split('x')[1] } : { width: 412, height: 860 });   // ONLINE_VP=1000x625: a tablet
+  if (process.env.ONLINE_NEW) await page.evaluateOnNewDocument(() => { try { localStorage.setItem('bp-ctnew', '1'); } catch (e) {} });   // ONLINE_NEW=1: the new table look (ctNewLook)
   if (process.env.ONLINE_ES === '0') await page.evaluateOnNewDocument(() => { window.__noES = 1; });
   await page.evaluateOnNewDocument((k, n) => {
     // the live stream (Net.Cloud.listen): a stand-in that reads the path every 250 ms and says 'put' when it changed
@@ -193,6 +194,7 @@ try {
       }, 60);
     }).catch(() => {});
     if (process.env.ONLINE_MINE && !globalThis._mine && Object.keys(results).length >= 1) { globalThis._mine = 1; await alive[0].page.evaluate(() => { const b = document.getElementById('bCtSc'); if (b) b.click(); }); await new Promise(r => setTimeout(r, 800)); await alive[0].page.screenshot({ path: process.env.ONLINE_MINE }); await alive[0].page.evaluate(() => { const b = document.getElementById('oClose'); if (b) b.click(); }); }
+    if (process.env.ONLINE_SHOTS && Date.now() - (globalThis._shotAt || 0) > 4e3) { const ph = await alive[0].page.evaluate(() => G && G.phase).catch(() => ''), C = globalThis._shotN = globalThis._shotN || {}; if ((C[ph] || 0) < (ph === 'bid' ? 3 : ph === 'play' ? 4 : ph === 'done' ? 1 : 0)) { C[ph] = (C[ph] || 0) + 1; globalThis._shotAt = Date.now(); await alive[0].page.screenshot({ path: process.env.ONLINE_SHOTS + ph + C[ph] + '.png' }); } }   // ONLINE_SHOTS=<prefix>: pictures while bidding, playing, done
     if (process.env.ONLINE_SHOT && !globalThis._shot && Date.now() - t0 > 25e3) { globalThis._shot = 1; await alive[0].page.screenshot({ path: process.env.ONLINE_SHOT }); }
     if (process.env.ONLINE_TO && !globalThis._held && S.some(s => s.i === 1 && s.r === 0 && s.phase !== 'done')) { globalThis._held = Date.now(); for (const p of alive) await p.page.evaluate(() => { window.__hold = 1; }); console.log('online: everybody holds board 2 (3 minutes a board)'); }
     if (globalThis._held) { last = Date.now(); const r2 = results['0/1']; if (r2 && Object.keys(r2).length >= alive.length && !globalThis._hd) { globalThis._hd = 1; console.log(`online: board 2 ended after ${((Date.now() - globalThis._held) / 1000).toFixed(0)} s: ${JSON.stringify(r2)}`); if (!Object.values(r2).every(v => /^TO:/.test(v))) problems.push('time-out: ' + JSON.stringify(r2)); for (const p of alive) await p.page.evaluate(() => { window.__hold = 0; }); globalThis._held = 0; } if (Date.now() - (globalThis._held || Date.now()) > 330e3) throw new Error('board 2 did not end when its time ran out'); }

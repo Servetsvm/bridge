@@ -3305,3 +3305,53 @@ body.dark .ctmcard{background:#2c2a1e}
 /* the director's ⏸ / ▶ while watching his test tournament */
 #ctPause{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;min-width:170px;min-height:52px;font-size:19px;font-weight:800;border-radius:999px;background:#c0392b!important;color:#fff!important;border:3px solid #f3d77a;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #ctPause.pz{background:#1e7d3a!important}
+
+/* the new table look, tried at test tournaments first (body.ctnew, ctNewLook): the bar becomes a column on the left
+   (menu, score, board, contract and tricks; History, Undo and Claim at the bottom), names in strips, a big auction */
+.ctonly{display:none!important}
+body.ctnew .ctonly{display:flex!important}
+body.ctnew #app{max-width:none;display:grid;grid-template-columns:168px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;column-gap:10px;row-gap:6px}
+body.ctnew #bar{grid-column:1;grid-row:1/-1;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;min-height:0;overflow-y:auto;overflow-x:visible}
+body.ctnew #table{grid-column:2;grid-row:1}
+body.ctnew #status{grid-column:2;grid-row:2}
+body.ctnew #bidbox{grid-column:2;grid-row:3}
+body.ctnew #pos0{grid-column:2;grid-row:4}
+body.ctnew #bar .tools{display:contents}
+body.ctnew #bar>*,body.ctnew #bar .tools>*{width:100%;margin:0}
+body.ctnew #bar .menuwrap{order:1}body.ctnew #bar #bMenu{width:100%;min-height:48px;font-size:24px}
+body.ctnew #bar #bCtSc{order:2}
+body.ctnew #bar .vulbox{order:3;width:100%;height:84px;font-size:46px;border-width:10px}
+body.ctnew #bar .vulbox .dl{font-size:14px}
+body.ctnew #bar .cbox{order:4}
+body.ctnew #bar .spacer{order:5;flex:1 1 auto;min-height:4px}
+body.ctnew #bar #bChat{order:6}body.ctnew #bar #bHome{order:7}body.ctnew #bar #bHint{order:8}body.ctnew #bar #bCtHist{order:9}
+body.ctnew #bar #bUndo{order:10}body.ctnew #bar #bClaim{order:11}
+body.ctnew #bar #bNew{display:none}
+body.ctnew #bar #bHome{flex-direction:row;gap:8px;min-height:44px;padding:4px 10px}
+body.ctnew #bar #bHome small{font-size:15px}
+body.ctnew #bar #bCtHist,body.ctnew #bar #bUndo,body.ctnew #bar #bClaim{min-height:52px;font-size:19px;justify-content:center;background:#2f3f9e;color:#fff;border-color:#2f3f9e}
+body.ctnew #bar #bUndo:disabled,body.ctnew #bar #bClaim:disabled{background:#4b5272;border-color:#4b5272;color:#c9cde0;opacity:1}
+body.ctnew #bar #bHint,body.ctnew #bar #bChat{min-height:40px;justify-content:center}
+body.ctnew #bar .menuwrap .menu{left:0;right:auto;position:absolute;top:calc(100% + 4px)}
+/* name strips: North on the whole top edge, you on the whole bottom edge, the one to play yellow */
+body.ctnew #pos2>.lbl,body.ctnew #pos0>.lbl{display:flex;width:100%;border-radius:6px;padding:4px 10px 4px 4px;font-size:18px;box-sizing:border-box}
+body.ctnew #pos1>.lbl,body.ctnew #pos3>.lbl{font-size:16px;padding:4px 10px 4px 4px}
+body.ctnew #pos2>.lbl{margin-bottom:4px}
+body.ctnew .lbl>span:first-child{min-width:1.6em;text-align:center}
+/* the auction in the middle of the table, big */
+body.ctnew #table.bidding .auction table{font-size:26px;min-width:min(520px,100%)}
+body.ctnew #table.bidding .auction th{font-size:20px}
+body.ctnew #table.bidding .auction th small{font-size:13px}
+/* the claim and undo questions: a yellow box at the bottom of the left column, the table stays in view */
+body.ctnew #ov:has(.sheet[data-ov="ctclq"]),body.ctnew #ov:has(.sheet[data-ov="ctunq"]){align-items:flex-end;justify-content:flex-start;background:transparent}
+body.ctnew #ov .sheet[data-ov="ctclq"],body.ctnew #ov .sheet[data-ov="ctunq"]{width:168px;max-width:168px;margin:0 0 70px 16px;background:#ffd23f;color:#1d1a0f;padding:10px;font-size:16px}
+body.ctnew #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.ctnew #bar{gap:6px}
+body.ctnew:has(#ctClock) #bar{padding-top:44px}
+body.ctnew #ctClock{top:calc(8px + env(safe-area-inset-top,0px))!important;left:max(16px,env(safe-area-inset-left,0px))!important;width:168px;box-sizing:border-box;text-align:center;font-size:18px;padding:3px 10px}
+body.ctnew #bar #bMenu{min-height:40px;font-size:22px}
+body.ctnew #bar .vulbox{height:66px;font-size:38px;border-width:8px}
+body.ctnew #bar #bChat,body.ctnew #bar #bHome,body.ctnew #bar #bHint{min-height:36px;padding:2px 8px}
+body.ctnew #bar #bHome .hbi,body.ctnew #bar #bHome b{font-size:16px}
+body.ctnew #bar #bCtHist,body.ctnew #bar #bUndo,body.ctnew #bar #bClaim{min-height:44px;font-size:18px}
+body.ctnew #bar .vulbox .dl{font-size:11px}

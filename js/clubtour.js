@@ -186,6 +186,9 @@ const ctPairTxt = p => (p.robot && (!p.a || p.a === 'Robot')) || (!p.ka && !p.kb
 // a club's evening to show: the one being played, else the soonest
 const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date.now()) || a.d - b.d)[0];
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
+// the new table look (a column on the left, name strips; the user, 2026-12-27): for now only at a test tournament's
+// table on a tablet or a computer, to be tried before it goes to everyone
+function ctNewLook() { if (typeof G === 'undefined' || !G || !G.ct || !CT.tbl || window.innerWidth < 700) return false; try { if (localStorage.getItem('bp-ctnew') === '1') return true; } catch (e) {} const x = ctFind(CT.tbl.key); return !!(x && x.i && x.i.test); }   // bp-ctnew: the online test (ONLINE_NEW)
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {

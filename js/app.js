@@ -1459,6 +1459,7 @@ function renderBar() {
    <div class="tools">
      ${G.phase === 'done' && G.result ? '' : `<button class="btn new${ui.confirmNew > Date.now() ? ' warn' : ''}" id="bNew"><i>🔄</i><span>${ui.confirmNew > Date.now() ? T('Sure?') : T('New Deal')}</span></button>`}
      <button class="btn" id="bUndo" ${(G.ct ? typeof ctUndoable === 'function' && ctUndoable() : guest() ? G.phase !== "done" || true : UNDO.some(u => u.by === ME()) || (canFix() && UNDO.some(u => u.by === 'robotfix'))) ? "" : "disabled"}${canFix() ? ` title="${T("Take back the robot's card")}"` : ''}>${canFix() ? '<i>↩</i><span>🤖</span>' : `<i>↩</i><span>${T('Undo')}</span>`}</button>
+     ${G.ct ? `<button class="btn ctonly" id="bCtHist"><i>📜</i><span>${T('History')}</span></button>` : ''}
      <button class="btn gold" id="bHint"><i>💡</i><span>${T('Hint')}</span></button>
      <button class="btn" id="bClaim" ${canClaim ? '' : 'disabled'}><i>✋</i><span>${T('Claim')}</span></button>
      ${guest() ? `<button class="btn" id="nLeave" hidden title="${T("Leave")}"><i>🚪</i><span> ${T("Leave")}</span></button>` : online() ? `<button class="btn" id="nStop" hidden title="${T("Close table")}"><i>🚪</i><span> ${T("Close table")}</span></button><button class="btn" id="nHostLeave" hidden title="${T("Leave")}"><i>🚶</i><span> ${T("Leave")}</span></button>` : ''}
@@ -1751,7 +1752,7 @@ function renderStatus() {
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
-  if (!G) return; document.body.classList.toggle("classic", SET.style !== "modern"); applyLook();
+  if (!G) return; document.body.classList.toggle("classic", SET.style !== "modern"); applyLook(); document.body.classList.toggle('ctnew', typeof ctNewLook === 'function' && ctNewLook());
   const home = G.phase === 'idle';
   document.body.classList.toggle('athome', home); $('home').hidden = !home;
   // the open practice drop-down keeps where it was scrolled to (a tick, or the lobby's updates, draw it again)
@@ -4595,7 +4596,7 @@ document.addEventListener('click', ev_ => {
   if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
-  if (t.id === 'bCtSc' && typeof CT !== 'undefined' && CT.tbl) { ctMineOpen(); return; }
+  if ((t.id === 'bCtSc' || t.id === 'bCtHist') && typeof CT !== 'undefined' && CT.tbl) { ctMineOpen(); return; }
   if (t.id === 'bRtList') { rtOpen(G && G.rtv ? G.rtv.k : RT.cur); return; }
   if (t.dataset.rtsit != null) { rtSit(+t.dataset.rtsit); return; }
   if (t.dataset.rtt) { RT.tab = t.dataset.rtt; RT.view = null; RT.sel = null; rtDraw(); return; }
