@@ -3510,7 +3510,7 @@ function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
   // a continuous club tournament takes Bridge Online's big tile; Bridge Online stays under it, small and light blue (the user, 2026-12-27)
   { const c = typeof ctContTile === 'function' ? ctContTile() : '';
-    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>· 🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
+    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
   return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,

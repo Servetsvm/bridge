@@ -3431,9 +3431,9 @@ body.homev2 .h2tile.h2online.h2cont b{font-size:22px;line-height:1.15}
 /* Bridge Online under the always-open club tournament's tile (the user, 2026-12-27): light blue, not the tile's green */
 body.homev2 .h2ocol{display:flex;flex-direction:column;gap:8px;min-width:0}
 body.homev2 .h2ocol>.h2tile{flex:1 1 auto;min-width:0}
-body.homev2 .h2bo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:46px;padding:6px 10px;border-radius:14px;border:2px solid #7fa8d6;background:#e8f1fb;color:#1d4f86;font:inherit;font-size:17px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-body.homev2 .h2bo b{font-size:18px}
-body.homev2 .h2bo small{font-size:14px;opacity:.85}
+body.homev2 .h2bo{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:66px;padding:10px 12px;border-radius:14px;border:2px solid #7fa8d6;background:#e8f1fb;color:#1d4f86;font:inherit;font-size:21px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+body.homev2 .h2bo b{font-size:23px}
+body.homev2 .h2bo small{font-size:16px;opacity:.85}
 body.dark.homev2 .h2bo{background:#1d3550;color:#d6e6fa;border-color:#4f7cad}
 
 </style>
@@ -22594,7 +22594,7 @@ function rtOnlineBtn() {
   const k = RT_KEYS.find(x => sysIs(x)) || 'twoone';
   // a continuous club tournament takes Bridge Online's big tile; Bridge Online stays under it, small and light blue (the user, 2026-12-27)
   { const c = typeof ctContTile === 'function' ? ctContTile() : '';
-    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>· 🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
+    if (c) return `<div class="h2ocol" id="hOnline">${c.replace(' id="hOnline"', '')}<button class="h2bo" type="button" data-rtk="${k}" data-rtopen="1">🌐 <b>${T('Bridge Online')}</b> <small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></button></div>`; }
   return `<button class="h2tile h2online" id="hOnline" type="button" data-rtk="${k}" data-rtopen="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>🃏 ${T('System card')} · ${esc(RT_SHORT[k] || rtSysName(k))}</small></span></button>`;
 }
 // the robots' tables (about 2 MB) are fetched only where their card is shown (a wide screen): a phone hides it,
