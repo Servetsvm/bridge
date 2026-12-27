@@ -437,7 +437,7 @@ setTimeout(ctHomeLoad, 6000); setInterval(ctHomeLoad, 4 * 60e3);
    your seat finishes the board it is on, then the seat is yours. Not after you left the table yourself (until the app is opened again). */
 async function ctAutoSit() {
   if (CT.tbl || CT.noAuto || CT.waiting || CT.autoBusy || typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || document.visibilityState === 'hidden') return;
-  if (typeof ctList !== 'function' || ui.overlay === 'clubs') return;
+  if (typeof ctList !== 'function') return;
   const now = Date.now(), L = ctList().filter(x => x.i.mem && x.d <= now + 5e3 && now - x.d < 5 * 3600e3);
   if (!L.length) return;
   CT.autoBusy = true;
@@ -447,7 +447,8 @@ async function ctAutoSit() {
       if (!y.plan) { await ctEnsurePlan(y); await ctLoad(true); }
       const x = ctFind(y.club + '|' + y.id);
       if (!x || !x.plan || ctMyPair(x.plan) < 0 || ctCurRound(x.plan, x.run && x.run.t) < 0 || CT.tbl || CT.noAuto) continue;
-      if (G && !G.ct && G.phase && G.phase !== 'done' && typeof online === 'function' && online()) continue;   // at another online table: not taken away from there
+      if (typeof online === 'function' && online() && !G.ct) { Net.tourLeave(); await new Promise(r => setTimeout(r, 800)); }   // at another online table (the user, 2026-12-27): the tournament comes first — leave it (the host hands it over), then sit down
+      if (window.RIFKI && window.RIFKI.isOpen && window.RIFKI.isOpen()) { try { window.RIFKI.close(); } catch (e) {} }
       if (ui.overlay) closeOv();
       flash('🪑 ' + T('Back at your tournament table'), 3000);
       let r = ctCurRound(x.plan, x.run && x.run.t); try { r = Math.max(r, +(localStorage.getItem('ct-r-' + x.id + x.d) || 0)); } catch (e) {}

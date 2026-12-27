@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1107`, kulüpler `kulup-v394`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1108`, kulüpler `kulup-v394`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1107`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- Üye online turnuvasına kayıtlı oyuncu turnuva başlayınca başka masadaysa da turnuva masasına oturur (kullanıcı): `ctAutoSit` artık online masadan çıkarır (`Net.tourLeave`: masa sahibi masayı devreder ya da kapatır, misafir kalkar), açık Rıfkı'yı kapatır, Kulüpler sayfası açıkken de çalışır; robotlarla oynanan el zaten bırakılıyordu. Kendi isteğiyle turnuvadan çıkan yine oturtulmaz. v1108.
 - GitHub'dan "❌ Otomatik test: HATA" (kullanıcı): 6e22e83'ün smoke testinde 1. board 6 dk'da bitmedi (phase play); o commit yalnız çeviri, önceki ve sonraki çalışmalar geçti, yerelde de geçiyor → seyrek takılma, nedeni bilinmiyor. smoke.mjs artık takılınca durumu yazar (deal, açık artırma, sıra, löve, userControls, pencere, durum satırı); bir daha olursa iş günlüğüne bak.
 - Masada başka oyuncunun isim etiketine (ve açık artırma tablosu başlığındaki adına) dokununca o oyuncunun konvansiyon kartı (kullanıcı): `seatCard(seat)` (app.js, `data-seatcard`, pencere `seatcard`): teklifleri okunan kart `G.cards` (online turnuvada 4 kart, diğer masalarda taraf kartı): temel sistem + açık konvansiyonlar (dokununca açıklama), Ortak/Rakip. 2 yazı TR/NO. Smoke geçti. v1107.
 - Üye online turnuvası kayıt ekranında 👥 Kayıtlı çiftler (kim kiminle) ve 🔎 Ortak arayanlar listesi artık ilk adımda da ("Kulüp listesinde sen hangisisin?", ad listesinin altında) ve ortağın kart adımında görünür (kullanıcı: Alanya kayıtları başladı, oyuncular da görsün; diğer adımlarda zaten vardı). v1106.
