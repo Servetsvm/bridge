@@ -477,7 +477,7 @@ function ctPlanHtml(x) {
   const mineH = S.length ? `<div class="grp"><span>🪑 ${T('Your rounds')}</span>${S.map(s => `<div>${T('Round {0} · table {1} · {2} against {3} · boards {4}-{5}', s.r + 1, s.ti + 1, s.ns ? T('North-South') : T('East-West'), ctPairTxt(s.opp), s.from, s.to)}</div>`).join('')}</div>` : '';
   const all = `<div class="grp"><span>${T('The tables, round {0}', 1)}</span>${P.rounds[0].map(([a, b], ti) => `<div>${T('Table {0}', ti + 1)}: ${ctPairTxt(P.pairs[a])} – ${ctPairTxt(P.pairs[b])}</div>`).join('')}</div>`;
   const sit = S.length ? `<div class="row2"><button class="btn new" data-ctsit="${esc(x.club + '|' + x.id)}">🪑 ${T('Sit down at your table')}</button></div>` : '';
-  const res = `<div class="row2"><button class="btn gold" data-ctresopen="${esc(x.club + '|' + x.id)}" data-cttab="pair">🔀 ${T('Pairings')}</button></div>`;
+  const res = `<div class="row2"><button class="btn gold" data-ctresopen="${esc(x.club + '|' + x.id)}" data-cttab="pair">${x.d <= Date.now() && ctCanWatch(x) ? '👁 ' + T('Watch') : '🔀 ' + T('Pairings')}</button></div>`;
   return sit + mineH + all + res + `<div class="muted">${T('{0} rounds of {1} boards; every table of a round plays the same boards.', P.nr || P.rounds.length, P.bpr)}${P.mov === 'swiss' ? ' ' + T('Swiss: each next round is made from the standings when every table has finished.') : ''}</div>`;
 }
 // an open evening: this round's tables, each seat its player or an empty seat (the robot plays it) to sit down at
@@ -1137,7 +1137,8 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-ctadmin]');   // the club's admin: the Clubs sign-in (the club's password), then the tournament to change
   if (a) { const [c, i] = a.dataset.ctadmin.split('|'); closeOv(); openClubs('club=' + encodeURIComponent(c) + '&role=admin&admin=1&ot=' + encodeURIComponent(i)); return; }
   const t = e.target.closest('[data-ctres],[data-ctdd],[data-ctpbn],[data-ctwatch],[data-ctresopen],[data-ctpick]'); if (!t) return;
-  if (t.dataset.ctresopen) { const [c, i] = t.dataset.ctresopen.split('|'); ctShowResults(c, i, null, t.dataset.cttab, t.dataset.cttab === 'pair'); }
+  if (t.dataset.ctresopen) { const [c, i] = t.dataset.ctresopen.split('|'), x = ctRuns(c).find(y => y.id === i && y.plan), w = x && x.d <= Date.now() && ctCanWatch(x);   // the director: straight to watching, with every tab (the user, 2026-12-27: "I could not see Watch")
+    if (w) ctShowResults(c, i, x.d, 'live'); else ctShowResults(c, i, null, t.dataset.cttab, t.dataset.cttab === 'pair'); }
   else if (t.dataset.ctpick != null && CT.res) { CT.pick = +t.dataset.ctpick === CT.pick ? null : +t.dataset.ctpick; ctShowResults(CT.res.club, CT.res.id, CT.res.d, 'pair', CT.res.only); }
   else if (t.dataset.ctres && CT.res) ctShowResults(CT.res.club, CT.res.id, CT.res.d, t.dataset.ctres);
   else if (t.dataset.ctdd) ctDD(t.dataset.ctdd);
