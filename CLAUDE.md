@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1108`, kulüpler `kulup-v394`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1109`, kulüpler `kulup-v394`.
 - **Sıradaki (kullanıcı onayladı, 28.12 pazartesi):** hep açık sanal online turnuva — ana sayfada her zaman açık 🌐 Online turnuva, boş koltukta robot, giren ilk boş masaya/yönüne oturur, el ortasında gelen robotun bitirmesini bekler ya da 🆕 Yeni el ister (masadaki insanlar kabul ederse), sonuçlar diğer masalarla karşılaştırılır. Önce örnek ekran göster.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1108`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-27
+- **Masanın yeni görünümü geri alındı** (kullanıcının tablet ekranı: teklifler üst üste biniyordu; "dünkü ekrana dönelim"): v1101 (deklarasyon: üç satır teklif kutusu, isim etiketleri, renkli tablo başlığı, puan/dağılım, ! Açıkla) ve v1102 (kart oyunu: alttaki Deklarasyon/Claim/Sohbet, Son löve düğmesi, PC'de kaydırmasız) app.js + css'ten çıkarıldı (5d4a781, 7109220 tersine); claim penceresi (ctclh/ctclq) ve isim etiketine dokununca kart kaldı. Ana sayfadaki Pazar Online kartı turnuva başlayınca kalkar (`ctHomeHtml`: yalnız başlamadan önceki 2 saat; kulüp sayfasında duruyor, kayıtlı oyuncuyu `ctAutoSit` oturtur). v1109.
 - Üye online turnuvasına kayıtlı oyuncu turnuva başlayınca başka masadaysa da turnuva masasına oturur (kullanıcı): `ctAutoSit` artık online masadan çıkarır (`Net.tourLeave`: masa sahibi masayı devreder ya da kapatır, misafir kalkar), açık Rıfkı'yı kapatır, Kulüpler sayfası açıkken de çalışır; robotlarla oynanan el zaten bırakılıyordu. Kendi isteğiyle turnuvadan çıkan yine oturtulmaz. v1108.
 - GitHub'dan "❌ Otomatik test: HATA" (kullanıcı): 6e22e83'ün smoke testinde 1. board 6 dk'da bitmedi (phase play); o commit yalnız çeviri, önceki ve sonraki çalışmalar geçti, yerelde de geçiyor → seyrek takılma, nedeni bilinmiyor. smoke.mjs artık takılınca durumu yazar (deal, açık artırma, sıra, löve, userControls, pencere, durum satırı); bir daha olursa iş günlüğüne bak.
 - Masada başka oyuncunun isim etiketine (ve açık artırma tablosu başlığındaki adına) dokununca o oyuncunun konvansiyon kartı (kullanıcı): `seatCard(seat)` (app.js, `data-seatcard`, pencere `seatcard`): teklifleri okunan kart `G.cards` (online turnuvada 4 kart, diğer masalarda taraf kartı): temel sistem + açık konvansiyonlar (dokununca açıklama), Ortak/Rakip. 2 yazı TR/NO. Smoke geçti. v1107.

@@ -3295,61 +3295,6 @@ body.dark .ctmcard{background:#2c2a1e}
 .ctcardback{width:100%;min-height:56px;font-size:18px;margin-bottom:8px}
 .ctmine{background:#e8f5e9;border:2px solid #2e7d4f;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:16px;text-align:center}
 .res b.pos{color:#1e7d3a}.res b.neg{color:#c0392b}
-/* ---- the auction (the user, 2026-12-26: the familiar bridge layout, our own look) ---- */
-/* your hand above the bidding box, the box at the bottom */
-body.bidph #pos0{order:1}body.bidph #status{order:2}body.bidph #bidbox{order:3}
-/* West and East: their name plates on the felt (no cards while bidding) */
-@media (max-width:699px){#table.bidding #pos1,#table.bidding #pos3{display:flex;position:absolute;grid-row:1/-1;grid-column:1/-1;width:max-content;top:60px!important;bottom:auto!important;height:auto!important;z-index:2}#table.bidding #pos1{left:8px}#table.bidding #pos3{right:8px}#table.bidding #pos1 .backs,#table.bidding #pos3 .backs{display:none}}
-/* the name plates: the seat letter in a round badge, red when vulnerable; whose turn it is glows */
-#app .lbl{border:2px solid #d4af37;border-radius:999px;background:#0d2b1c;padding:2px 10px 2px 3px}
-#app .lbl>span:first-child{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:999px;background:#e8e8e8;color:#163;font-weight:900;padding:0 5px}
-#app .lbl>span.vn:first-child{background:#c62828;color:#fff}
-#app .lbl,#app .lbl b.pname{color:#fff}
-#app .lbl.turn{box-shadow:0 0 0 3px #f3d77a,0 0 14px #f3d77a}
-/* the auction table: a white card in the middle, the vulnerable side's columns red, the others green */
-#center .auction{background:#fbf8ee;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#center .auction table{width:100%;border-collapse:collapse}
-#center .auction th{background:#2e7d4f!important;color:#fff!important}
-#center .auction th.v{background:#c62828!important}
-#center .auction th.turn{box-shadow:inset 0 -4px 0 #f3d77a}
-#center .auction td{border-top:1px solid #e6dfc8;font-weight:800;font-size:19px;color:#1b1b1b}
-#center .auction .c.alrt,#center .auction .c.cvb{background:#fff3c4;border-radius:6px}
-/* the bidding box: dark green, cream keys; the chosen level gold, Pass green, X red, XX blue */
-#app #bidbox{background:#0d2b1c;border-radius:12px;padding:8px;gap:6px;box-shadow:0 3px 12px rgba(0,0,0,.35);border:0}
-#app #bidbox .row{gap:5px}
-#app #bidbox button{background:#f7f3e6;color:#1b1b1b;border:0;border-radius:9px;font-size:21px;font-weight:900;padding:9px 0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-#app #bidbox button:disabled{opacity:.35;box-shadow:none}
-#app #bidbox .lvr button.sel{background:#f3d77a;outline:3px solid #fff;outline-offset:-3px}
-#app #bidbox button.st{font-size:26px;padding:7px 0}
-#app #bidbox button.st.r{color:#c62828}
-#app #bidbox button.st.s1{color:#e67e22}#app #bidbox button.st.s0{color:#1e7d3a}#app #bidbox button.st.s3{color:#1a237e}
-#app #bidbox button.st.nt{font-size:19px;color:#1b1b1b}
-#app #bidbox .r3 button.pass{flex:2;background:#2e7d4f;color:#fff}
-#app #bidbox .r3 button.dbl{background:#c62828;color:#fff}
-#app #bidbox .r3 button.rdbl{background:#1a5276;color:#fff}
-#app #bidbox .r3 button.alb{flex:1.4;background:#fff3c4;font-size:16px}
-#app #bidbox .r3 button.alb.sel{background:#f3d77a}
-#app #bidbox .alrow input{flex:1;border-radius:9px;border:2px solid #f3d77a;padding:8px;font-size:16px}
-@media (max-height:700px){#app #bidbox button{padding:6px 0;font-size:18px}#app #bidbox button.st{font-size:22px;padding:4px 0}}
-:root[data-theme="dark"] #center .auction{background:#1f2a24}:root[data-theme="dark"] #center .auction td{color:#eee;border-color:#334}
-/* ---- the play (the user, 2026-12-26): your hand, the line, then big buttons: the auction, claim, chat ---- */
-body.playph #pos0{order:1}body.playph #status{order:2}body.playph #bidbox{order:3}
-#app #bidbox.pb{background:transparent;box-shadow:none;padding:0;border:0!important;outline:0}
-#app #bidbox.pb .pbar button{flex:1;background:#f7f3e6;color:#1b1b1b;font-size:18px;font-weight:800;padding:12px 0;border-radius:10px}
-#app #bidbox.pb .pbar button:disabled{opacity:.45}
-@media (max-width:760px){body.playph #bar #bClaim,body.playph #bar #bChat{display:none!important}}
-#center .lastbtn.on{background:#d4af37;color:#1b1b1b}
-#center .lastbtn{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.4);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer;z-index:3}
-#status .sym.s1{color:#e67e22}#status .sym.s2{color:#c62828}#status .sym.s0{color:#1e7d3a}#status .sym.s3{color:#1a237e}
-/* PC and tablet: the table always fits the window, the page never scrolls (the user, 2026-12-26) */
-@media (min-width:900px){
-  html,body{overflow:hidden}
-  #app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
-  #app>#table{flex:1 1 0;min-height:120px}
-  #app>#bidbox,#app>#pos0,#app>#status,#app>#bar{flex:0 0 auto}
-  #app #bidbox .bpeek:not(#bidHover){display:none}   /* the mouse shows each call's meaning (#bidHover) */
-  #app #bidbox #bidHover{max-height:12vh;overflow:auto}
-}
 .ctclh{font-size:20px;font-weight:800;margin:10px 0;line-height:1.6}.ctclh .sym.s1{color:#e67e22}.ctclh .sym.s2{color:#c62828}.ctclh .sym.s0{color:#1e7d3a}.ctclh .sym.s3{color:#1a237e}
 /* the claim question in the online tournament: at the top, the table (every hand open) stays in view */
 #ov:has(.sheet[data-ov="ctclq"]){background:transparent;align-items:flex-start}

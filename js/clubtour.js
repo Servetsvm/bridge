@@ -461,8 +461,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function ctHomeHtml() {
   if (typeof ctList !== 'function') return '';
   const C = ctHomeClubs();
-  // on the home page only from two hours before the start (the user); the club's page shows it always
-  return ctList().filter(x => x.i.mem && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3).slice(0, 2).map(ctMemCard).join('');
+  // on the home page only from two hours before the start until it starts (the user, 2026-12-27: then it goes; registered players are seated by ctAutoSit); the club's page shows it always
+  return ctList().filter(x => x.i.mem && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3 && x.d > Date.now()).slice(0, 2).map(ctMemCard).join('');
 }
 function ctMemCard(x) {
   {
