@@ -3355,3 +3355,18 @@ body.ctnew #bar #bChat,body.ctnew #bar #bHome,body.ctnew #bar #bHint{min-height:
 body.ctnew #bar #bHome .hbi,body.ctnew #bar #bHome b{font-size:16px}
 body.ctnew #bar #bCtHist,body.ctnew #bar #bUndo,body.ctnew #bar #bClaim{min-height:44px;font-size:18px}
 body.ctnew #bar .vulbox .dl{font-size:11px}
+/* the same new look on a phone (body.ctnewp, under 700px; test tournaments first): the bar stays on top, but 📜 History
+   takes Yeni El's place, History/Undo/Claim are the big blue buttons, North and South are full-width name strips (the
+   player whose turn it is yellow), the auction is bigger, the claim/undo question is a yellow box over the hand */
+body.ctnewp .ctonly{display:flex!important}
+body.ctnewp #bar #bNew{display:none}
+body.ctnewp #bar #bCtHist{order:-1}
+body.ctnewp #bar #bCtHist,body.ctnewp #bar #bUndo,body.ctnewp #bar #bClaim{background:#2f3f9e;color:#fff;border-color:#2f3f9e}
+body.ctnewp #bar #bUndo:disabled,body.ctnewp #bar #bClaim:disabled{background:#4b5272;border-color:#4b5272;color:#c9cde0;opacity:1}
+body.ctnewp #pos2>.lbl,body.ctnewp #pos0>.lbl{display:flex;width:100%;border-radius:6px;padding:4px 10px 4px 4px;font-size:17px;box-sizing:border-box}
+body.ctnewp #pos2>.lbl{margin-bottom:4px}
+body.ctnewp #table.bidding .auction table{font-size:22px}
+body.ctnewp #table.bidding .auction th{font-size:17px}
+body.ctnewp #ov:has(.sheet[data-ov="ctclq"]),body.ctnewp #ov:has(.sheet[data-ov="ctunq"]){align-items:flex-end;background:transparent}
+body.ctnewp #ov .sheet[data-ov="ctclq"],body.ctnewp #ov .sheet[data-ov="ctunq"]{position:static;width:auto;max-width:none;height:auto;min-height:0;margin:0 8px 150px;border-radius:12px;background:#ffd23f;color:#1d1a0f;padding:10px;font-size:16px}
+body.ctnewp:has(#ctClock) #pos2>.lbl{margin-left:104px;width:calc(100% - 104px)}

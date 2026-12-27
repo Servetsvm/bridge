@@ -1752,7 +1752,7 @@ function renderStatus() {
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
-  if (!G) return; document.body.classList.toggle("classic", SET.style !== "modern"); applyLook(); document.body.classList.toggle('ctnew', typeof ctNewLook === 'function' && ctNewLook());
+  if (!G) return; document.body.classList.toggle("classic", SET.style !== "modern"); applyLook(); { const nl = typeof ctNewLook === 'function' && ctNewLook(), wide = window.innerWidth >= 700; document.body.classList.toggle('ctnew', nl && wide); document.body.classList.toggle('ctnewp', nl && !wide); }
   const home = G.phase === 'idle';
   document.body.classList.toggle('athome', home); $('home').hidden = !home;
   // the open practice drop-down keeps where it was scrolled to (a tick, or the lobby's updates, draw it again)
@@ -5131,7 +5131,7 @@ async function lobbyBot(text) {
 function lobbySend(text) {
   text = String(text || '').trim(); if (!text) return;
   if (champLive()) { flash(T('The lobby chat is closed while you play in the championship.'), 2600); return; }
-  if (!(ui.pmTo && adminTalk(ui.pmTo)) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); return; }
+  if (ui.pmTo && !adminTalk(ui.pmTo) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); return; }
   if (ui.pmTo && adminTalk(ui.pmTo)) adminTalkSend(ui.pmTo, text); else if (ui.pmTo) Net.dmSend(ui.pmTo, text); else { Net.lsend(text); if (Net.lobbyOthers && !Net.lobbyOthers()) lobbyBot(text); else { const t0 = Date.now(), me = myNm(); setTimeout(() => { if (!(Net.st.lchat || []).some(m => m.ts > t0 && !m.bot && m.from !== me)) lobbyBot(text); }, 25000); } }   // others here: the robot answers when nobody has in 25 s
   // the new home page: the lobby panel closes once the message is sent (a reply lights the Lobby button)
   if (ui.hsec === 'chat' && document.body.classList.contains('homev2')) { ui.hsec = null; flash('✓ ' + T('Message sent'), 1500); }

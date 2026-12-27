@@ -3407,6 +3407,21 @@ body.ctnew #bar #bChat,body.ctnew #bar #bHome,body.ctnew #bar #bHint{min-height:
 body.ctnew #bar #bHome .hbi,body.ctnew #bar #bHome b{font-size:16px}
 body.ctnew #bar #bCtHist,body.ctnew #bar #bUndo,body.ctnew #bar #bClaim{min-height:44px;font-size:18px}
 body.ctnew #bar .vulbox .dl{font-size:11px}
+/* the same new look on a phone (body.ctnewp, under 700px; test tournaments first): the bar stays on top, but 📜 History
+   takes Yeni El's place, History/Undo/Claim are the big blue buttons, North and South are full-width name strips (the
+   player whose turn it is yellow), the auction is bigger, the claim/undo question is a yellow box over the hand */
+body.ctnewp .ctonly{display:flex!important}
+body.ctnewp #bar #bNew{display:none}
+body.ctnewp #bar #bCtHist{order:-1}
+body.ctnewp #bar #bCtHist,body.ctnewp #bar #bUndo,body.ctnewp #bar #bClaim{background:#2f3f9e;color:#fff;border-color:#2f3f9e}
+body.ctnewp #bar #bUndo:disabled,body.ctnewp #bar #bClaim:disabled{background:#4b5272;border-color:#4b5272;color:#c9cde0;opacity:1}
+body.ctnewp #pos2>.lbl,body.ctnewp #pos0>.lbl{display:flex;width:100%;border-radius:6px;padding:4px 10px 4px 4px;font-size:17px;box-sizing:border-box}
+body.ctnewp #pos2>.lbl{margin-bottom:4px}
+body.ctnewp #table.bidding .auction table{font-size:22px}
+body.ctnewp #table.bidding .auction th{font-size:17px}
+body.ctnewp #ov:has(.sheet[data-ov="ctclq"]),body.ctnewp #ov:has(.sheet[data-ov="ctunq"]){align-items:flex-end;background:transparent}
+body.ctnewp #ov .sheet[data-ov="ctclq"],body.ctnewp #ov .sheet[data-ov="ctunq"]{position:static;width:auto;max-width:none;height:auto;min-height:0;margin:0 8px 150px;border-radius:12px;background:#ffd23f;color:#1d1a0f;padding:10px;font-size:16px}
+body.ctnewp:has(#ctClock) #pos2>.lbl{margin-left:104px;width:calc(100% - 104px)}
 
 </style>
 
@@ -20796,7 +20811,7 @@ function renderStatus() {
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
-  if (!G) return; document.body.classList.toggle("classic", SET.style !== "modern"); applyLook(); document.body.classList.toggle('ctnew', typeof ctNewLook === 'function' && ctNewLook());
+  if (!G) return; document.body.classList.toggle("classic", SET.style !== "modern"); applyLook(); { const nl = typeof ctNewLook === 'function' && ctNewLook(), wide = window.innerWidth >= 700; document.body.classList.toggle('ctnew', nl && wide); document.body.classList.toggle('ctnewp', nl && !wide); }
   const home = G.phase === 'idle';
   document.body.classList.toggle('athome', home); $('home').hidden = !home;
   // the open practice drop-down keeps where it was scrolled to (a tick, or the lobby's updates, draw it again)
@@ -24175,7 +24190,7 @@ async function lobbyBot(text) {
 function lobbySend(text) {
   text = String(text || '').trim(); if (!text) return;
   if (champLive()) { flash(T('The lobby chat is closed while you play in the championship.'), 2600); return; }
-  if (!(ui.pmTo && adminTalk(ui.pmTo)) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); return; }
+  if (ui.pmTo && !adminTalk(ui.pmTo) && typeof ctNoTalk === 'function' && ctNoTalk()) { flash('🔇 ' + T('No messages during the tournament'), 3000); return; }
   if (ui.pmTo && adminTalk(ui.pmTo)) adminTalkSend(ui.pmTo, text); else if (ui.pmTo) Net.dmSend(ui.pmTo, text); else { Net.lsend(text); if (Net.lobbyOthers && !Net.lobbyOthers()) lobbyBot(text); else { const t0 = Date.now(), me = myNm(); setTimeout(() => { if (!(Net.st.lchat || []).some(m => m.ts > t0 && !m.bot && m.from !== me)) lobbyBot(text); }, 25000); } }   // others here: the robot answers when nobody has in 25 s
   // the new home page: the lobby panel closes once the message is sent (a reply lights the Lobby button)
   if (ui.hsec === 'chat' && document.body.classList.contains('homev2')) { ui.hsec = null; flash('✓ ' + T('Message sent'), 1500); }
@@ -27890,7 +27905,7 @@ const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 // the new table look (a column on the left, name strips; the user, 2026-12-27): for now only at a test tournament's
 // table on a tablet or a computer, to be tried before it goes to everyone
-function ctNewLook() { if (typeof G === 'undefined' || !G || !G.ct || !CT.tbl || window.innerWidth < 700) return false; try { if (localStorage.getItem('bp-ctnew') === '1') return true; } catch (e) {} const x = ctFind(CT.tbl.key); return !!(x && x.i && x.i.test); }   // bp-ctnew: the online test (ONLINE_NEW)
+function ctNewLook() { if (typeof G === 'undefined' || !G || !G.ct || !CT.tbl) return false; try { if (localStorage.getItem('bp-ctnew') === '1') return true; } catch (e) {} const x = ctFind(CT.tbl.key); return !!(x && x.i && x.i.test); }   // bp-ctnew: the online test (ONLINE_NEW)
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {
@@ -28131,7 +28146,7 @@ function ctPushList(tz) {
     return wd && /^\d\d:\d\d$/.test(hm) ? { i: x.club, n: (x.i.n + (x.i.cn ? ' · ' + x.i.cn : '')).slice(0, 30), a: '', s: [[x.i.rep ? wd : wd, hm]] } : null;
   }).filter(Boolean);
 }
-function ctNoTalk() { const t = CT.tbl; if (!t || t.watch) return false; const x = ctFind(t.key); return !!(x && x.i.mem); }
+function ctNoTalk() { const t = CT.tbl; return !!(t && !t.watch); }   // at any tournament table: no private messages (the user, 2026-12-27)
 const ctHomeClubs = () => { let L = []; try { L = JSON.parse(localStorage.getItem('bp-otclubs') || '[]') || []; } catch (e) {} try { if (typeof myClubIds === 'function') L = L.concat(myClubIds()); } catch (e) {} return [...new Set(L.filter(c => /^[\w-]{1,40}$/.test(c)))].slice(0, 8); };
 function ctHomeAdd(club) { try { const L = JSON.parse(localStorage.getItem('bp-otclubs') || '[]') || []; if (!L.includes(club)) { L.unshift(club); localStorage.setItem('bp-otclubs', JSON.stringify(L.slice(0, 6))); } } catch (e) {} }
 async function ctHomeLoad() {
@@ -29226,8 +29241,8 @@ setTimeout(() => boLoad(true), 4000);
 
 /* ---- talking during an online tournament (the user, 2026-12-26: "for the tournament's health"). With no change to the
    database rules, on the relay lines (rl/room-98/<line>: a line is read only by whoever knows its name):
-   - the table's chat: while a board is played only a few set phrases (no hand can be told), free writing once the board
-     is over (its result shown); private messages and the lobby stay closed at a members' tournament table (ctNoTalk);
+   - the table's chat: free writing (and a few set phrases) for everyone at the table, all the time; private messages stay
+     closed at every tournament table (ctNoTalk; the lobby's public chat stays open, the administrator can always be written to);
    - 🧑‍⚖️ Call the TD: a reason, to the tournament's line (the TD's BridgePlay hears it, ctTdWatch) and to the
      administrator's ✉️ Messages (with the phone notification);
    - 📣 the TD's announcement to every table: run/<d>/ann (only the TD may write there), read by every phone at a table
@@ -29247,7 +29262,7 @@ async function ctChRead(path) {
   return Object.entries(r || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, v]) => { try { const m = JSON.parse(v && v.s); return m && typeof m === 'object' ? { id, ...m } : null; } catch (e) { return null; } }).filter(Boolean).slice(-40);
 }
 const ctChTxt = m => m.p != null && CT_PH[m.p] ? T(CT_PH[m.p]) : String(m.t || '').slice(0, 200);
-const ctFree = () => !!(G && G.ct && G.phase === 'done');   // free writing: the board is over
+const ctFree = () => !!(G && G.ct);   // free writing at the table, all the time (the user, 2026-12-27: the table chat is open)
 function ctBeep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.3); } catch (e) {} try { navigator.vibrate && navigator.vibrate(250); } catch (e) {} }
 // the table's chat: heard live while sitting (opened with the table's moves, ctStream)
 function ctChListen() {
