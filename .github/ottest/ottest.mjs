@@ -19,6 +19,7 @@ if (MODE === 'create') {
   await put(`ot/${C}/${id}/info`, ni);
   if (process.env.BOTS === '1') {   // robots only: four pairs nobody owns, the director watches (the user, 2026-12-27)
     const N = [['Feride', 'Rasim'], ['Nevin', 'Tayfun'], ['Solveig', 'Torleif'], ['Matilda', 'Rupert']];
+    await put(`ot/${C}/${id}/run/${ni.at}/seats/_pause`, Date.now());   // nothing played until he presses ▶ while watching
     for (let k = 0; k < N.length; k++) await put(`ot/${C}/${id}/pairs/bot${k}`, { a: N[k][0], b: N[k][1], ka: '', kb: '', d: ni.at, ts: Date.now() });
   }
   console.log('TEST', id, 'starts', new Date(ni.at).toISOString(), 'mov', ni.mov, 'sys', ni.sys);

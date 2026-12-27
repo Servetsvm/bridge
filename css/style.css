@@ -3300,3 +3300,6 @@ body.dark .ctmcard{background:#2c2a1e}
 #ov:has(.sheet[data-ov="ctclq"]){background:transparent;align-items:flex-start}
 #ov .sheet[data-ov="ctclq"]{margin-top:6px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #ov .sheet[data-ov="ctclq"] .ctclh{display:none}
+/* the director's ⏸ / ▶ while watching his test tournament */
+#ctPause{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;min-width:170px;min-height:52px;font-size:19px;font-weight:800;border-radius:999px;background:#c0392b!important;color:#fff!important;border:3px solid #f3d77a;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#ctPause.pz{background:#1e7d3a!important}

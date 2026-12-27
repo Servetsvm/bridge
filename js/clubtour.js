@@ -1306,6 +1306,8 @@ async function ctHeadTest() {
   CT.testBusy = true;
   try {
     const p = ctRunP(x); if (await Net.Cloud.get(p + '/plan/bpr') == null) return;   // deleted meanwhile
+    const pz = +await Net.Cloud.get(p + '/seats/_pause') || 0; CT.pause = { key: t.key, on: !!pz }; ctPauseBtn();   // the director paused the test: no robot plays
+    if (pz) return;
     const tmap = await Net.Cloud.get(p + '/t') || {}, plan = ctFill(x.plan, tmap), r = ctCurRound(plan, tmap); if (r < 0) return;
     const hb = await Net.Cloud.get(p + '/hb') || {}, mine = CT.tbl && !CT.tbl.watch ? CT.tbl.ti : -1;
     try { for (const k of Object.keys(await Net.Cloud.get(p + '/kick') || {})) delete hb[k]; } catch (e) {}   // a player taken off: the robots play the seat now
@@ -1320,6 +1322,29 @@ async function ctHeadTest() {
   } catch (e) {} finally { CT.testBusy = false; }
 }
 setInterval(ctHeadTest, 3000);
+// ⏸ / ▶ for the director watching a test (the user, 2026-12-27: "it should not start before I sit down as a spectator; I pause it for screenshots")
+function ctPauseBtn() {
+  const t = CT.tbl, x = t && t.watch && ctFind(t.key), on = !!(x && x.i && x.i.test && typeof Net !== 'undefined' && Net.isAdmin());
+  let b = $('ctPause'); if (!on) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'ctPause'; b.className = 'btn'; document.body.appendChild(b); b.onclick = () => ctPauseSet(!(CT.pause && CT.pause.on)); }
+  const pz = !!(CT.pause && CT.pause.key === t.key && CT.pause.on);
+  b.textContent = pz ? '▶ ' + T('Continue') : '⏸ ' + T('Pause'); b.classList.toggle('pz', pz);
+}
+async function ctPauseSet(on) {
+  const t = CT.tbl, x = t && ctFind(t.key); if (!x) return;
+  const q = ctRunP(x) + '/seats/_pause', v = on ? Date.now() : null;
+  const w = () => Net.Cloud.put(q, v);
+  try {
+    await ctSession();
+    try { await w(); }
+    catch (e) {
+      let pw = ''; try { pw = localStorage.getItem('bp-cpw:' + x.club) || ''; } catch (q) {}
+      if (!pw) pw = (prompt('🔑 ' + T('Club password')) || '').trim(); if (!pw) return;
+      await Net.Cloud.put('gate/csess/' + await Net.Cloud.uid(), { club: x.club, pw }); await w(); try { localStorage.setItem('bp-cpw:' + x.club, pw); } catch (q) {}
+    }
+    CT.pause = { key: t.key, on }; ctPauseBtn(); flash(on ? '⏸ ' + T('Paused') : '▶ ' + T('Continue'), 1500);
+  } catch (e) { flash(T('Wrong password') + ' / ' + T('The online database could not be reached.'), 3000); }
+}
 
 // your pair's score in this evening so far (the box at the top while you play): MP %, IMP, place, the last board
 async function ctMyScore() {
