@@ -3398,3 +3398,5 @@ body.homev2 .h2me.slim .hstats{margin:0;padding:0;border:0;width:auto;max-width:
 body.homev2 .h2me.slim .h2chip{padding:3px 8px;gap:4px}
 body.homev2 .h2me.slim .h2chip:has(.plvl) small{display:none}
 body.homev2 .h2me.slim .h2chip:has(.plvl){padding:2px 4px}
+/* empty slots above the member card (hPend, hClubDay, hOtour) took a gap each: the card sits right under the Lobby row (the user, 2026-12-27) */
+body.homev2 #hPend:empty,body.homev2 #hClubDay:empty,body.homev2 #hOtour:empty{display:none}
