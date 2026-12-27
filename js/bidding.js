@@ -1188,7 +1188,9 @@ function cands(x) {
       } else if (mm.tag === 'stay') {
         const aS = ST(ans);
         if (aS === 2 || aS === 3) {
-          if (lv === 2) A(B(6, aS), h => h.len[aS] >= 4 && h.hcp >= 13 && h.hcp <= 15, { min: 13, max: 15, len: { [aS]: 4 }, t: 'Major fit: small slam' });
+          // opposite 2NT a short suit counts too (B12 of a learning report, 2026-12-27: ♠KQ854 ♥8632 ♦AK3 ♣8, 12 HCP, 7♠ made)
+          const sp = h => h.hcp + (h.len[aS] >= 5 ? [0, 1, 2, 3].reduce((n, q) => n + (q === aS ? 0 : h.len[q] === 0 ? 3 : h.len[q] === 1 ? 2 : 0), 0) : 0);
+          if (lv === 2) A(B(6, aS), h => h.len[aS] >= 4 && sp(h) >= 13 && h.hcp >= 11 && h.hcp <= 15, { min: 11, max: 15, len: { [aS]: 4 }, t: 'Major fit: small slam' });
           A(B(4, aS), h => h.len[aS] >= 4 && (lv === 2 || h.hcp >= 10) && h.hcp <= (lv === 2 ? 12 : 15), { min: lv === 1 ? 10 : 4, len: { [aS]: 4 }, t: 'Major fit: game' });
           if (lv === 1) A(B(3, aS), h => h.len[aS] >= 4 && h.hcp >= 8 && h.hcp <= 9, { min: 8, max: 9, len: { [aS]: 4 }, t: 'Major fit: invitational' });
         }
