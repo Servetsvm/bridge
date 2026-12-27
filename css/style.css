@@ -3025,7 +3025,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 @media (max-width:760px){
   #ov:not(.float):not(:has(>.sheet.ovsmall)){padding:0}
   #ov:not(.float)>.sheet:not(.ovsmall){width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box}
-  #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:auto}
+  #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:14px;position:sticky;bottom:-16px;background:var(--sheet);padding:8px 0 16px;margin-bottom:-16px;z-index:2}   /* right under the text (the user, 2026-12-27: Kapat was far down), on the bottom of the screen only if the text is long */
   #ov:not(.float)>.sheet[data-ov="gate"]>.row2:last-child{margin-top:14px}
 }
 /* Clubs bar: the Home button as a brass pill with a round house badge (the user: "biraz daha güzel") */
@@ -3370,3 +3370,5 @@ body.ctnewp #table.bidding .auction th{font-size:17px}
 body.ctnewp #ov:has(.sheet[data-ov="ctclq"]),body.ctnewp #ov:has(.sheet[data-ov="ctunq"]){align-items:flex-end;background:transparent}
 body.ctnewp #ov .sheet[data-ov="ctclq"],body.ctnewp #ov .sheet[data-ov="ctunq"]{position:static;width:auto;max-width:none;height:auto;min-height:0;margin:0 8px 150px;border-radius:12px;background:#ffd23f;color:#1d1a0f;padding:10px;font-size:16px}
 body.ctnewp:has(#ctClock) #pos2>.lbl{margin-left:104px;width:calc(100% - 104px)}
+/* the tournament clock is not drawn over an open window (the user's screen: ⏱ over the auction window) */
+body:has(#ov:not([hidden])>.sheet:not(.ovsmall)) #ctClock{display:none}

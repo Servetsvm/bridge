@@ -3077,7 +3077,7 @@ body.homev2 .h2tools.h2bottom .hico{width:52px;height:52px}
 @media (max-width:760px){
   #ov:not(.float):not(:has(>.sheet.ovsmall)){padding:0}
   #ov:not(.float)>.sheet:not(.ovsmall){width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-sizing:border-box}
-  #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:auto}
+  #ov:not(.float)>.sheet:not(.ovsmall)>.row2:last-child{margin-top:14px;position:sticky;bottom:-16px;background:var(--sheet);padding:8px 0 16px;margin-bottom:-16px;z-index:2}   /* right under the text (the user, 2026-12-27: Kapat was far down), on the bottom of the screen only if the text is long */
   #ov:not(.float)>.sheet[data-ov="gate"]>.row2:last-child{margin-top:14px}
 }
 /* Clubs bar: the Home button as a brass pill with a round house badge (the user: "biraz daha güzel") */
@@ -3422,6 +3422,8 @@ body.ctnewp #table.bidding .auction th{font-size:17px}
 body.ctnewp #ov:has(.sheet[data-ov="ctclq"]),body.ctnewp #ov:has(.sheet[data-ov="ctunq"]){align-items:flex-end;background:transparent}
 body.ctnewp #ov .sheet[data-ov="ctclq"],body.ctnewp #ov .sheet[data-ov="ctunq"]{position:static;width:auto;max-width:none;height:auto;min-height:0;margin:0 8px 150px;border-radius:12px;background:#ffd23f;color:#1d1a0f;padding:10px;font-size:16px}
 body.ctnewp:has(#ctClock) #pos2>.lbl{margin-left:104px;width:calc(100% - 104px)}
+/* the tournament clock is not drawn over an open window (the user's screen: ⏱ over the auction window) */
+body:has(#ov:not([hidden])>.sheet:not(.ovsmall)) #ctClock{display:none}
 
 </style>
 
@@ -27905,7 +27907,7 @@ const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 // the new table look (a column on the left, name strips; the user, 2026-12-27): for now only at a test tournament's
 // table on a tablet or a computer, to be tried before it goes to everyone
-function ctNewLook() { if (typeof G === 'undefined' || !G || !G.ct || !CT.tbl) return false; try { if (localStorage.getItem('bp-ctnew') === '1') return true; } catch (e) {} const x = ctFind(CT.tbl.key); return !!(x && x.i && x.i.test); }   // bp-ctnew: the online test (ONLINE_NEW)
+function ctNewLook() { return typeof G !== 'undefined' && !!G && !!G.ct && !!CT.tbl; }   // the new table look at every online tournament table (the user liked it at the test tournament, v1124)
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {

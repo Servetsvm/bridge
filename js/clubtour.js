@@ -188,7 +188,7 @@ const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 // the new table look (a column on the left, name strips; the user, 2026-12-27): for now only at a test tournament's
 // table on a tablet or a computer, to be tried before it goes to everyone
-function ctNewLook() { if (typeof G === 'undefined' || !G || !G.ct || !CT.tbl) return false; try { if (localStorage.getItem('bp-ctnew') === '1') return true; } catch (e) {} const x = ctFind(CT.tbl.key); return !!(x && x.i && x.i.test); }   // bp-ctnew: the online test (ONLINE_NEW)
+function ctNewLook() { return typeof G !== 'undefined' && !!G && !!G.ct && !!CT.tbl; }   // the new table look at every online tournament table (the user liked it at the test tournament, v1124)
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {
