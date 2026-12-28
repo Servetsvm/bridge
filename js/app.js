@@ -1033,7 +1033,8 @@ function tick() {
       const think = mayClaim ? null : robotCardAsync(g, t);
       timer = setTimeout(async () => {
         if (mayClaim && await robotClaim(g, t)) return;
-        const c = await (think || robotCardAsync(g, t));
+        let c = await (think || robotCardAsync(g, t));
+        const leg = E.legalFor(g, t); if (leg.length && !leg.includes(c)) { Bot.key = null; c = robotCard(g, t); if (!leg.includes(c)) c = leg[0]; }   // never a card that cannot be played here
         if (G && G.play === g && g.turn === t && !userControls(t) && !g.trick.some(x => x.s === t)) playCard(t, c);
         else if (G && G.phase === 'play' && G.play !== g) tick();
       }, delay());
@@ -3230,7 +3231,9 @@ const Bot = {
 };
 function robotCardAsync(g, t) {
   // one answer per position (the robot's turn can be looked at more than once while it thinks)
-  const key = G.id + ':' + g.history.length + ':' + g.trick.length + ':' + t;
+  // the cards played so far are part of the key: after a take-back (undo) the same count of cards can be a new position,
+  // and the old answer (a card that may not be playable now) stood the table still (the user, 2026-12-28)
+  const key = G.id + ':' + JSON.stringify(g.history) + ':' + JSON.stringify(g.trick) + ':' + t;
   if (Bot.key === key) return Bot.p;
   Bot.key = key;
   let p = Promise.resolve().then(() => robotCardFor(g, t));

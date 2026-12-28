@@ -92,6 +92,7 @@ async function phone(k, n) {
       // a query as Firebase answers it: orderBy "$key" + startAt "n" → only the numbers from n, as an object
       let out = m === 'GET' ? getP(s) ?? null : v; const q = new URL(u).searchParams;
       if (q.get('es')) return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(out) });   // the stand-in stream
+      if (m === 'GET' && q.get('shallow') === 'true' && out && typeof out === 'object') { const o = {}; for (const kk of Object.keys(out)) o[kk] = true; out = o; }
       if (m === 'GET' && q.get('orderBy') === '"$key"' && q.get('startAt') && out && typeof out === 'object') { gets.q++; const from = +JSON.parse(q.get('startAt')); const o = {}; for (const [kk, vv] of Object.entries(out)) if (vv != null && +kk >= from) o[kk] = vv; out = Object.keys(o).length ? o : null; }
       else if (m === 'GET' && s[0] === 'ot' && s[s.length - 1] === 'a') gets.full++;
       if (m === 'GET') gets.bytes += JSON.stringify(out).length;
@@ -127,6 +128,7 @@ try {
     const id = Object.keys((tree.ot._bo) || {})[0]; if (!id) throw new Error('the trial table was not opened');
     const seatsOf = { bora: '0|b', cem: '1|a' };
     for (const p of phones.slice(1)) {
+      if (process.env.ONLINE_JUMP && p.k === 'cem') await p.page.evaluate(() => { localStorage.setItem('bp-bo', JSON.stringify({ d: boDay(), n: 40 })); });   // Cem had the day's first 40 deals: the table jumps on
       const d = await p.page.evaluate(async (id, sv) => { SET.boCard = Date.now(); await boLoad(true); const h = boHomeHtml(), pa = h.includes('data-boseat="' + id + '|0_b"');
         if (sv === '0|b') await boPartner(id + '|0_b'); else await ctTakeSeat('_bo|' + id + '|' + sv + '|0');
         for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return { listed: sv !== '0|b' || pa, home: h.slice(0, 600), tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat }; }, id, seatsOf[p.k]);
@@ -227,6 +229,7 @@ try {
   const bad = Object.entries(results).filter(([, v]) => new Set(Object.values(v).map(String)).size > 1);
   if (bad.length) throw new Error('different results: ' + JSON.stringify(bad));
   const nb = Object.keys(results).length;
+  if (process.env.ONLINE_JUMP) { const bj = await Promise.all(alive.map(q => q.page.evaluate(() => JSON.stringify((CT.tbl && CT.tbl.plan && CT.tbl.plan.bj) || null)))); console.log('online: jump ' + bj.join(' ')); if (new Set(bj).size !== 1 || !/"2":48/.test(bj[0])) problems.push('jump: ' + bj.join(' ')); }
   if (nb < (BO ? BO_N : ROUNDS * BPR)) throw new Error(`only ${nb} boards ended (${BO ? BO_N : ROUNDS * BPR} expected)`);
   if (BO && !dropped) {   // closing the trial table: only its opener has the button; every other phone goes home
     const own = await Promise.all(phones.map(p => p.page.evaluate(() => boOwn(CT.tbl && CT.tbl.id))));
