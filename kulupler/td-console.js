@@ -210,6 +210,7 @@ function drawSetup(fin){
 // the same setup as the full panel's form: its boxes, filled in out of sight
 // at the club or online (from home): the movements both have; online keeps only those an online evening plays
 const TDC_SYS=[['twoone','2/1'],['sayc','SAYC'],['acol','Acol'],['svensk','Svensk'],['sef','SEF'],['precision','Precision'],['polish','Polish Club']];
+window.TDC_SYS=TDC_SYS;   // online-tour.js (✏️ Change the tournament) reads it
 const tdcMySys=()=>{ try{ const P=window.parent, pr=P&&P.Net&&P.Net.prof&&P.Net.prof(); if(pr&&TDC_SYS.some(x=>x[0]===pr.sys)) return pr.sys; }catch(e){} return 'twoone'; };
 window.tdcWhere=function(k){ const w=TDC.w; if(!w) return; w.where=k; if(k==='online'&&typeof otLoad==='function'&&!(OT.list&&Date.now()-(OT.at||0)<20e3)) otLoad().then(()=>{ if(TDC.w&&TDC.w.where==='online') drawSetup(); }); tdcTbl('tables'); if(k==='online') w.mov='barometer'; else if(w.mov==='barometer') w.mov='howell'; /* online: Barometre first (the user, 2026-12-27); at the club Howell */ tdcDraw(); };
 window.tdcCreate=async function(){

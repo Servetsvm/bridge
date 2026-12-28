@@ -1204,7 +1204,8 @@ const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T
 // the Tournament box at the table: my boards, with the evening's results read fresh first
 async function ctMineOpen() {
   const t = CT.tbl; if (!t) return;
-  if (String(t.key).split('|')[0] === BO && t.plan && t.plan.bo && !t.watch) { boMineOpen(); return; }   // Bridge Online: my boards against the day's other tables const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
+  if (String(t.key).split('|')[0] === BO && t.plan && t.plan.bo && !t.watch) { boMineOpen(); return; }   // Bridge Online: my boards against the day's other tables
+  const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
   try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && raw.run && raw.run[t.d]) raw.run[t.d].t = tm || {}; } catch (e) {}
   ctShowResults(c, i, t.d || (x && x.d), t.watch ? 'boards' : 'mine');   // this table's start (a continuous tournament is already waiting for its next one)   // watching: every board played so far
 }
@@ -1552,8 +1553,7 @@ async function ctQuickStart() {
   if (x && x.plan) ctShowOpen(q.club + '|' + id, x); else { closeOv(); flash('▶ ' + T('Started'), 2000); }
 }
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-ctq],[data-ctkick]'); if (!b) return;
-  if (b.dataset.ctkick) { ctKick(b.dataset.ctkick); return; }
+  const b = ev.target.closest('[data-ctq]'); if (!b) return;
   const [k, v] = b.dataset.ctq.split('|'); if (k === 'go') { ctQuickStart(); return; }
   ctQuickPick(ui.ctq.club, k === 'np' ? +v : ui.ctq.np, k === 'nb' ? +v : ui.ctq.nb);
 });

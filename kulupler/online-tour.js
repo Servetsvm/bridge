@@ -570,7 +570,7 @@ window.otMemCreate = async function (o) {
   try { await otPut('/' + id + '/info', info); toast('✅ ' + otL('Saved')); await otLoad(); const P = otP(); if (P && P.ctLoad) P.ctLoad(true); return true; }
   catch (e) { toast('❌ ' + otL('Could not save')); return false; } finally { OT.busy = false; }
 };
-const otTdRedraw = () => { if (typeof drawSetup === 'function' && typeof TDC !== 'undefined' && TDC.w && TDC.w.where === 'online') drawSetup(); else if (typeof tdcDraw === 'function') tdcDraw(); };
+const otTdRedraw = () => { if (typeof window.drawSetupNow === 'function' && typeof TDC !== 'undefined' && TDC.w && TDC.w.where === 'online') window.drawSetupNow(); else if (typeof tdcDraw === 'function') tdcDraw(); };
 // each members' tournament of the club: its next time, the pairs registered, played now or over
 function otMemListHtml() {
   const L = Object.entries(OT.list || {}).filter(([, t]) => t && t.info && t.info.mem);
@@ -604,7 +604,7 @@ window.otMemAt = function (id) {
    the day and time stay with ⏰, the registered pairs are kept */
 window.otMemEdit = function (id) {
   const t = (OT.list || {})[id]; if (!t) return; const i = t.info || {};
-  const SY = (typeof TDC_SYS !== 'undefined' ? TDC_SYS : [['twoone', '2/1']]), opt = (L, v) => L.map(([k, n]) => `<option value="${k}"${String(v) === String(k) ? ' selected' : ''}>${n}</option>`).join('');
+  const SY = window.TDC_SYS || [['twoone', '2/1']], opt = (L, v) => L.map(([k, n]) => `<option value="${k}"${String(v) === String(k) ? ' selected' : ''}>${n}</option>`).join('');
   const st = 'width:100%;margin:4px 0 10px', lb = t => `<div style="font-weight:700;margin-top:4px">${t}</div>`;
   openModal('✏️ ' + otL('Change the tournament'), `${lb(otL('Name'))}<input id="otmN" class="tdc-in" maxlength="40" value="${cleanData(i.n || '')}" style="${st}">
     ${lb(otL('System'))}<select id="otmS" class="tdc-sel" style="${st}">${opt(SY, i.sys)}</select>
