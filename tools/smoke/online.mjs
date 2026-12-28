@@ -19,6 +19,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const REAL = process.env.ONLINE_REAL ? JSON.parse(fs.readFileSync(process.env.ONLINE_REAL, 'utf8')) : null, REAL_ID = REAL && Object.keys(REAL).find(k => REAL[k] && REAL[k].info && REAL[k].info.mem);
 const BPR = REAL ? +REAL[REAL_ID].info.bpr : +process.env.ONLINE_BPR || 2, ROUNDS = +process.env.ONLINE_ROUNDS || 2, STALL = +process.env.ONLINE_STALL || 60, DROP = process.env.ONLINE_DROP !== '0';
 const LOSS = +process.env.ONLINE_LOSS || 0;   // a share of the writes that never arrive (a bad mobile network)
+const LAT = +process.env.ONLINE_LAT || 0;   // ms a table's action takes to reach the database
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
@@ -87,6 +88,8 @@ async function phone(k, n) {
         if (m === 'PUT' && s[0] === 'ot' && s[s.length - 2] === 'a' && getP(s) != null) { refused++; return r.respond({ status: 401, headers: cors, contentType: 'application/json', body: '{"error":"Permission denied"}' }); }
         if (LOSS && s[0] === 'ot' && s[s.length - 2] === 'a' && Math.random() < LOSS) { lost++; return r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(v) }); }   // said fine, never stored
       }
+      // ONLINE_LAT=<ms>: a table's action reaches the database late (a slow mobile network)
+      if (LAT && m === 'PUT' && s[0] === 'ot' && s[s.length - 2] === 'a') return setTimeout(() => { if (getP(s) != null) return r.respond({ status: 401, headers: cors, contentType: 'application/json', body: '{"error":"Permission denied"}' }); setP(s, v); r.respond({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(v) }); }, LAT);
       if (m === 'PUT') setP(s, v); else if (m === 'DELETE') setP(s, null);
       else if (m === 'PATCH') { const o = getP(s) || {}; for (const x in v) { if (v[x] === null) delete o[x]; else o[x] = v[x]; } setP(s, o); }
       // a query as Firebase answers it: orderBy "$key" + startAt "n" → only the numbers from n, as an object
@@ -187,16 +190,17 @@ try {
       if (s.phase === 'done') { const key = s.r + '/' + s.i; (results[key] = results[key] || {})[alive[j].n] = s.res; }
     });
     if (process.env.ONLINE_LOG && Date.now() - (globalThis._lg || 0) > 15e3) { globalThis._lg = Date.now(); console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s:`, S.map(s => s.none ? '-' : `r${s.r} b${s.i} ${s.phase} ${s.step} n${s.n}`).join(' | '), `lost ${lost} refused ${refused}`); }
-    if (process.env.ONLINE_CLAIM) for (const q of alive) await q.page.evaluate(() => {   // a claim at 4 cards and one take-back (each once, on the first phone able); the other side accepts
+    if (process.env.ONLINE_CLAIM) for (const q of alive) await q.page.evaluate(UNDO2 => {   // a claim at 4 cards and one take-back (each once, on the first phone able); the other side accepts
       if (window.__clI) return;
+      if (UNDO2) window.__unMax = 2;   // ONLINE_UNDO2: Undo pressed twice in a row (the user, 2026-12-28: the game froze)
       window.__clI = setInterval(() => {
         for (const [sel, k] of [['[data-ctclq="1"]', '__clA'], ['[data-ctunq="1"]', '__unA']]) { const b = document.querySelector('#ov:not([hidden]) ' + sel); if (b) { b.click(); window[k] = (window[k] || 0) + 1; } }
         try {
-          if (!window.__unDone && typeof ctUndoable === 'function' && G && G.phase === 'play' && G.play && G.play.history.length >= 2 && ctUndoable()) { window.__unDone = 1; ctUndoAsk(); }
+          if ((window.__unDone || 0) < (window.__unMax || 1) && typeof ctUndoable === 'function' && G && G.phase === 'play' && G.play && G.play.history.length >= 2 && ctUndoable()) { window.__unDone = (window.__unDone || 0) + 1; ctUndoAsk(); }
           if (!window.__clDone && typeof ctClaimable === 'function' && ctClaimable() && G.play.hands[G.play.turn].length <= 5) { window.__clDone = 1; const g = G.play, v = E.ddFull(g.hands, g.leader, sideOf(g.turn), g.trump, 3e6); ctClaim(v == null ? 0 : v); }
         } catch (e) {}
       }, 60);
-    }).catch(() => {});
+    }, !!process.env.ONLINE_UNDO2).catch(() => {});
     if (process.env.ONLINE_MINE && !globalThis._mine && Object.keys(results).length >= 1) { globalThis._mine = 1; await alive[0].page.evaluate(() => { const b = document.getElementById('bCtSc'); if (b) b.click(); }); await new Promise(r => setTimeout(r, 800)); await alive[0].page.screenshot({ path: process.env.ONLINE_MINE }); await alive[0].page.evaluate(() => { const b = document.getElementById('oClose'); if (b) b.click(); }); }
     if (process.env.ONLINE_SHOTS && Date.now() - (globalThis._shotAt || 0) > 4e3) { const ph = await alive[0].page.evaluate(() => G && G.phase).catch(() => ''), C = globalThis._shotN = globalThis._shotN || {}; if ((C[ph] || 0) < (ph === 'bid' ? 3 : ph === 'play' ? 4 : ph === 'done' ? 1 : 0)) { C[ph] = (C[ph] || 0) + 1; globalThis._shotAt = Date.now(); await alive[0].page.screenshot({ path: process.env.ONLINE_SHOTS + ph + C[ph] + '.png' }); } }   // ONLINE_SHOTS=<prefix>: pictures while bidding, playing, done
     if (process.env.ONLINE_SHOT && !globalThis._shot && Date.now() - t0 > 25e3) { globalThis._shot = 1; await alive[0].page.screenshot({ path: process.env.ONLINE_SHOT }); }
@@ -244,7 +248,7 @@ try {
   console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}; reads: new-only ${gets.q}, whole list ${gets.full}, ${(gets.bytes / 1024).toFixed(0)} kB`);
   if (problems.length) throw new Error(problems.slice(0, 5).join(' | '));
   ok = true;
-} catch (e) { console.error('online: FAILED — ' + (e.message || e)); if (problems.length) console.error(problems.slice(0, 8).join('\n')); }
+} catch (e) { console.error('online: FAILED — ' + (e.message || e), (e.stack || '').split('\n').slice(0, 4).join(' / ')); if (problems.length) console.error(problems.slice(0, 8).join('\n')); }
 await browser.close(); server.close();
 console.log(ok ? 'online: OK' : 'online: BROKEN');
 process.exit(ok ? 0 : 1);

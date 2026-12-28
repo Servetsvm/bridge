@@ -3439,3 +3439,11 @@ body.homev2 .h2orow > #hOnline.h2ocol > .h2tile{grid-column:1;grid-row:1}
 body.homev2 .h2orow > #hOnline.h2ocol > .boplay{grid-column:1/-1;grid-row:2}
 body.homev2 .h2orow:has(> #hOnline.h2ocol) > #hRifki{grid-column:2;grid-row:1}
 body.homev2 .h2orow:has(> #hOnline.h2ocol) > .boplay:empty{display:none}
+
+/* a phone: the hand's cards side by side, none covering another, tall, a big rank over a big suit (the user, 2026-12-28) */
+.fan.tall .card,#pos0 .fan.tall .card,#pos2 .fan.tall .card{margin-left:1px;height:calc(var(--cw)*2.55);border-radius:3px;box-shadow:none;border:1px solid #8a8577}
+.fan.tall .card:first-child{margin-left:0}
+.fan.tall .card .ix{position:static;width:auto;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(var(--cw)*.06);line-height:1}
+.fan.tall .card .ix b{font-size:calc(var(--cw)*1.02);letter-spacing:-.09em;font-weight:700}
+.fan.tall .card .ix i{font-size:calc(var(--cw)*.98);margin-top:calc(var(--cw)*.04)}
+.fan.tall .card .pip{display:none!important}

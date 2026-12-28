@@ -3493,6 +3493,14 @@ body.homev2 .h2orow > #hOnline.h2ocol > .boplay{grid-column:1/-1;grid-row:2}
 body.homev2 .h2orow:has(> #hOnline.h2ocol) > #hRifki{grid-column:2;grid-row:1}
 body.homev2 .h2orow:has(> #hOnline.h2ocol) > .boplay:empty{display:none}
 
+/* a phone: the hand's cards side by side, none covering another, tall, a big rank over a big suit (the user, 2026-12-28) */
+.fan.tall .card,#pos0 .fan.tall .card,#pos2 .fan.tall .card{margin-left:1px;height:calc(var(--cw)*2.55);border-radius:3px;box-shadow:none;border:1px solid #8a8577}
+.fan.tall .card:first-child{margin-left:0}
+.fan.tall .card .ix{position:static;width:auto;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:calc(var(--cw)*.06);line-height:1}
+.fan.tall .card .ix b{font-size:calc(var(--cw)*1.02);letter-spacing:-.09em;font-weight:700}
+.fan.tall .card .ix i{font-size:calc(var(--cw)*.98);margin-top:calc(var(--cw)*.04)}
+.fan.tall .card .pip{display:none!important}
+
 </style>
 
 <noscript><h1>BridgePlay — free online bridge</h1><p>Play bridge online for free: against the robots or with friends, measure your level, compete on the same boards, practise conventions.</p><ul><li><a href="en/" hreflang="en">English: Free online bridge</a> · <a href="guide-en.html">guide</a></li><li><a href="tr/" hreflang="tr">Türkçe: Ücretsiz online briç</a> · <a href="guide.html">guide</a></li><li><a href="no/" hreflang="nb">Norsk: Gratis bridge på nett</a> · <a href="guide-no.html">guide</a></li><li><a href="es/" hreflang="es">Español: Bridge online gratis</a> · <a href="guide-es.html">guide</a></li><li><a href="fr/" hreflang="fr">Français: Bridge en ligne gratuit</a> · <a href="guide-fr.html">guide</a></li><li><a href="it/" hreflang="it">Italiano: Bridge online gratis</a> · <a href="guide-it.html">guide</a></li><li><a href="de/" hreflang="de">Deutsch: Kostenlos Bridge online</a> · <a href="guide-de.html">guide</a></li><li><a href="ru/" hreflang="ru">Русский: Бесплатный онлайн-бридж</a> · <a href="guide-ru.html">guide</a></li><li><a href="pl/" hreflang="pl">Polski: Darmowy brydż online</a> · <a href="guide-pl.html">guide</a></li><li><a href="zh/" hreflang="zh">中文: 免费在线桥牌</a> · <a href="guide-zh.html">guide</a></li></ul></noscript>
@@ -20178,6 +20186,11 @@ function undo(who) {
   let i = UNDO.length - 1; while (i >= 0 && UNDO[i].by !== who) i--;
   if (i < 0) return false;
   clearTimeout(timer);
+  // a question still open (the robots' claim shown on the table) belongs to the old position: it is answered no and closed,
+  // else it stayed on the table over the cards taken back and the game stood still (the user, 2026-12-28: two Undos froze it)
+  if (ui.askFin) { const f = ui.askFin; ui.askFin = null; try { f(false); } catch (e) {} }
+  if (ui.ask) ui.ask = null;
+  Bot.key = null;
   const wasDone = G.phase === "done", id = G.id, snap = UNDO[i];
   UNDO.length = i;
   G = JSON.parse(snap.s);
@@ -20917,6 +20930,12 @@ function layoutFans() {
       el.style.setProperty("--cw", cw + "px"); el.style.setProperty("--ov", ov + "px"); if (el.parentElement) el.parentElement.style.setProperty("--fcw", cw + "px"); return;
     }
     // low enough for the hands to stay in view: two fans (your hand and the dummy or partner opposite, a system table) share the height
+    // a phone (narrow screen): every card side by side, none covering another, tall, a big rank over a big suit
+    // (the user, 2026-12-28, as on the big bridge sites)
+    // the cards keep the size of a full hand of 13 as the hand gets shorter
+    const side = (W - 12) / 13, tall = side < 44;
+    el.classList.toggle('tall', tall);
+    if (tall) { el.style.setProperty('--cw', Math.max(16, side) + 'px'); el.style.setProperty('--ov', '1px'); return; }
     const fans = document.querySelectorAll('#pos0 .fan, #pos2 .fan').length, hmax = innerHeight * (fans > 1 ? 0.16 : 0.27) / 1.42;
     const cw = Math.max(28, Math.min(max * big, W / (1 + (n - 1) * 0.44), hmax));
     const step = n > 1 ? Math.min(cw * 1.04, (W - cw) / (n - 1)) : 0;
@@ -22521,9 +22540,12 @@ function robotCard(g, t) {
 const BOT_OPT = { budget: 2500, maxSamples: 150, ddTricks: 12, ddDecl: 13, evLim: 1500000, minSamples: 40, cap: 6000,
   lead: { budget: 4000, maxSamples: 100, evLim: 3000000, minSamples: 40, cap: 8000 } };   // both sides look ahead from the first trick (the defence after the opening lead, which is chosen by simulation)
 const Bot = {
-  w: null, n: 0, wait: null,
+  w: null, n: 0, wait: null, SKIP: {},
   ask(g, seat, opt) {
     if (this.w && this.stale && !this.wait) { this.w.terminate(); this.w = null; this.stale = false; }   // made before the fast solver was in
+    // still thinking about an older position (left after an Undo): that thinking is stopped, else the new position waited
+    // behind it, and its answer never reached anyone (whoever waited on it waited for good)
+    if (this.wait) { const f = this.wait.f; this.wait = null; if (this.w) { this.w.terminate(); this.w = null; this.stale = false; } f(Bot.SKIP); }
     if (!this.w) { this.w = Field.mk(); if (this.w) { this.w.onmessage = e => { const d = e.data || {}; if (d.type === 'engine') Bot.dds = d.dds; if (this.wait && d.id === this.wait.id) { const f = this.wait.f; this.wait = null; f(d.type === 'card' ? d.c : null); } }; this.w.onerror = () => { this.w = null; if (this.wait) { const f = this.wait.f; this.wait = null; f(null); } }; } }
     if (!this.w) return Promise.resolve(E.aiPlay(g, seat, opt));
     const id = ++this.n;
@@ -22532,7 +22554,7 @@ const Bot = {
       this.w.postMessage({ type: 'card', id, g, seat, opt });   // the play state is plain data: it goes to the worker as is
       // no time limit: the robot thinks as long as it needs (never its plain rules); only if the worker fails does the
       // same thinking run here instead
-    }).then(c => c != null && E.legalFor(g, seat).includes(c) ? c : E.aiPlay(g, seat, opt));
+    }).then(c => c === Bot.SKIP ? null : c != null && E.legalFor(g, seat).includes(c) ? c : E.aiPlay(g, seat, opt));
   },
 };
 function robotCardAsync(g, t) {
@@ -30229,9 +30251,18 @@ function ctMyLast() {
   return -1;
 }
 function ctUndoPending() { const t = CT.tbl; return !!(t && t.uq && t.uq.i === t.n - 1); }
-function ctUndoable() { return !!(CT.tbl && !ctUndoPending() && !(typeof ctClaimPending === 'function' && ctClaimPending()) && ctMyLast() >= 0); }
+// not while an answer or a read of the list is still on its way: a second press in that moment asked against a table not yet
+// read again, and the read that followed could come before the answer had arrived (the user, 2026-12-28: "two presses of Undo freeze the game")
+function ctUndoable() { const t = CT.tbl; return !!(t && !t.wait && !t.busy && !(t.ukAt && Date.now() - t.ukAt < 8e3) && !ctUndoPending() && !(typeof ctClaimPending === 'function' && ctClaimPending()) && ctMyLast() >= 0); }
+// a take-back accepted here: the table is read again once the answer has arrived (a read before it found the question
+// still open, already answered by this phone, and every phone waited for good)
+function ctUndoOk(a) {
+  const t = CT.tbl; if (!t) return; t.ukAt = Date.now(); ctAct(a);
+  const go = (k = 0) => { if (CT.tbl !== t) return; if ((t.wait || t.busy) && k < 40) { setTimeout(() => go(k + 1), 250); return; } t.uqDone = null; t.ukAt = 0; ctRebuild().then(() => render()); };
+  setTimeout(go, 150);
+}
 function ctUndoAsk() {
-  const t = CT.tbl, u = ctMyLast(); if (u < 0 || ctUndoPending()) { flash(T('Nothing to take back, or the other side said no'), 1800); return; }
+  const t = CT.tbl, u = ctUndoable() ? ctMyLast() : -1; if (u < 0 || ctUndoPending()) { flash(T('Nothing to take back, or the other side said no'), 1800); return; }
   const s = (t.acts[u] || {}).s;
   ctAct({ s, uq: u }); t.uq = { i: t.n - 1, s, u, mine: 1, at: Date.now() };
   flash('↩ ' + T('Take-back asked — waiting for the other side'), 2500); render();
@@ -30252,15 +30283,16 @@ function ctUndoTick() {
   }
   if (!q.mine && !ctCtl(q.s)) return;
   if (humans.length && Date.now() - q.at < 30e3) return;
-  if (t.uqDone === q.i) return; t.uqDone = q.i;
-  ctAct({ s: opp[0], uk: q.u, ok: 1 }); setTimeout(ctRebuild, 300);
+  if (t.uqDone === q.i) { if (!t.ukAt && !t.wait && !t.busy && Date.now() - (t.uqSeen || (t.uqSeen = Date.now())) > 8e3) { t.uqSeen = 0; ctRebuild(); } return; }   // answered here but still open after a read: read again
+  t.uqDone = q.i; t.uqSeen = 0;
+  ctUndoOk({ s: opp[0], uk: q.u, ok: 1 });
 }
 setInterval(() => { try { ctUndoTick(); } catch (e) {} }, 1000);
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-ctunq]'); if (!b) return;
   const t = CT.tbl; closeOv(); if (!ctUndoPending()) return;
   const q = t.uq, opp = [0, 1, 2, 3].find(x => sideOf(x) !== sideOf(q.s) && ctCtl(x));
-  if (b.dataset.ctunq === '1') { ctAct({ s: opp, uk: q.u, ok: 1 }); setTimeout(ctRebuild, 300); } else { ctAct({ s: opp, ur: 1 }); render(); }
+  if (b.dataset.ctunq === '1') ctUndoOk({ s: opp, uk: q.u, ok: 1 }); else { ctAct({ s: opp, ur: 1 }); render(); }
 });
 
 </script>

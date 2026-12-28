@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1150`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1151`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,8 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1150`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Telefonda eldeki kartlar yan yana, üst üste binmeden, uzun, büyük rakam + renk (kullanıcının gönderdiği resim gibi; önce örnek resim gösterildi, dört renk kaldı): `layoutFans` (modern dal; `fixedSet` her açılışta `style:'modern'` yapar, classic kullanılmıyor) dar ekranda (13 kart < 44px) `.fan.tall`, kart genişliği 13 karta göre sabit (el azalınca büyümez), css sonu `.fan.tall`. Tablet/PC değişmedi. v1151.
+- Geri al'a iki kez basınca oyun donuyordu (kullanıcı): (1) robotlarla: robotların "kalan löveler bizim" sorusu (`ui.ask`) geri almadan sonra masada kalıyordu → `undo` soruyu hayır diye kapatır, `Bot.key` sıfırlanır; robot eski bir konumu düşünürken yeni konum sorulunca işçi durdurulur, eski bekleyen `Bot.SKIP` ile bırakılır (eskiden cevabı hiç gelmeyen söz kalıyordu). (2) Bridge Online / turnuva masası: kabul edilen geri almadan sonra masa 300 ms'de yeniden okunuyordu, cevap henüz yazılmadıysa soru yine açık görünüp herkes bekliyordu → `ctUndoOk` cevap yazılınca okur, açık kalırsa 8 sn sonra yeniden okur; yazma/okuma sürerken Geri al kapalı. Test `ONLINE_CLAIM=1 ONLINE_UNDO2=1 ONLINE_LAT=600` (yeni: iki geri al, yavaş yazma) geçti. v1151.
 - Masa sohbetinin hazır sözlerinde `:)` / `:(` yerine gerçek yüz 🙂 / 😔 (kullanıcı). v1150.
 - Bridge Online: sıradaki elini görmüş oyuncu da masaya oturur, masa onun görmediği ellere atlar (kullanıcı: "o eli gördüm ve masaya oturdum, oynamadığım el açılsın"): `ctTakeSeat` (BO) oynanan elden sonraki board'dan (`res` sayısı + 2) günün sırasında 16'nın katı kadar ileri atlama yazar; atlamalar oturanın koltuk kaydında `j` {board: ofset} (her yeni koltuk hepsini taşır, kural değişmedi) → `ctSeatsApply` `plan.bj` (`boBj`), her yerde `boOffAt(plan, board)` (ctDeal, boBoardDone, boByIdx, boScore, boMineOpen, boNextIdx). `boCanSit` (bugünün masası) Otur'u açar. Test `ONLINE_JUMP=1 ONLINE_BO=1` (Cem 40 el görmüş: bj {2:48}, telefonlar aynı). Eski sürümdeki telefon atlamayı bilmez. v1149.
 - "Şu an oynayanlar"da 🪑 Otur her masada görünür (kullanıcı: başkaları tıklayınca boş yere otursun): oturabilen için `data-boseat`, o masanın sıradaki elini bugün görmüş olan için `data-bono` → kısa açıklama (eller tekrar etmez). Masadaki robot adları da ▶ Oyna listesinde çıkmaz. 1 yazı 11 dil. v1148.

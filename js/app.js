@@ -872,6 +872,11 @@ function undo(who) {
   let i = UNDO.length - 1; while (i >= 0 && UNDO[i].by !== who) i--;
   if (i < 0) return false;
   clearTimeout(timer);
+  // a question still open (the robots' claim shown on the table) belongs to the old position: it is answered no and closed,
+  // else it stayed on the table over the cards taken back and the game stood still (the user, 2026-12-28: two Undos froze it)
+  if (ui.askFin) { const f = ui.askFin; ui.askFin = null; try { f(false); } catch (e) {} }
+  if (ui.ask) ui.ask = null;
+  Bot.key = null;
   const wasDone = G.phase === "done", id = G.id, snap = UNDO[i];
   UNDO.length = i;
   G = JSON.parse(snap.s);
@@ -1611,6 +1616,12 @@ function layoutFans() {
       el.style.setProperty("--cw", cw + "px"); el.style.setProperty("--ov", ov + "px"); if (el.parentElement) el.parentElement.style.setProperty("--fcw", cw + "px"); return;
     }
     // low enough for the hands to stay in view: two fans (your hand and the dummy or partner opposite, a system table) share the height
+    // a phone (narrow screen): every card side by side, none covering another, tall, a big rank over a big suit
+    // (the user, 2026-12-28, as on the big bridge sites)
+    // the cards keep the size of a full hand of 13 as the hand gets shorter
+    const side = (W - 12) / 13, tall = side < 44;
+    el.classList.toggle('tall', tall);
+    if (tall) { el.style.setProperty('--cw', Math.max(16, side) + 'px'); el.style.setProperty('--ov', '1px'); return; }
     const fans = document.querySelectorAll('#pos0 .fan, #pos2 .fan').length, hmax = innerHeight * (fans > 1 ? 0.16 : 0.27) / 1.42;
     const cw = Math.max(28, Math.min(max * big, W / (1 + (n - 1) * 0.44), hmax));
     const step = n > 1 ? Math.min(cw * 1.04, (W - cw) / (n - 1)) : 0;
@@ -3215,9 +3226,12 @@ function robotCard(g, t) {
 const BOT_OPT = { budget: 2500, maxSamples: 150, ddTricks: 12, ddDecl: 13, evLim: 1500000, minSamples: 40, cap: 6000,
   lead: { budget: 4000, maxSamples: 100, evLim: 3000000, minSamples: 40, cap: 8000 } };   // both sides look ahead from the first trick (the defence after the opening lead, which is chosen by simulation)
 const Bot = {
-  w: null, n: 0, wait: null,
+  w: null, n: 0, wait: null, SKIP: {},
   ask(g, seat, opt) {
     if (this.w && this.stale && !this.wait) { this.w.terminate(); this.w = null; this.stale = false; }   // made before the fast solver was in
+    // still thinking about an older position (left after an Undo): that thinking is stopped, else the new position waited
+    // behind it, and its answer never reached anyone (whoever waited on it waited for good)
+    if (this.wait) { const f = this.wait.f; this.wait = null; if (this.w) { this.w.terminate(); this.w = null; this.stale = false; } f(Bot.SKIP); }
     if (!this.w) { this.w = Field.mk(); if (this.w) { this.w.onmessage = e => { const d = e.data || {}; if (d.type === 'engine') Bot.dds = d.dds; if (this.wait && d.id === this.wait.id) { const f = this.wait.f; this.wait = null; f(d.type === 'card' ? d.c : null); } }; this.w.onerror = () => { this.w = null; if (this.wait) { const f = this.wait.f; this.wait = null; f(null); } }; } }
     if (!this.w) return Promise.resolve(E.aiPlay(g, seat, opt));
     const id = ++this.n;
@@ -3226,7 +3240,7 @@ const Bot = {
       this.w.postMessage({ type: 'card', id, g, seat, opt });   // the play state is plain data: it goes to the worker as is
       // no time limit: the robot thinks as long as it needs (never its plain rules); only if the worker fails does the
       // same thinking run here instead
-    }).then(c => c != null && E.legalFor(g, seat).includes(c) ? c : E.aiPlay(g, seat, opt));
+    }).then(c => c === Bot.SKIP ? null : c != null && E.legalFor(g, seat).includes(c) ? c : E.aiPlay(g, seat, opt));
   },
 };
 function robotCardAsync(g, t) {

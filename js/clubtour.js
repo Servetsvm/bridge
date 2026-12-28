@@ -2242,9 +2242,18 @@ function ctMyLast() {
   return -1;
 }
 function ctUndoPending() { const t = CT.tbl; return !!(t && t.uq && t.uq.i === t.n - 1); }
-function ctUndoable() { return !!(CT.tbl && !ctUndoPending() && !(typeof ctClaimPending === 'function' && ctClaimPending()) && ctMyLast() >= 0); }
+// not while an answer or a read of the list is still on its way: a second press in that moment asked against a table not yet
+// read again, and the read that followed could come before the answer had arrived (the user, 2026-12-28: "two presses of Undo freeze the game")
+function ctUndoable() { const t = CT.tbl; return !!(t && !t.wait && !t.busy && !(t.ukAt && Date.now() - t.ukAt < 8e3) && !ctUndoPending() && !(typeof ctClaimPending === 'function' && ctClaimPending()) && ctMyLast() >= 0); }
+// a take-back accepted here: the table is read again once the answer has arrived (a read before it found the question
+// still open, already answered by this phone, and every phone waited for good)
+function ctUndoOk(a) {
+  const t = CT.tbl; if (!t) return; t.ukAt = Date.now(); ctAct(a);
+  const go = (k = 0) => { if (CT.tbl !== t) return; if ((t.wait || t.busy) && k < 40) { setTimeout(() => go(k + 1), 250); return; } t.uqDone = null; t.ukAt = 0; ctRebuild().then(() => render()); };
+  setTimeout(go, 150);
+}
 function ctUndoAsk() {
-  const t = CT.tbl, u = ctMyLast(); if (u < 0 || ctUndoPending()) { flash(T('Nothing to take back, or the other side said no'), 1800); return; }
+  const t = CT.tbl, u = ctUndoable() ? ctMyLast() : -1; if (u < 0 || ctUndoPending()) { flash(T('Nothing to take back, or the other side said no'), 1800); return; }
   const s = (t.acts[u] || {}).s;
   ctAct({ s, uq: u }); t.uq = { i: t.n - 1, s, u, mine: 1, at: Date.now() };
   flash('↩ ' + T('Take-back asked — waiting for the other side'), 2500); render();
@@ -2265,13 +2274,14 @@ function ctUndoTick() {
   }
   if (!q.mine && !ctCtl(q.s)) return;
   if (humans.length && Date.now() - q.at < 30e3) return;
-  if (t.uqDone === q.i) return; t.uqDone = q.i;
-  ctAct({ s: opp[0], uk: q.u, ok: 1 }); setTimeout(ctRebuild, 300);
+  if (t.uqDone === q.i) { if (!t.ukAt && !t.wait && !t.busy && Date.now() - (t.uqSeen || (t.uqSeen = Date.now())) > 8e3) { t.uqSeen = 0; ctRebuild(); } return; }   // answered here but still open after a read: read again
+  t.uqDone = q.i; t.uqSeen = 0;
+  ctUndoOk({ s: opp[0], uk: q.u, ok: 1 });
 }
 setInterval(() => { try { ctUndoTick(); } catch (e) {} }, 1000);
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-ctunq]'); if (!b) return;
   const t = CT.tbl; closeOv(); if (!ctUndoPending()) return;
   const q = t.uq, opp = [0, 1, 2, 3].find(x => sideOf(x) !== sideOf(q.s) && ctCtl(x));
-  if (b.dataset.ctunq === '1') { ctAct({ s: opp, uk: q.u, ok: 1 }); setTimeout(ctRebuild, 300); } else { ctAct({ s: opp, ur: 1 }); render(); }
+  if (b.dataset.ctunq === '1') ctUndoOk({ s: opp, uk: q.u, ok: 1 }); else { ctAct({ s: opp, ur: 1 }); render(); }
 });
