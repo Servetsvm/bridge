@@ -36,6 +36,9 @@ if (!chrome) { console.error('online test: no Chrome found (set CHROME)'); proce
 // ONLINE_BO=1: 🌐 Bridge Online (ot/_bo, js/clubtour.js boJoin): Ayse taps Bridge Online and sits South, Bora takes
 // North with 🤝 Be the partner on the home page, Cem East; the first BO_BOARDS boards (default 4) are played
 const BO = process.env.ONLINE_BO === '1', BO_N = +process.env.BO_BOARDS || 4;
+// ONLINE_PR=1: a convention-practice table on the database (js/clubtour.js prInvite/prWatch): Ayse practises Stayman at
+// home, Bora taps Sit down at her (partner): Ayse's app deals Stayman boards, both sit; Cem takes East; BO_BOARDS are played
+const PR = process.env.ONLINE_PR === '1';
 // the players: a pair of two phones and a pair of one phone with a robot partner
 const HUM = [['ayse', 'Ayse'], ['bora', 'Bora'], ['cem', 'Cem']];
 const CLUB = REAL ? (process.env.ONLINE_CLUB || 'alanya-bric-w6n4') : 'tstclub', TID = REAL ? REAL_ID : 'pazar', AT = Date.now() - 60e3;
@@ -52,6 +55,7 @@ if (REAL) {
   console.log(`online: copy of ${CLUB}/${TID}: ${i.n}, ${i.mov}, ${i.b} boards, ${i.bpr} a round, ${(i.deals || []).length} deals from the file, ${(i.conv || []).length} conventions`);
 } else
 tree.ot[CLUB][TID].run[AT] = { plan: { pairs: P, rounds, mov: 'howell', bpr: BPR, sys: 'twoone', conv: [], sc: 'mp', seed: 12345, at: AT } };
+if (PR) tree.ot = {};   // no members' tournament (its players would be seated there)
 const segs = u => decodeURIComponent(new URL(u).pathname).replace(/\.json$/, '').split('/').filter(Boolean).filter((x, i) => !(i < 2 && (x === 'test' || x === 'dev')));
 const getP = s => s.reduce((o, k) => o && typeof o === 'object' ? o[k] : undefined, tree);
 const setP = (s, v) => { let o = tree; for (let i = 0; i < s.length - 1; i++) { if (!o[s[i]] || typeof o[s[i]] !== 'object') o[s[i]] = {}; o = o[s[i]]; } if (v === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = v; };
@@ -126,6 +130,21 @@ const step = p => p.page.evaluate(() => {
 try {
   const phones = [];
   for (const [k, n] of HUM) phones.push(await phone(k, n));
+  if (PR) {
+    await phones[0].page.evaluate(() => { SET.practice = 'stayman'; SET.conv.stayman = true; });
+    await phones[1].page.evaluate(() => { prInvite('Ayse', 'p', 'stayman'); });
+    for (let i = 0; i < 120; i++) { await wait(500); const a = await Promise.all(phones.slice(0, 2).map(p => p.page.evaluate(() => !!CT.tbl))); if (a.every(Boolean)) break; }
+    const id = Object.keys(tree.ot._bo || {})[0]; if (!id) throw new Error('no practice table');
+    const d = await phones[2].page.evaluate(async id => { await boLoad(true); const h = Net.tablesHtml ? '' : ''; await ctTakeSeat('_bo|' + id + '|1|a|0'); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return !!CT.tbl; }, id);
+    const st = await Promise.all(phones.map(p => p.page.evaluate(() => CT.tbl ? CT.tbl.seat : null)));
+    const rr = tree.ot._bo[id].run || {}, pl = (rr[Object.keys(rr)[0]] || {}).plan || {};
+    if (!pl.deals) console.log('practice debug', JSON.stringify(tree.ot._bo).slice(0, 600), JSON.stringify(await phones[0].page.evaluate(() => ({ busy: PR.busy, seen: [...PR.seen], prac: pracList(), me: ctMe(), on: Net.Cloud.on, nst: Net.st.on, tbl: !!CT.tbl, hid: document.hidden, nm: myNm() }))));
+    console.log(`online: practice table ${id}: seats ${st.join(',')}, ${(pl.deals || []).length} Stayman deals in the plan`);
+    if (!d || st[0] !== 2 || st[1] !== 0 || st[2] !== 1 || !(pl.deals || []).length) throw new Error('practice table: ' + JSON.stringify({ d, st, n: (pl.deals || []).length }));
+    const b1 = await phones[1].page.evaluate(() => G && G.deal && E.dealKey(G.deal));
+    const want = await phones[1].page.evaluate(dl => E.dealKey(ctPbnDeal(dl)), pl.deals[0]);
+    if (b1 !== want) problems.push('board 1 is not the practice deal');
+  } else
   if (BO) {
     await phones[0].page.evaluate(async () => { SET.boCard = Date.now(); await boJoin(); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); });
     const id = Object.keys((tree.ot._bo) || {})[0]; if (!id) throw new Error('the trial table was not opened');
@@ -147,7 +166,7 @@ try {
     const A = c.names.findIndex(n => n.startsWith('Ayse')), sa = A === 0 ? 2 : 1, sb = A === 0 ? 0 : 3, sc = A === 0 ? 1 : 2, sd = A === 0 ? 3 : 0;   // Ayse (a): South/East, Bora (b): North/West
     if (c.sys.length !== 4 || c.sys[sa] !== 'sayc' || !c.tx[sa] || c.sys[sb] !== 'twoone' || !c.j2[sb] || c.sys[sc] !== 'acol' || c.sys[sd] !== 'acol' || !c.bwk[sc]) problems.push('cards: ' + JSON.stringify(c));
   }
-  if (!BO) {   // talking: the table's chat (a set phrase), calling the TD, the TD's announcement on every table
+  if (!BO && !PR) {   // talking: the table's chat (a set phrase), calling the TD, the TD's announcement on every table
     await phones[2].page.evaluate(k => { localStorage.setItem('bp-cpw:' + k.split('|')[0], 'x'); }, CLUB + '|' + TID);
     const my = await Promise.all(phones.map(p => p.page.evaluate(() => CT.tbl && CT.tbl.tid)));
     const j = my.findIndex((v, i) => i > 0 && v === my[0]);
@@ -219,7 +238,7 @@ try {
       const rk = S.find(s => s.runner).runner, j = alive.findIndex(p => p.k === rk);
       if (j >= 0 && alive.length > 2) { dropped = true; console.log(`online: ${alive[j].n} (plays the robots) closes the app`); await alive[j].page.close(); alive.splice(j, 1); last = Date.now(); continue; }
     }
-    if (BO) { if (Object.keys(results).length >= BO_N && S.every(s => s.phase === 'done' || s.i >= BO_N)) break; continue; }
+    if (BO || PR) { if (Object.keys(results).length >= BO_N && S.every(s => s.phase === 'done' || s.i >= BO_N)) break; continue; }
     const fin = await alive[0].page.evaluate(() => !!(CT.tbl && G && G.ct && G.phase === 'done' && G.ct.i + 1 >= CT.tbl.boards.length));
     if (fin && S.every(s => s.phase === 'done' && s.i === S[0].i && s.r === S[0].r)) {
       const r = S[0].r;
@@ -234,7 +253,7 @@ try {
   if (bad.length) throw new Error('different results: ' + JSON.stringify(bad));
   const nb = Object.keys(results).length;
   if (process.env.ONLINE_JUMP) { const bj = await Promise.all(alive.map(q => q.page.evaluate(() => JSON.stringify((CT.tbl && CT.tbl.plan && CT.tbl.plan.bj) || null)))); console.log('online: jump ' + bj.join(' ')); if (new Set(bj).size !== 1 || !/"2":48/.test(bj[0])) problems.push('jump: ' + bj.join(' ')); }
-  if (nb < (BO ? BO_N : ROUNDS * BPR)) throw new Error(`only ${nb} boards ended (${BO ? BO_N : ROUNDS * BPR} expected)`);
+  if (nb < (BO || PR ? BO_N : ROUNDS * BPR)) throw new Error(`only ${nb} boards ended (${BO || PR ? BO_N : ROUNDS * BPR} expected)`);
   if (BO && !dropped) {   // closing the trial table: only its opener has the button; every other phone goes home
     const own = await Promise.all(phones.map(p => p.page.evaluate(() => boOwn(CT.tbl && CT.tbl.id))));
     const id = await phones[0].page.evaluate(() => CT.tbl && CT.tbl.id);

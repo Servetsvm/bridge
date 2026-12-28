@@ -1026,7 +1026,7 @@ function ctBoardDone(e) {
   const res = e.to ? { to: e.to, ns: 0 } : e.c ? { c: [e.c.level, e.c.strain, e.c.dbl, e.c.decl], tr: e.tricks, ns: e.ns } : { pass: 1, ns: 0 };
   const p = t.p + '/t/' + t.tid + '/res/' + e.board;
   Net.Cloud.get(p).then(o => o && o.adj ? null : Net.Cloud.put(p, res)).catch(() => {}).then(() => setTimeout(ctMyScore, 1500));
-  if (t.key.split('|')[0] === BO) boBoardDone(t, e, res);
+  if (t.key.split('|')[0] === BO && t.plan && t.plan.bo) boBoardDone(t, e, res);   // a convention-practice table (info.pr): not the day's deals
 }
 /* the end of a round at your table: the next round starts when every table has finished this one (the tables still
    playing are shown; after five minutes you may go on without waiting); then you are seated at your next table */
@@ -1172,7 +1172,7 @@ const ctCon = v => v.to ? '⏱ ' + T('North-South') + ' ' + v.to[0] + ' · ' + T
 // the Tournament box at the table: my boards, with the evening's results read fresh first
 async function ctMineOpen() {
   const t = CT.tbl; if (!t) return;
-  if (String(t.key).split('|')[0] === BO && !t.watch) { boMineOpen(); return; }   // Bridge Online: my boards against the day's other tables const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
+  if (String(t.key).split('|')[0] === BO && t.plan && t.plan.bo && !t.watch) { boMineOpen(); return; }   // Bridge Online: my boards against the day's other tables const [c, i] = String(t.key).split('|'), x = ctFind(t.key);
   try { const tm = await Net.Cloud.get(t.p + '/t'); const raw = ((CT.all || {})[c] || {})[i]; if (raw && raw.run && raw.run[t.d]) raw.run[t.d].t = tm || {}; } catch (e) {}
   ctShowResults(c, i, t.d || (x && x.d), t.watch ? 'boards' : 'mine');   // this table's start (a continuous tournament is already waiting for its next one)   // watching: every board played so far
 }
@@ -1454,7 +1454,7 @@ async function ctPauseSet(on) {
 // your pair's score in this evening so far (the box at the top while you play): MP %, IMP, place, the last board
 async function ctMyScore() {
   const t = CT.tbl; if (!t || t.watch) return;
-  if (t.key.split('|')[0] === BO) { boScore(); return; }   // Bridge Online: against the other tables of the day
+  if (t.key.split('|')[0] === BO && t.plan && t.plan.bo) { boScore(); return; }   // Bridge Online: against the other tables of the day
   try {
     const tmap = await Net.Cloud.get(t.p + '/t') || {}, x = ctFind(t.key), pi = ctMyPair(t.plan); if (pi < 0) return;
     const S = ctScore({ plan: ctFill(t.plan, tmap), run: { t: tmap }, i: (x && x.i) || {} }, true), k = S.rank.findIndex(q => q.p === t.plan.pairs[pi]), me = S.rank[k];
@@ -1547,7 +1547,7 @@ async function boOpen0(pn) {
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   // a trial table of mine still being played: back to it, not a new one (the user, 2026-12-26: "too many trial tables")
   await boLoad(true);
-  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0 && (!x.i.bo || (x.i.day === boDay() && boNextIdx(x) > boReach() && boOthers(x)))).sort((a, b) => b.d - a.d)[0];   // my Bridge Online table: only if nothing of its next boards was played elsewhere
+  { const old = ctList().filter(x => x.club === BO && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0 && ctCurRound(x.plan, x.run && x.run.t) >= 0 && !x.i.pr && (!x.i.bo || (x.i.day === boDay() && boNextIdx(x) > boReach() && boOthers(x)))).sort((a, b) => b.d - a.d)[0];   // my Bridge Online table: only if nothing of its next boards was played elsewhere
     if (old && !pn) { ctSit(BO + '|' + old.id); return; } }
   const at = Date.now() - 1000, id = Date.now().toString(36), me = String(myNm()).slice(0, 20), day = boDay(), boff = boNextOff();
   const info = { n: T("{0}'s table", me).slice(0, 60), at, b: BO_N, bpr: BO_N, day, boff, np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, bo: 1, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
@@ -1571,7 +1571,7 @@ async function boFetch() {
   const ids = Object.keys(await Net.Cloud.get('ot/' + BO + '?shallow=true') || {}), out = {};
   await Promise.all(ids.map(async id => {
     let c = BO_FX[id]; if (!c) { const info = await G2(id + '/info'); if (!info) return; c = BO_FX[id] = { info }; }
-    const i = c.info; if (!i.bo || Date.now() - (+i.at || 0) > 24 * 3600e3) return;
+    const i = c.info; if (!(i.bo || i.pr) || Date.now() - (+i.at || 0) > 24 * 3600e3) return;
     const r = id + '/run/' + i.at;
     if (!c.plan) c.plan = await G2(r + '/plan');
     const [seats, hb, res, kick] = await Promise.all([G2(r + '/seats'), G2(r + '/hb'), G2(r + '/t/0_0/res'), G2(r + '/kick')]);
@@ -1597,7 +1597,8 @@ function boTablesHtml() {
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
-    rows.push(`<div class="otour otbl op"><div><b>🧪 ${esc(i.n || '')}</b><small>${T('Trial: a table on the database')} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && boOwn(id) ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
+    const lbl = i.pr ? '📚 ' + T('practising conventions') + (prNames(i.pcl) ? ': ' + esc(prNames(i.pcl)) : '') : T('Trial: a table on the database');
+    rows.push(`<div class="otour otbl op"><div><b>${i.pr ? '🔓' : '🧪'} ${esc(i.n || '')}</b><small>${lbl} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && boOwn(id) ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
   }
   const add = '';   // the trial table is opened from 👑 Admin (the user, 2026-12-26: not on the home page)
   return rows.length || add ? `<div class="otours tlist">${rows.join('')}</div>${add}` : '';
@@ -1885,6 +1886,93 @@ document.addEventListener('click', ev => {
   boLoad(true).then(() => { if (ctFind(key)) ctShow(key); else flash(T('The online database could not be reached.'), 3000); });
 });
 setInterval(() => { if (document.body.classList.contains('athome') && !document.hidden) boLoad(); }, 15e3);
+
+/* ---- a convention-practice table on the database (the user, 2026-12-28: Umut sat at Goofy's table, Goofy's phone went
+   quiet and the table froze — the old online table is run by its owner's phone). Sitting down at a player who practises
+   conventions now opens a table like Bridge Online's (ot/_bo/<id>, info.pr): every call and card written once, every
+   phone at the table plays on. The guest writes the table's info (inv = the practising player); the practising player's
+   app sees it within seconds (prWatch), deals the first boards for its conventions (freshDeal, plan.deals; later
+   boards from the seed), writes the plan and sits South; the guest then sits (partner North, opponent East). ---- */
+const PR_N = 12, PR = { seen: new Set(), busy: false };
+const prNames = pcl => String(pcl || '').split(',').filter(k => typeof pracKnown === 'function' && pracKnown(k)).map(pracName).join(', ');
+function prPbn(deal) { const R = '23456789TJQKA'; return 'N:' + deal.map(h => [3, 2, 1, 0].map(su => h.filter(c => Math.floor(c / 13) === su).sort((a, b) => b - a).map(c => R[c % 13]).join('')).join('.')).join(' '); }
+function prSitAsk(host) {
+  if (boBusy()) return;
+  openOv('net', `<h2>🪑 ${T('Sit down')} · ${esc(host)}</h2><div class="row2"><button class="btn gold" data-prgo="${esc(host)}|p">🤝 ${T('Partner')}</button><button class="btn" data-prgo="${esc(host)}|o">⚔️ ${T('Opponent')}</button></div><div class="row2"><button class="btn" id="oClose">${T('Cancel')}</button></div>`);
+}
+async function prInvite(host, w, pcl) {
+  if (boBusy() || PR.busy) return;
+  try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
+  PR.busy = true;
+  const at = Date.now() - 1000, id = 'p' + Date.now().toString(36), me = String(myNm()).slice(0, 20);
+  const info = { n: T("{0}'s table", String(host).slice(0, 20)).slice(0, 60), at, b: 200, bpr: 200, day: boDay(), np: 4, sc: 'imp', sys: 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, pr: 1, pcl: String(pcl || '').slice(0, 300), inv: Net.ruleKey(host), invn: String(host).slice(0, 20), byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
+  const base = 'ot/' + BO + '/' + id;
+  try { await Net.Cloud.put(base + '/info', info); } catch (e) { PR.busy = false; flash(T('The online database could not be reached.'), 3000); return; }
+  PR.cancel = false;
+  openOv('net', `<h2>🪑 ${esc(host)}</h2><div class="okmsg">⏳ ${T('{0} has been told: the table opens in a moment…', esc(host))}</div><div class="row2"><button class="btn" data-prno="1">${T('Cancel')}</button></div>`);
+  let ok = false;
+  for (let i = 0; i < 40 && !PR.cancel; i++) {   // the practising player's seat: their app has made the table
+    await new Promise(r => setTimeout(r, 1500));
+    const s = await Net.Cloud.get(base + '/run/' + at + '/seats/0_a').catch(() => null);
+    if (s && s.k) { ok = true; break; }
+  }
+  PR.busy = false;
+  if (!ok) {
+    Net.Cloud.put(base + '/run/' + at + '/kick/_all', Date.now()).catch(() => {});
+    if (!PR.cancel) { closeOv(); flash(T('{0} did not answer. Play on Bridge Online meanwhile.', host), 5000); }
+    return;
+  }
+  closeOv(); CT.boAt = 0; await boLoad(true);
+  await ctTakeSeat(BO + '|' + id + '|' + (w === 'o' ? '1|a' : '0|b') + '|0');
+}
+// the practising player: is someone opening a table for me? (every 6 s while practising, not at a table)
+async function prWatch() {
+  if (PR.busy || document.hidden || typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || Net.st.on || (CT.tbl && !CT.tbl.watch)) return;
+  if (typeof pracList !== 'function' || !pracList().length || !myNm()) return;
+  const ids = Object.keys(await Net.Cloud.get('ot/' + BO + '?shallow=true').catch(() => null) || {}).filter(id => id[0] === 'p' && !PR.seen.has(id));
+  for (const id of ids) {
+    PR.seen.add(id);
+    const i = await Net.Cloud.get('ot/' + BO + '/' + id + '/info').catch(() => null);
+    if (!i || !i.pr || i.inv !== ctMe() || Date.now() - (+i.at || 0) > 60e3) continue;
+    const k = await Net.Cloud.get('ot/' + BO + '/' + id + '/run/' + i.at + '/kick/_all').catch(() => null); if (k) continue;
+    await prAccept(id, i); return;
+  }
+}
+async function prAccept(id, info) {
+  PR.busy = true;
+  try {
+    await ctSession();
+    closeOv(); flash('🪑 ' + T('{0} is sitting down at your table…', info.by || ''), 4000);
+    G = idleG(); save(); if (typeof render === 'function') render();
+    const deals = [], t0 = Date.now();
+    for (let b = 1; b <= PR_N && Date.now() - t0 < 20e3; b++) {
+      flash('🃏 ' + T('Dealing the boards for your conventions: {0}/{1}', b, PR_N), 3000);
+      await new Promise(r => setTimeout(r, 30));
+      try { deals.push(prPbn(freshDeal(dealerOf(b)))); } catch (e) { break; }
+    }
+    const i2 = { ...info, sys: SET.sys || 'twoone', deals }, R = 'ot/' + BO + '/' + id + '/run/' + info.at;
+    const plan = ctMakePlan({ id, d: info.at, i: i2, pairs: [] });
+    for (const [k, v] of Object.entries(plan)) await Net.Cloud.put(R + '/' + k, v);
+    await Net.Cloud.put(R + '/hb/' + Net.fbKey(myNm()), Date.now());
+    await Net.Cloud.put(R + '/seats/0_a', { n: String(myNm()).slice(0, 20), k: ctMe(), ts: Date.now(), sys: SET.sys || 'twoone', conv: Object.keys(SET.conv || {}).filter(c => SET.conv[c]) });
+    for (let n = 0; n < 20; n++) {   // the guest sits down: then the game starts (the robots do not take the guest's first call)
+      const S = await Net.Cloud.get(R + '/seats').catch(() => null) || {};
+      if (Object.values(S).some(s => s && s.k === info.byk)) break;
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    CT.boAt = 0; await boLoad(true);
+    ctSit(BO + '|' + id);
+  } catch (e) { flash(T('The online database could not be reached.'), 3000); }
+  finally { PR.busy = false; }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-prsit],[data-prgo],[data-prno]'); if (!b) return;
+  if (b.dataset.prsit) { PR.pcl = b.dataset.prpcl || ''; prSitAsk(b.dataset.prsit); return; }
+  if (b.dataset.prgo) { const [h, w] = b.dataset.prgo.split('|'); closeOv(); prInvite(h, w, PR.pcl); return; }
+  if (b.dataset.prno) { PR.cancel = true; closeOv(); }
+});
+setInterval(() => { prWatch().catch(() => {}); }, 6e3);
+
 setTimeout(() => boLoad(true), 4000);
 
 /* ---- talking during an online tournament (the user, 2026-12-26: "for the tournament's health"). With no change to the

@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1154`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1155`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1154`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Konvansiyon çalışan oyuncunun masası takılıyordu (kullanıcı: Umut, Goofy'nin masasına oturdu, Goofy'nin telefonu sustu, oyun durdu; eski P2P masada oyunu masa sahibinin telefonu yürütür): Açık masalar'da konvansiyon çalışan oyuncuya 🪑 Otur → 🤝 Ortak / ⚔️ Rakip → veritabanı masası (`prInvite`, clubtour.js: misafir `ot/_bo/p<id>/info` yazar, `pr:1, pcl, inv`= çalışan oyuncu), çalışan oyuncunun uygulaması 6 sn'de bir bakar (`prWatch`), konvansiyonları için ilk 12 eli dağıtır (`freshDeal` → `plan.deals`, sonrası seed), planı yazar ve Güney'e oturur, misafir oturunca oyun başlar (ortak Kuzey, rakip Doğu); 60 sn cevap yoksa masa kapanır, "X cevap vermedi". Bridge Online gibi her telefon oyunu sürdürür. Bridge Online puanlaması/gün elleri bu masalara karışmaz (`plan.bo` yok). Eski sürümdeki oyuncu davete cevap veremez. Test `ONLINE_PR=1 BO_BOARDS=2 ONLINE_DROP=0 node tools/smoke/online.mjs`. v1155.
 - Alanya Online'da Y Karabulut / C Karadağ gri (kullanıcı): kayıt değil, ad bağlantısı (`seek/<anahtar>.m`, d 0): samihoca → Y Karabulut, Gürsel faiz → C Karadağ (yanlış; kendisi G Faiz). ot-test yeni mod `unlink` (ID + oyuncu anahtarı SRC'de; yalnız d 0 bağlantı silinir) → kullanıcı onayıyla gurselfaiz bağlantısı silindi.
 - Alanya Online kaydı olunca kulüp sayfasında görünmez, yalnız ana sayfada (kullanıcının ekranı: iki yerde de vardı): app.js `otOf` cont'u yalnız çift/arayan yokken alır. v1154.
 - Alanya Online kartı herkesin ana sayfasında (kullanıcı: "Alanya sayfasının içinde kalmasın"): `ctContOthers` (ctHomeLoad) saatte bir `ot?shallow` ile devamlı turnuvası olan kulüpleri bulur (`bp-otcl`), sonra yalnız info/pairs/seek/run okur; kart kaydı olunca o kulüpte hiç oynamamış oyuncuya da çıkar. v1153.

@@ -603,16 +603,18 @@ const Net = (() => {
       const full = [0, 1, 2, 3].every(x => nm[x]);
       if (full) return `<div class="otour otbl cl"><div><b>🔒 ${pn(t.host)}</b><small>${T('Full')}</small></div><div class="otb">${t.k && !t.priv && !t.champ ? `<button class="btn" data-jw="${t.k}">👁 ${T('Watch')}</button>` : ''}</div></div>`;
       // a robot's seat free (not a private table, a championship or a tournament board): anyone sits down there
-      const sit = t.k && !t.champ && !tp;
+      const sit = (t.k || t.pc) && !t.champ && !tp;
+      // a player practising conventions: a table on the database (js/clubtour.js prInvite), not this player's phone (the user, 2026-12-28)
+      const sitB = t.pc && typeof prSitAsk === 'function' ? `<button class="btn gold" data-prsit="${esc(t.host)}" data-prpcl="${esc(t.pcl || '')}">🪑 ${T('Sit down')}</button>` : `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>`;
       const sysS = pf.sys && typeof RT_SHORT !== 'undefined' && typeof E !== 'undefined' ? (RT_SHORT[E.sysOf(pf.sys).k] || sysN) : sysN;   // the system the player's card bids (Servet · 2/1)
-      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b>${t.cl && !t.k ? `<small>🤖 ${T('playing with robots')} · ${T('nobody can sit at their table now')}</small>` : ''}</div><div class="otb">${sit ? `<button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button>` : ''}</div></div>`;
+      return `<div class="otour otbl ${sit ? 'op' : 'cl'}"><div><b>${sit ? '🔓' : '🔒'} ${pn(t.host)}${sysS ? ` <span class="otsys">· ${esc(sysS)}</span>` : ''}</b>${t.cl && !t.k && !t.pc ? `<small>🤖 ${T('playing with robots')} · ${T('nobody can sit at their table now')}</small>` : ''}</div><div class="otb">${sit ? sitB : ''}</div></div>`;
     }).join('');
     // the players the online list has at a board with robots, whose table the direct lines have not found
     const seen = new Set((L || []).flatMap(t => [t.host, ...Object.values(t.names || {})]).filter(Boolean).map(nameKey));
     const R = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.pc && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
     rows += R.map(x => {
       const k = st.roomOf && st.roomOf[nameKey(x.name)];
-      return line(!!k, T("{0}'s table", esc(x.name)), x.pc ? pcText(x) : T('playing with robots'), `${pn(x.name)} + 3 ${T('Robot')}`, '', k ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : '');
+      return line(true, T("{0}'s table", esc(x.name)), x.pc ? pcText(x) : T('playing with robots'), `${pn(x.name)} + 3 ${T('Robot')}`, '', typeof prSitAsk === 'function' ? `<button class="btn gold" data-prsit="${esc(x.name)}" data-prpcl="${esc(x.pcl || '')}">🪑 ${T('Sit down')}</button>` : k ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : '');
     }).join('');
     // the players the online list has at an online table the direct lines have not found: one line for each table
     // (players sitting together carry the same names), so nobody playing is missing from the lobby
