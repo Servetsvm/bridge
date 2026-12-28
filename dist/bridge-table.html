@@ -19825,6 +19825,10 @@ function lessonLuck(deal, lvl, bl, bd) {
   if (!(bl >= 6) || !(bl > lvl) || !deal || !deal[bd]) return false;
   try { const hc = E.ev(deal[bd]).hcp + E.ev(deal[(bd + 2) % 4]).hcp; return hc < (bl === 7 ? 34 : 30); } catch (e) { return false; }
 }
+// the same kind of contract in another strain, one trick short (4♥ down one where 3NT made, 6♦ down one where 6♥ made):
+// which strain takes the extra trick depends on where the cards lie, not a lesson
+const lvlCls = (l, s) => l >= 7 ? 3 : l >= 6 ? 2 : isGameC(l, s) ? 1 : 0;
+function lessonStrain(lvl, st, tr, bl, bs) { return st !== bs && tr >= lvl + 5 && lvlCls(lvl, st) === lvlCls(bl, bs); }
 function bidLessons(deal, board, tables, T) {
   if (!T || !tables) return [];
   const out = [], seen = new Set();
@@ -19839,7 +19843,7 @@ function bidLessons(deal, board, tables, T) {
     for (const d of [0, 1, 2, 3]) if (sideOf(d) === side) for (let st = 0; st < 5; st++) { const k = T[d][st]; if (k == null || k < 7) continue;
       for (const l of [1, gl(st), 6, 7]) { if (k < l + 6) continue; const sc = scoreOf(l, st, 0, vul, k); if (!best || sc > best.sc) best = { l, s: st, d, sc, tr: k }; } }
     if (!best) continue;
-    const loss = E.imps(best.sc - got); if (loss < 4 || lessonLuck(deal, c.level, best.l, best.d)) continue;
+    const loss = E.imps(best.sc - got); if (loss < 4 || lessonLuck(deal, c.level, best.l, best.d) || lessonStrain(c.level, c.strain, tr, best.l, best.s)) continue;
     const key = t.auc.map(a => a[1]).join(','); if (seen.has(key)) continue; seen.add(key);
     const kind = tr < c.level + 6 ? (best.l < c.level || !isGameC(best.l, best.s) ? 'overbid' : 'wrong') : best.l >= 6 && c.level < 6 ? 'slam' : isGameC(best.l, best.s) && !isGameC(c.level, c.strain) ? 'game' : 'wrong';
     out.push({ c, auc: t.auc, tr, best, loss, kind });
@@ -24855,7 +24859,7 @@ async function showLearn0() {
   // the boards played before the last robot fix are left out (what was fixed is not reported again), unless asked for
   const days = ui.learnDays || 7, from0 = days ? Date.now() - days * 864e5 : 0, from = ui.rbOld ? from0 : Math.max(from0, ROBOT_FIX_AT), R = L.filter(r => r.ts >= from && (ui.rbOld || r.kind !== 'bid' || (r.rv || 0) >= ROBOT_LEARNED[0].v));
   const inR = new Set(R), nOldL = ui.rbOld ? 0 : L.filter(r => r.ts >= from0 && !inR.has(r)).length;   // before the fix, or a bidding lesson from a phone with older robots
-  const bids = R.filter(r => r.kind === 'bid' && !(r.best && r.c && lessonLuck(r.d, r.c[0], r.best[0], r.best[2]))), cards = R.filter(r => r.kind !== 'bid' && !r.u);
+  const bids = R.filter(r => r.kind === 'bid' && !(r.best && r.c && (lessonLuck(r.d, r.c[0], r.best[0], r.best[2]) || (r.ddT != null && lessonStrain(r.c[0], r.c[1], r.ddT, r.best[0], r.best[1]))))), cards = R.filter(r => r.kind !== 'bid' && !r.u);
   const SN = '♣♦♥♠', cn = (l, s) => l + (s === 4 ? 'NT' : SN[s]);
   // the cards: opening lead, declarer, defence; how often and how many tricks
   const cat = { lead: [0, 0], decl: [0, 0], def: [0, 0] };

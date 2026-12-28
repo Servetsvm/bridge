@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1157`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1158`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1157`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Öğrenme raporu (kullanıcı: neden bu kadar çok?): çoğu not açık kartlara göre şans (4♥ −1 iken 3SA yapılıyor). Artık aynı tür kontrat (kısmi/manş/şlem/büyük şlem) başka renkte ve yalnız bir löve eksikse not sayılmaz (`lessonStrain`, app.js: yeni kayıtlarda bidLessons, eskilerde raporda). Rapordaki 8 örnekten 6'sı düştü (156, 157, 1, 159, 1028 6♦/6♥, 1029 6♦/6SA); 1028/1029 yeniden oynatıldı (7 sistem): şlem bulunmuş, koz seçimi kart yerine bağlı, robot kuralı değişmedi. Kalan: B10 (3♣, 3SA kuralı daha önce −247), B3. v1158.
 - **Konvansiyon çalışma masası en baştan veritabanında** (kullanıcı; Goofy robotlarla çalışırken telefonu sustu, kimse oturamadı): ▶ Başla (`resume` → `prOpen`, clubtour.js) `ot/_bo/p<id>` masası açar (`pr:1, inv`= kendisi), önce 3 konvansiyon eli (`freshDeal`), Güney'e oturur; başkaları Açık masalar'da (`boTablesHtml`) 🪑 Otur ile hemen robotun koltuğuna, telefonun cevabı gerekmez. Sonraki eller sonuç ekranında çalışan oyuncunun telefonunda dağıtılır (`prTopUp`, 4 el önde) ve `seats/_dl` {o,d}'ye yazılır (plan yeniden yazılamaz, kural değişmedi; `ctSeatsApply` birleştirir); dağıtılmamış el seed'den. Aynı konvansiyonlarla bugün yeniden Başla → eski masaya döner. İnternet/giriş yoksa eskisi gibi telefonda robotlarla. Eski davet (`prInvite`) eski sürümler için duruyor. Test `ONLINE_PRO=1 BO_BOARDS=5 ONLINE_DROP=0 node tools/smoke/online.mjs`. v1157.
 - 🪟 Microsoft Store'dan al (kullanıcı): Ayarlar'da mavi düğme `#bStore` yalnız Windows tarayıcısında ve kurulu değilken; 10 dil `<dil>/index.html`'de `<!--store-->` linki. 1 yazı 11 dil. Mağaza için Türkçe/Norveççe metin + ekleme adımları kullanıcıya dosya (scratchpad microsoft-store-tr-no.md). v1156.
 - **Microsoft Store kabul edildi** (28.12, kullanıcıya Microsoft e-postası: "Your submission is processed"): BridgePlay mağazada, link `https://apps.microsoft.com/detail/9PLPNDSBDXLJ` (görünmesi 2 saate dek sürer). Sitede mağaza rozeti/linki henüz yok.
