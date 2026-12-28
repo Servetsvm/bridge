@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1156`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1157`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1156`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- **Konvansiyon çalışma masası en baştan veritabanında** (kullanıcı; Goofy robotlarla çalışırken telefonu sustu, kimse oturamadı): ▶ Başla (`resume` → `prOpen`, clubtour.js) `ot/_bo/p<id>` masası açar (`pr:1, inv`= kendisi), önce 3 konvansiyon eli (`freshDeal`), Güney'e oturur; başkaları Açık masalar'da (`boTablesHtml`) 🪑 Otur ile hemen robotun koltuğuna, telefonun cevabı gerekmez. Sonraki eller sonuç ekranında çalışan oyuncunun telefonunda dağıtılır (`prTopUp`, 4 el önde) ve `seats/_dl` {o,d}'ye yazılır (plan yeniden yazılamaz, kural değişmedi; `ctSeatsApply` birleştirir); dağıtılmamış el seed'den. Aynı konvansiyonlarla bugün yeniden Başla → eski masaya döner. İnternet/giriş yoksa eskisi gibi telefonda robotlarla. Eski davet (`prInvite`) eski sürümler için duruyor. Test `ONLINE_PRO=1 BO_BOARDS=5 ONLINE_DROP=0 node tools/smoke/online.mjs`. v1157.
 - 🪟 Microsoft Store'dan al (kullanıcı): Ayarlar'da mavi düğme `#bStore` yalnız Windows tarayıcısında ve kurulu değilken; 10 dil `<dil>/index.html`'de `<!--store-->` linki. 1 yazı 11 dil. Mağaza için Türkçe/Norveççe metin + ekleme adımları kullanıcıya dosya (scratchpad microsoft-store-tr-no.md). v1156.
 - **Microsoft Store kabul edildi** (28.12, kullanıcıya Microsoft e-postası: "Your submission is processed"): BridgePlay mağazada, link `https://apps.microsoft.com/detail/9PLPNDSBDXLJ` (görünmesi 2 saate dek sürer). Sitede mağaza rozeti/linki henüz yok.
 - Konvansiyon çalışan oyuncunun masası takılıyordu (kullanıcı: Umut, Goofy'nin masasına oturdu, Goofy'nin telefonu sustu, oyun durdu; eski P2P masada oyunu masa sahibinin telefonu yürütür): Açık masalar'da konvansiyon çalışan oyuncuya 🪑 Otur → 🤝 Ortak / ⚔️ Rakip → veritabanı masası (`prInvite`, clubtour.js: misafir `ot/_bo/p<id>/info` yazar, `pr:1, pcl, inv`= çalışan oyuncu), çalışan oyuncunun uygulaması 6 sn'de bir bakar (`prWatch`), konvansiyonları için ilk 12 eli dağıtır (`freshDeal` → `plan.deals`, sonrası seed), planı yazar ve Güney'e oturur, misafir oturunca oyun başlar (ortak Kuzey, rakip Doğu); 60 sn cevap yoksa masa kapanır, "X cevap vermedi". Bridge Online gibi her telefon oyunu sürdürür. Bridge Online puanlaması/gün elleri bu masalara karışmaz (`plan.bo` yok). Eski sürümdeki oyuncu davete cevap veremez. Test `ONLINE_PR=1 BO_BOARDS=2 ONLINE_DROP=0 node tools/smoke/online.mjs`. v1155.

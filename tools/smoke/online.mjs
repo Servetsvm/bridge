@@ -38,7 +38,7 @@ if (!chrome) { console.error('online test: no Chrome found (set CHROME)'); proce
 const BO = process.env.ONLINE_BO === '1', BO_N = +process.env.BO_BOARDS || 4;
 // ONLINE_PR=1: a convention-practice table on the database (js/clubtour.js prInvite/prWatch): Ayse practises Stayman at
 // home, Bora taps Sit down at her (partner): Ayse's app deals Stayman boards, both sit; Cem takes East; BO_BOARDS are played
-const PR = process.env.ONLINE_PR === '1';
+const PR = process.env.ONLINE_PR === '1' || process.env.ONLINE_PRO === '1', PRO = process.env.ONLINE_PRO === '1';
 // the players: a pair of two phones and a pair of one phone with a robot partner
 const HUM = [['ayse', 'Ayse'], ['bora', 'Bora'], ['cem', 'Cem']];
 const CLUB = REAL ? (process.env.ONLINE_CLUB || 'alanya-bric-w6n4') : 'tstclub', TID = REAL ? REAL_ID : 'pazar', AT = Date.now() - 60e3;
@@ -132,8 +132,17 @@ try {
   for (const [k, n] of HUM) phones.push(await phone(k, n));
   if (PR) {
     await phones[0].page.evaluate(() => { SET.practice = 'stayman'; SET.conv.stayman = true; });
+    if (PRO) {   // ONLINE_PRO=1: Ayse's ▶ Start opens the table on the database by itself; Bora sits down at once (no answer from Ayse's phone)
+      await phones[0].page.evaluate(async () => { resume(); for (let i = 0; i < 80 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); });
+      const id0 = Object.keys(tree.ot._bo || {})[0]; if (!id0) throw new Error('▶ Start did not open a practice table');
+      await phones[0].page.evaluate(() => { document.hidden; });
+      const ok = await phones[1].page.evaluate(async id => { await boLoad(true); const h = Net.tablesHtml(); await ctTakeSeat('_bo|' + id + '|0|b|0'); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return { tbl: !!CT.tbl, listed: h.includes('data-boopen="' + id + '"') }; }, id0);
+      if (!ok.tbl) throw new Error('Bora could not sit: ' + JSON.stringify(ok));
+      if (!ok.listed) problems.push('the practice table is not in Open tables');
+    } else {
     await phones[1].page.evaluate(() => { prInvite('Ayse', 'p', 'stayman'); });
     for (let i = 0; i < 120; i++) { await wait(500); const a = await Promise.all(phones.slice(0, 2).map(p => p.page.evaluate(() => !!CT.tbl))); if (a.every(Boolean)) break; }
+    }
     const id = Object.keys(tree.ot._bo || {})[0]; if (!id) throw new Error('no practice table');
     const d = await phones[2].page.evaluate(async id => { await boLoad(true); const h = Net.tablesHtml ? '' : ''; await ctTakeSeat('_bo|' + id + '|1|a|0'); for (let i = 0; i < 40 && !CT.tbl; i++) await new Promise(r => setTimeout(r, 250)); return !!CT.tbl; }, id);
     const st = await Promise.all(phones.map(p => p.page.evaluate(() => CT.tbl ? CT.tbl.seat : null)));
@@ -264,6 +273,10 @@ try {
     console.log(`online: close: owner ${own.join(',')}, gone ${gone.join(',')}, listed ${listed}`);
     if (!own[0] || own.slice(1).some(Boolean) || gone.some(g => !g) || listed) problems.push('close: ' + JSON.stringify({ own, gone, listed }));
   }
+  if (PRO) { const id = Object.keys(tree.ot._bo || {})[0], rr = tree.ot._bo[id].run || {}, R0 = rr[Object.keys(rr)[0]] || {}, dl = ((R0.seats || {})._dl || {}).d || [];
+    console.log(`online: practice deals dealt on the way (seats/_dl): ${dl.length}`);
+    if (!dl.length) problems.push('no practice deals were dealt on the way');
+    const k5 = await alive[0].page.evaluate(() => CT.tbl && CT.tbl.plan && (CT.tbl.plan.deals || []).filter(Boolean).length); if (!(k5 >= 4)) problems.push('the table does not see the later deals: ' + k5); }
   console.log(`online: ${nb} boards on ${alive.length} phones${dropped ? ' (one phone closed during board 1)' : ''}, the longest wait for a move ${maxGap.toFixed(1)} s, ${((Date.now() - t0) / 1000).toFixed(0)} s in all; writes ${writes}, refused copies ${refused}, lost ${lost}; reads: new-only ${gets.q}, whole list ${gets.full}, ${(gets.bytes / 1024).toFixed(0)} kB`);
   if (problems.length) throw new Error(problems.slice(0, 5).join(' | '));
   ok = true;

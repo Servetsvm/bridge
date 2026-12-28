@@ -74,7 +74,10 @@ function ctSeatsApply(plan, seats) {
   if (!plan || !seats) return plan;
   const P = plan.pairs.map(p => ({ ...p }));
   for (const [id, v] of Object.entries(seats)) { const m = /^(\d+)_([ab])$/.exec(id), p = m && P[+m[1]]; if (!p || !v || !v.k) continue; p[m[2]] = String(v.n || '').slice(0, 20); p['k' + m[2]] = v.k; if (typeof v.sys === 'string' && (!p.sys || (+v.ts || 0) < (p._ts || 0))) { p.sys = v.sys.slice(0, 12); p.conv = Array.isArray(v.conv) ? v.conv.slice(0, 80) : []; p.cx = 1; p._ts = +v.ts || 0; } }   // the pair bids the card of the player who sat first (the partner who joins plays it)
-  return { ...plan, pairs: P, ...(+seats._end ? { end: +seats._end } : {}), ...(plan.bo ? { bj: boBj(seats) } : {}) };   // the TD ended the evening (seats/_end): over, what was played counts
+  // a practice table's later deals (seats/_dl, written by the practising player's app as the table goes on: js prTopUp)
+  const dl = seats._dl, deals = Array.isArray(plan.deals) && dl && Array.isArray(dl.d) ? plan.deals.slice() : null;
+  if (deals) dl.d.forEach((v, j) => { const i = (+dl.o || 0) + j; if (v && !deals[i]) deals[i] = v; });
+  return { ...plan, pairs: P, ...(+seats._end ? { end: +seats._end } : {}), ...(plan.bo ? { bj: boBj(seats) } : {}), ...(deals ? { deals } : {}) };   // the TD ended the evening (seats/_end): over, what was played counts
 }
 const ctMine = x => x.pairs.find(p => p.ka === ctMe() || p.kb === ctMe() || (x.myM && (ctNK(p.a) === ctNK(x.myM) || ctNK(p.b) === ctNK(x.myM))));   // a members' tournament: also the member this player is
 /* the plan of the evening, made once when the start time has come (by the first app of a registered player that sees
@@ -765,7 +768,7 @@ function ctStream() {
 async function ctPoll(live) {
   const t = CT.tbl; if (!t || t.busy || !G || !G.ct) return;
   // a board over: its result is shown 10 s, then the next board starts by itself (a phone left on the result screen held the whole table)
-  if (G.phase === 'done' && !t.watch && !ctBmOn() && G.ct.i + 1 < t.boards.length) { if (!t.doneAt || t.doneI !== G.ct.i) { t.doneAt = Date.now(); t.doneI = G.ct.i; } else if (Date.now() - t.doneAt > 10e3) { t.doneAt = 0; if (ui.overlay) closeOv(); ctGoNext(); return; } }
+  if (G.phase === 'done' && !t.watch && !ctBmOn() && G.ct.i + 1 < t.boards.length) { if (!t.doneAt || t.doneI !== G.ct.i) { t.doneAt = Date.now(); t.doneI = G.ct.i; setTimeout(() => prTopUp(t).catch(() => {}), 1500); } else if (Date.now() - t.doneAt > 10e3) { t.doneAt = 0; if (ui.overlay) closeOv(); ctGoNext(); return; } }
   try {
     // only the actions not read yet (from the first empty number): the whole list was read every 1.5 s, and a long
     // table's list grew to tens of kB. The live stream (ctStream) calls this at once on a change; with it open, the
@@ -832,11 +835,12 @@ async function ctBeat() {
   let end = null;
   if (t.plan0) try { const se = await Net.Cloud.get(t.p + '/seats');
     if (!se && t.key.startsWith(BO + '|') && !t.watch && CT.tbl === t && !(await Net.Cloud.get(t.p.replace(/\/run\/.*$/, '') + '/info'))) { flash('🚪 ' + T('The table was closed.'), 5000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; }   // a trial table closed by the administrator
-    end = se ? +se._end || 0 : 0; t.plan = ctFill(ctSeatsApply(t.plan0, se), t.plan0.mov === 'swiss' ? await Net.Cloud.get(t.p + '/t') : null); t.seats = ctSeatsOf(t.plan, t.r, t.ti); } catch (e) {}   // an open evening: who sits where now (every table's list only for a Swiss, whose next round comes from the results)
+    end = se ? +se._end || 0 : 0; t.se = se || {}; t.plan = ctFill(ctSeatsApply(t.plan0, se), t.plan0.mov === 'swiss' ? await Net.Cloud.get(t.p + '/t') : null); t.seats = ctSeatsOf(t.plan, t.r, t.ti); } catch (e) {}   // an open evening: who sits where now (every table's list only for a Swiss, whose next round comes from the results)
   try { if ((end != null ? end : +await Net.Cloud.get(t.p + '/seats/_end')) && CT.tbl === t && !t.watch) { flash('🏁 ' + T('The TD ended the tournament. The boards played count.'), 6000); if (typeof goHome === 'function') goHome(); else ctLeave(); return; } } catch (e) {}
   if (ctBack()) flash('⏳ ' + T('Wait: the robot is finishing this board for you. You take your seat when it is over.'), 4000);
   ctMyScore();
   ctAnnCheck(t);
+  prTopUp(t).catch(() => {});
   if (G && G.ct) tick();   // a player gone (or back): the robots take the seat (or give it back)
 }
 // sit down at your table of the round (the first round not finished); the whole list is read, so it also brings back
@@ -1594,7 +1598,7 @@ function boTablesHtml() {
   for (const [id, t] of Object.entries(L).sort((a, b) => ((b[1] || {}).info || {}).at - ((a[1] || {}).info || {}).at)) {
     if (mineIds.includes(id) && id !== mineIds[0]) continue;
     const i = t && t.info; if (!i || i.bo || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;   // a Bridge Online table: on the home page
-    const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.values(run.seats || {}).filter(s => s && s.k);
+    const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.entries(run.seats || {}).filter(([q, s]) => /^\d+_[ab]$/.test(q) && s && s.k).map(([, s]) => s);
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
     const lbl = i.pr ? '📚 ' + T('practising conventions') + (prNames(i.pcl) ? ': ' + esc(prNames(i.pcl)) : '') : T('Trial: a table on the database');
@@ -1964,6 +1968,59 @@ async function prAccept(id, info) {
     ctSit(BO + '|' + id);
   } catch (e) { flash(T('The online database could not be reached.'), 3000); }
   finally { PR.busy = false; }
+}
+/* the practising player's own table on the database from the start (the user, 2026-12-28: Goofy practised with robots,
+   the table lived on Goofy's phone, the phone went quiet and nobody could sit down): ▶ Start opens it (South, three
+   robots), others see it in Open tables and sit down at once (a robot's seat), no answer from this phone needed. The
+   first boards are dealt for the conventions before it opens; later ones while a board's result is shown (prTopUp), in
+   seats/_dl (the plan cannot be written again); a board with no deal there comes from the seed. Back to it while it is
+   played; no network or no sign-in: the robots on this phone, as before. */
+async function prOpen() {
+  if (typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || !myNm() || (CT.tbl && !CT.tbl.watch) || PR.busy || !navigator.onLine) return false;
+  PR.busy = true;
+  try {
+    await ctSession();
+    const pcl = pracList().join(','), me = String(myNm()).slice(0, 20);
+    await boLoad(true);
+    const old = ctList().filter(x => x.club === BO && x.i.pr && x.i.inv === ctMe() && x.i.pcl === pcl && x.i.day === boDay() && x.plan && !(x.run && x.run.kick && +x.run.kick._all) && ctMyPair(x.plan) >= 0).sort((a, b) => b.d - a.d)[0];
+    if (old) { PR.busy = false; await ctSit(BO + '|' + old.id); return true; }
+    const at = Date.now() - 1000, id = 'p' + Date.now().toString(36);
+    const info = { n: T("{0}'s table", me).slice(0, 60), at, b: 200, bpr: 200, day: boDay(), np: 4, sc: 'imp', sys: SET.sys || 'twoone', conv: [], mov: 'howell', rep: 0, watch: 1, open: true, pr: 1, pcl: pcl.slice(0, 300), inv: ctMe(), invn: me, byk: ctMe(), cn: 'Bridge Online', by: me, ts: Date.now() };
+    G = idleG(); save(); if (typeof render === 'function') render();
+    const deals = [], t0 = Date.now();
+    for (let b = 1; b <= 3 && (b === 1 || Date.now() - t0 < 6e3); b++) {
+      flash('🃏 ' + T('Dealing the boards for your conventions: {0}/{1}', b, 3), 3000);
+      await new Promise(r => setTimeout(r, 30));
+      try { deals.push(prPbn(freshDeal(dealerOf(b)))); } catch (e) { break; }
+    }
+    const base = 'ot/' + BO + '/' + id, R = base + '/run/' + at;
+    await Net.Cloud.put(base + '/info', info);
+    const plan = ctMakePlan({ id, d: at, i: { ...info, deals }, pairs: [] });
+    for (const [k, v] of Object.entries(plan)) await Net.Cloud.put(R + '/' + k, v);
+    await Net.Cloud.put(R + '/hb/' + Net.fbKey(myNm()), Date.now());
+    await Net.Cloud.put(R + '/seats/0_a', { n: me, k: ctMe(), ts: Date.now(), sys: SET.sys || 'twoone', conv: Object.keys(SET.conv || {}).filter(c => SET.conv[c]) });
+    CT.boAt = 0; await boLoad(true);
+    PR.busy = false;
+    await ctSit(BO + '|' + id);
+    return !!CT.tbl;
+  } catch (e) { return false; }
+  finally { PR.busy = false; }
+}
+// the practising player's app deals the next boards ahead (while a result is shown, or when the table is close behind)
+async function prTopUp(t) {
+  if (!t || t.watch || PR.top || !G || !G.ct || CT.tbl !== t) return;
+  const x = ctFind(t.key); if (!x || !x.i || !x.i.pr || x.i.inv !== ctMe() || !t.plan0 || !Array.isArray(t.plan0.deals)) return;
+  const have = (t.plan.deals || []).filter(Boolean).length, cur = t.boards[G.ct.i] || 1, want = Math.min(t.boards.length, cur + 4);
+  if (have >= want || (G.phase !== 'done' && have > cur + 1)) return;
+  const prev = (t.se || {})._dl, o = t.plan0.deals.length, d = prev && prev.k === ctMe() && +prev.o === o && Array.isArray(prev.d) ? prev.d.slice() : [];
+  if (o + d.length >= 200) return;
+  PR.top = true;
+  try {
+    const keep = SET.practice; d.push(prPbn(freshDeal(dealerOf(o + d.length + 1)))); SET.practice = keep;
+    await Net.Cloud.put(t.p + '/seats/_dl', { n: 'deals', k: ctMe(), ts: Date.now(), o, d });
+    t.se = { ...(t.se || {}), _dl: { n: 'deals', k: ctMe(), ts: Date.now(), o, d } };
+    t.plan = ctFill(ctSeatsApply(t.plan0, t.se), null);
+  } finally { PR.top = false; }
 }
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-prsit],[data-prgo],[data-prno]'); if (!b) return;

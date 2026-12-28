@@ -1522,7 +1522,11 @@ function idleG() { const g = lobbyG(); g.id = "idle"; g.phase = "idle"; return g
 // Start on the start screen: carry on with the saved board, or deal a new one
 function resume() {
   const s = ui.saved; ui.saved = null;
-  if (!s || s.phase === "done" || gHidden(s)) { newBoard(); return; }
+  if (!s || s.phase === "done" || gHidden(s)) {
+    // practising conventions: a table on the database, others sit down at once (the user, 2026-12-28); no network: here
+    if (pracList().length && typeof prOpen === 'function' && !online()) { prOpen().then(ok => { if (!ok) newBoard(); }); return; }
+    newBoard(); return;
+  }
   G = s; if (!G.field || !G.field.done) Field.start(G); else Field.live[G.id] = { f: G.field, deal: G.deal, board: G.board };
   render(); tick();
 }
