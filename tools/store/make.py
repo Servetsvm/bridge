@@ -112,6 +112,7 @@ T = {
 • 可离线使用。12 种语言：中文、英语、挪威语、瑞典语、芬兰语、土耳其语、德语、西班牙语、法语、意大利语、波兰语、俄语。""",
  ["机器人按照你的约定卡叫牌","与朋友的在线牌桌","桥牌俱乐部免费比赛软件","可离线使用，支持 12 种语言"]),
 }
+exec(open(__file__.rsplit('/',1)[0]+'/extra.py').read()); T.update(X)
 raw = open(src, encoding='utf-8-sig').read()
 rows = list(csv.reader(io.StringIO(raw)))
 hdr = rows[0]; ei = hdr.index('en')
