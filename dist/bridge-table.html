@@ -29660,7 +29660,7 @@ function boTablesHtml() {
     if (mineIds.includes(id) && id !== mineIds[0]) continue;
     const i = t && t.info; if (!i || i.bo || Date.now() - (+i.at || 0) > 6 * 3600e3 || boShut(t)) continue;   // a Bridge Online table: on the home page
     const run = (t.run || {})[i.at] || {}, hb = run.hb || {}, seats = Object.entries(run.seats || {}).filter(([q, s]) => /^\d+_[ab]$/.test(q) && s && s.k).map(([, s]) => s);
-    const here = seats.filter(s => Date.now() - (+hb[s.k] || 0) < 120e3);   // only who is there now: a player who left (Home) is not shown at the table (the user, 2026-12-29) if (!here.length) continue;   // nobody there: not shown
+    const here = seats.filter(s => Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // only who is there now (a player who left is not shown, the user 2026-12-29); nobody there: the table is not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
     const lbl = i.pr ? '📚 ' + T('practising conventions') + (prNames(i.pcl) ? ': ' + esc(prNames(i.pcl)) : '') : T('Trial: a table on the database');
     rows.push(`<div class="otour otbl op"><div><b>${i.pr ? '🔓' : '🧪'} ${esc(i.n || '')}</b><small>${lbl} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && i.byk === me ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);

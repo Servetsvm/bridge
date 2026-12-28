@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1161`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1162`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,7 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1161`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-29
-- Açık masalar'da masadan kalkan oyuncu hâlâ masada görünüyordu (kullanıcının ekranı: Goofy'nin masasında "Servet + 3 Robot · Masana otur"): `boTablesHtml` kendi koltuğunu hb'siz de sayıyordu; artık yalnız son 2 dk'da orada olanlar (kimse yoksa masa listede yok). v1161.
+- Açık masalar'da masadan kalkan oyuncu hâlâ masada görünüyordu (kullanıcının ekranı: Goofy'nin masasında "Servet + 3 Robot · Masana otur"): `boTablesHtml` kendi koltuğunu hb'siz de sayıyordu; artık yalnız son 2 dk'da orada olanlar (kimse yoksa masa listede yok). v1161. v1161'de yorum `if (!here.length) continue` kuralını yutmuştu, boş masalar "+ 4 Robot" diye listelendi (kullanıcının ekranı) → v1162.
 
 ### 2026-12-28
 - Bridge Online / veritabanı masasından istemeden düşen (kullanıcı: "sistem çıkarttı, geri dönemiyorum"; DB'de kick yok, telefon uygulamayı yeniden açmış, yazı çıkmamış) kendiliğinden geri oturur: oturunca ve her `ctBeat`'te localStorage `bp-bolast` {k,ts}; `ctAutoSit` önce `boBack()` (son 10 dk, masa kapatılmamış/atılmamış, koltuk hâlâ onun) → `ctSit` + "Yerine yeniden oturdun"; 🏠 Ana sayfa ile çıkan unutulur (`boLastClear`). Açık masalar'da 🚪 Masayı kapat artık yalnız masayı açana (`i.byk`), yöneticiye değil (kullanıcı: Goofy'nin masasında görüyordu). Test `ONLINE_BACK=1 ONLINE_BO=1` (Bora'nın sayfası yeniden yüklenir → masaya döner). v1160.
