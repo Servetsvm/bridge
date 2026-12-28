@@ -1873,7 +1873,7 @@ setTimeout(() => boLoad(true), 4000);
    - 📣 the TD's announcement to every table: run/<d>/ann (only the TD may write there), read by every phone at a table
      (ctBeat), shown on top of the table. ---- */
 // bridge players' short words, the same in every language (the user, 2026-12-28); old phones read 0-3 by index, the rest by text
-const CT_PH = ['👋 Hi all', 'glp :)', 'typ :)', '⏳ 1 min', 'wdp :)', 'gl all :)', 'ty all :)', 'sry :('];
+const CT_PH = ['👋 Hi all', 'glp 🙂', 'typ 🙂', '⏳ 1 min', 'wdp 🙂', 'gl all 🙂', 'ty all 🙂', 'sry 😔'];
 const CT_WHY = ['The table is stuck', 'A wrong card or call', 'My partner has not come', 'Something else'];
 function ctChId(s) { let a = 2166136261, b = 5381; for (const c of String(s)) { const k = c.charCodeAt(0); a = Math.imul(a ^ k, 16777619) >>> 0; b = (Math.imul(b, 33) + k) >>> 0; } return (a.toString(36) + b.toString(36) + '000000').slice(0, 14); }
 const ctChTbl = t => 'rl/room-98/' + ctChId('t|' + t.key + '|' + t.d + '|' + t.tid);

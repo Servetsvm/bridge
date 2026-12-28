@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1149`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1150`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1149`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Masa sohbetinin hazır sözlerinde `:)` / `:(` yerine gerçek yüz 🙂 / 😔 (kullanıcı). v1150.
 - Bridge Online: sıradaki elini görmüş oyuncu da masaya oturur, masa onun görmediği ellere atlar (kullanıcı: "o eli gördüm ve masaya oturdum, oynamadığım el açılsın"): `ctTakeSeat` (BO) oynanan elden sonraki board'dan (`res` sayısı + 2) günün sırasında 16'nın katı kadar ileri atlama yazar; atlamalar oturanın koltuk kaydında `j` {board: ofset} (her yeni koltuk hepsini taşır, kural değişmedi) → `ctSeatsApply` `plan.bj` (`boBj`), her yerde `boOffAt(plan, board)` (ctDeal, boBoardDone, boByIdx, boScore, boMineOpen, boNextIdx). `boCanSit` (bugünün masası) Otur'u açar. Test `ONLINE_JUMP=1 ONLINE_BO=1` (Cem 40 el görmüş: bj {2:48}, telefonlar aynı). Eski sürümdeki telefon atlamayı bilmez. v1149.
 - "Şu an oynayanlar"da 🪑 Otur her masada görünür (kullanıcı: başkaları tıklayınca boş yere otursun): oturabilen için `data-boseat`, o masanın sıradaki elini bugün görmüş olan için `data-bono` → kısa açıklama (eller tekrar etmez). Masadaki robot adları da ▶ Oyna listesinde çıkmaz. 1 yazı 11 dil. v1148.
 - Kullanıcı ("sistem çok yavaşladı", "çok undo yapınca oyun dondu"): (1) ana sayfa her 12 sn'de ve her board sonunda bütün `ot/_bo`'yu (her masanın her kartı) indiriyordu → `boFetch`: `?shallow=true` + masa başına info/plan bir kez, sonra yalnız seats, hb, `t/0_0/res`, kick (24 saatten eski masa okunmaz); `boReach` önbelleği 60 sn. (2) Geri almadan sonra robot aynı kart sayısındaki eski durumun cevabını hatırlıyordu (`robotCardAsync` anahtarı yalnız sayılar) → oynanamayan kart, masa dururdu: anahtar artık oynanan kartların kendisi, oynanamayan cevap yerine `robotCard`/ilk yasal kart. (3) Ana sayfada kimsenin olmadığı kendi masan listelenmez. (4) Masa sohbetinin hazır sözleri briç kısaltmaları, her dilde aynı (`CT_PH`: 👋 Hi all, glp :), typ :), ⏳ 1 min, wdp :), gl all :), ty all :), sry :( ; metin de yazılır, eski telefonlar okur). online.mjs sahte DB `shallow`. v1147.
