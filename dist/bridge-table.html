@@ -28520,7 +28520,8 @@ function ctHomeHtml() {
   if (typeof ctList !== 'function') return '';
   const C = ctHomeClubs();
   // on the home page only from two hours before the start until it starts (the user, 2026-12-27: then it goes; registered players are seated by ctAutoSit); the club's page shows it always
-  return ctList().filter(x => x.i.mem && !x.i.cont && C.includes(x.club) && x.d - Date.now() < 2 * 3600e3 && x.d > Date.now()).slice(0, 2).map(ctMemCard).join('');
+  // a continuous one (Alanya Online) as soon as a pair has registered or someone looks for a partner, until it is over (the user, 2026-12-28)
+  return ctList().filter(x => x.i.mem && C.includes(x.club) && (x.i.cont ? (x.pairs.length || x.seek.length) && x.d + 4 * 3600e3 > Date.now() : x.d - Date.now() < 2 * 3600e3 && x.d > Date.now())).slice(0, 2).map(ctMemCard).join('');
 }
 // the home page's Bridge Online button gives its place to a continuous members' tournament of this player's clubs (the user, 2026-12-27)
 function ctContTile() {
