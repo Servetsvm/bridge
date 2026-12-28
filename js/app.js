@@ -5743,7 +5743,7 @@ window.addEventListener('resize', () => { if (ui.overlay === 'clubs') clubFit();
 async function showClubs() {
   let draw = () => {
     const L = ui.clubLive || [];
-    const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test && !x.i.cont)), ctList().find(x => x.club === c && !x.i.test && x.i.cont), ...ctList().filter(x => x.club === c && x.i.test)].filter(Boolean) : [];   // one evening a club; a test too, for the one who sees it (ctList: Servet only; the user, 2026-12-27: "I cannot see the test")
+    const otOf = c => typeof ctList === 'function' ? [ctFirst(ctList().filter(x => x.club === c && !x.i.test && !x.i.cont)), ctList().find(x => x.club === c && !x.i.test && x.i.cont && !(x.pairs.length || x.seek.length)), ...ctList().filter(x => x.club === c && x.i.test)].filter(Boolean) : [];   // one evening a club (the continuous one only while nobody has registered: then it is on the home page, the user 2026-12-28); a test too, for the one who sees it (ctList: Servet only; the user, 2026-12-27: "I cannot see the test")
     const otCard = x => x.i.mem && typeof ctMemCard === 'function' ? ctMemCard(x) : x.i.open && x.plan ? `<button class="hcard ctcard reg ctlive" data-ct="${esc(x.club + '|' + x.id)}"><b>🏆 ${esc(x.i.n)}</b><span>🟢 ${T('Being played now')}</span><em>🪑 ${T('Sit down')} ›</em></button>`
       : `<button class="hcard ctcard${ctMine(x) ? ' reg' : ''}" data-ct="${esc(x.club + '|' + x.id)}"><b>🌐 ${esc(x.i.n)}</b><span>${esc(ctWhen(x.d))}${x.i.rep ? ' · 🔁' : ''} · ${x.d <= Date.now() ? '🟢 ' + T('Started') : '⏳ ' + ctLeft(x.d)} · ${T('{0} pairs', x.pairs.length)}</span></button>`;
     const otRows = c => otOf(c).map(otCard).join('');
