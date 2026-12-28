@@ -616,6 +616,8 @@ async function ctTakeSeat(v) {
     await ctSession();
     const p = ctRunP(x) + '/seats/' + pIdx + '_' + w, cur = await Net.Cloud.get(p), hb = await Net.Cloud.get(ctRunP(x) + '/hb') || {};
     if (cur && cur.k && cur.k !== ctMe() && Date.now() - (+hb[cur.k] || 0) < 120e3) { await ctLoad(true); return ctShow(key, T('Someone has just taken this seat.')); }
+    // sitting down while a board is being played: the robot finishes that board, you play from the next (ctSit)
+    CT.newSeat = Date.now() - (+hb[Net.fbKey(myNm())] || 0) > CT_AWAY;
     Net.Cloud.put(ctRunP(x) + '/hb/' + Net.fbKey(myNm()), Date.now()).catch(() => {});   // here now (the lobby shows you sitting)
     const rec = { n: String(myNm()).slice(0, 20), k: ctMe(), ts: Date.now(), sys: SET.sys || 'twoone', conv: Object.keys(SET.conv || {}).filter(c => SET.conv[c]) };
     if (club === BO) {   // the deals I had already: the table jumps past them from the board after the one being played
@@ -626,7 +628,7 @@ async function ctTakeSeat(v) {
     }
     await Net.Cloud.put(p, rec);
     Net.Cloud.put(ctRunP(x) + '/kick/' + ctMe(), null).catch(() => {});
-  } catch (e) { return ctShow(key, T('Could not send — sign in with your name and PIN first.')); }
+  } catch (e) { CT.newSeat = false; return ctShow(key, T('Could not send — sign in with your name and PIN first.')); }
   await ctLoad(true); ctSit(key, +r);
 }
 // 15 minutes before the start a registered player is told (once), on any screen
@@ -862,7 +864,7 @@ async function ctSit(key, r0) {
   try { localStorage.setItem('ct-r-' + x.id + x.d, String(s.r)); } catch (e) {}
   CT.sc = null; closeOv();
   let hb0 = 0; try { hb0 = +(await Net.Cloud.get(CT.tbl.p + '/hb/' + Net.fbKey(myNm()))) || 0; } catch (e) {}
-  const away = Date.now() - hb0 > CT_AWAY;
+  const away = CT.newSeat || Date.now() - hb0 > CT_AWAY; CT.newSeat = false;
   await ctBeat(); await ctRebuild();
   const t = CT.tbl;
   if (t && away && G && G.ct && G.phase !== 'done' && t.n > 0 && (G.auction.length || G.play)) {
