@@ -574,6 +574,8 @@ const Net = (() => {
       const C = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.tbi && x.name && nameKey(x.name) !== nameKey(myName()) && !have.has(nameKey(x.name)))
         .map(x => ({ k: x.tbi.k || 0, host: x.name, names: x.tbi.n || {}, pub: !!x.tbi.pub, phase: x.tbi.ph, board: x.tbi.b, ct: x.tbi.ct, prof: x.p || {}, pc: x.pc, pcl: x.pcl, solo: 1, cl: 1 }));
       if (C.length) L = [...(L || []), ...C]; }
+    // only players working on conventions are listed here (the user, 2026-12-28): the others are joined by the names under Bridge Online
+    if (L) L = L.filter(t => t.pc);
     // each table is one line: open (🔓, an online table anyone may ask to join, or a player at the robots who chose
     // "open to others") or closed (🔒), whose table it is and what is played there, the players, and the buttons
     const pn = n => nameKey(n) === nameKey(myName()) ? `<b class="pname" data-who="${esc(n)}">${esc(n)}</b>` : `<b class="pname" data-who="${esc(n)}" title="${T('Player card')}">${esc(n)}</b>`;   // the player's card: info + convention card (the user, 2026-12-05; it has 💬 Message too)
@@ -607,14 +609,14 @@ const Net = (() => {
     }).join('');
     // the players the online list has at a board with robots, whose table the direct lines have not found
     const seen = new Set((L || []).flatMap(t => [t.host, ...Object.values(t.names || {})]).filter(Boolean).map(nameKey));
-    const R = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
+    const R = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.pc && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
     rows += R.map(x => {
       const k = st.roomOf && st.roomOf[nameKey(x.name)];
       return line(!!k, T("{0}'s table", esc(x.name)), x.pc ? pcText(x) : T('playing with robots'), `${pn(x.name)} + 3 ${T('Robot')}`, '', k ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : '');
     }).join('');
     // the players the online list has at an online table the direct lines have not found: one line for each table
     // (players sitting together carry the same names), so nobody playing is missing from the lobby
-    const TB = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'table' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
+    const TB = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => false && x.at === 'table' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
     // a player named on another's table (that one has the newer app, this one not yet) is not a table of their own
     const atTb = new Set(TB.flatMap(x => x.tb && x.tb.n ? x.tb.n.split(', ').map(nameKey) : []));
     // the table's owner (who carries its room number, tb.k) is the line kept, so others can sit down from it

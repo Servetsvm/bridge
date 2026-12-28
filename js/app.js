@@ -1455,7 +1455,7 @@ function renderBar() {
   const sv = v => v == null ? '<span class="sv">—</span>' : `<span class="sv${v > 0 ? ' pos' : v < 0 ? ' neg' : ''}">${fmtSigned(Math.round(v * 10) / 10)}</span>`;
   const sbox = (tag, id, title, rows, foot) => `<${tag} class="box sbox"${id ? ` id="${id}" title="${title}"` : ''}><small>${title}</small>${rows.map(([l, v]) => `<span class="srow"><span class="sl">${l}</span>${v}</span>`).join('')}${foot ? `<span class="sf">${foot}</span>` : ''}</${tag}>`;
   const pctTxt = p => p == null ? '<span class="sv">—</span>' : `<span class="sv">${p}%</span>`;
-  const lastFoot = last ? T('last:') + ' ' + (last.imp != null ? fmtSigned(last.imp) + ' · ' + last.mp + '%' : fmtSigned(last.us || 0)) : '';
+  const lastFoot = last ? T('last:') + ' ' + (last.imp != null ? fmtSigned(last.imp) + (last.mp != null ? ' · ' + last.mp + '%' : '') : fmtSigned(last.us || 0)) : '';
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
@@ -1579,7 +1579,7 @@ function renderTable() {
     const e = G.result;
     { const first = ui.doneSeen !== G.id; if (first) setTimeout(() => { ui.doneSeen = G.id; }, 0); var doneCls = first ? (e && e.us > 0 ? " good" : e && e.us < 0 ? " bad" : "") : ""; }
     const tab = (e && e.dd && e.dd.tab) || (G.field && G.field.dd && G.field.dd.tab);
-    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
+    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP${e.mp != null ? ` · ${e.mp}% MP` : ''}</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP${e.mp != null ? ` · ${e.mp}% MP` : ''}</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
   }
   if (ui.toast) C.insertAdjacentHTML('beforeend', `<div class="toast" id="toast">${ui.toast}</div>`);
   layoutFans(); fitTable(); updateRcpt();

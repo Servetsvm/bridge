@@ -205,7 +205,7 @@ const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 // the new table look (a column on the left, name strips; the user, 2026-12-27): for now only at a test tournament's
 // table on a tablet or a computer, to be tried before it goes to everyone
-function ctNewLook() { return typeof G !== 'undefined' && !!G && !!G.ct && !!CT.tbl; }   // the new table look at every online tournament table (the user liked it at the test tournament, v1124)
+function ctNewLook() { return false; }   // back to the old table look everywhere (the user 2026-12-28)   // the new table look at every online tournament table (the user liked it at the test tournament, v1124)
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {
@@ -1625,15 +1625,19 @@ function boLadies() {
   const langs = [my, other[k % other.length], other[(k + 5) % other.length]];
   return langs.map((l, i) => { const B = BO_LADY[l]; return B[(k + i * 2) % B.length]; });
 }
+// a face for each lady (the user, 2026-12-28: an emoji, not a computer), the same face for the same name
+function boFace(n) { const F = ['👩🏻', '👱🏻\u200d♀️', '👩🏼', '👩🏽', '👩🏻\u200d🦰', '👩🏾', '👵🏻', '👩🏼\u200d🦱']; let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return F[h % F.length]; }
 function boHomeHtml() {
   const live = boLive(), ppl = live.reduce((n, t) => n + t.H.filter(z => z.v).length, 0);
   const rows = live.map((t, j) => {
     const names = t.H.filter(z => z.v).map(z => `<b>${esc(z.v.n)}</b>`).join(', ');
     const can = !t.mine && boCanJoin(t) && t.H.find(z => z.v && z.v.k !== ctMe() && !t.H.find(y => y.k === boPartnerOf(z.k)).v);
-    return `<div class="bopl"><span>🪑 ${j + 1}: ${names} <small>· ${T('board {0}', t.n + 1)}</small></span>${can ? `<button class="btn gold" data-bopart="${esc(t.id + '|' + boPartnerOf(can.k))}">🤝 ${T('Be the partner')}</button>` : t.mine && t.H.some(z => z.v && z.v.k !== ctMe()) ? `<button class="btn" data-boback="${esc(t.id)}">‹ ${T('Back to your table')}</button>` : ''}</div>`;
+    // ⚔️ Opponent: a free seat of the other pair (the user, 2026-12-28: other people can come in too)
+    const hp = t.H.filter(z => z.v).map(z => z.k[0]), opp = !t.mine && boCanJoin(t) && t.H.find(z => !z.v && !hp.includes(z.k[0]));
+    return `<div class="bopl"><span>🪑 ${j + 1}: ${names} <small>· ${T('board {0}', t.n + 1)}</small></span>${can || opp ? `<span class="bobtns">${can ? `<button class="btn gold" data-bopart="${esc(t.id + '|' + boPartnerOf(can.k))}">🤝 ${T('Be the partner')}</button>` : ''}${opp ? `<button class="btn" data-boopp="${esc(t.id + '|' + opp.k)}">⚔️ ${T('Opponent')}</button>` : ''}</span>` : t.mine && t.H.some(z => z.v && z.v.k !== ctMe()) ? `<button class="btn" data-boback="${esc(t.id)}">‹ ${T('Back to your table')}</button>` : ''}</div>`;
   }).join('');
   const mine = live.some(t => t.mine);
-  const lad = mine ? '' : boLadies().map(n => `<div class="bopl"><span>💻 <b>${esc(n)}</b> <small>· ${T('looking for a partner')}</small></span><button class="btn gold" data-bolady="${esc(n)}">🤝 ${T('Be the partner')}</button></div>`).join('');
+  const lad = mine ? '' : boLadies().map(n => `<div class="bopl"><span>${boFace(n)} <b>${esc(n)}</b> <small>· ${T('looking for a partner')}</small></span><button class="btn gold" data-bolady="${esc(n)}">🤝 ${T('Be the partner')}</button></div>`).join('');
   return `<button class="h2tile h2online" type="button" data-bojoin="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>▶ ${T('Sit down now')}</small></span></button>`
     + `<div class="boplay">${rows ? `<div class="boh">🟢 ${T('Playing now')}: ${ppl}</div>${rows}` : ''}${lad}</div>`;
 }
@@ -1668,15 +1672,16 @@ function boPartnerAsk(v) {
     ${on.length ? `<div class="grp"><span>${T('Conventions')}</span><div class="muted">${on.map(esc).join(' · ')}</div></div>` : ''}
     <div class="row2"><button class="btn new bogo" data-bopartgo="${esc(v)}">🪑 ${T('Sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
-async function boPartner(v) {
+async function boPartner(v, opp) {
   if (boBusy()) return;
-  if (!boCardSet()) { boSysPick('p:' + v); return; }
+  if (!boCardSet()) { boSysPick((opp ? 'o:' : 'p:') + v); return; }
   const [id, k] = v.split('|'), m = /^(\d)_([ab])$/.exec(k); if (!m) return;
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   await boLoad(true);
   if (!ctFind(BO + '|' + id)) { flash(T('The online database could not be reached.'), 3000); return; }
   { const L = boLive().find(z => z.id === id); if (L && !boCanJoin(L)) { flash(T('You have already played the boards of this table: go on at your own table.'), 4000); return; } }
   await ctTakeSeat(BO + '|' + id + '|' + m[1] + '|' + m[2] + '|0');
+  if (opp) return;
   // the partner is told on the table's chat
   setTimeout(() => { const t = CT.tbl; if (t && t.id === id && typeof ctChPost === 'function') ctChPost(ctChTbl(t), { t: T("I'll play your convention card") + ' 🙂' }).then(() => ctChLoad()).catch(() => {}); }, 2500);
 }
@@ -1797,16 +1802,17 @@ function boRescore() {
   if (ch) { try { save(); if (typeof scheduleSync === 'function') scheduleSync(); } catch (x) {} }
 }
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-bojoin],[data-bosys],[data-bosysk],[data-bogo],[data-bopart],[data-bopartgo],[data-boback],[data-bolady]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-bojoin],[data-bosys],[data-bosysk],[data-bogo],[data-bopart],[data-bopartgo],[data-boback],[data-bolady],[data-boopp]'); if (!b) return;
   if (b.dataset.bojoin) { boJoin(); return; }
   if (b.dataset.bolady) { boJoin(b.dataset.bolady); return; }
   if (b.dataset.bosys) { boSysPick(null); return; }
   if (b.dataset.bosysk) { setSys(b.dataset.bosysk); Store.saveSettings(SET); save(); boSysPick(); return; }
   if (b.dataset.bopart) { boPartnerAsk(b.dataset.bopart); return; }
+  if (b.dataset.boopp) { boPartner(b.dataset.boopp, true); return; }
   if (b.dataset.bopartgo) { closeOv(); SET.boCard = SET.boCard || Date.now(); boPartner(b.dataset.bopartgo); return; }
   if (b.dataset.boback) { boJoin(); return; }   // back to my table (when none of its next boards was played elsewhere), else a new one
   if (b.dataset.bogo) { SET.boCard = Date.now(); Store.saveSettings(SET); save(); closeOv(); const th = CT.boThen; CT.boThen = null;
-    if (th && th.startsWith('p:')) boPartner(th.slice(2)); else if (th && th.startsWith('q:')) boPartnerAsk(th.slice(2)); else if (th && th.startsWith('l:')) boJoin(th.slice(2)); else boJoin(); }
+    if (th && th.startsWith('o:')) boPartner(th.slice(2), true); else if (th && th.startsWith('p:')) boPartner(th.slice(2)); else if (th && th.startsWith('q:')) boPartnerAsk(th.slice(2)); else if (th && th.startsWith('l:')) boJoin(th.slice(2)); else boJoin(); }
 });
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew],[data-boclose]'); if (!b) return;

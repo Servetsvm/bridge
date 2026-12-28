@@ -52,7 +52,7 @@ const Store = (() => {
     const soy = new Date(now.getFullYear(), 0, 1).getTime();
     return [['Today', sod], ['This week', sow], ['This month', som], ['This year', soy], ['All time', 0]].map(([name, from]) => {
       const rs = hist.filter(h => (h.ts || 0) >= from), sc = rs.filter(h => h.imp != null);
-      const impSum = sc.reduce((a, h) => a + h.imp, 0), mpAvg = sc.length ? sc.reduce((a, h) => a + h.mp, 0) / sc.length : null;
+      const impSum = sc.reduce((a, h) => a + h.imp, 0), sm = sc.filter(h => h.mp != null), mpAvg = sm.length ? sm.reduce((a, h) => a + h.mp, 0) / sm.length : null;
       return { name, n: rs.length, scored: sc.length, impSum: Math.round(impSum * 10) / 10, impAvg: sc.length ? Math.round(impSum / sc.length * 100) / 100 : null, mpAvg: mpAvg == null ? null : Math.round(mpAvg * 10) / 10, pts: rs.reduce((a, h) => a + (h.us || 0), 0) };
     });
   }

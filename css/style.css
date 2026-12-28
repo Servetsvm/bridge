@@ -3414,6 +3414,7 @@ body.homev2 .bopl{display:flex;align-items:center;justify-content:space-between;
 body.homev2 .bopl:first-of-type{border-top:0}
 body.homev2 .bopl small{color:#6b7a70}
 body.homev2 .bopl .btn{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
+body.homev2 .bopl .bobtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
 .sheet[data-ov="bosys"] .bosysseg{flex-wrap:wrap}
 .sheet[data-ov="bosys"] .bogo{font-size:21px;min-height:62px}

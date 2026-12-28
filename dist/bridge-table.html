@@ -3467,6 +3467,7 @@ body.homev2 .bopl{display:flex;align-items:center;justify-content:space-between;
 body.homev2 .bopl:first-of-type{border-top:0}
 body.homev2 .bopl small{color:#6b7a70}
 body.homev2 .bopl .btn{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
+body.homev2 .bopl .bobtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 body.dark.homev2 .boplay{background:#1d2b23;color:#dfe9e2;border-color:#3f7a57}
 .sheet[data-ov="bosys"] .bosysseg{flex-wrap:wrap}
 .sheet[data-ov="bosys"] .bogo{font-size:21px;min-height:62px}
@@ -6943,7 +6944,7 @@ const Store = (() => {
     const soy = new Date(now.getFullYear(), 0, 1).getTime();
     return [['Today', sod], ['This week', sow], ['This month', som], ['This year', soy], ['All time', 0]].map(([name, from]) => {
       const rs = hist.filter(h => (h.ts || 0) >= from), sc = rs.filter(h => h.imp != null);
-      const impSum = sc.reduce((a, h) => a + h.imp, 0), mpAvg = sc.length ? sc.reduce((a, h) => a + h.mp, 0) / sc.length : null;
+      const impSum = sc.reduce((a, h) => a + h.imp, 0), sm = sc.filter(h => h.mp != null), mpAvg = sm.length ? sm.reduce((a, h) => a + h.mp, 0) / sm.length : null;
       return { name, n: rs.length, scored: sc.length, impSum: Math.round(impSum * 10) / 10, impAvg: sc.length ? Math.round(impSum / sc.length * 100) / 100 : null, mpAvg: mpAvg == null ? null : Math.round(mpAvg * 10) / 10, pts: rs.reduce((a, h) => a + (h.us || 0), 0) };
     });
   }
@@ -20742,7 +20743,7 @@ function renderBar() {
   const sv = v => v == null ? '<span class="sv">—</span>' : `<span class="sv${v > 0 ? ' pos' : v < 0 ? ' neg' : ''}">${fmtSigned(Math.round(v * 10) / 10)}</span>`;
   const sbox = (tag, id, title, rows, foot) => `<${tag} class="box sbox"${id ? ` id="${id}" title="${title}"` : ''}><small>${title}</small>${rows.map(([l, v]) => `<span class="srow"><span class="sl">${l}</span>${v}</span>`).join('')}${foot ? `<span class="sf">${foot}</span>` : ''}</${tag}>`;
   const pctTxt = p => p == null ? '<span class="sv">—</span>' : `<span class="sv">${p}%</span>`;
-  const lastFoot = last ? T('last:') + ' ' + (last.imp != null ? fmtSigned(last.imp) + ' · ' + last.mp + '%' : fmtSigned(last.us || 0)) : '';
+  const lastFoot = last ? T('last:') + ' ' + (last.imp != null ? fmtSigned(last.imp) + (last.mp != null ? ' · ' + last.mp + '%' : '') : fmtSigned(last.us || 0)) : '';
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
@@ -20866,7 +20867,7 @@ function renderTable() {
     const e = G.result;
     { const first = ui.doneSeen !== G.id; if (first) setTimeout(() => { ui.doneSeen = G.id; }, 0); var doneCls = first ? (e && e.us > 0 ? " good" : e && e.us < 0 ? " bad" : "") : ""; }
     const tab = (e && e.dd && e.dd.tab) || (G.field && G.field.dd && G.field.dd.tab);
-    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP · ${e.mp}% MP</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
+    C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP${e.mp != null ? ` · ${e.mp}% MP` : ''}</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP${e.mp != null ? ` · ${e.mp}% MP` : ''}</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
   }
   if (ui.toast) C.insertAdjacentHTML('beforeend', `<div class="toast" id="toast">${ui.toast}</div>`);
   layoutFans(); fitTable(); updateRcpt();
@@ -26049,6 +26050,8 @@ const Net = (() => {
       const C = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.tbi && x.name && nameKey(x.name) !== nameKey(myName()) && !have.has(nameKey(x.name)))
         .map(x => ({ k: x.tbi.k || 0, host: x.name, names: x.tbi.n || {}, pub: !!x.tbi.pub, phase: x.tbi.ph, board: x.tbi.b, ct: x.tbi.ct, prof: x.p || {}, pc: x.pc, pcl: x.pcl, solo: 1, cl: 1 }));
       if (C.length) L = [...(L || []), ...C]; }
+    // only players working on conventions are listed here (the user, 2026-12-28): the others are joined by the names under Bridge Online
+    if (L) L = L.filter(t => t.pc);
     // each table is one line: open (🔓, an online table anyone may ask to join, or a player at the robots who chose
     // "open to others") or closed (🔒), whose table it is and what is played there, the players, and the buttons
     const pn = n => nameKey(n) === nameKey(myName()) ? `<b class="pname" data-who="${esc(n)}">${esc(n)}</b>` : `<b class="pname" data-who="${esc(n)}" title="${T('Player card')}">${esc(n)}</b>`;   // the player's card: info + convention card (the user, 2026-12-05; it has 💬 Message too)
@@ -26082,14 +26085,14 @@ const Net = (() => {
     }).join('');
     // the players the online list has at a board with robots, whose table the direct lines have not found
     const seen = new Set((L || []).flatMap(t => [t.host, ...Object.values(t.names || {})]).filter(Boolean).map(nameKey));
-    const R = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
+    const R = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'robots' && x.pc && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
     rows += R.map(x => {
       const k = st.roomOf && st.roomOf[nameKey(x.name)];
       return line(!!k, T("{0}'s table", esc(x.name)), x.pc ? pcText(x) : T('playing with robots'), `${pn(x.name)} + 3 ${T('Robot')}`, '', k ? `<button class="btn gold" data-jt="${k}">${T('Ask to join')}</button>` : '');
     }).join('');
     // the players the online list has at an online table the direct lines have not found: one line for each table
     // (players sitting together carry the same names), so nobody playing is missing from the lobby
-    const TB = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => x.at === 'table' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
+    const TB = (st.cloud && Cloud.on && st.cloud.on || []).filter(x => false && x.at === 'table' && x.name && nameKey(x.name) !== nameKey(myName()) && !seen.has(nameKey(x.name)));
     // a player named on another's table (that one has the newer app, this one not yet) is not a table of their own
     const atTb = new Set(TB.flatMap(x => x.tb && x.tb.n ? x.tb.n.split(', ').map(nameKey) : []));
     // the table's owner (who carries its room number, tb.k) is the line kept, so others can sit down from it
@@ -28168,7 +28171,7 @@ const ctFirst = L => L.slice().sort((a, b) => (b.d <= Date.now()) - (a.d <= Date
 const nameKeyEq = n => Net.ruleKey(n || '') === ctMe();
 // the new table look (a column on the left, name strips; the user, 2026-12-27): for now only at a test tournament's
 // table on a tablet or a computer, to be tried before it goes to everyone
-function ctNewLook() { return typeof G !== 'undefined' && !!G && !!G.ct && !!CT.tbl; }   // the new table look at every online tournament table (the user liked it at the test tournament, v1124)
+function ctNewLook() { return false; }   // back to the old table look everywhere (the user 2026-12-28)   // the new table look at every online tournament table (the user liked it at the test tournament, v1124)
 const ctFind = key => { const [club, id] = String(key).split('|'); return ctList().find(x => x.club === club && x.id === id); };
 // the tournament's window: what is played, the pairs, and register / look for a partner / cancel
 function ctShow(key, err) {
@@ -29588,15 +29591,19 @@ function boLadies() {
   const langs = [my, other[k % other.length], other[(k + 5) % other.length]];
   return langs.map((l, i) => { const B = BO_LADY[l]; return B[(k + i * 2) % B.length]; });
 }
+// a face for each lady (the user, 2026-12-28: an emoji, not a computer), the same face for the same name
+function boFace(n) { const F = ['👩🏻', '👱🏻\u200d♀️', '👩🏼', '👩🏽', '👩🏻\u200d🦰', '👩🏾', '👵🏻', '👩🏼\u200d🦱']; let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return F[h % F.length]; }
 function boHomeHtml() {
   const live = boLive(), ppl = live.reduce((n, t) => n + t.H.filter(z => z.v).length, 0);
   const rows = live.map((t, j) => {
     const names = t.H.filter(z => z.v).map(z => `<b>${esc(z.v.n)}</b>`).join(', ');
     const can = !t.mine && boCanJoin(t) && t.H.find(z => z.v && z.v.k !== ctMe() && !t.H.find(y => y.k === boPartnerOf(z.k)).v);
-    return `<div class="bopl"><span>🪑 ${j + 1}: ${names} <small>· ${T('board {0}', t.n + 1)}</small></span>${can ? `<button class="btn gold" data-bopart="${esc(t.id + '|' + boPartnerOf(can.k))}">🤝 ${T('Be the partner')}</button>` : t.mine && t.H.some(z => z.v && z.v.k !== ctMe()) ? `<button class="btn" data-boback="${esc(t.id)}">‹ ${T('Back to your table')}</button>` : ''}</div>`;
+    // ⚔️ Opponent: a free seat of the other pair (the user, 2026-12-28: other people can come in too)
+    const hp = t.H.filter(z => z.v).map(z => z.k[0]), opp = !t.mine && boCanJoin(t) && t.H.find(z => !z.v && !hp.includes(z.k[0]));
+    return `<div class="bopl"><span>🪑 ${j + 1}: ${names} <small>· ${T('board {0}', t.n + 1)}</small></span>${can || opp ? `<span class="bobtns">${can ? `<button class="btn gold" data-bopart="${esc(t.id + '|' + boPartnerOf(can.k))}">🤝 ${T('Be the partner')}</button>` : ''}${opp ? `<button class="btn" data-boopp="${esc(t.id + '|' + opp.k)}">⚔️ ${T('Opponent')}</button>` : ''}</span>` : t.mine && t.H.some(z => z.v && z.v.k !== ctMe()) ? `<button class="btn" data-boback="${esc(t.id)}">‹ ${T('Back to your table')}</button>` : ''}</div>`;
   }).join('');
   const mine = live.some(t => t.mine);
-  const lad = mine ? '' : boLadies().map(n => `<div class="bopl"><span>💻 <b>${esc(n)}</b> <small>· ${T('looking for a partner')}</small></span><button class="btn gold" data-bolady="${esc(n)}">🤝 ${T('Be the partner')}</button></div>`).join('');
+  const lad = mine ? '' : boLadies().map(n => `<div class="bopl"><span>${boFace(n)} <b>${esc(n)}</b> <small>· ${T('looking for a partner')}</small></span><button class="btn gold" data-bolady="${esc(n)}">🤝 ${T('Be the partner')}</button></div>`).join('');
   return `<button class="h2tile h2online" type="button" data-bojoin="1"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${T('Bridge Online')}</b><small>▶ ${T('Sit down now')}</small></span></button>`
     + `<div class="boplay">${rows ? `<div class="boh">🟢 ${T('Playing now')}: ${ppl}</div>${rows}` : ''}${lad}</div>`;
 }
@@ -29631,15 +29638,16 @@ function boPartnerAsk(v) {
     ${on.length ? `<div class="grp"><span>${T('Conventions')}</span><div class="muted">${on.map(esc).join(' · ')}</div></div>` : ''}
     <div class="row2"><button class="btn new bogo" data-bopartgo="${esc(v)}">🪑 ${T('Sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
 }
-async function boPartner(v) {
+async function boPartner(v, opp) {
   if (boBusy()) return;
-  if (!boCardSet()) { boSysPick('p:' + v); return; }
+  if (!boCardSet()) { boSysPick((opp ? 'o:' : 'p:') + v); return; }
   const [id, k] = v.split('|'), m = /^(\d)_([ab])$/.exec(k); if (!m) return;
   try { await ctSession(); } catch (e) { flash(T('Could not send — sign in with your name and PIN first.'), 3000); return; }
   await boLoad(true);
   if (!ctFind(BO + '|' + id)) { flash(T('The online database could not be reached.'), 3000); return; }
   { const L = boLive().find(z => z.id === id); if (L && !boCanJoin(L)) { flash(T('You have already played the boards of this table: go on at your own table.'), 4000); return; } }
   await ctTakeSeat(BO + '|' + id + '|' + m[1] + '|' + m[2] + '|0');
+  if (opp) return;
   // the partner is told on the table's chat
   setTimeout(() => { const t = CT.tbl; if (t && t.id === id && typeof ctChPost === 'function') ctChPost(ctChTbl(t), { t: T("I'll play your convention card") + ' 🙂' }).then(() => ctChLoad()).catch(() => {}); }, 2500);
 }
@@ -29760,16 +29768,17 @@ function boRescore() {
   if (ch) { try { save(); if (typeof scheduleSync === 'function') scheduleSync(); } catch (x) {} }
 }
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-bojoin],[data-bosys],[data-bosysk],[data-bogo],[data-bopart],[data-bopartgo],[data-boback],[data-bolady]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-bojoin],[data-bosys],[data-bosysk],[data-bogo],[data-bopart],[data-bopartgo],[data-boback],[data-bolady],[data-boopp]'); if (!b) return;
   if (b.dataset.bojoin) { boJoin(); return; }
   if (b.dataset.bolady) { boJoin(b.dataset.bolady); return; }
   if (b.dataset.bosys) { boSysPick(null); return; }
   if (b.dataset.bosysk) { setSys(b.dataset.bosysk); Store.saveSettings(SET); save(); boSysPick(); return; }
   if (b.dataset.bopart) { boPartnerAsk(b.dataset.bopart); return; }
+  if (b.dataset.boopp) { boPartner(b.dataset.boopp, true); return; }
   if (b.dataset.bopartgo) { closeOv(); SET.boCard = SET.boCard || Date.now(); boPartner(b.dataset.bopartgo); return; }
   if (b.dataset.boback) { boJoin(); return; }   // back to my table (when none of its next boards was played elsewhere), else a new one
   if (b.dataset.bogo) { SET.boCard = Date.now(); Store.saveSettings(SET); save(); closeOv(); const th = CT.boThen; CT.boThen = null;
-    if (th && th.startsWith('p:')) boPartner(th.slice(2)); else if (th && th.startsWith('q:')) boPartnerAsk(th.slice(2)); else if (th && th.startsWith('l:')) boJoin(th.slice(2)); else boJoin(); }
+    if (th && th.startsWith('o:')) boPartner(th.slice(2), true); else if (th && th.startsWith('p:')) boPartner(th.slice(2)); else if (th && th.startsWith('q:')) boPartnerAsk(th.slice(2)); else if (th && th.startsWith('l:')) boJoin(th.slice(2)); else boJoin(); }
 });
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('[data-boopen],[data-bonew],[data-boclose]'); if (!b) return;
