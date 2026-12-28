@@ -3447,3 +3447,4 @@ body.homev2 .h2orow:has(> #hOnline.h2ocol) > .boplay:empty{display:none}
 .fan.tall .card .ix b{font-size:calc(var(--cw)*1.02);letter-spacing:-.09em;font-weight:700}
 .fan.tall .card .ix i{font-size:calc(var(--cw)*.98);margin-top:calc(var(--cw)*.04)}
 .fan.tall .card .pip{display:none!important}
+.btn.mstore,.sheet .btn.mstore{background:#0067b8!important;border-color:#005a9e!important;color:#fff!important;width:100%;margin-top:8px}
