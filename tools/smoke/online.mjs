@@ -167,6 +167,13 @@ try {
       if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d));
     }
     const s0 = await phones[0].page.evaluate(() => ({ tbl: !!CT.tbl, seat: CT.tbl && CT.tbl.seat })); if (!s0.tbl || s0.seat !== 2) throw new Error('Ayse is not South at her table: ' + JSON.stringify(s0));
+    if (process.env.ONLINE_BACK) {   // the phone reopens the app (no Home pressed): Bora is seated at his table again by itself
+      await wait(6000); await phones[1].page.reload(); await phones[1].page.waitForFunction(() => typeof SET !== 'undefined' && typeof ctSit === 'function'); await phones[1].page.evaluate(() => { SET.speed = 2; SET.pinH = 'p1'; }); const t0 = Date.now();
+      let back = null; for (let i = 0; i < 60 && !back; i++) { await wait(1000); back = await phones[1].page.evaluate(() => CT.tbl && !CT.tbl.watch ? CT.tbl.seat : null).catch(() => null); }
+      if (back == null) console.log('back debug', JSON.stringify(await phones[1].page.evaluate(async () => { let L = null; try { L = JSON.parse(localStorage.getItem('bp-bolast')); } catch (e) {} await boLoad(true); const x = L && ctFind(L.k); return { L, me: ctMe(), nm: myNm(), noAuto: CT.noAuto, busy: CT.autoBusy, wait: CT.waiting, on: Net.Cloud.on, vis: document.visibilityState, G: G && [G.id, G.phase], onl: typeof online === 'function' && online(), x: !!x, plan: !!(x && x.plan), pair: x && x.plan ? ctMyPair(x.plan) : null, cur: x && x.plan ? ctCurRound(x.plan, x.run && x.run.t) : null, kick: x && x.run && x.run.kick, tbl: CT.tbl ? { k: CT.tbl.key, w: CT.tbl.watch } : null, bb: await boBack().then(v => v, e => 'ERR ' + e), tbl2: !!CT.tbl }; })));
+      console.log(`online: Bora's app reopened: ${back != null ? 'back at the table, seat ' + back + ', ' + Math.round((Date.now() - t0) / 1000) + ' s' : 'NOT back'}`);
+      if (back !== 0) problems.push('Bora was not seated again after the app reopened');
+    }
   } else
   for (const p of phones) { const d = await p.page.evaluate(async k => { const x = ctFind(k); let se = 'ok'; try { await ctSession(); } catch (e) { se = String(e); } await ctSit(k); return { found: !!x, plan: !!(x && x.plan), pair: x && x.plan ? ctMyPair(x.plan) : null, me: ctMe(), se, all: Object.keys(CT.all || {}), tbl: !!CT.tbl }; }, CLUB + '|' + TID); if (!d.tbl) throw new Error(p.n + ' could not sit: ' + JSON.stringify(d)); }
   if (REAL) {   // each pair's own convention card at the table (registration cs/cc)

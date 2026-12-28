@@ -21974,7 +21974,7 @@ function showOpenChoice() {
 }
 // back to the home page from a board played alone (the board is kept for Continue)
 function goHome() {
-  if (G && G.ct) { CT.noAuto = true; /* left by choice: not put back by itself until the app is opened again; the seat stays yours ("Sit down at your table" brings you back); ctLeave marks you gone, so the others see a robot there */ ctLeave(); G = idleG(); closeOv(); save(); render(); return; }   // a club table goes on without you (the card brings you back)
+  if (G && G.ct) { CT.noAuto = true; if (typeof boLastClear === 'function') boLastClear(); /* left by choice: not put back by itself until the app is opened again; the seat stays yours ("Sit down at your table" brings you back); ctLeave marks you gone, so the others see a robot there */ ctLeave(); G = idleG(); closeOv(); save(); render(); return; }   // a club table goes on without you (the card brings you back)
   if (online()) { flash(T('Online') + ' ●', 1200); Net.panel(); return; }
   // leaving the table ends the board: the home page offers Start (choose a convention, then a new board), not Continue
   clearTimeout(timer); ui.saved = null;
@@ -28542,9 +28542,33 @@ setTimeout(ctHomeLoad, 1500); setInterval(ctHomeLoad, 4 * 60e3);
 /* Back at your table by itself (the user, 2026-12-13): a members' tournament you are registered in is running and this phone
    is not at its table (the app was closed, the phone dropped, it just started): you sit down again — the robot that played
    your seat finishes the board it is on, then the seat is yours. Not after you left the table yourself (until the app is opened again). */
+// Bridge Online: the table you were sitting at (the user, 2026-12-28: "the system took me off, I could not go back" — the phone
+// had reopened the app): for 10 minutes after you were last there you are seated again by itself, even with nobody else at it.
+// Leaving by choice (Home) forgets it.
+const BO_LAST = 'bp-bolast';
+function boLastSet(key) { try { localStorage.setItem(BO_LAST, JSON.stringify({ k: key, ts: Date.now() })); } catch (e) {} }
+function boLastClear() { try { localStorage.removeItem(BO_LAST); } catch (e) {} }
+async function boBack() {
+  let L = null; try { L = JSON.parse(localStorage.getItem(BO_LAST) || 'null'); } catch (e) {}
+  if (!L || !L.k || Date.now() - (+L.ts || 0) > 10 * 60e3) return false;
+  if (CT.tbl || CT.noAuto || (typeof online === 'function' && online()) || (G && G.id !== 'idle' && (G.phase === 'bid' || G.phase === 'play'))) return false;
+  if (window.RIFKI && window.RIFKI.isOpen && window.RIFKI.isOpen()) return false;
+  CT.autoBusy = true;
+  try {
+    await boLoad(true);
+    const x = ctFind(L.k);
+    if (!x || !x.plan || (x.run && x.run.kick && (+x.run.kick._all || x.run.kick[ctMe()])) || ctMyPair(x.plan) < 0 || ctCurRound(x.plan, x.run && x.run.t) < 0) { boLastClear(); return false; }
+    if (CT.tbl || CT.noAuto) return false;
+    if (ui.overlay) closeOv();
+    await ctSit(L.k, 0); if (!CT.tbl) return false;
+    flash('🪑 ' + T('You are in your seat again.'), 3500);
+    return true;
+  } catch (e) { return false; } finally { CT.autoBusy = false; }
+}
 async function ctAutoSit() {
   if (CT.tbl || CT.noAuto || CT.waiting || CT.autoBusy || typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || document.visibilityState === 'hidden') return;
   if (typeof ctList !== 'function') return;
+  if (await boBack()) return;
   const now = Date.now(), L = ctList().filter(x => x.i.mem && x.d <= now + 5e3 && now - x.d < 5 * 3600e3);
   if (!L.length) return;
   CT.autoBusy = true;
@@ -28862,6 +28886,7 @@ function ctSlowMe(t) {
 }
 async function ctBeat() {
   const t = CT.tbl; if (!t) return;
+  if (!t.watch && t.key.startsWith(BO + '|')) boLastSet(t.key);
   ctSlowCheck();
   try { await Net.Cloud.put(t.p + '/hb/' + Net.fbKey(myNm()), Date.now()); t.hb = await Net.Cloud.get(t.p + '/hb') || {}; } catch (e) {}
   try { t.kick = await Net.Cloud.get(t.p + '/kick') || {}; } catch (e) {}
@@ -28893,6 +28918,7 @@ async function ctSit(key, r0) {
   const seats = ctSeatsOf(x.plan, s.r, s.ti), seat = seats.findIndex(q => q.k === ctMe());
   ctStop();
   CT.tbl = { key, id: x.id, d: x.d, p: ctRunP(x), plan: x.plan, plan0: x.i.open ? x.plan0 : null, r: s.r, ti: s.ti, tid: s.r + '_' + s.ti, seats, seat, boards: ctBoards(x.plan, s.r, s.ti), n: 0, hb: {}, name: x.i.n, rounds: x.plan.nr || x.plan.rounds.length };
+  if (key.startsWith(BO + '|')) boLastSet(key);   // the Bridge Online table: back to it by itself if the app drops (boBack)
   CT.tbl.sitAt = Date.now(); if (x.i.open) Net.Cloud.put(ctRunP(x) + '/kick/' + ctMe(), null).catch(() => {});   // sitting down again: an earlier removal is over
   try { localStorage.setItem('ct-r-' + x.id + x.d, String(s.r)); } catch (e) {}
   CT.sc = null; closeOv();
@@ -29637,7 +29663,7 @@ function boTablesHtml() {
     const here = seats.filter(s => (s.k === me && id === mineIds[0]) || Date.now() - (+hb[s.k] || 0) < 120e3); if (!here.length) continue;   // nobody there: not shown
     const mine = here.some(s => s.k === me), done = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length;
     const lbl = i.pr ? '📚 ' + T('practising conventions') + (prNames(i.pcl) ? ': ' + esc(prNames(i.pcl)) : '') : T('Trial: a table on the database');
-    rows.push(`<div class="otour otbl op"><div><b>${i.pr ? '🔓' : '🧪'} ${esc(i.n || '')}</b><small>${lbl} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && boOwn(id) ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
+    rows.push(`<div class="otour otbl op"><div><b>${i.pr ? '🔓' : '🧪'} ${esc(i.n || '')}</b><small>${lbl} · ${T('board {0}', Math.min(+i.b || 32, done + 1))}</small><small>👥 ${here.map(s => esc(s.n)).join(', ')}${here.length < 4 ? ` + ${4 - here.length} ${T('Robot')}` : ''}</small></div><div class="otb"><button class="btn gold" data-boopen="${esc(id)}">🪑 ${mine ? T('Sit down at your table') : T('Sit down')}</button>${mine && i.byk === me ? `<button class="btn closeb" data-boclose="${esc(id)}">🚪 ${T('Close the table')}</button>` : ''}</div></div>`);
   }
   const add = '';   // the trial table is opened from 👑 Admin (the user, 2026-12-26: not on the home page)
   return rows.length || add ? `<div class="otours tlist">${rows.join('')}</div>${add}` : '';
