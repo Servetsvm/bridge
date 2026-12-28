@@ -1,7 +1,7 @@
 import csv, sys, io
 src = sys.argv[1]; out = sys.argv[2]
 T = {
-'tr': ("""BridgePlay telefon, tablet ve bilgisayar için ücretsiz briç. Reklam yok, abonelik yok.
+'tr-tr': ("""BridgePlay telefon, tablet ve bilgisayar için ücretsiz briç. Reklam yok, abonelik yok.
 
 • SENİN konvansiyon kartınla deklare eden üç robota karşı oyna: 2/1, SAYC, Acol, Precision, Polish Club, Svensk ve daha fazlası; açıp kapatabileceğin 48 konvansiyon.
 • Her teklifin anlamı yazar: teklife dokun, ne demek olduğunu gör.
@@ -11,7 +11,7 @@ T = {
 • Briç kulüpleri için ücretsiz turnuva programı: Howell, Mitchell, Barometre ve Swiss; skorlar oyuncuların telefonundan, anında sonuçlar, kulüp raytingi.
 • İnternetsiz çalışır. 12 dil: Türkçe, İngilizce, Norveççe, İsveççe, Fince, Almanca, İspanyolca, Fransızca, İtalyanca, Lehçe, Rusça, Çince.""",
  ["Robotlar senin konvansiyon kartınla deklare eder","Arkadaşlarınla online masalar","Briç kulüpleri için ücretsiz turnuva programı","İnternetsiz çalışır, 12 dil"]),
-'nb': ("""BridgePlay er gratis bridge for mobil, nettbrett og PC. Ingen reklame, ingen abonnement.
+'nb-no': ("""BridgePlay er gratis bridge for mobil, nettbrett og PC. Ingen reklame, ingen abonnement.
 
 • Spill mot tre roboter som melder med DITT systemkort: 2/1, SAYC, Acol, Precision, Polish Club, Svensk og flere, med 48 konvensjoner du kan slå av og på.
 • Hver melding forklares: trykk på en melding og se hva den betyr.
@@ -21,7 +21,7 @@ T = {
 • Gratis turneringsprogram for bridgeklubber: Howell, Mitchell, Barometer og Monrad; resultater på spillernes mobiler, live resultatliste, klubbrating.
 • Virker uten nett. 12 språk: norsk, engelsk, svensk, finsk, tyrkisk, tysk, spansk, fransk, italiensk, polsk, russisk, kinesisk.""",
  ["Robotene melder med ditt systemkort","Nettbord med venner","Gratis turneringsprogram for bridgeklubber","Virker uten nett, 12 språk"]),
-'sv': ("""BridgePlay är gratis bridge för mobil, surfplatta och dator. Ingen reklam, ingen prenumeration.
+'sv-se': ("""BridgePlay är gratis bridge för mobil, surfplatta och dator. Ingen reklam, ingen prenumeration.
 
 • Spela mot tre robotar som budar med DITT systemkort: 2/1, SAYC, Acol, Precision, Polish Club, Svensk och fler, med 48 konventioner som du kan slå på och av.
 • Varje bud förklaras: tryck på ett bud och se vad det betyder.
@@ -31,7 +31,7 @@ T = {
 • Gratis tävlingsprogram för bridgeklubbar: Howell, Mitchell, Barometer och Monrad; resultat på spelarnas mobiler, liveresultat, klubbranking.
 • Fungerar utan nät. 12 språk: svenska, engelska, norska, finska, turkiska, tyska, spanska, franska, italienska, polska, ryska, kinesiska.""",
  ["Robotarna budar med ditt systemkort","Nätbord med vänner","Gratis tävlingsprogram för bridgeklubbar","Fungerar utan nät, 12 språk"]),
-'fi': ("""BridgePlay on ilmainen bridge puhelimelle, tabletille ja tietokoneelle. Ei mainoksia, ei tilausta.
+'fi-fi': ("""BridgePlay on ilmainen bridge puhelimelle, tabletille ja tietokoneelle. Ei mainoksia, ei tilausta.
 
 • Pelaa kolmea robottia vastaan, jotka tarjoavat SINUN järjestelmäkorttisi mukaan: 2/1, SAYC, Acol, Precision, Polish Club, Svensk ja muita, 48 konventiota, jotka voit kytkeä päälle ja pois.
 • Jokainen tarjous selitetään: napauta tarjousta ja näet, mitä se tarkoittaa.
@@ -41,7 +41,7 @@ T = {
 • Ilmainen kilpailuohjelma bridgekerhoille: Howell, Mitchell, Barometer ja Swiss; tulokset pelaajien puhelimista, reaaliaikaiset tulokset, kerhon ranking.
 • Toimii ilman verkkoa. 12 kieltä: suomi, englanti, ruotsi, norja, turkki, saksa, espanja, ranska, italia, puola, venäjä, kiina.""",
  ["Robotit tarjoavat sinun järjestelmäkorttisi mukaan","Verkkopöydät ystävien kanssa","Ilmainen kilpailuohjelma bridgekerhoille","Toimii ilman verkkoa, 12 kieltä"]),
-'de': ("""BridgePlay ist kostenloses Bridge für Handy, Tablet und Computer. Keine Werbung, kein Abo.
+'de-de': ("""BridgePlay ist kostenloses Bridge für Handy, Tablet und Computer. Keine Werbung, kein Abo.
 
 • Spielen Sie gegen drei Roboter, die mit IHRER Konventionskarte reizen: 2/1, SAYC, Acol, Precision, Polish Club, Svensk und mehr, mit 48 Konventionen zum Ein- und Ausschalten.
 • Jedes Gebot wird erklärt: Tippen Sie auf ein Gebot und sehen Sie, was es bedeutet.
@@ -51,7 +51,7 @@ T = {
 • Kostenlose Turniersoftware für Bridgeclubs: Howell, Mitchell, Barometer und Schweizer System; Ergebnisse auf den Handys der Spieler, Live-Ergebnisse, Club-Rangliste.
 • Funktioniert offline. 12 Sprachen: Deutsch, Englisch, Norwegisch, Schwedisch, Finnisch, Türkisch, Spanisch, Französisch, Italienisch, Polnisch, Russisch, Chinesisch.""",
  ["Roboter reizen mit Ihrer Konventionskarte","Online-Tische mit Freunden","Kostenlose Turniersoftware für Bridgeclubs","Funktioniert offline, 12 Sprachen"]),
-'es': ("""BridgePlay es bridge gratis para tu móvil, tableta y ordenador. Sin anuncios, sin suscripción.
+'es-es': ("""BridgePlay es bridge gratis para tu móvil, tableta y ordenador. Sin anuncios, sin suscripción.
 
 • Juega contra tres robots que subastan con TU tarjeta de convenciones: 2/1, SAYC, Acol, Precision, Polish Club, Svensk y más, con 48 convenciones que puedes activar o desactivar.
 • Cada voz se explica: toca una voz para ver qué significa.
@@ -61,7 +61,7 @@ T = {
 • Programa de torneos gratuito para clubes de bridge: Howell, Mitchell, Barómetro y Suizo; resultados desde los móviles de los jugadores, clasificación en directo, ranking del club.
 • Funciona sin conexión. 12 idiomas: español, inglés, noruego, sueco, finés, turco, alemán, francés, italiano, polaco, ruso, chino.""",
  ["Los robots subastan con tu tarjeta de convenciones","Mesas online con amigos","Programa de torneos gratuito para clubes de bridge","Funciona sin conexión, 12 idiomas"]),
-'fr': ("""BridgePlay est un bridge gratuit pour votre téléphone, tablette et ordinateur. Sans publicité, sans abonnement.
+'fr-fr': ("""BridgePlay est un bridge gratuit pour votre téléphone, tablette et ordinateur. Sans publicité, sans abonnement.
 
 • Jouez contre trois robots qui enchérissent avec VOTRE carte de conventions : 2/1, SAYC, Acol, Precision, Polish Club, Svensk et d'autres, avec 48 conventions à activer ou désactiver.
 • Chaque enchère est expliquée : touchez une enchère pour voir ce qu'elle signifie.
@@ -71,7 +71,7 @@ T = {
 • Logiciel de tournoi gratuit pour les clubs de bridge : Howell, Mitchell, Baromètre et Suisse ; résultats saisis sur les téléphones des joueurs, classement en direct, classement du club.
 • Fonctionne hors ligne. 12 langues : français, anglais, norvégien, suédois, finnois, turc, allemand, espagnol, italien, polonais, russe, chinois.""",
  ["Les robots enchérissent avec votre carte de conventions","Tables en ligne avec des amis","Logiciel de tournoi gratuit pour les clubs de bridge","Fonctionne hors ligne, 12 langues"]),
-'it': ("""BridgePlay è bridge gratuito per telefono, tablet e computer. Niente pubblicità, nessun abbonamento.
+'it-it': ("""BridgePlay è bridge gratuito per telefono, tablet e computer. Niente pubblicità, nessun abbonamento.
 
 • Gioca contro tre robot che dichiarano con la TUA carta delle convenzioni: 2/1, SAYC, Acol, Precision, Polish Club, Svensk e altri, con 48 convenzioni da attivare o disattivare.
 • Ogni dichiarazione è spiegata: tocca una dichiarazione per vedere cosa significa.
@@ -81,7 +81,7 @@ T = {
 • Software per tornei gratuito per i circoli di bridge: Howell, Mitchell, Barometro e Svizzero; risultati dai telefoni dei giocatori, classifica in diretta, ranking del circolo.
 • Funziona offline. 12 lingue: italiano, inglese, norvegese, svedese, finlandese, turco, tedesco, spagnolo, francese, polacco, russo, cinese.""",
  ["I robot dichiarano con la tua carta delle convenzioni","Tavoli online con amici","Software per tornei gratuito per i circoli di bridge","Funziona offline, 12 lingue"]),
-'pl': ("""BridgePlay to darmowy brydż na telefon, tablet i komputer. Bez reklam, bez abonamentu.
+'pl-pl': ("""BridgePlay to darmowy brydż na telefon, tablet i komputer. Bez reklam, bez abonamentu.
 
 • Graj przeciwko trzem robotom, które licytują według TWOJEJ karty konwencyjnej: 2/1, SAYC, Acol, Precision, Wspólny Język (Polish Club), Svensk i inne, z 48 konwencjami do włączenia lub wyłączenia.
 • Każda odzywka jest objaśniona: dotknij odzywki, aby zobaczyć, co oznacza.
@@ -91,7 +91,7 @@ T = {
 • Darmowy program turniejowy dla klubów brydżowych: Howell, Mitchell, Barometr i system szwajcarski; wyniki z telefonów graczy, wyniki na żywo, ranking klubu.
 • Działa bez internetu. 12 języków: polski, angielski, norweski, szwedzki, fiński, turecki, niemiecki, hiszpański, francuski, włoski, rosyjski, chiński.""",
  ["Roboty licytują według Twojej karty konwencyjnej","Stoły online ze znajomymi","Darmowy program turniejowy dla klubów brydżowych","Działa bez internetu, 12 języków"]),
-'ru': ("""BridgePlay — бесплатный бридж для телефона, планшета и компьютера. Без рекламы и подписки.
+'ru-ru': ("""BridgePlay — бесплатный бридж для телефона, планшета и компьютера. Без рекламы и подписки.
 
 • Играйте против трёх роботов, которые торгуются по ВАШЕЙ конвенционной карте: 2/1, SAYC, Acol, Precision, Polish Club, Svensk и другие, 48 конвенций можно включать и выключать.
 • Каждая заявка объясняется: нажмите на заявку и посмотрите, что она означает.
@@ -101,7 +101,7 @@ T = {
 • Бесплатная турнирная программа для бридж-клубов: Хауэлл, Митчелл, Барометр и швейцарская система; результаты с телефонов игроков, результаты в реальном времени, рейтинг клуба.
 • Работает без интернета. 12 языков: русский, английский, норвежский, шведский, финский, турецкий, немецкий, испанский, французский, итальянский, польский, китайский.""",
  ["Роботы торгуются по вашей конвенционной карте","Онлайн-столы с друзьями","Бесплатная турнирная программа для бридж-клубов","Работает без интернета, 12 языков"]),
-'zh-hans': ("""BridgePlay 是适用于手机、平板和电脑的免费桥牌。无广告，无订阅。
+'zh-cn': ("""BridgePlay 是适用于手机、平板和电脑的免费桥牌。无广告，无订阅。
 
 • 与三个按照你的约定卡叫牌的机器人对局：2/1、SAYC、Acol、精确制（Precision）、波兰梅花、Svensk 等，48 种约定可自由开关。
 • 每个叫品都有解释：点一下叫品即可看到含义。
@@ -115,7 +115,7 @@ T = {
 raw = open(src, encoding='utf-8-sig').read()
 rows = list(csv.reader(io.StringIO(raw)))
 hdr = rows[0]; ei = hdr.index('en')
-langs = list(T)
+langs = list(T) + ['en-gb']
 rows[0] = hdr + langs
 for r in rows[1:]:
     if not r or not r[0]:
@@ -123,6 +123,8 @@ for r in rows[1:]:
     f = r[0]; en = r[ei] if len(r) > ei else ''
     add = []
     for l in langs:
+        if l == 'en-gb':
+            add.append(en); continue
         d, feats = T[l]
         if f == 'Description': v = d
         elif f == 'Title': v = 'BridgePlay'
