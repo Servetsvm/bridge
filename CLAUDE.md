@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1152`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1153`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1152`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Alanya Online kartı herkesin ana sayfasında (kullanıcı: "Alanya sayfasının içinde kalmasın"): `ctContOthers` (ctHomeLoad) saatte bir `ot?shallow` ile devamlı turnuvası olan kulüpleri bulur (`bp-otcl`), sonra yalnız info/pairs/seek/run okur; kart kaydı olunca o kulüpte hiç oynamamış oyuncuya da çıkar. v1153.
 - Alanya Online (devamlı turnuva) ana sayfada da (kullanıcının ekranı): bir çift kaydolunca ya da biri ortak arayınca, turnuva bitene dek ana sayfada kart (`ctHomeHtml`: cont + çift/arayan varsa, `ctMemCard`; yalnız o kulübün oyuncularına). Kimse kaydolmamışken yine yalnız kulüp sayfasında. v1152.
 - Telefonda eldeki kartlar yan yana, üst üste binmeden, uzun, büyük rakam + renk (kullanıcının gönderdiği resim gibi; önce örnek resim gösterildi, dört renk kaldı): `layoutFans` (modern dal; `fixedSet` her açılışta `style:'modern'` yapar, classic kullanılmıyor) dar ekranda (13 kart < 44px) `.fan.tall`, kart genişliği 13 karta göre sabit (el azalınca büyümez), css sonu `.fan.tall`. Tablet/PC değişmedi. v1151.
 - Geri al'a iki kez basınca oyun donuyordu (kullanıcı): (1) robotlarla: robotların "kalan löveler bizim" sorusu (`ui.ask`) geri almadan sonra masada kalıyordu → `undo` soruyu hayır diye kapatır, `Bot.key` sıfırlanır; robot eski bir konumu düşünürken yeni konum sorulunca işçi durdurulur, eski bekleyen `Bot.SKIP` ile bırakılır (eskiden cevabı hiç gelmeyen söz kalıyordu). (2) Bridge Online / turnuva masası: kabul edilen geri almadan sonra masa 300 ms'de yeniden okunuyordu, cevap henüz yazılmadıysa soru yine açık görünüp herkes bekliyordu → `ctUndoOk` cevap yazılınca okur, açık kalırsa 8 sn sonra yeniden okur; yazma/okuma sürerken Geri al kapalı. Test `ONLINE_CLAIM=1 ONLINE_UNDO2=1 ONLINE_LAT=600` (yeni: iki geri al, yavaş yazma) geçti. v1151.

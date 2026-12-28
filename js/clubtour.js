@@ -464,13 +464,35 @@ const ctHomeClubs = () => { let L = []; try { L = JSON.parse(localStorage.getIte
 function ctHomeAdd(club) { try { const L = JSON.parse(localStorage.getItem('bp-otclubs') || '[]') || []; if (!L.includes(club)) { L.unshift(club); localStorage.setItem('bp-otclubs', JSON.stringify(L.slice(0, 6))); } } catch (e) {} }
 async function ctHomeLoad() {
   if (typeof Net === 'undefined' || !Net.Cloud || !Net.Cloud.on || ui.overlay === 'clubs') return;
-  const C = ctHomeClubs(); if (!C.length) return;
+  const C = ctHomeClubs();
   try { await Net.Cloud.uid(); } catch (e) { return; }
   CT.all = CT.all || {};
   for (const c of C) { try { const v = await Net.Cloud.get('ot/' + encodeURIComponent(c)); if (v) CT.all[c] = v; else delete CT.all[c]; } catch (e) {} }
+  await ctContOthers(C);
   ctContSave();
   ctRemind(); if (typeof render === 'function' && !ui.overlay) render();
   for (const x of ctList()) if (x.i.mem && !x.plan && x.d <= Date.now() && Date.now() - x.d < 3 * 3600e3) ctEnsurePlan(x);
+}
+/* Every club's continuous tournament (Alanya Online) is on everyone's home page once a member has registered (the user, 2026-12-28:
+   "it must not stay inside the club's page"): which clubs have one is looked up once an hour (shallow reads), then only its
+   info, sign-ups and the runs of those sign-ups are read */
+async function ctContOthers(C) {
+  let L = null; try { const o = JSON.parse(localStorage.getItem('bp-otcl') || 'null'); if (o && Date.now() - o.at < 3600e3) L = o.L; } catch (e) {}
+  if (!L) {
+    L = [];
+    try { for (const c of Object.keys(await Net.Cloud.get('ot?shallow=true') || {})) { if (c === '_bo' || !/^[\w-]{1,40}$/.test(c)) continue;
+      for (const id of Object.keys(await Net.Cloud.get('ot/' + c + '?shallow=true') || {})) { const i = await Net.Cloud.get('ot/' + c + '/' + id + '/info').catch(() => null); if (i && i.cont && i.mem && !i.test) L.push([c, id]); } } } catch (e) { return; }
+    try { localStorage.setItem('bp-otcl', JSON.stringify({ at: Date.now(), L })); } catch (e) {}
+  }
+  for (const [c, id] of L) {
+    if (C.includes(c)) continue;
+    try {
+      const b = 'ot/' + c + '/' + id, info = await Net.Cloud.get(b + '/info'); if (!info) continue;
+      const pairs = await Net.Cloud.get(b + '/pairs') || null, seek = await Net.Cloud.get(b + '/seek') || null, run = {};
+      for (const d of new Set(Object.values(pairs || {}).map(p => p && +p.d).filter(d => d > 0 && Date.now() - d < 6 * 3600e3))) { const r = await Net.Cloud.get(b + '/run/' + d + '/plan').catch(() => null); if (r) run[d] = { plan: r, seats: await Net.Cloud.get(b + '/run/' + d + '/seats').catch(() => null), t: await Net.Cloud.get(b + '/run/' + d + '/t').catch(() => null) }; }
+      (CT.all[c] = CT.all[c] || {})[id] = { info, pairs, seek, run };
+    } catch (e) {}
+  }
 }
 /* The always-open tournament's home tile is drawn at once from the last copy (the user, 2026-12-27: the old Bridge Online
    button showed first, then turned into Alanya Online): only the cont tournaments' info and sign-ups, refreshed on every load. */
@@ -512,7 +534,7 @@ function ctHomeHtml() {
   const C = ctHomeClubs();
   // on the home page only from two hours before the start until it starts (the user, 2026-12-27: then it goes; registered players are seated by ctAutoSit); the club's page shows it always
   // a continuous one (Alanya Online) as soon as a pair has registered or someone looks for a partner, until it is over (the user, 2026-12-28)
-  return ctList().filter(x => x.i.mem && C.includes(x.club) && (x.i.cont ? (x.pairs.length || x.seek.length) && x.d + 4 * 3600e3 > Date.now() : x.d - Date.now() < 2 * 3600e3 && x.d > Date.now())).slice(0, 2).map(ctMemCard).join('');
+  return ctList().filter(x => x.i.mem && (x.i.cont || C.includes(x.club)) && (x.i.cont ? (x.pairs.length || x.seek.length) && x.d + 4 * 3600e3 > Date.now() : x.d - Date.now() < 2 * 3600e3 && x.d > Date.now())).slice(0, 2).map(ctMemCard).join('');
 }
 // the home page's Bridge Online button gives its place to a continuous members' tournament of this player's clubs (the user, 2026-12-27)
 function ctContTile() {
