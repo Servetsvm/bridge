@@ -43,7 +43,7 @@ IMP/MP. PWA (kurulabilir, çevrimdışı) + tek dosya sürüm `dist/bridge-table
 - `lessons.json` (robot öğrenme kitabı) 2026-11-08'de durduruldu; değiştirme.
 
 ## Kaldığımız yer
-_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1144`, kulüpler `kulup-v398`.
+_(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1145`, kulüpler `kulup-v398`.
 - Hep açık online oyun 27.12'de 🌐 Bridge Online olarak yapıldı (ana sayfa, `ot/_bo`; ayrıntı günlükte). Gerçek telefonlarla henüz denenmedi.
 - Kulüp programının sürümü ayrı: `kulupler/service-worker.js` → `CACHE_NAME` (kulupler/ değişince artır).
 - Kulüp adı 4 yerde tutulur: `gate/clubs/<id>/info/name`, `gate/clubList/<id>/n`, `gate/owners/<sahip>/<id>`, `gate/live/<id>/c`.
@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1144`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Bridge Online ana sayfası (kullanıcının tablet ekranları): hanımların satırında "ortak arıyor" yok, düğme ▶ Oyna; "Şu an oynayanlar"da her masanın dört adı (önce oyuncular, sonra robotlar `ctBotNm`, yüzleriyle): robotun adına dokunan o koltuğa oturur (`data-boseat`: ortağı insansa 🤝 kart sorusu `boPartnerAsk`, değilse ⚔️ rakip `boPartner(v,true)`; yalnız günün ellerini görmemişse). online.mjs `data-boseat`. v1145.
 - Bridge Online (kullanıcının tablet ekranları): ortak arayan hanımların adının yanında 💻 yerine yüz emojisi (`boFace`, ada göre hep aynı); "Şu an oynayanlar"da boş rakip koltuğu varsa ⚔️ Rakip (`data-boopp` → `boPartner(v, true)`, yalnız günün ellerini görmemişse `boCanJoin`); masanın yeni görünümü bütün turnuvalarda kapandı, eski görünüm (`ctNewLook` hep false); Açık masalar yalnız konvansiyon çalışanları gösterir (`tablesHtml` `pc`), diğerleri Bridge Online'ın altındaki adlardan girer; Sen · Bugün kutusunda MP'siz (Bridge Online DD) ellerle NaN% / undefined% düzeldi (storage.js `periods`). v1144.
 
 ### 2026-12-27
