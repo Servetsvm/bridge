@@ -36,6 +36,10 @@ if (MODE === 'create') {
   for (const [k, p] of Object.entries(t.pairs || {})) if (p && +p.d === D) await put(`ot/${C}/${process.env.ID}/pairs/${k}/d`, D + add);
   for (const [k, p] of Object.entries(t.seek || {})) if (p && +p.d > 0 && +p.d <= D) await put(`ot/${C}/${process.env.ID}/seek/${k}/d`, D + add);
   console.log('MOVED', new Date(D).toISOString(), '->', new Date(D + add).toISOString());
+} else if (MODE === 'unlink') {   // a player took a wrong member name (the user, 2026-12-28: "Gürsel faiz" chose C Karadağ): ID tournament, SRC the player's key; only an unregistered link (d 0) is removed
+  const k = process.env.SRC, p = `ot/${C}/${process.env.ID}/seek/${k}`, v = await get(p);
+  if (!/^[\w-]{1,40}$/.test(k || '') || !v) throw new Error('no such link'); console.log('link', JSON.stringify(v));
+  if (v.d) throw new Error('looking for a partner: not removed'); await del(p);
 } else if (MODE === 'delete') {
   const L = await get(`ot/${C}`) || {};
   for (const id of Object.keys(L).filter(k => /^test/.test(k) && L[k] && !L[k].info)) await del(`ot/${C}/${id}`);   // a late robot move after deleting: only that left

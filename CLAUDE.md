@@ -62,6 +62,7 @@ _(2026-12-09 itibarıyla)_ Yarım iş yok. Sürümler: site `bridge-v1154`, kul�
 (En yeni en üstte. Her oturumda 2–5 satır: ne yapıldı, ne yarım kaldı, sıradaki fikirler.)
 
 ### 2026-12-28
+- Alanya Online'da Y Karabulut / C Karadağ gri (kullanıcı): kayıt değil, ad bağlantısı (`seek/<anahtar>.m`, d 0): samihoca → Y Karabulut, Gürsel faiz → C Karadağ (yanlış; kendisi G Faiz). ot-test yeni mod `unlink` (ID + oyuncu anahtarı SRC'de; yalnız d 0 bağlantı silinir) → kullanıcı onayıyla gurselfaiz bağlantısı silindi.
 - Alanya Online kaydı olunca kulüp sayfasında görünmez, yalnız ana sayfada (kullanıcının ekranı: iki yerde de vardı): app.js `otOf` cont'u yalnız çift/arayan yokken alır. v1154.
 - Alanya Online kartı herkesin ana sayfasında (kullanıcı: "Alanya sayfasının içinde kalmasın"): `ctContOthers` (ctHomeLoad) saatte bir `ot?shallow` ile devamlı turnuvası olan kulüpleri bulur (`bp-otcl`), sonra yalnız info/pairs/seek/run okur; kart kaydı olunca o kulüpte hiç oynamamış oyuncuya da çıkar. v1153.
 - Alanya Online (devamlı turnuva) ana sayfada da (kullanıcının ekranı): bir çift kaydolunca ya da biri ortak arayınca, turnuva bitene dek ana sayfada kart (`ctHomeHtml`: cont + çift/arayan varsa, `ctMemCard`; yalnız o kulübün oyuncularına). Kimse kaydolmamışken yine yalnız kulüp sayfasında. v1152.
