@@ -28,7 +28,6 @@ let CLUB_INFO=null;   // the resolved club's info (name, owner)
 // Locks in the active club: sets CLUB_ID/FBURL, persists it, and reflects it in the URL
 // so the page stays a single shareable link (?club=CLUBID).
 // the super admin's test mode (this tab only): the tournament lives under bm/test, the club's real one is not touched
-const bgTestKey=id=>'bgTest:'+id;
 // (opened from BridgePlay's Clubs, the super admin's Test column: the address says test=1)
 // the super admin's test tournament (opened from BridgePlay's Clubs → 🧪 Test): its own place in the database (bm/test),
 // this tab only; the club's real tournament is not touched

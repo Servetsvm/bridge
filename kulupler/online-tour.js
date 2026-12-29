@@ -317,7 +317,6 @@ function otComing() {
   const L = Object.entries(OT.list || {}).filter(([, t]) => t && t.info).map(([id, t]) => ({ id, t, i: t.info, d: otNext(t.info) })).filter(x => !(x.t.run && x.t.run[x.d]) && x.d - Date.now() < 14 * 864e5 && x.d + 4 * 3600e3 > Date.now());
   return L.sort((a, b) => a.d - b.d)[0] || null;
 }
-const otPn = p => p.robot ? '🤖 Robot' : cleanData(p.a || '🤖') + ' – ' + cleanData(p.b || '🤖');
 let otCss = false;
 function otStyle() {   // the hands and the double dummy table as BridgePlay draws them
   if (otCss) return; otCss = true;

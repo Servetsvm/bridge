@@ -563,15 +563,6 @@ function ctHomeHtml() {
   // a continuous one (Alanya Online) as soon as a pair has registered or someone looks for a partner, until it is over (the user, 2026-12-28)
   return ctList().filter(x => x.i.mem && (x.i.cont || C.includes(x.club)) && (x.i.cont ? (x.pairs.length || x.seek.length) && x.d + 4 * 3600e3 > Date.now() : x.d - Date.now() < 2 * 3600e3 && x.d > Date.now())).slice(0, 2).map(ctMemCard).join('');
 }
-// the home page's Bridge Online button gives its place to a continuous members' tournament of this player's clubs (the user, 2026-12-27)
-function ctContTile() {
-  if (typeof ctList !== 'function' || !CT.all) return '';
-  const C = ctHomeClubs(), x = ctList().find(y => y.i.cont && y.i.mem && (C.includes(y.club) || (typeof Net !== 'undefined' && Net.isAdmin())));
-  if (!x) return '';
-  const mine = ctMine(x), sk = x.seek.some(s => s.k === ctMe()), go = x.plan && x.d <= Date.now();
-  const st = go ? '🟢 ' + T('Started') + (mine || sk ? ' · 🪑 ' + T('Sit down') : '') : x.wait ? '✍️ ' + T('Choose your partner') + ' · ' + T('starts in 15 min') : (mine ? '✓ ' : '⏰ ') + ctHM(x.d) + ' · ⏳ ' + ctLeft(x.d) + ' · 👥 ' + T('{0} pairs', x.pairs.length);
-  return `<button class="h2tile h2online h2cont" id="hOnline" type="button" data-ct="${esc(x.club + '|' + x.id)}"><span class="h2ti" aria-hidden="true">🌐</span><span class="h2ot"><b>${esc(x.i.n)}</b><small>${esc(st)}</small></span></button>`;
-}
 // a continuous tournament's first pair: the club's other players are told at once (a notification; the Worker checks the pair)
 async function ctOtPush(x, d) {
   try { const t = await Net.Cloud.idToken(); if (!t || typeof pushBase !== 'function') return;
@@ -1686,8 +1677,6 @@ const boReach = () => { if (BO_RC && Date.now() - BO_RC.t < 60e3 && BO_RC.h === 
 // a table's next board in the day's deals
 const boNextIdx = x => { const i = x.info || x.i || {}, run = x.run && x.run.t ? x.run : ((x.run || {})[i.at] || {}), b = Object.keys(((run.t || {})['0_0'] || {}).res || {}).length + 1; return boOffAt({ boff: +i.boff || 0, bj: boBj(run.seats) }, b) + b; };
 function boNextOff() { return Math.ceil(boReach() / 16) * 16; }   // a multiple of 16: the dealer and vulnerability stay the board's
-// may this player join that table: its next board is past every deal of the day this player has had
-function boCanJoin(t) { const b = t.n + 1, nx = boOffAt({ boff: +t.i.boff || 0, bj: boBj(t.run && t.run.seats) }, b) + b; return t.i.day === boDay() && nx > boReach(); }
 // may sit down at all: the table of today (a board seen already: the table jumps on, ctTakeSeat)
 const boCanSit = t => t.i.day === boDay();
 // the tables with somebody at them now: seats, who is there (2 minutes' heartbeat)

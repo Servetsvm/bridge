@@ -3187,59 +3187,6 @@ body.homev2 .h2ptx .h2btns .h2go.h2conv{background:linear-gradient(180deg,#fffaf
 .clubsfs.one.tight .clubtools .btn{min-height:44px}
 .clubsfs.one.tight .clubrow .btn.clubinfob{min-height:44px;font-size:17px}
 .clubsfs.one .clubtools{flex:1 0 auto}
-/* the bid helper (💡 on the home page): full page, a bidding box, a 52-card grid */
-#ov:has(.sheet[data-ov="bidhelp"]){padding:0}
-.sheet[data-ov="bidhelp"]{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border-radius:0;box-sizing:border-box;padding:12px max(12px,calc((100% - 620px)/2)) max(14px,env(safe-area-inset-bottom));overflow:auto}
-.bhhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.bhhead h2{margin:0;font-size:clamp(20px,5.6vw,28px)}
-.bhpage{display:flex;flex-direction:column;gap:8px;margin-top:6px}
-.bhsys{display:flex;align-items:center;gap:8px;font-weight:700}.bhsys select{flex:1;font-size:17px;padding:8px}
-.bhlbl{font-weight:800;color:var(--accent,#0f5132);margin-top:4px}
-.bhseg{display:flex;gap:6px}.bhseg button{flex:1;min-height:44px;font-size:16px}
-table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;border-radius:10px;overflow:hidden;table-layout:fixed}
-.bhauc th{background:#e4e0d4;font-size:14px;padding:6px 2px}.bhauc th.me{background:#f3d878}
-.bhauc td{text-align:center;padding:7px 2px;font-size:19px;font-weight:700;border-top:1px solid #eee}.bhauc td.bhq{color:#c0392b}
-.bhbox{display:flex;flex-direction:column;gap:6px}.bhrow{display:flex;gap:5px}
-.bhb{flex:1;min-height:48px;font-size:19px;font-weight:800;border-radius:10px;border:1px solid #bbb;background:#fff;color:#222}
-.bhb.on{background:#f3d878;border-color:#d4af37}.bhb:disabled{opacity:.3}.bhb.bhP{background:#2e7d32;color:#fff}.bhb.bhX{background:#c0392b;color:#fff}.bhb.bhXX{background:#1f4e9c;color:#fff}
-.bhb.bhs{font-size:24px}
-.bhgo{min-height:58px;font-size:19px;font-weight:800}
-.bhgrid{display:flex;flex-direction:column;gap:6px}.bhgr{display:flex;align-items:center;gap:3px}
-.bhgr span{width:26px;font-size:24px;text-align:center}
-.bhgr button{flex:1;min-width:0;min-height:44px;padding:0;font-size:clamp(13px,3.6vw,17px);font-weight:800;border-radius:7px;border:1px solid #bbb;background:#fff;color:#222}
-.bhgr button.on{background:#f3d878;border-color:#d4af37;box-shadow:0 0 0 2px #d4af37 inset}
-.bhsum{font-size:16px;text-align:center}
-.bhhand{background:#fff;color:#222;border-radius:10px;padding:8px 12px;font-size:19px;font-weight:700;line-height:1.45}.bhhand.sm{font-size:16px}
-.bhans{background:#fff;color:#222;border:3px solid #d4af37;border-radius:16px;padding:10px 14px;text-align:center}
-.bhbig{font-size:48px;font-weight:900}.bhans p{margin:4px 0;font-size:17px}
-.bhwhy{font-size:15px;line-height:1.5}.bhask{background:#fff8e1;color:#222;border-radius:10px;padding:8px 10px;font-size:16px}
-.bhnote{text-align:center;font-weight:700}
-.bhsyss{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.bhsyss .btn{min-height:64px;font-size:18px;font-weight:800}
-.btn.clubbh{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;width:100%;margin:10px 0 0;padding:10px 14px;min-height:64px;background:linear-gradient(#fff6d6,#f3df9a)!important;color:#3b2a00!important;border:2px solid #c9a227!important;border-radius:14px}
-.btn.clubbh span{grid-row:1/3;font-size:30px}.btn.clubbh b{font-size:19px}.btn.clubbh small{font-size:13px;opacity:.8;font-weight:500}
-.bhsum .btn{margin-left:8px;min-height:32px;padding:4px 10px;font-size:14px}
-
-/* bid helper, choosing the 13 cards: the page fills the screen, the hand in the middle, the buttons at the bottom (the user, 2026-12-21) */
-.sheet[data-ov="bidhelp"]:has(.bhpage.full){display:flex;flex-direction:column}
-.bhpage.full{flex:1;min-height:0;gap:12px}
-.bhpage.full .bhgrid{gap:8px}
-.bhpage.full .bhgr span{font-size:30px;width:30px}
-.bhpage.full .bhgr button{height:72px;font-size:clamp(16px,4.6vw,21px)}
-.bhpage.full .bhsum{font-size:19px}
-.bhpage.full .bhhand{margin:auto 0;font-size:30px;padding:14px 20px;line-height:1.5}
-.bhpage.full .row2 .btn{min-height:62px;font-size:19px}
-@media (max-height:700px){.bhpage.full .bhgr button{height:52px}.bhpage.full .bhhand{font-size:22px}}
-
-/* the bid helper: a tapped call and its meaning (the user, 2026-12-21) */
-.bhauc td.bhtap{cursor:pointer}.bhauc td.bhhi{background:#fff3c4;box-shadow:inset 0 0 0 2px #d4a72c}
-.bhexp{background:#fff8e1;color:#222;border:2px solid #d4a72c;border-radius:10px;padding:9px 12px;font-size:17px;line-height:1.45;margin-top:6px}
-.bhtip{font-size:13px;opacity:.75;text-align:center;margin-top:4px}
-
-/* a teacher's online table (the user, 2026-12-21) */
-.teachtip{background:#fff3c4;color:#3a2a00;border:1px solid #d4a72c;border-radius:8px;padding:4px 8px;margin:4px auto;font-size:14px;max-width:520px;line-height:1.35}
-.teachb{width:100%;margin:6px 0}
-.btn.clubteach{margin-top:8px;background:linear-gradient(#e8f5e9,#b9dfbf)!important;border-color:#2e7d32!important;color:#123b17!important}
-.teachpg{display:flex;flex-direction:column;gap:12px;font-size:17px}.teachst{margin:0;padding-left:22px;line-height:1.5}.teachst li{margin:6px 0}
-.btn.teachbig{min-height:60px;font-size:19px;font-weight:700}
 /* the bar's tool buttons: an icon over a short word, so a narrow phone does not cut the words (the user, 2026-12-22) */
 #bar .tools>.btn>i{font-style:normal;margin-right:4px}
 @media (max-width:600px){
@@ -3249,21 +3196,8 @@ table.bhauc{width:100%;border-collapse:collapse;background:#fff;color:#222;borde
   #bar .tools>#nStop,#bar .tools>#nLeave{flex:1 1 auto;font-size:11px;padding:3px 5px}
   #bar .tools>#nStop .lbt,#bar .tools>#nLeave .lbt{display:block}
 }
-/* a teacher's table: push to talk */
-.box.talkbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(#e8f5e9,#b9dfbf);border:2px solid #2e7d32;color:#123b17;border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;min-width:92px}
-.box.talkbox b{font-size:26px;line-height:1}.box.talkbox small{font-size:12px;font-weight:700;text-align:center;line-height:1.1}
-.box.talkbox.rec{background:#c0392b;border-color:#8e2a20;color:#fff;animation:chatPulse 1s ease-in-out infinite}
-.teachq{font-weight:700;margin-top:4px}.btn.teachbig small{display:block;font-size:13px;font-weight:500;opacity:.85}
-.teachst1{font-size:17px;font-weight:600}
-.box.talkbox{flex:none;width:116px;min-width:0;padding:4px 6px}.box.talkbox small{text-transform:none;letter-spacing:0;white-space:normal}
-@media (max-width:600px){.box.talkbox{width:96px}.box.talkbox b{font-size:22px}.box.talkbox small{font-size:11px}}
 #bar .tools>#nLeave[hidden],#bar .tools>#nHostLeave[hidden],#bar .tools>#nStop[hidden]{display:none!important}
 #bar .tools>.btn:disabled{opacity:.8;background:#5d6b62;color:#fff;border-color:#4a564e}
-/* teacher's page: the system + conventions list (the user, 2026-12-22) */
-.teachpg .teachlist{flex:1 1 auto;min-height:180px;max-height:calc(100dvh - 300px);color-scheme:light;overflow-y:auto;background:#fffdf6;color:#1f2a22;border:2px solid #f2c94c;border-radius:12px;padding:6px}
-.teachpg .teachlist .pdi{font-size:17px;padding:11px 10px}.teachpg .teachlist .pdi input{width:22px;height:22px;accent-color:#2a7de1}
-.teachpg .teachgo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-:root[data-theme="dark"] .teachpg .teachlist{background:#1d2a23;color:#e8efe9;color-scheme:dark}
 /* ✉️ Write to the administrator (the user, 2026-12-26): a coloured title band, the buttons right under the message box */
 #ov .sheet[data-ov="sup"] h2.suphd{background:linear-gradient(135deg,#1d5534,#2e7d4f);color:#ffe9a8;border:2px solid #d4a017;border-radius:16px;padding:16px 18px;font-size:26px;margin:0 0 12px;text-align:center}
 #ov:not(.float)>.sheet[data-ov="sup"]>.row2:last-child{margin-top:14px}

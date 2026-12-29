@@ -8,7 +8,6 @@
 (function(){
 'use strict';
 const RK='23456789TJQKA', SYM=['♣','♦','♥','♠'];
-const cName=c=>(RK[c%13]==='T'?'10':RK[c%13])+SYM[(c/13)|0];
 const red=c=>((c/13)|0)===1||((c/13)|0)===2;
 const SEAT_W={en:['North','East','South','West'],tr:['Kuzey','Doğu','Güney','Batı'],no:['Nord','Øst','Syd','Vest'],es:['Norte','Este','Sur','Oeste'],fr:['Nord','Est','Sud','Ouest'],it:['Nord','Est','Sud','Ovest'],de:['Nord','Ost','Süd','West'],ru:['Север','Восток','Юг','Запад'],pl:['Północ','Wschód','Południe','Zachód'],zh:['北','东','南','西'],sv:['Nord','Öst','Syd','Väst'],fi:['Pohjoinen','Itä','Etelä','Länsi']};
 const lang=()=>{try{return localStorage.getItem('bricskor_language')||'en';}catch(e){return 'en';}};

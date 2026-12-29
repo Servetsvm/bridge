@@ -784,17 +784,6 @@ function declTarget() {
   for (const e of HIST.filter(h => h.c && !h.online && !h.tour && !h.passed).slice(-12)) { if (sideOf(e.c.decl) === sideOf(e.seat)) us++; else them++; }
   return us - them >= 2 ? 'them' : them - us >= 2 ? 'us' : null;
 }
-// a teacher's table (the user, 2026-12-21/22): first the system and the conventions to practise (the deals are dealt for them), then the table
-function teachPage() {
-  const sc = document.querySelector('.teachlist'), top = sc ? sc.scrollTop : 0;
-  openOv('teach', `<div class="teachpg"><h2>🎓 ${T('Teacher table')}</h2>
-      <div class="prac teachlist">${pracItems()}</div>
-      <div class="teachq">${T('What do you practise?')}</div>
-      <div class="teachgo"><button class="btn gold teachbig" id="teachOpen" data-tm="bid">🗣 ${T('Bidding only')}</button>
-      <button class="btn gold teachbig" id="teachOpen2" data-tm="play">🃏 ${T('Bidding and play')}</button></div>
-      <button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
-  const nl = document.querySelector('.teachlist'); if (nl && top) nl.scrollTop = top;
-}
 /* a never-seen deal; in practice mode, one where our side gets to use one of the chosen conventions */
 function freshDeal(dealer) {
   const want = pracList(), cards = sideCards(), t0 = performance.now(), tgt = declTarget();
@@ -813,7 +802,7 @@ function freshDeal(dealer) {
     const c = contractOf(auc), side = c ? (sideOf(c.decl) === sideOf(U()) ? 'us' : 'them') : null, okSide = !tgt || side === tgt;
     // normal deals: only the balance matters (a few hundred tries at most)
     if (!want.length) { if (okSide || i > 300) return take({ deal, key }); continue; }
-    let mine = auc.some(e => (e.seat === U() || (teachOn() && e.seat === (U() + 2) % 4)) && e.m && want.includes(e.m.cv));   // a teacher's table: the student (partner) too
+    let mine = auc.some(e => e.seat === U() && e.m && want.includes(e.m.cv));   // a teacher's table: the student (partner) too
     // practising discards: we defend and will likely have to discard
     if (!mine && want.some(k => CARD_KEYS.includes(k))) { if (c && side === 'them' && discardLikely(deal, c)) mine = true; }
     const ours = auc.some(e => sideOf(e.seat) === sideOf(U()) && e.m && want.includes(e.m.cv));
@@ -906,10 +895,6 @@ function makeCall(seat, call, m, al) {
   if (auctionOver(G.auction)) {
     const c = contractOf(G.auction);
     if (!c) { finishBoard(); return; }
-    if (teachOn() && Net.st.teachBid) {   // a teacher's table, bidding only: all four hands open, then the next deal (not in the results)
-      G.result = { id: G.id, ts: Date.now(), board: G.board, seat: U(), c: { ...c }, bo: 1, ns: 0, us: 0, deal: G.deal, dealer: G.dealer };
-      G.phase = 'done'; Field.dd(G.id, 'you', G.deal, c); save(); render(); tick(); return;
-    }
     G.play = E.newPlayState(G.deal, c, G.auction, G.cards);
     G.play.rb = [0, 1, 2, 3].filter(s => actor(s) === 'robot');   // the seats whose calls the robots made (their hands are checked against them)
     G.phase = 'play';
@@ -1198,7 +1183,6 @@ function isVisible(seat) {
   if (G && G.ct && G.phase === 'play' && typeof ctClaimPending === 'function' && ctClaimPending()) return true;   // a claim asked in the online tournament: every hand open (the user, 2026-12-26)
   if (guest()) return handsNow()[seat].every(c => c >= 0); // the host only sends the cards you may see
   if (seat === U() || G.phase === "done") return true;
-  if (teachOn() && (seat === pd(U()) || !Net.st.seats[seat])) return true;   // a teacher's table: the student's (partner's) hand and the robots' hands
   if (ui.fixSeat === seat && G.phase === "play") return true;   // correcting a robot: its hand is shown to pick the card
   if (G.phase !== 'play') return false;
   const g = G.play;
@@ -1469,7 +1453,7 @@ function renderBar() {
   $('bar').innerHTML = `
    <div class="vulbox" title="Board ${b}" style="border-color:${topbot ? 'var(--vul)' : '#f4f4f0'} ${lr ? 'var(--vul)' : '#f4f4f0'}">${b}<span class="dl" style="${dst}">D</span></div>
    ${conBox()}
-   ${talkOn() ? `<button class="box talkbox${TALK.on ? ' rec' : ''}" id="bTalk"><b>${TALK.on ? '🔴' : '🎤'}</b><small>${T(TALK.on ? 'Talking… tap to stop' : 'Tap to talk')}</small></button>` : tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('button', 'bCtSc', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n && cts.mpn !== 0 ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + (cts.last.mp != null ? ' · ' + Math.round(cts.last.mp) + '%' : cts.last.dd ? ' · DD' : '') : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
+   ${tblScore ? sbox('button', 'bTblScore', T('Table score'), [['NS', sv(tblScore.ins || 0)], ['EW', sv(tblScore.iew || 0)]], `IMP${tblScore.mpn ? ' · NS ' + Math.round(tblScore.mp / tblScore.mpn) + '%' : ''} · ${tblScore.n} ${T('boards')}${tblScore.wait ? ' ⏳' : ''}`) : cts ? sbox('button', 'bCtSc', T('Tournament') + (cts.pos ? ' · ' + cts.pos + '/' + cts.of : ''), [['IMP', cts.n ? sv(cts.imp) : sv(null)], ['MP', cts.n && cts.mpn !== 0 ? pctTxt(cts.pct.toFixed(1)) : pctTxt(null)]], cts.last ? T('last:') + ' ' + fmtSigned(cts.last.imp) + (cts.last.mp != null ? ' · ' + Math.round(cts.last.mp) + '%' : cts.last.dd ? ' · DD' : '') : cts.n + ' ' + T('boards')) : sbox('div', '', T('You') + ' · ' + T('Today'), [['IMP', per.scored ? sv(per.impSum) : sv(null)], ['MP', pctTxt(per.scored ? per.mpAvg : null)]], lastFoot)}
    <button class="btn hbtn" id="bHome" title="${T('Home')}"><b aria-hidden="true">🏠</b><small>${T('Home')}</small></button>
    <div class="spacer"></div>
    <div class="tools">
@@ -1483,7 +1467,6 @@ function renderBar() {
      <span class="menuwrap">${(n => `<button class="btn${n ? " gold" : ""}" id="bMenu" title="${T('Menu')}" aria-expanded="${ui.menu ? 'true' : 'false'}">☰${n ? `<span class="cbn">${n}</span>` : ""}</button>`)(typeof Net !== "undefined" ? (Net.st.unread || 0) + (Net.st.lunread || 0) : 0)}${ui.menu ? `<div class="menu" role="menu">
        <button class="btn${online() ? " gold" : ""}" id="bNet">${online() ? T("Online") + " ●" : T("Online")}</button>
        <button class="btn" id="bBell" title="${T("Sound when it is your turn")}">${(SET.alert || "online") === "off" ? "🔕 " + T("Turn sound off") : "🔔 " + T("Turn sound on")}</button>
-       ${online() && !guest() ? `<button class="btn${Net.st.teach ? ' gold' : ''}" id="nTeach">🎓 ${T('Teacher table')}: ${T(Net.st.teach ? 'On' : 'Off')}</button>` : ''}
        ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && !CT.tbl.watch ? `<button class="btn" data-ctchat="1">💬 ${T('Table chat')}${CT.chU ? ' (' + CT.chU + ')' : ''}</button><button class="btn" data-cttdcall="1">🧑‍⚖️ ${T('Call the TD')}</button>${typeof ctTdOf === 'function' && ctTdOf(ctFind(CT.tbl.key)) ? `<button class="btn gold" data-cttdp="${esc(CT.tbl.key)}">🧑‍⚖️ ${T('TD panel')}</button>` : ''}` : ''}
        ${G && G.ct && typeof CT !== 'undefined' && CT.tbl && CT.tbl.key && CT.tbl.key.startsWith('_bo|') && !CT.tbl.watch && typeof boOwn === 'function' && boOwn(CT.tbl.id) ? `<button class="btn closeb" data-boclose="${esc(CT.tbl.id)}">🚪 ${T('Close the table')}</button>` : ''}
        <button class="btn" id="bHist">📜 ${T('History')}</button>
@@ -1679,7 +1662,6 @@ function waitTxt(seat, nameOf) {
   const clock = secs >= 10 ? ` <span class="wclock">${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</span>` : '';
   const txt = Net.quiet(o) ? '📶 ' + T("{0}'s phone is not answering", who) : (G.phase === 'bid' ? T('{0} is thinking…', who) : T('{0} is playing…', who));
   const btn = !guest() && secs >= 30 ? ` <button class="btn mini-btn" id="wForce" data-s="${seat}">🤖 ${T('Robot plays this turn')}</button>` : '';
-  if (Net.st.teach || Net.st.teachBy) return txt;   // teacher's table: no clock, no robot button (the user, 2026-12-22)
   return txt + clock + btn;
 }
 // the waiting clock ticks once a second (only the status line is drawn again)
@@ -1694,68 +1676,6 @@ document.addEventListener('click', e => {
   const s = +b.dataset.s, who = (Net.st.names || {})[Object.keys(Net.st.seats || {}).find(k => Net.st.seats[k] === Net.owner(s))] || SEAT[s];
   Net.forceRobot(s, who); ui.turnW = null; render(); tick();
 });
-// a teacher's online table (the user, 2026-12-21): the host sees the partner's and the robots' hands; when the student is to act,
-// the robot's suggestion for them is shown to the teacher only
-// talking at a teacher's table (the user, 2026-12-22): tap 🎤 to talk, tap again to stop; while it is on, the voice goes
-// to the other phone in 3-second pieces (each piece plays on its own, so it also works over the database relay)
-const talkOn = () => typeof Net !== 'undefined' && online() && (guest() ? !!Net.st.teachBy && !Net.st.watching : !!Net.st.teach);
-const TALK = { on: false, rec: null, stream: null, mt: '', t0: 0, nobody: 0 };
-async function talkToggle() {
-  if (TALK.on) { talkStop(); return; }
-  if (!window.MediaRecorder || !navigator.mediaDevices) { flash(T('Voice is not supported on this phone'), 2500); return; }
-  try { if (!TALK.stream || !TALK.stream.active) TALK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-  catch (e) { flash(T('Allow the microphone to talk'), 3000); return; }
-  TALK.mt = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', ''].find(m => !m || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)));
-  TALK.on = true; TALK.t0 = Date.now(); TALK.nobody = 0; talkBtn(); talkSeg();
-}
-function talkSeg() {
-  if (!TALK.on) return;
-  if (!talkOn() || Date.now() - TALK.t0 > 20 * 60000) { talkStop(); return; }   // left the table, or on for 20 minutes
-  const mt = TALK.mt, rec = new MediaRecorder(TALK.stream, mt ? { mimeType: mt, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 }), parts = [];
-  TALK.rec = rec;
-  rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-  rec.onstop = () => {
-    const type = rec.mimeType || mt || 'audio/webm';
-    if (TALK.rec === rec) TALK.rec = null;
-    talkSeg();   // the next piece starts at once
-    const r = new FileReader(); r.onload = () => { const a = String(r.result).split(',')[1] || ''; if (a.length > 800 && !Net.voice(a, type) && Date.now() - TALK.nobody > 15000) { TALK.nobody = Date.now(); flash(T('Nobody to hear you yet'), 2000); } };
-    r.readAsDataURL(new Blob(parts, { type }));
-  };
-  rec.start(); setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 3000);
-}
-function talkStop() {
-  TALK.on = false; const r = TALK.rec; if (r && r.state !== 'inactive') r.stop();
-  if (TALK.stream) { TALK.stream.getTracks().forEach(t => t.stop()); TALK.stream = null; }   // the phone's microphone sign goes off
-  talkBtn();
-}
-function talkBtn() { const b = $('bTalk'); if (!b) return; b.classList.toggle('rec', TALK.on); const sm = b.querySelector('small'), bb = b.querySelector('b'); if (sm) sm.textContent = T(TALK.on ? 'Talking… tap to stop' : 'Tap to talk'); if (bb) bb.textContent = TALK.on ? '🔴' : '🎤'; }
-// the other phone's voice: pieces play one after another
-const VQ = { q: [], busy: false, who: '' };
-function playVoice(a, mt, who) {
-  if (!/^[A-Za-z0-9+/=]+$/.test(a)) return;
-  const type = /^audio\/[a-z0-9.+-]+(;codecs=[a-z0-9.,-]+)?$/i.test(mt || '') ? mt : 'audio/webm';
-  VQ.q.push('data:' + type + ';base64,' + a); if (VQ.q.length > 8) VQ.q.shift();   // never lag far behind
-  VQ.who = String(who || '').slice(0, 30); voiceNext();
-}
-function voiceNext() {
-  if (VQ.busy || !VQ.q.length) return;
-  const au = new Audio(VQ.q.shift()); VQ.busy = true;
-  const done = () => { VQ.busy = false; voiceNext(); };
-  au.onended = done; au.onerror = done;
-  au.play().then(() => { if (!ui.voiceShown || Date.now() - ui.voiceShown > 6000) { ui.voiceShown = Date.now(); flash('🔊 ' + esc(VQ.who), 2000); } })
-    .catch(() => { VQ.busy = false; VQ.q.unshift(au.src); ui.toast = `<button class="btn gold" id="bVoicePlay">🔊 ${esc(VQ.who)}: ${T('Tap to listen')}</button>`; render(); });
-}
-const teachOn = () => typeof Net !== 'undefined' && online() && !guest() && !!Net.st.teach;
-function teachTip() {
-  if (!teachOn() || !G) return '';
-  const st = Net.st, human = s => st.seats[s] && st.seats[s] !== 'host';
-  let k = '', f = null;
-  if (G.phase === 'bid') { const s = bidTurn(); if (s !== U() && human(s)) { k = 'b' + G.id + ':' + G.auction.length; f = () => { const r = E.aiBid(G.auction, s, G.deal[s], G.cards, G.board), c = r.call, m = r.m; return `${esc(seatName(s))}: ${isNum(c) ? callHtml(c) : T(callTxt(c))}${m && m.t ? ' — ' + symText(esc(bidTxt(m.t))) : ''}`; }; } }
-  else if (G.phase === 'play' && G.play.trick.length < 4) { const s = G.play.turn, o = Net.owner(s); if (o !== 'robot' && o !== 'host' && !userControls(s)) { k = 'p' + G.id + ':' + G.play.history.length + ':' + G.play.trick.length; f = () => { const c = E.aiPlay(G.play, s); return `${SEAT[s]}: ${symText(esc(RTXT[R(c)] + SUIT[S(c)]))}`; }; } }
-  if (!k) return '';
-  if (ui.teachK !== k) { ui.teachK = k; try { ui.teachV = f(); } catch (e) { ui.teachV = ''; } }
-  return ui.teachV ? `<div class="teachtip">🎓 ${T('Suggestion for your student')}: ${ui.teachV}</div>` : '';
-}
 function renderStatus() {
   let s = "";
   // at an online table the player's name is shown when a friend (not a robot) is to act
@@ -1773,8 +1693,6 @@ function renderStatus() {
   // sat down in the middle of a board: the robot finishes it, you play from the next one
   const lat = online() && G && (G.phase === 'bid' || G.phase === 'play') && meSeat() >= 0 && (guest() ? (Net.st.later || []).includes(meSeat()) : false);
   if (lat) s = '⏳ ' + T('You play from the next board — a robot finishes this one') + '<br>' + s;
-  if (guest() && Net.st.teachBy && !Net.st.watching && (G.phase === 'bid' || G.phase === 'play')) s = `<div class="teachtip">🎓 ${esc(T('{0} is your teacher and sees your hand', Net.st.teachBy))}</div>` + s;
-  s += teachTip();
   $("status").innerHTML = fix + s + (ui.signal && G.phase === "play" ? `<div class="sig">${symText(ui.signal)}</div>` : "");
 }
 function render() {
@@ -1922,8 +1840,7 @@ function turnAlert() {
   const mine = me >= 0 && ((G.phase === 'bid' && bidTurn() === me) || (G.phase === 'play' && g.trick.length < 4 && userControls(g.turn)));
   const key = mine ? G.id + ':' + G.auction.length + ':' + (g ? g.history.length * 4 + g.trick.length : 0) : '';
   const others = online() || !!(G && G.ct && !(typeof CT !== 'undefined' && CT.tbl && CT.tbl.watch));
-  const teachT = typeof Net !== 'undefined' && (Net.st.teach || Net.st.teachBy);   // teacher's table: no 'your turn' alert (the user, 2026-12-22)
-  if (mine && !teachT && key !== ui.alertKey && mode !== 'off' && (mode === 'always' || others)) { beep(); if (others) notify(T('Your turn')); }
+  if (mine && key !== ui.alertKey && mode !== 'off' && (mode === 'always' || others)) { beep(); if (others) notify(T('Your turn')); }
   ui.alertKey = key;
   turnMark();
 }
@@ -2639,12 +2556,7 @@ function nextTourBoard() {
 // opening an online table always asks first: public (listed in the lobby) or private (only invited players)
 function showOpenChoice() {
   if (online()) { Net.panel(); return; }
-  closeOv(); ui.saved = null; Net.openTable(false); return;   // the table opens at once (no choice first)
-  openOv('open', `<h2>🌐 ${T('Open an online table')}</h2>
-    <button class="btn new choice" data-open="pub"><b>🌍 ${T('Open table')}</b></button>
-    <button class="btn choice" data-open="priv"><b>🔒 ${T('Private table')}</b></button>
-    <button class="btn choice" id="olTeam"><b>🏅 ${T('Team match')}</b></button>
-    <div class="row2"><button class="btn" id="oClose">${T('Cancel')}</button></div>`);
+  closeOv(); ui.saved = null; Net.openTable(false);   // the table opens at once (no choice first)
 }
 // back to the home page from a board played alone (the board is kept for Continue)
 function goHome() {
@@ -2665,7 +2577,6 @@ function dealHtml(deal, u) {
 function resultLine(e) {
   if (e.to) return '⏱ ' + T('Time ran out') + ': ' + T('North-South') + ' ' + e.to[0] + ' · ' + T('East-West') + ' ' + e.to[1];
   if (e.passed) return T('Passed out');
-  if (e.bo) return `${conKey(e.c)} · 🗣 ${T('Bidding only')}`;
   const c = e.c, d = e.tricks - (c.level + 6);
   return `${conKey(c)} · ${T('{0} tricks', e.tricks)} (${d >= 0 ? (d ? '+' + d : '=') : d}) · <span class="${e.us >= 0 ? 'pos' : 'neg'}">${fmtSigned(e.us)}</span>`;
 }
@@ -2905,99 +2816,6 @@ function pzHand(h) { return `<div class="pzhand">${[3, 2, 1, 0].map(s => `<div>$
 function pzTabs(on) { return `<div class="pztabs"><button class="btn${on === 'pz' ? ' gold' : ''}" data-pztab="pz">🧩 ${T('Problem of the day')}</button><button class="btn${on === 'bp' ? ' gold' : ''}" data-pztab="bp">🎯 ${T('Bidding practice')}</button></div>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest('[data-pztab]'); if (!b) return;
   if (b.dataset.pztab === 'pz') { ui.pzSel = null; showPuzzle(); } else if (typeof bpShow === 'function') { if (BP.deal) bpShow(); else bpNew(); } });
-/* ---- Bid helper (the user, 2026-12-21): for players learning a system (Svensk first). Your seat, the dealer, the calls
-   so far (partner's opening, their overcall...) and your 13 cards: what the system bids now, and why. The same engine as
-   the robots (aiBid), so the answer is what a robot partner playing that card would bid. ---- */
-const BH = { sys: 'svensk', me: 2, dl: 0, auc: [], hand: [], step: 1, lv: 0, ask: null };
-function bhCards() {
-  const c = BH.sys === 'mine' ? { conv: { ...SET.conv }, agg: 0, sys: SET.sys && SET.sys !== 'none' ? SET.sys : 'twoone' } : { conv: { ...E.sysOf(BH.sys).conv }, agg: 0, sys: BH.sys };
-  return [c, { ...c, conv: { ...c.conv } }];
-}
-const bhNext = () => (BH.dl + BH.auc.length) % 4;
-const bhOver = () => { const a = BH.auc; return (a.length >= 4 && a.slice(-3).every(e => e.call === 'P') && a.some(e => e.call !== 'P')) || (a.length === 4 && a.every(e => e.call === 'P')); };
-// every call in the auction with its meaning, as the system reads it (the robots need the meanings of the calls before)
-function bhAuc() { const cards = bhCards(), out = []; for (const e of BH.auc) out.push({ seat: e.seat, call: e.call, m: E.explainCall(out.slice(), e.seat, e.call, cards) || { t: '' } }); return out; }
-const bhHcp = () => BH.hand.reduce((t, c) => t + Math.max(0, c % 13 - 8), 0);
-const bhLen = s => BH.hand.filter(c => Math.floor(c / 13) === s).length;
-function bhAuctionHtml(hi) {
-  const cols = [3, 0, 1, 2], rows = [], cells = Array(cols.indexOf(BH.dl)).fill('<td></td>');
-  // every call can be tapped: its meaning under the table (the user, 2026-12-21)
-  BH.auc.forEach((e, i) => { cells.push(`<td class="bhtap${i === hi || i === BH.exp ? ' bhhi' : ''}" data-bhexp="${i}">${isNum(e.call) ? callHtml(e.call) : T(callTxt(e.call))}</td>`); });
-  if (!bhOver()) cells.push(`<td class="bhq">${bhNext() === BH.me ? '?' : '…'}</td>`);
-  for (let i = 0; i < cells.length; i += 4) rows.push('<tr>' + cells.slice(i, i + 4).join('') + '</tr>');
-  let ex = '';
-  if (BH.exp != null && BH.auc[BH.exp]) { const e = bhAuc()[BH.exp]; ex = `<div class="bhexp"><b>${esc(SEAT[e.seat])} ${isNum(e.call) ? callHtml(e.call) : T(callTxt(e.call))}</b>: ${symText(esc(bidTxt((e.m && e.m.t) || (e.call === 'P' ? 'Pass' : T('Natural')))))}</div>`; }
-  else if (BH.auc.length) ex = `<div class="bhtip">👆 ${T('Tap a call to see what it means')}</div>`;
-  return `<table class="bhauc"><tr>${cols.map(s => `<th${s === BH.me ? ' class="me"' : ''}>${esc(SEAT[s])}${s === BH.me ? ' 👤' : ''}</th>`).join('')}</tr>${rows.join('')}</table>${ex}`;
-}
-// the bidding box: a level, then a strain; Pass, Double, Redouble; calls that are not legal now are greyed
-function bhBoxHtml(mode) {
-  const a = BH.auc, s = bhNext(), lg = c => isLegal(a, s, c);
-  const lv = [1, 2, 3, 4, 5, 6, 7].map(l => `<button class="bhb${BH.lv === l ? ' on' : ''}" data-bhlv="${l}"${[0, 1, 2, 3, 4].some(t => lg(B(l, t))) ? '' : ' disabled'}>${l}</button>`).join('');
-  const st = BH.lv ? [0, 1, 2, 3, 4].map(t => `<button class="bhb bhs" data-bhc="${B(BH.lv, t)}" data-bhm="${mode}"${lg(B(BH.lv, t)) ? '' : ' disabled'}>${symHtml(t)}</button>`).join('') : '';
-  const sp = ['P', 'X', 'XX'].map(c => `<button class="bhb bh${c}" data-bhc="${c}" data-bhm="${mode}"${lg(c) ? '' : ' disabled'}>${T(callTxt(c))}</button>`).join('');
-  return `<div class="bhbox"><div class="bhrow">${lv}</div>${st ? `<div class="bhrow">${st}</div>` : ''}<div class="bhrow">${sp}${mode === 'add' ? `<button class="bhb" data-bhundo="1"${a.length ? '' : ' disabled'}>↶ ${T('Undo')}</button>` : ''}</div></div>`;
-}
-const bhHandTxt = () => [3, 2, 1, 0].map(s => `<div>${symHtml(s)} ${BH.hand.filter(c => Math.floor(c / 13) === s).sort((x, y) => y - x).map(c => RTXT[c % 13]).join(' ') || '—'}</div>`).join('');
-function showBidHelp() {
-  const sysOpt = [...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', T('My card')]].map(([k, n]) => `<option value="${k}"${BH.sys === k ? ' selected' : ''}>${esc(n)}</option>`).join('');
-  const head = `<div class="bhhead"><h2>💡 ${T('Bid helper')}</h2><button class="btn closeb" data-bhclose="1">${T('Close')}</button></div>`;
-  let body = '';
-  if (BH.step === 0) {   // opened from the clubs' page: first the system (the user, 2026-12-21)
-    body = `<div class="bhlbl">${T('Choose a system')}</div><div class="bhsyss">${[...E.SYSTEMS.map(s => [s.k, s.n.replace(/ \(.*\)/, '')]), ['mine', '📋 ' + T('My card')]].map(([k, n]) => `<button class="btn${BH.sys === k ? ' gold' : ''}" data-bhsys="${k}">${esc(n)}</button>`).join('')}</div>`;
-  } else if (BH.step === 1) {
-    const seg = (key, v) => [0, 1, 2, 3].map(s => `<button class="${v === s ? 'on' : ''}" data-${key}="${s}">${esc(SEAT[s])}</button>`).join('');
-    const myTurn = !bhOver() && bhNext() === BH.me;
-    body = `<label class="bhsys">${T('System')} <select id="bhSys" class="sel">${sysOpt}</select></label>
-      <div class="bhlbl">${T('Me')}</div><div class="seg bhseg">${seg('bhme', BH.me)}</div>
-      ${BH.hand.length === 13 ? `<div class="bhhand sm">${bhHandTxt()}<div class="bhsum">${T('{0} HCP', bhHcp())} · ${[3, 2, 1, 0].map(bhLen).join('-')} <button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button></div></div>` : ''}
-      <div class="bhlbl">${T('Dealer')}</div><div class="seg bhseg">${seg('bhdl', BH.dl)}</div>
-      ${bhAuctionHtml()}
-      ${bhOver() ? `<p class="bhnote">${T('The auction is over')}</p>` : myTurn ? '' : `<div class="bhlbl">${T('Add a call')}: ${esc(SEAT[bhNext()])}</div>${bhBoxHtml('add')}`}
-      ${myTurn ? `<button class="btn gold bhgo" data-bhstep="${BH.hand.length === 13 ? 3 : 2}">${BH.hand.length === 13 ? '💡 ' + T('What should I bid?') : '▶ ' + T('My turn: enter my hand')}</button>` : ''}
-      ${BH.auc.length || BH.hand.length ? `<button class="btn" data-bhnew="1">🔄 ${T('New deal')}</button>` : ''}`;
-  } else if (BH.step === 2) {
-    const grid = [3, 2, 1, 0].map(s => `<div class="bhgr"><span>${symHtml(s)}</span>${[12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => { const c = s * 13 + r; return `<button class="${BH.hand.includes(c) ? 'on' : ''}" data-bhcard="${c}">${RTXT[r]}</button>`; }).join('')}</div>`).join('');
-    body = `<div class="bhlbl">${T('Mark your 13 cards')}</div><div class="bhgrid">${grid}</div>
-      <div class="bhsum">${T('{0} / 13 cards', BH.hand.length)} · <b>${T('{0} HCP', bhHcp())}</b> · ${[3, 2, 1, 0].map(bhLen).join('-')}</div>
-      <div class="bhhand">${bhHandTxt()}</div>
-      <div class="row2"><button class="btn" data-bhstep="1">‹ ${T('Back')}</button><button class="btn gold" data-bhstep="${!bhOver() && bhNext() === BH.me && BH.auc.length ? 3 : 1}"${BH.hand.length === 13 ? '' : ' disabled'}>${!bhOver() && bhNext() === BH.me && BH.auc.length ? '💡 ' + T('What should I bid?') : '▶ ' + T('Continue')}</button></div>`;
-  } else {
-    const cards = bhCards(), auc = bhAuc(), r = E.aiBid(auc, BH.me, BH.hand.slice(), cards);
-    BH.ans = r.call;
-    const why = auc.filter(e => e.call !== 'P' || e.m.cv).map(e => `<div><b>${esc(SEAT[e.seat])} ${callHtml(e.call)}</b>: ${symText(esc(bidTxt(e.m.t || '')))}</div>`).join('');
-    const ask = BH.ask ? `<div class="bhask"><b>${callHtml(BH.ask)}</b>: ${symText(esc(bidTxt((E.explainCall(auc, BH.me, BH.ask, cards) || {}).t || T('Natural'))))}</div>` : '';
-    body = `${bhAuctionHtml()}
-      <div class="bhans"><div class="bhbig">${callHtml(r.call)}</div><p>${symText(esc(bidTxt((r.m && r.m.t) || '')))}</p></div>
-      <div class="bhhand sm">${bhHandTxt()}<div class="bhsum">${T('{0} HCP', bhHcp())} · ${[3, 2, 1, 0].map(bhLen).join('-')}</div></div>
-      ${why ? `<div class="bhlbl">${T('Why')}</div><div class="bhwhy">${why}</div>` : ''}
-      <button class="btn gold bhgo" data-bhput="1">▶ ${T('Put the call on the table and go on')}</button>
-      <div class="row2"><button class="btn" data-bhstep="2">✋ ${T('Change my hand')}</button><button class="btn" data-bhstep="1">‹ ${T('Back')}</button></div>
-      <div class="bhlbl">${T('What does another call mean?')}</div>${ask}${bhBoxHtml('ask')}`;
-  }
-  openOv('bidhelp', `${head}<div class="bhpage${BH.step === 2 ? ' full' : ''}">${body}</div>`);   // the 13 cards: full page (the user, 2026-12-21)
-}
-// the clicks of the bid helper (true when handled)
-function bhClick(t) {
-  const d = t.dataset;
-  if (d.bhclose) { closeOv(); if (BH.from === 'clubs') { BH.from = ''; showClubs(); } return true; }
-  if (d.bhsys) { BH.sys = d.bhsys; BH.step = 1; showBidHelp(); return true; }
-  if (d.bhme != null) { BH.me = +d.bhme; if (BH.hand.length < 13) BH.step = 2; showBidHelp(); return true; }   // the direction chosen: the hand at once (the user, 2026-12-21)
-  if (d.bhdl != null) { BH.exp = null; if (BH.auc.length && +d.bhdl !== BH.dl) BH.auc = []; BH.dl = +d.bhdl; showBidHelp(); return true; }
-  if (d.bhlv) { BH.lv = BH.lv === +d.bhlv ? 0 : +d.bhlv; showBidHelp(); return true; }
-  if (d.bhc) {
-    const c = isNaN(+d.bhc) ? d.bhc : +d.bhc; BH.lv = 0;
-    if (d.bhm === 'ask') BH.ask = c; else { BH.auc.push({ seat: bhNext(), call: c }); BH.exp = null; }
-    showBidHelp(); return true;
-  }
-  if (d.bhexp != null) { BH.exp = BH.exp === +d.bhexp ? null : +d.bhexp; showBidHelp(); return true; }
-  if (d.bhundo) { BH.exp = null; BH.auc.pop(); BH.lv = 0; showBidHelp(); return true; }
-  if (d.bhnew) { BH.exp = null; BH.auc = []; BH.hand = []; BH.lv = 0; BH.ask = null; BH.step = 1; showBidHelp(); return true; }
-  if (d.bhstep) { BH.step = +d.bhstep; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
-  if (d.bhcard != null) { const c = +d.bhcard, i = BH.hand.indexOf(c); if (i >= 0) BH.hand.splice(i, 1); else if (BH.hand.length < 13) BH.hand.push(c); showBidHelp(); return true; }
-  if (d.bhput) { BH.exp = null; BH.auc.push({ seat: BH.me, call: BH.ans }); BH.step = 1; BH.ask = null; BH.lv = 0; showBidHelp(); return true; }
-  return false;
-}
 function showPuzzle() {
   if (pzWait()) { pzLoad(); return; }
   { const p0 = pzToday(); if (p0 && p0.kind === 'play') { showPlayPuzzle(p0); return; } }
@@ -3499,24 +3317,12 @@ function rtSit(s) {
 // at that system's table, which the robots play all the time
 // the players at a board in this system who let others join: join one of them (their robots fill the other seats)
 // a table of this system with four people at it (the next player opens a new one)
-function rtFullHere(k) { try { const me = String(myNm() || '').toLowerCase(); return (Net.st.tables || []).some(t => !t.priv && ((t.prof || {}).sys || 'twoone') === k && String(t.host || '').toLowerCase() !== me && [0, 1, 2, 3].every(x => (t.names || {})[x])); } catch (e) { return false; } }
-function rtOthers(k) {
-  if (typeof Net === 'undefined') return '';
-  const me = String(myNm() || '').toLowerCase();
-  const L = (Net.st.tables || []).filter(t => !t.priv && !t.busy && t.k && !t.champ && ((t.prof || {}).sys || 'twoone') === k && String(t.host || '').toLowerCase() !== me);
-  const full = t => [0, 1, 2, 3].every(x => (t.names || {})[x]);
-  return L.length ? `<div class="grp"><span>👥 ${T('Players at this system now')}</span>${L.map(t => full(t) ? `<div class="row2"><b>🔒 ${esc(t.host)} · ${T('Full')}</b><button class="btn" data-jw="${t.k}">👁 ${T('Watch')}</button></div>` : `<div class="row2"><b>${esc(t.host)}</b><button class="btn gold" data-jsit="${t.k}">🪑 ${T('Sit down')}</button></div>`).join('')}</div>` : '';
-}
 function rtOnline(k) {
   if (online()) { flash(T('Online') + ' ●', 1500); return; }
   if (k) { ui.rtOn = k; if (!sysIs(k)) { setSys(k); Store.saveSettings(SET); save(); } }   // the system tapped is the card's base system (it can be changed here)
   // no convention card here (it is on the home page: My convention card): straight to the table, unless other players are at this system
   // straight to the table (other players' tables are under Open tables)
-  rtOnSit(2); return;
-  const others = rtOthers(ui.rtOn);
-  openOv('rton', `<h2>🌐 ${T('Online')} · ${esc(rtSysName(ui.rtOn))}</h2>
-    ${others}
-    <div class="row2"><button class="btn gold" data-rtonsit="2">🪑 ${rtFullHere(ui.rtOn) ? T('Open a new table') : T('Sit down')}</button><button class="btn closeb" id="oClose">${T('Close')}</button></div>`);
+  rtOnSit(2);
 }
 // a seat taken: the boards start now, with robots in the other seats (they play this player's card); the table is open to others
 function rtOnSit(s) {
@@ -4447,7 +4253,6 @@ function showHist() {
 // what you type as an alert is kept while the bidding box is redrawn
 document.addEventListener('input', e => { if (e.target && e.target.id === 'alTxt') ui.alertTxt = e.target.value; if (e.target && e.target.id === 'plQ') { ui.plQ = e.target.value; ui.plFocus = 1; showPlayers(); } });
 document.addEventListener('change', e => {
-  if (e.target.id === 'bhSys') { BH.sys = e.target.value; showBidHelp(); return; }
   if (e.target.dataset && e.target.dataset.plk) { const s = ui.plSel || (ui.plSel = new Set()), k = e.target.dataset.plk; if (e.target.checked) s.add(k); else s.delete(k); ui.plFocus = 0; showPlayers(); return; }
   const t = e.target;
   if (t.dataset.conv) {
@@ -4455,7 +4260,7 @@ document.addEventListener('change', e => {
     SET.conv[k] = t.checked;
     if (t.checked && c) E.convOff(c.k).forEach(o => { SET.conv[o] = false; });
     if (!t.checked && pracList().includes(k)) SET.practice = pracList().filter(x => x !== k).join(',');   // taken off the card: no longer practised
-    Store.saveSettings(SET); save(); if (ui.overlay === "set") showSettings(); else if (ui.overlay === 'cardconv') { render(); showCardConv(); } else if (ui.overlay === 'rton') rtOnline(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render();
+    Store.saveSettings(SET); save(); if (ui.overlay === "set") showSettings(); else if (ui.overlay === 'cardconv') { render(); showCardConv(); } else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render();
   }
   if (t.dataset.tinv != null && ui.tsel) { if (t.checked) ui.tsel.names.add(t.dataset.tinv); else ui.tsel.names.delete(t.dataset.tinv); return; }
   // your own player card: level, country and a few words, sent with your profile
@@ -4475,9 +4280,9 @@ document.addEventListener('change', e => {
   if (t.id === "pdHint") { SET.pracHint = t.checked; Store.saveSettings(SET); save(); return; }
   if (t.dataset && t.dataset.wipek) { const s = ui.wipeSel || (ui.wipeSel = new Set()); if (t.checked) s.add(t.dataset.wipek); else s.delete(t.dataset.wipek); showWipe(); return; }
   // the two drop-downs on the home page: a base system (one), conventions to practise (any number)
-  if (t.dataset.pdsys) { setSys(t.dataset.pdsys); Store.saveSettings(SET); save(); if (ui.pracDrop !== 'conv') ui.pracDrop = null; render(); if (ui.overlay === 'teach') teachPage(); flash(E.sysOf(SET.sys).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
-  if (t.dataset.pdconv) { togglePractice(t.dataset.pdconv, t.checked); render(); if (ui.overlay === 'teach') teachPage(); return; }
-  if (t.dataset.pdoff) { SET.practice = ''; Store.saveSettings(SET); save(); render(); if (ui.overlay === 'teach') teachPage(); return; }
+  if (t.dataset.pdsys) { setSys(t.dataset.pdsys); Store.saveSettings(SET); save(); if (ui.pracDrop !== 'conv') ui.pracDrop = null; render(); flash(E.sysOf(SET.sys).n + ' — ' + T('your robot partner bids it too'), 2400); return; }
+  if (t.dataset.pdconv) { togglePractice(t.dataset.pdconv, t.checked); render(); return; }
+  if (t.dataset.pdoff) { SET.practice = ''; Store.saveSettings(SET); save(); render(); return; }
   if (t.id === "sPractice") { SET.practice = t.value; if (t.value) { SET.conv[t.value] = true; const c = E.CONVS.find(y => y.k === t.value); if (c) E.convOff(c.k).forEach(o => { SET.conv[o] = false; }); } Store.saveSettings(SET); save(); showSettings(); }
 });
 document.addEventListener('click', ev_ => {
@@ -4493,7 +4298,6 @@ document.addEventListener('click', ev_ => {
   const hsb = ev_.target.closest('[data-hsec]'); if (hsb && hsb.dataset.hsec === 'chat' && document.querySelector('.hchat')) { const c = document.querySelector('.hchat');   /* the new page has no chat beside it: the Lobby button opens it as a panel (below) */ if (c) c.scrollIntoView({ behavior: 'smooth', block: 'end' }); const i = $('lMsg'); if (i) setTimeout(() => i.focus(), 300); return; }
   if (hsb && hsb.closest('#ov')) closeOv();   // from the player card: close it and open the section
   if (hsb) { const v = hsb.dataset.hsec; ui.hsec = !v || ui.hsec === v ? null : v; render(); if (ui.hsec && hsb.classList.contains('prconv') && $('hSec')) $('hSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (ui.hsec === 'chat') { const i = $('lMsg2'); if (i) i.focus(); } return; }
-  const opb = ev_.target.closest('[data-open]'); if (opb) { closeOv(); ui.saved = null; Net.openTable(opb.dataset.open === 'priv'); return; }
   const ar = ev_.target.closest('[data-askr]'); if (ar) { const f = ui.askFin; ui.askFin = null; askClose(); if (f) f(ar.dataset.askr === '1'); return; }
   const cn = ev_.target.closest('[data-claimn]'); if (cn) { claimChosen(+cn.dataset.claimn); return; }
   const tp = ev_.target.closest('[data-tplay]'); if (tp) { playTour(tp.dataset.tplay); return; }
@@ -4621,17 +4425,8 @@ document.addEventListener('click', ev_ => {
   if (t.id === 'bRtNext') { rtNext(); return; }
   if (t.id === 'bRtSit') { rtSitPick(); return; }
   if (t.dataset.rton) { rtOnline(t.dataset.rton); return; }
-  if (t.dataset.rtonsit != null) { rtOnSit(+t.dataset.rtonsit); return; }
   if (t.id === 'tFileOff') { const tr = Net.st.tours[ui.tsetId]; if (tr) { tr.deals = []; showTourSetup(tr.id); } return; }
   if (t.id === 'hBidPrac') { ui.pzSel = null; showPuzzle(); return; }
-  // a teacher's table (the user, 2026-12-21): the steps, then an online table with the teacher's view on
-  if (t.id === 'clubTeach') { teachPage(); return; }
-  if (t.id === 'teachConv') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); ui.hsec = 'conv'; render(); const p = $('hSec'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  if (t.id === 'teachOpen' || t.id === 'teachOpen2') { closeOv(); if (typeof closeClubs === 'function') closeClubs(); Net.st.teach = true; Net.st.teachBid = t.dataset.tm === 'bid'; Net.openTable(false); return; }
-  if (t.id === 'bVoicePlay') { ui.toast = null; render(); voiceNext(); return; }
-  if (t.id === 'bTalk') { talkToggle(); return; }
-  if (t.id === 'clubBidHelp') { BH.from = 'clubs'; BH.step = 0; showBidHelp(); return; }   // the bid helper: on the clubs' page (the user, 2026-12-21)
-  if (ui.overlay === 'bidhelp' && bhClick(t)) return;
   if (t.id === 'hRifki' || t.closest('#hRifki')) { rifkiOpen(); return; }
   if (t.id === 'bTblScore') { Net.panel(); return; }
   if ((t.id === 'bCtSc' || t.id === 'bCtHist') && typeof CT !== 'undefined' && CT.tbl) { ctMineOpen(); return; }
@@ -4698,13 +4493,6 @@ document.addEventListener('click', ev_ => {
   if (t.dataset.clubadmin) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubadmin) + '&role=admin'); return; }
   if (t.dataset.clubonline) { closeOv(); openClubs('?club=' + encodeURIComponent(t.dataset.clubonline) + '&role=admin&online=1'); return; }
   if (t.dataset.clubtn) { const [c, p, n] = t.dataset.clubtn.split('|'); closeOv(); openClubs('?club=' + encodeURIComponent(c) + '&role=table&p=' + p + '&tn=' + n); return; }
-  // the online team match: a new tournament of the Team match type, set up at once
-  if (t.id === 'olTeam') {
-    const tt = Net.newTour(8), k = TOUR_KINDS.teams;
-    Object.assign(tt, { kind: 'teams', format: k.set.format, n: k.set.n, scoring: k.set.scoring, hours: k.set.hours, name: (T('Online team match') + ' · ' + new Date().toLocaleDateString()).slice(0, 40) });
-    while (tt.tables.length < 2) tt.tables.push(['', '', '', '']); tt.tables.length = 2;
-    ui.tsel = null; ui.tsetTeam = tt.id; closeOv(); render(); showTourSetup(tt.id); return;   // its own setup: a team match only
-  }
   if (t.id === 'wipeGo') { wipeGo(); return; }
   if (t.id === 'chShow') { showChamp(); return; }
   if (t.id === 'learnOld') { ui.rbOld = !ui.rbOld; showLearn(); return; }
@@ -4744,7 +4532,7 @@ document.addEventListener('click', ev_ => {
   if (t.closest('.seg') && ui.overlay !== 'sb') {   // social bridge handles its own (social.js)
     const seg = t.closest('.seg').dataset.seg, v = t.dataset.v;
     if (seg === 'lang') { SET.lang = v; SET.langAuto = false; applyLang(); Store.saveSettings(SET); save(); render(); return; }
-    if (seg === 'sys') { setSys(v); Store.saveSettings(SET); save(); if (ui.overlay === 'set') showSettings(); else if (ui.overlay === 'rton') rtOnline(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render(); flash(E.sysOf(v).n + ' — ' + T('from the next deal'), 2200); return; }
+    if (seg === 'sys') { setSys(v); Store.saveSettings(SET); save(); if (ui.overlay === 'set') showSettings(); else if (ui.overlay === 'bosys') document.querySelectorAll('#ov [data-conv]').forEach(x => { x.checked = !!SET.conv[x.dataset.conv]; }); else render(); flash(E.sysOf(v).n + ' — ' + T('from the next deal'), 2200); return; }
     if (ui.overlay === 'tsetup' && ['tn', 'tformat', 'ttables', 'tscoring', 'thours', 'tkind', 'tclub'].includes(seg)) {
       readTourSeats(); const t = Net.st.tours[ui.tsetId]; if (!t) return;
       // a tournament type fills in the options at once (they can still be changed one by one)

@@ -150,7 +150,6 @@ const SOC_NOTE='The number of tables and boards is not fixed: everything is read
 // Swiss with one set of boards (no dealing machine): what the TD is told
 const SWS_NOTE='No dealing machine: the tables share the boards two by two; the table that plays a board first shuffles and deals it.';
 const SOC_T=10, SOC_B=24, socFix=w=>{ w.tables=SOC_T; w.players=SOC_T*4; w.soc=SOC_B; };
-const tdcByTables=w=>true;   // every tournament counts tables (the user, 2026-12-05); at the club a half table (one more pair) may be added
 window.tdcSet1=(k,v)=>{ TDC.w[k]=v; tdcTbl(k); drawSetup(); };
 window.tdcInc=(k,dv)=>{ const [lo,hi]=LIM[k]; TDC.w[k]=Math.max(lo,Math.min(hi,(+TDC.w[k]||0)+dv)); tdcTbl(k); drawSetup(); };
 window.tdcTyped=(k,el)=>{ const v=parseInt(el.value,10); if(v>0){ TDC.w[k]=v; tdcTbl(k); const x=document.getElementById('tdcSum'); if(x) x.outerHTML=sumHtml(); const b=document.getElementById('tdcCreateBtn'); if(b) b.disabled=!!setupErr(); } };
