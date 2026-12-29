@@ -1581,6 +1581,8 @@ function renderTable() {
     C.innerHTML = e && tab ? `<button class="rtdone ddend" id="oShow"><span class="rtres">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP${e.mp != null ? ` · ${e.mp}% MP` : ''}</small>` : ''}</span>${ddTabHtml(tab)}<span class="ddtap">👆 ${T('Tap for the details')}</span></button><button class="btn new ddnext" id="oNext2">▶ ${T('Next deal')}</button>` : e ? `<button class="donebanner${doneCls}" id="oShow">${resultLine(e)}${e.imp != null ? `<small>${fmtSigned(e.imp)} IMP${e.mp != null ? ` · ${e.mp}% MP` : ''}</small>` : (G.field && !G.field.done && !e.bo ? `<small>Robot tables: ${G.field.tables.length}/${G.field.n || 10}…</small>` : "")}${e.prv ? `<small class="prvsum">${prvSum(e.prv)}</small>` : ""}<small>${T("Tap for details")}</small></button><button class="btn new" id="oNext2" style="align-self:center;margin-top:8px">${T("Next deal")}</button>` : '';
   }
   toastSync(); layoutFans(); fitTable(); updateRcpt();
+  // your hand keeps its height to the last trick (an empty hand made the table jump down)
+  { const p0 = $('pos0'); if (p0) { if (G.phase === 'play') { if (ui.p0id !== G.id) { ui.p0id = G.id; ui.p0h = 0; } p0.style.minHeight = ''; ui.p0h = Math.max(ui.p0h || 0, p0.offsetHeight); p0.style.minHeight = ui.p0h + 'px'; } else if (p0.style.minHeight) { p0.style.minHeight = ''; ui.p0h = 0; } } }
 }
 // still taller than the window (a long suit in dummy): make the dummy's cards smaller until the page fits
 function fitTable() {
@@ -1630,7 +1632,10 @@ function pracHintHtml() {
 }
 function renderBidbox() {
   const bb = $('bidbox');
-  if (G.phase !== 'bid' || bidTurn() !== meSeat()) { bb.innerHTML = ''; bb.dataset.k = ''; bb.hidden = true; return; }
+  if (G.phase !== 'bid' || meSeat() < 0 || G.watch) { bb.innerHTML = ''; bb.dataset.k = ''; bb.hidden = true; return; }
+  // not your turn: the box stays in its place, greyed out, so the table does not jump up and down at every call
+  if (bidTurn() !== meSeat()) { const w = `<div class="row r1">${['P', 'X', 'XX', 1, 2, 3, 4, 5, 6, 7].map(c => `<button class="${{ P: 'pass', X: 'dbl', XX: 'rdbl' }[c] || ''}" disabled>${c === 'P' ? T('Pass') : c}</button>`).join('')}</div><div class="row r2">${[0, 1, 2, 3, 4].map(st => `<button class="st s${st}${red(st) ? ' r' : ''}" disabled>${STR[st]}</button>`).join('')}</div>`; bb.hidden = false; bb.classList.add('wait'); if (bb.dataset.k !== w) { bb.dataset.k = w; bb.innerHTML = w; } return; }
+  bb.classList.remove('wait');
   bb.hidden = false; const L = legalCalls(G.auction, U());
   const lv =[1, 2, 3, 4, 5, 6, 7].map(l => `<button data-lvl="${l}" class="${ui.selLvl === l ? 'sel' : ''}" ${L.some(c => isNum(c) && LV(c) === l) ? '' : 'disabled'}>${l}</button>`).join('');
   const sts = [0, 1, 2, 3, 4].map(s => { const c = ui.selLvl ? B(ui.selLvl, s) : -1; return `<button data-call="${c}" class="st s${s}${red(s) ? " r" : ""}${s === 4 ? ' nt' : ''}" ${ui.selLvl && L.includes(c) ? '' : 'disabled'}>${STR[s]}</button>`; }).join('');
@@ -5999,3 +6004,4 @@ document.addEventListener('click', e => { const t = e.target.closest('#askYes,#a
   const set = () => { const r = document.documentElement.style; r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px'); };
   vv.addEventListener('resize', set); vv.addEventListener('scroll', set); set();
 })();
+addEventListener('resize', () => { ui.p0h = 0; });   // a turned phone: the hand's height is measured again
